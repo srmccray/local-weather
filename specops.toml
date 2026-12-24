@@ -1,0 +1,60 @@
+[project]
+name = "local-weather"
+repo = "https://github.com/srmccray/local-weather.git"
+docs_dir = "docs/project"
+site_output = "dist/site"
+
+[architecture]
+file_length_limit = 500
+buffer_target = 10
+buffer_warning_threshold = 6
+
+components = [
+  { id = "core", name = "Shared Kernel: Settings, Location, Units, Time & Errors", path = "src/core" },
+  { id = "composition", name = "FastAPI Composition Root, Auth BFF & Lambda Dispatch", path = "src/composition" },
+  { id = "providers", name = "Weather Provider Adapters (NWS, Open-Meteo, CO-OPS, ACIS, AirNow)", path = "src/providers" },
+  { id = "ingestion", name = "Scheduled Collection, Backfill & Run Ledger", path = "src/ingestion" },
+  { id = "observations", name = "Observation Time Series & Air Quality", path = "src/observations" },
+  { id = "forecasts", name = "Forecast Vintages, Alerts & Marine", path = "src/forecasts" },
+  { id = "almanac", name = "Tides, Sun & Moon", path = "src/almanac" },
+  { id = "analytics", name = "Rollups, Climate Normals & Forecast Verification", path = "src/analytics" },
+  { id = "sensors", name = "Home Weather Station Ingestion", path = "src/sensors" },
+  { id = "web", name = "React Web Dashboard (PWA)", path = "web/src" },
+  { id = "infra", name = "AWS CDK Stack on platform-cdk", path = "infra" }
+]
+
+[vertical_slices]
+slices = [
+  { type = "spike", name = "Architectural Spike", prefix = "SPIKE:", requires_adr = true },
+  { type = "domain", name = "Domain Model & State Handlers" },
+  { type = "api", name = "Public API Contracts" },
+  { type = "ui", name = "User Interface & Component Stories" },
+  { type = "test", name = "Blackbox Frontdoor Test Suite" }
+]
+
+[quality]
+testing_style = "blackbox-frontdoor"
+require_bdd = true
+preflight = [
+  "uv run pytest"
+]
+
+[execution]
+agent_command = "agy --dangerously-skip-permissions -p {prompt}"
+agent_max_attempts = 3
+git_branch_prefix = "feat/"
+backlog_isolation = true
+
+target_agents = ["antigravity", "claude"]
+
+[profiles]
+installed = ["core", "bdd", "ddd", "security"]
+version = "0.1.0"
+
+[security]
+secret_scanning = true
+lockfile_immutability = true
+enforce_lockfile = true
+sandbox_enabled = true
+allowed_commands = ["pytest", "git", "uv", "npm"]
+reporting_contact = "https://github.com/srmccray/local-weather/security/advisories"

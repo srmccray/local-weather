@@ -1,0 +1,13 @@
+# PRD Registry
+
+| ID | Title | Status | Target Persona | Component |
+|---|---|---|---|---|
+| [`PRD-0001`](accepted/prd-0001-platform-foundation-guardrails-and-local-developer-experienc.md) | Platform Foundation, Guardrails and Local Developer Experience | Accepted | Dev | `core` |
+| [`PRD-0002`](accepted/prd-0002-low-cost-serverless-hosting-at-weather-stephenmccray-com.md) | Low-Cost Serverless Hosting at weather.stephenmccray.com | Accepted | Wren | `infra` |
+| [`PRD-0003`](accepted/prd-0003-owner-sign-in-and-home-location-privacy.md) | Owner Sign-In and Home Location Privacy | Accepted | Wren | `composition` |
+| [`PRD-0004`](accepted/prd-0004-public-weather-data-accumulation.md) | Public Weather Data Accumulation | Accepted | Wren | `ingestion` |
+| [`PRD-0005`](accepted/prd-0005-now-and-next-dashboard.md) | Now and Next Dashboard | Accepted | Wren | `web` |
+| [`PRD-0006`](accepted/prd-0006-coast-and-sky.md) | Coast and Sky | Accepted | Wren | `almanac` |
+| [`PRD-0007`](accepted/prd-0007-history-climate-and-almanac.md) | History, Climate and Almanac | Accepted | Wren | `analytics` |
+| [`PRD-0008`](idea/prd-0008-forecast-verification.md) | Forecast Verification | Idea | Wren | `analytics` |
+| [`PRD-0009`](idea/prd-0009-home-weather-station-ingestion.md) | Home Weather Station Ingestion | Idea | Rowan | `sensors` |
