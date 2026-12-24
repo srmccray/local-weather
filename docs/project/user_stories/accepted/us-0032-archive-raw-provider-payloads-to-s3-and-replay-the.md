@@ -8,7 +8,7 @@ target_bc: "ingestion"
 feature: "FEAT-INGE-32"
 governing_prd: "PRD-0004"
 scenarios:
-  - "Every collection is archived"
+  - "Every provider fetch is archived"
   - "Replay rebuilds an empty database"
 ---
 
@@ -26,13 +26,13 @@ scenarios:
 ## Acceptance Criteria
 
 ```gherkin
-Scenario: Every collection is archived
-  Given a collector run fetching NWS and Open-Meteo
-  When the run finishes
-  Then one gzip object per provider exists under today's `raw/` prefix
+Scenario: Every provider fetch is archived
+  Given `ARCHIVE_URL` pointing at a local directory and the NWS fixture adapter
+  When observations for `K0S9` are fetched through the archiving wrapper
+  Then one gzip object exists under today's `raw/nws/` prefix and decompresses to the fetched payload
 
 Scenario: Replay rebuilds an empty database
   Given an archive of 7 days of payloads and an empty database
   When running `scripts/replay.py --since 7d`
-  Then observation and vintage counts equal those of the original database
+  Then observation counts equal those of the original database
 ```

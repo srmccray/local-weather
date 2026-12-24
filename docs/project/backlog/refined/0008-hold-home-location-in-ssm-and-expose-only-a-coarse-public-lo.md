@@ -24,7 +24,7 @@ mutation_scope:
 # TASK-0008: Hold home location in SSM and expose only a coarse public location
 
 ## Summary
-Add a `HomeLocation` value object loaded from `/local-weather/prod/HOME_LAT`, `HOME_LON`, `HOME_ELEVATION_M` (local `.env`), derived NWS grid/zones/stations config, and a `PublicLocation` projection rounded to 2 decimals and labelled `Greenbank, WA`. Add a `platform-ci`/secret-scan guard that fails if precise home coordinates appear in tracked files.
+Add a `HomeLocation` value object loaded from `/local-weather/prod/HOME_LAT`, `HOME_LON`, `HOME_ELEVATION_M` (local `.env`), derived NWS grid/zones/stations config, and a `PublicLocation` projection rounded to 2 decimals and labelled `Greenbank, WA`. Add `scripts/check_location_leak.py` (wired into preflight and the pre-commit hook) that fails if the configured precise coordinates appear in tracked files. The owner-only `?precision=exact` view lands with sign-in in TASK-0007.
 
 ## Problem Statement & Context
 The repository and its docs site are public. Provider lookups need coordinates, but the street address and precise coordinates must never be committed, logged, or returned by public endpoints.
@@ -47,10 +47,10 @@ Scenario: Public endpoints never return precise coordinates
   When an anonymous client calls `GET /api/v1/location`
   Then latitude and longitude are rounded to at most 2 decimals and the label is the town name
 
-Scenario: Owner sees precise location
-  Given a signed-in owner session
-  When calling `GET /api/v1/location?precision=exact`
-  Then the full configured coordinates are returned
+Scenario: Precise coordinates never reach tracked files
+  Given a tracked file containing the configured precise coordinates
+  When running `uv run python scripts/check_location_leak.py`
+  Then it exits non-zero and names the file
 ```
 
 ## Mutation Testing Scope

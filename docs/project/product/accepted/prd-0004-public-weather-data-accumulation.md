@@ -53,7 +53,7 @@ component: ingestion
 
 - [`SPIKE-0002`: Validate composite storage (static read models, S3 archive, Neon) with a DSQL fallback](../../backlog/refined/0002-spike-validate-composite-storage-static-read-models-s3-archive-neo.md)
 - [`TASK-0009`: Add the NWS provider adapter behind WeatherSourcePort with recorded fixtures](../../backlog/refined/0009-add-the-nws-provider-adapter-behind-weathersourceport-with-r.md)
-- [`TASK-0010`: Create the observation time-series store with idempotent ingest and a run ledger](../../backlog/proposed/0010-create-the-observation-time-series-store-with-idempotent-ing.md)
+- [`TASK-0010`: Create the observation time-series store with idempotent ingest and a run ledger](../../backlog/refined/0010-create-the-observation-time-series-store-with-idempotent-ing.md)
 - [`TASK-0011`: Run the scheduled collector for nearby station observations and surface data freshness](../../backlog/proposed/0011-run-the-scheduled-collector-for-nearby-station-observations.md)
 - [`TASK-0012`: Append forecast vintages from NWS and Open-Meteo models](../../backlog/proposed/0012-append-forecast-vintages-from-nws-and-open-meteo-models.md)
 - [`TASK-0013`: Ingest NWS alerts for Island County and Admiralty Inlet with history](../../backlog/proposed/0013-ingest-nws-alerts-for-island-county-and-admiralty-inlet-with.md)

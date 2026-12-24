@@ -25,7 +25,7 @@ mutation_scope:
 # TASK-0004: Deliver dev.py up and doctor with offline recorded-fixture provider mode
 
 ## Summary
-Add `scripts/dev.py up [--db sqlite|postgres] [--offline]` and `dev.py doctor --json`. `--offline` swaps every provider adapter for its recorded-fixture fake and seeds a week of observations so the dashboard renders with no network.
+Add `scripts/dev.py up [--db sqlite|postgres] [--offline]` and `dev.py doctor --json`. `--offline` sets `PROVIDER_MODE=fixtures` so every provider adapter added later (TASK-0009 onward) resolves to its recorded-fixture fake, and no outbound network is used. Seeding a week of observations is added by TASK-0010 once the store exists.
 
 ## Problem Statement & Context
 Mirrors movie-ranking's 2-minute DX target and its `LocalIssuer` offline identity mode (via sibling `../identity-service` sandbox when not offline).
@@ -43,10 +43,11 @@ Mirrors movie-ranking's 2-minute DX target and its `LocalIssuer` offline identit
 ## Acceptance Criteria
 
 ```gherkin
-Scenario: Offline stack renders a populated dashboard
+Scenario: Offline stack starts with fixture providers
   Given a clean clone with `uv sync --locked`
   When running `uv run python scripts/dev.py up --db sqlite --offline`
-  Then `GET /api/v1/now` returns a fixture-backed observation without any outbound HTTP
+  Then `GET /healthz` reports `provider_mode: fixtures` and `database: sqlite`
+  And the API process makes no outbound HTTP requests
 
 Scenario: Doctor pinpoints a missing prerequisite
   Given Node is not on PATH

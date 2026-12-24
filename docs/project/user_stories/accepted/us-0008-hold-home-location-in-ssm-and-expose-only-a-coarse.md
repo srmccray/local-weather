@@ -9,7 +9,7 @@ feature: "FEAT-CORE-08"
 governing_prd: "PRD-0003"
 scenarios:
   - "Public endpoints never return precise coordinates"
-  - "Owner sees precise location"
+  - "Precise coordinates never reach tracked files"
 ---
 
 # US-0008 — Hold home location in SSM and expose only a coarse public location
@@ -31,8 +31,8 @@ Scenario: Public endpoints never return precise coordinates
   When an anonymous client calls `GET /api/v1/location`
   Then latitude and longitude are rounded to at most 2 decimals and the label is the town name
 
-Scenario: Owner sees precise location
-  Given a signed-in owner session
-  When calling `GET /api/v1/location?precision=exact`
-  Then the full configured coordinates are returned
+Scenario: Precise coordinates never reach tracked files
+  Given a tracked file containing the configured precise coordinates
+  When running `uv run python scripts/check_location_leak.py`
+  Then it exits non-zero and names the file
 ```

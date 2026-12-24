@@ -1,5 +1,28 @@
 # Delivery Roadmap
 
+## Execution Plan & PR Groups
+
+Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` trailer) on the group's branch, and each group is one PR. Backlog transitions (`refined/` to `complete/`, `PRIORITY.md`) happen only on `main` or `chore/*` after a group merges (ADR-0005). Groups run in order; groups marked *upstream* run in the named repository's own SpecOps flow and can proceed in parallel.
+
+| Group | Branch | Tasks (one commit each, in order) | Depends on | Needs from the owner |
+|---|---|---|---|---|
+| **A: Foundation** | `feat/m1-foundation` | TASK-0001 workspace + platform-ci, TASK-0003 web shell, TASK-0004 `dev.py` | — | — |
+| **B: Location & NWS provider** | `feat/m3-location-and-nws` | TASK-0008 home location privacy, TASK-0009 NWS adapter + fixtures | A | — |
+| **C: Observation store & archive** | `feat/m3-observation-store` | TASK-0010 observation store + run ledger, TASK-0032 payload archive + replay | B | — |
+| **U1: platform-cdk scheduling** *(upstream)* | in `srmccray/platform-cdk` | TASK-0005 `createScheduledInvocation` + release | — | Release review |
+| **U2: identity-service client** *(upstream)* | in `srmccray/identity-service` | TASK-0035 `local-weather-web` client | — | identity-service deploy |
+| **D: Owner sign-in** | `feat/m2-owner-sign-in` | TASK-0007 BFF routes + owner-exact location | A, B, U2 | — |
+| **E: Hosting & first deploy** | `feat/m2-hosting` | TASK-0006 WeatherStack, then SPIKE-0002 measured on live Neon | C, U1 | AWS bootstrap, OIDC role stack, DNS/ACM, Neon project, GitHub secrets |
+| **F: Collection pipeline** | `feat/m3-collection` | TASK-0011 collector, TASK-0031 static read models, TASK-0012 forecast vintages, TASK-0034 vintage pruning | E | — |
+| **G: Alerts** | `feat/m3-alerts` | TASK-0013 alerts + history, TASK-0033 15-minute alert poller | F | — |
+| **H: More sources & backfill** | `feat/m3-sources-backfill` | TASK-0014 tides, TASK-0015 air quality, TASK-0016 history backfill | F | Optional AirNow key |
+| **I: Now & Next UI** | `feat/m4-now-and-next` | TASK-0017 hero, TASK-0018 48-hour chart, TASK-0019 7-day + alerts banner, TASK-0020 PWA | F, G | — |
+| **J: Coast & Sky** | `feat/m5-coast-and-sky` | TASK-0022 sun/moon, TASK-0021 tide curve, TASK-0024 marine, TASK-0023 radar (needs ADR-0016 amendment) | H, I | — |
+| **K: History & climate** | `feat/m6-history` | TASK-0025 rollups + heatmap, TASK-0026 normals/records, TASK-0027 water year | H | — |
+| **L: Horizon** | later | TASK-0028 verification, SPIKE-0029 station, TASK-0030 sensor ingest | K; PRD-0008/0009 accepted | Station hardware |
+
+Refinement is just in time: each group's tasks are refined (on a `chore/` branch) before the group starts, keeping about 10 tasks in `refined/`.
+
 ## Milestone 1 (Ready): Platform Foundation, Guardrails and Local DX (`PRD-0001`, `PRD-0004`; `TASK-0001`, `SPIKE-0002`, `TASK-0003`, `TASK-0004`)
 - **Bootstrap uv workspace, FastAPI health frontdoor and SHA-pinned platform-ci (`TASK-0001`)**
 - **Spike: Validate composite storage (static read models, S3 archive, Neon) with a DSQL fallback (`SPIKE-0002`)**

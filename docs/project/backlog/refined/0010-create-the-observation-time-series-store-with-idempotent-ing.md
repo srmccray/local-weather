@@ -1,7 +1,7 @@
 ---
 id: 'TASK-0010'
 title: "Create the observation time-series store with idempotent ingest and a run ledger"
-status: Proposed
+status: Refined
 created: 2026-12-24
 target_bc: observations
 target_release: M3
@@ -9,7 +9,7 @@ slice_type: feat
 persona: "Wren"
 expected_lines: 350
 dependencies:
-  - SPIKE-0002
+  - TASK-0001
   - TASK-0009
 governing_adrs:
   - ADR-0018
@@ -29,7 +29,7 @@ mutation_scope:
 Add Alembic migrations and a pure `Observation` aggregate keyed by `(source, station, observed_at)`, an idempotent `record_observations()` upsert, and an `ingestion_runs` ledger (provider, started/finished, rows, status, error). Expose `GET /api/v1/observations?station=&since=`.
 
 ## Problem Statement & Context
-Schema follows the storage decision graduated from SPIKE-0002. Re-running a collection must never duplicate rows; corrected provider values (NWS QC updates) overwrite in place with a revision count.
+Schema follows ADR-0018 (accepted). Repositories sit behind a port, so SPIKE-0002's measurements (and a DSQL fallback, if triggered) change only the adapter, not this task. Includes a `--seed-week` option for `dev.py up --offline` using NWS fixtures. Re-running a collection must never duplicate rows; corrected provider values (NWS QC updates) overwrite in place with a revision count.
 
 - Governing PRD: [`PRD-0004: Public Weather Data Accumulation`](../../product/accepted/prd-0004-public-weather-data-accumulation.md)
 - Governing story: [`US-0010`](../../user_stories/accepted/us-0010-create-the-observation-time-series-store-with-idem.md)

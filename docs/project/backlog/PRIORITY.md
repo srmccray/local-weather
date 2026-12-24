@@ -13,7 +13,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0008 (Refined)**: [`0008-hold-home-location-in-ssm-and-expose-only-a-coarse-public-lo`](refined/0008-hold-home-location-in-ssm-and-expose-only-a-coarse-public-lo.md)
 - **TASK-0009 (Refined)**: [`0009-add-the-nws-provider-adapter-behind-weathersourceport-with-r`](refined/0009-add-the-nws-provider-adapter-behind-weathersourceport-with-r.md)
 - **TASK-0032 (Refined)**: [`0032-archive-raw-provider-payloads-to-s3-and-replay-them-to-rebui`](refined/0032-archive-raw-provider-payloads-to-s3-and-replay-them-to-rebui.md)
-- **TASK-0010 (Proposed)**: [`0010-create-the-observation-time-series-store-with-idempotent-ing`](proposed/0010-create-the-observation-time-series-store-with-idempotent-ing.md)
+- **TASK-0010 (Refined)**: [`0010-create-the-observation-time-series-store-with-idempotent-ing`](refined/0010-create-the-observation-time-series-store-with-idempotent-ing.md)
 - **TASK-0011 (Proposed)**: [`0011-run-the-scheduled-collector-for-nearby-station-observations`](proposed/0011-run-the-scheduled-collector-for-nearby-station-observations.md)
 - **TASK-0031 (Proposed)**: [`0031-publish-dashboard-read-models-as-static-json-to-s3-behind-cl`](proposed/0031-publish-dashboard-read-models-as-static-json-to-s3-behind-cl.md)
 - **TASK-0012 (Proposed)**: [`0012-append-forecast-vintages-from-nws-and-open-meteo-models`](proposed/0012-append-forecast-vintages-from-nws-and-open-meteo-models.md)

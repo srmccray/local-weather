@@ -11,6 +11,7 @@ expected_lines: 380
 dependencies:
   - TASK-0001
   - TASK-0035
+  - TASK-0008
 governing_adrs:
   - ADR-0015
   - ADR-0014
@@ -47,6 +48,12 @@ Scenario: Owner signs in with Google through identity-service
   Given the identity sandbox seeded with `local-weather-web`
   When the owner completes `/api/v1/auth/login` -> callback
   Then `GET /api/v1/auth/me` returns the owner's `sub` and session cookies are `HttpOnly; Secure; SameSite=Lax`
+
+Scenario: Owner sees precise location
+  Given a signed-in owner session
+  When calling `GET /api/v1/location?precision=exact`
+  Then the full configured coordinates are returned
+  And an anonymous call with `precision=exact` answers `401`
 
 Scenario: Mutations without CSRF token are rejected
   Given a signed-in session

@@ -8,7 +8,7 @@ target_bc: "core"
 feature: "FEAT-CORE-04"
 governing_prd: "PRD-0001"
 scenarios:
-  - "Offline stack renders a populated dashboard"
+  - "Offline stack starts with fixture providers"
   - "Doctor pinpoints a missing prerequisite"
 ---
 
@@ -26,10 +26,11 @@ scenarios:
 ## Acceptance Criteria
 
 ```gherkin
-Scenario: Offline stack renders a populated dashboard
+Scenario: Offline stack starts with fixture providers
   Given a clean clone with `uv sync --locked`
   When running `uv run python scripts/dev.py up --db sqlite --offline`
-  Then `GET /api/v1/now` returns a fixture-backed observation without any outbound HTTP
+  Then `GET /healthz` reports `provider_mode: fixtures` and `database: sqlite`
+  And the API process makes no outbound HTTP requests
 
 Scenario: Doctor pinpoints a missing prerequisite
   Given Node is not on PATH

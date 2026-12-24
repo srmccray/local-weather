@@ -9,8 +9,8 @@ slice_type: feat
 persona: "Wren"
 expected_lines: 280
 dependencies:
-  - TASK-0006
   - TASK-0009
+  - TASK-0010
 governing_adrs:
   - ADR-0018
   - ADR-0023
@@ -26,7 +26,7 @@ mutation_scope:
 # TASK-0032: Archive raw provider payloads to S3 and replay them to rebuild the database
 
 ## Summary
-Store every provider response gzip-compressed at `raw/<provider>/<yyyy>/<mm>/<dd>/<fetched_at>.json.gz` with fetch metadata, in one batched object per provider per run, with a lifecycle rule to Glacier Instant Retrieval after 90 days. Add `uv run python scripts/replay.py --since` to rebuild observations, vintages and alerts from the archive.
+Add a `PayloadArchive` port with a local-filesystem adapter (dev/tests) and an S3 adapter, selected by `ARCHIVE_URL` (`file://` or `s3://`). Store every provider response gzip-compressed at `raw/<provider>/<yyyy>/<mm>/<dd>/<fetched_at>.json.gz` with fetch metadata, in one batched object per provider per run, with a lifecycle rule to Glacier Instant Retrieval after 90 days. Add `uv run python scripts/replay.py --since` to rebuild observations from the archive (vintages and alerts join replay when TASK-0012/TASK-0013 land). The bucket itself and its lifecycle rule are provisioned in TASK-0006.
 
 ## Problem Statement & Context
 S3 is the permanent record (ADR-0023); Neon holds only compact, rebuildable data. Use a platform-cdk construct for the archive bucket if one exists, else propose one upstream rather than hand-rolling security settings.
@@ -44,15 +44,15 @@ S3 is the permanent record (ADR-0023); Neon holds only compact, rebuildable data
 ## Acceptance Criteria
 
 ```gherkin
-Scenario: Every collection is archived
-  Given a collector run fetching NWS and Open-Meteo
-  When the run finishes
-  Then one gzip object per provider exists under today's `raw/` prefix
+Scenario: Every provider fetch is archived
+  Given `ARCHIVE_URL` pointing at a local directory and the NWS fixture adapter
+  When observations for `K0S9` are fetched through the archiving wrapper
+  Then one gzip object exists under today's `raw/nws/` prefix and decompresses to the fetched payload
 
 Scenario: Replay rebuilds an empty database
   Given an archive of 7 days of payloads and an empty database
   When running `scripts/replay.py --since 7d`
-  Then observation and vintage counts equal those of the original database
+  Then observation counts equal those of the original database
 ```
 
 ## Mutation Testing Scope
