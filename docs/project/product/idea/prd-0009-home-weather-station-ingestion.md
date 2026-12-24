@@ -33,9 +33,9 @@ component: sensors
 
 ## Linked User Stories
 
-- [`US-0030`: Accept local sensor readings with per-device tokens and source precedence](../../user_stories/accepted/us-0030-accept-local-sensor-readings-with-per-device-token.md)
+- None yet; stories are written when this PRD is accepted.
 
-## Implementing Backlog Tasks
+## Candidate Slices (filed into the backlog when this PRD is accepted)
 
-- [`SPIKE-0029`: Choose home weather station hardware and ingest protocol](../../backlog/proposed/0029-spike-choose-home-weather-station-hardware-and-ingest-protocol.md)
-- [`TASK-0030`: Accept local sensor readings with per-device tokens and source precedence](../../backlog/proposed/0030-accept-local-sensor-readings-with-per-device-tokens-and-sour.md)
+- **SPIKE: Choose home weather station hardware and ingest protocol** (spike): Pick the station family and how readings reach the API, then write an ADR.
+- **Accept local sensor readings with per-device tokens and source precedence** (task): `POST /api/v1/sensors/{device_id}/readings` authenticated by a hashed per-device token, mapping station fields to canonical variables, batching writes per the storage ADR, and a source-precedence rule so the hero prefers the home station when fresh and falls back to public stations.

@@ -29,8 +29,6 @@
 | `US-0025` | Roll up daily summaries and render a calendar heatmap | Accepted | Wren | FEAT-ANAL-25 | `PRD-0007` |
 | `US-0026` | Compare today with normals and records | Accepted | Wren | FEAT-ANAL-26 | `PRD-0007` |
 | `US-0027` | Track water-year precipitation against normal | Accepted | Wren | FEAT-ANAL-27 | `PRD-0007` |
-| `US-0028` | Score forecast accuracy by source and lead time | Accepted | Wren | FEAT-ANAL-28 | `PRD-0008` |
-| `US-0030` | Accept local sensor readings with per-device tokens and source precedence | Accepted | Rowan | FEAT-SENS-30 | `PRD-0009` |
 | `US-0031` | Publish dashboard read models as static JSON to S3 behind CloudFront after each collection | Accepted | Wren | FEAT-INGE-31 | `PRD-0004` |
 | `US-0032` | Archive raw provider payloads to S3 and replay them to rebuild the database | Accepted | Wren | FEAT-INGE-32 | `PRD-0004` |
 | `US-0033` | Poll NWS alerts every 15 minutes without waking the database | Accepted | Wren | FEAT-FORE-33 | `PRD-0004` |

@@ -93,4 +93,4 @@ Three data rules carry the most weight:
 3. **identity-service client registration (TASK-0007).** This is a change in `srmccray/identity-service` (`config/clients.local-weather.json`), made through that repo's own SpecOps flow.
 4. **Privacy.** The repo is public. Precise coordinates are held in SSM only, and a CI guard checks tracked files (TASK-0008).
 5. **Provider terms.** Open-Meteo's free tier is for non-commercial use, and RainViewer requires attribution. Both are fine for a personal site; record attribution in the footer.
-6. **Sensor choice (SPIKE-0029).** Ecowitt (custom-server HTTP upload), Tempest (UDP/REST) or Davis (cloud API). An always-on LAN relay could batch writes, which also helps with risk 1.
+6. **Sensor choice (a spike in PRD-0009's candidate slices).** Ecowitt (custom-server HTTP upload), Tempest (UDP/REST) or Davis (cloud API). An always-on LAN relay could batch writes, which also helps with risk 1.

@@ -3,7 +3,7 @@
 Strict sequential order of execution for engineering tasks.
 
 - **TASK-0001 (Refined)**: [`0001-bootstrap-uv-workspace-fastapi-health-frontdoor-and-sha-pinn`](refined/0001-bootstrap-uv-workspace-fastapi-health-frontdoor-and-sha-pinn.md)
-- **SPIKE-0002 (Refined)**: [`0002-spike-validate-composite-storage-static-read-models-s3-archive-neo`](refined/0002-spike-validate-composite-storage-static-read-models-s3-archive-neo.md)
+- **SPIKE-0002 (Refined)**: [`0002-spike-validate-composite-storage-static-read-models-s3-archive-neo`](refined/0002-spike-validate-composite-storage-static-read-models-s3-archive-neo.md) · sequence `TASK-0002`
 - **TASK-0003 (Refined)**: [`0003-scaffold-react-typescript-and-vite-web-shell-with-tokens-gen`](refined/0003-scaffold-react-typescript-and-vite-web-shell-with-tokens-gen.md)
 - **TASK-0004 (Refined)**: [`0004-deliver-dev-py-up-and-doctor-with-offline-recorded-fixture-p`](refined/0004-deliver-dev-py-up-and-doctor-with-offline-recorded-fixture-p.md)
 - **TASK-0005 (Refined)**: [`0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f`](refined/0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f.md)
@@ -34,6 +34,3 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0025 (Proposed)**: [`0025-roll-up-daily-summaries-and-render-a-calendar-heatmap`](proposed/0025-roll-up-daily-summaries-and-render-a-calendar-heatmap.md)
 - **TASK-0026 (Proposed)**: [`0026-compare-today-with-normals-and-records`](proposed/0026-compare-today-with-normals-and-records.md)
 - **TASK-0027 (Proposed)**: [`0027-track-water-year-precipitation-against-normal`](proposed/0027-track-water-year-precipitation-against-normal.md)
-- **TASK-0028 (Proposed)**: [`0028-score-forecast-accuracy-by-source-and-lead-time`](proposed/0028-score-forecast-accuracy-by-source-and-lead-time.md)
-- **SPIKE-0029 (Proposed)**: [`0029-spike-choose-home-weather-station-hardware-and-ingest-protocol`](proposed/0029-spike-choose-home-weather-station-hardware-and-ingest-protocol.md)
-- **TASK-0030 (Proposed)**: [`0030-accept-local-sensor-readings-with-per-device-tokens-and-sour`](proposed/0030-accept-local-sensor-readings-with-per-device-tokens-and-sour.md)

@@ -19,7 +19,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **I: Now & Next UI** | `feat/m4-now-and-next` | TASK-0017 hero, TASK-0018 48-hour chart, TASK-0019 7-day + alerts banner, TASK-0020 PWA | F, G | — |
 | **J: Coast & Sky** | `feat/m5-coast-and-sky` | TASK-0022 sun/moon, TASK-0021 tide curve, TASK-0024 marine, TASK-0023 radar (needs ADR-0016 amendment) | H, I | — |
 | **K: History & climate** | `feat/m6-history` | TASK-0025 rollups + heatmap, TASK-0026 normals/records, TASK-0027 water year | H | — |
-| **L: Horizon** | later | TASK-0028 verification, SPIKE-0029 station, TASK-0030 sensor ingest | K; PRD-0008/0009 accepted | Station hardware |
+| **L: Horizon** | later | Filed from the candidate slices in PRD-0008 (verification) and PRD-0009 (home station) once each PRD is accepted | K | PRD acceptance, station hardware |
 
 Refinement is just in time: each group's tasks are refined (on a `chore/` branch) before the group starts, keeping about 10 tasks in `refined/`.
 
@@ -67,7 +67,4 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Compare today with normals and records (`TASK-0026`)**
 - **Track water-year precipitation against normal (`TASK-0027`)**
 
-## Milestone 7 (Idea): Horizon: Forecast Verification and Home Sensors (`PRD-0008`, `PRD-0009`; `TASK-0028`, `SPIKE-0029`, `TASK-0030`)
-- **Score forecast accuracy by source and lead time (`TASK-0028`)**
-- **Spike: Choose home weather station hardware and ingest protocol (`SPIKE-0029`)**
-- **Accept local sensor readings with per-device tokens and source precedence (`TASK-0030`)**
+## Milestone 7 (Idea): Horizon: Forecast Verification and Home Sensors (`PRD-0008`, `PRD-0009`; candidate slices live in the PRDs)

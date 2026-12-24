@@ -31,8 +31,8 @@ component: analytics
 
 ## Linked User Stories
 
-- [`US-0028`: Score forecast accuracy by source and lead time](../../user_stories/accepted/us-0028-score-forecast-accuracy-by-source-and-lead-time.md)
+- None yet; stories are written when this PRD is accepted.
 
-## Implementing Backlog Tasks
+## Candidate Slices (filed into the backlog when this PRD is accepted)
 
-- [`TASK-0028`: Score forecast accuracy by source and lead time](../../backlog/proposed/0028-score-forecast-accuracy-by-source-and-lead-time.md)
+- **Score forecast accuracy by source and lead time** (task): Join forecast vintages to observed outcomes and report MAE/bias for temperature and Brier score for rain by source (NWS, HRRR, GFS, ECMWF) and lead time; render a `Who forecasts my house best?` card.

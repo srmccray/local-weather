@@ -1,7 +1,7 @@
 ---
 id: ADR-0019
 title: "Scheduled Collection via EventBridge Scheduler on the API Container Lambda"
-status: Proposed
+status: Accepted
 domain: "Infrastructure"
 date: '2026-12-24'
 ---
@@ -9,7 +9,7 @@ date: '2026-12-24'
 # ADR-0019: Scheduled Collection via EventBridge Scheduler on the API Container Lambda
 
 ## Status
-Proposed
+Accepted
 
 ## Context
 A separate collector function would double image builds and deploy wiring. The API Lambda can dispatch scheduler events by payload.
@@ -20,4 +20,4 @@ A separate collector function would double image builds and deploy wiring. The A
 
 ## Consequences
 - Collector code ships and rolls back with the API.
-- Accepted when TASK-0005 releases upstream.
+- The construct itself ships in platform-cdk first (TASK-0005); until then the schedule cannot be deployed.
