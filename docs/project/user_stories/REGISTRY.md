@@ -1,0 +1,37 @@
+# User Stories Registry
+
+| ID | Title | Status | Persona | Feature | Governing PRD |
+|---|---|---|---|---|---|
+| `US-0001` | Start a governed workspace with one command | Accepted | Dev | FEAT-COMP-01 | `PRD-0001` |
+| `US-0003` | Scaffold React, TypeScript and Vite web shell with tokens, generated API types and Playwright axe harness | Accepted | Quinn | FEAT-WEB-03 | `PRD-0001` |
+| `US-0004` | Deliver dev.py up and doctor with offline recorded-fixture provider mode | Accepted | Dev | FEAT-CORE-04 | `PRD-0001` |
+| `US-0005` | Upstream platform-cdk: add a scheduled-invocation construct for container Lambda aliases | Accepted | Dev | FEAT-INFR-05 | `PRD-0002` |
+| `US-0006` | Compose WeatherStack from SHA-pinned platform-cdk at weather.stephenmccray.com | Accepted | Wren | FEAT-INFR-06 | `PRD-0002` |
+| `US-0035` | Register the weather app with the shared identity service | Accepted | Wren | FEAT-COMP-35 | `PRD-0003` |
+| `US-0007` | Sign in as the owner through identity-service | Accepted | Wren | FEAT-COMP-07 | `PRD-0003` |
+| `US-0008` | Hold home location in SSM and expose only a coarse public location | Accepted | Wren | FEAT-CORE-08 | `PRD-0003` |
+| `US-0009` | Add the NWS provider adapter behind WeatherSourcePort with recorded fixtures | Accepted | Wren | FEAT-PROV-09 | `PRD-0004` |
+| `US-0010` | Create the observation time-series store with idempotent ingest and a run ledger | Accepted | Wren | FEAT-OBSE-10 | `PRD-0004` |
+| `US-0011` | Run the scheduled collector for nearby station observations and surface data freshness | Accepted | Wren | FEAT-INGE-11 | `PRD-0004` |
+| `US-0012` | Append forecast vintages from NWS and Open-Meteo models | Accepted | Wren | FEAT-FORE-12 | `PRD-0004` |
+| `US-0013` | Ingest NWS alerts for Island County and Admiralty Inlet with history | Accepted | Wren | FEAT-FORE-13 | `PRD-0004` |
+| `US-0014` | Ingest Greenbank tide predictions and Port Townsend water levels | Accepted | Wren | FEAT-ALMA-14 | `PRD-0006` |
+| `US-0015` | Ingest air quality and wildfire smoke indicators | Accepted | Wren | FEAT-OBSE-15 | `PRD-0004` |
+| `US-0016` | Backfill history from ERA5, ACIS Coupeville records and the Greenbank CoCoRaHS gauge | Accepted | Wren | FEAT-INGE-16 | `PRD-0007` |
+| `US-0017` | Serve the Now read model and render the current-conditions hero | Accepted | Wren | FEAT-WEB-17 | `PRD-0005` |
+| `US-0018` | Render the next-48-hours chart with temperature, rain and wind | Accepted | Quinn | FEAT-WEB-18 | `PRD-0005` |
+| `US-0019` | Render the 7-day outlook with NWS narrative and an alert banner | Accepted | Wren | FEAT-WEB-19 | `PRD-0005` |
+| `US-0020` | Make the dashboard an installable PWA with offline last-known snapshot | Accepted | Quinn | FEAT-WEB-20 | `PRD-0005` |
+| `US-0021` | Render the tide curve with king-tide and coastal-flood flags | Accepted | Wren | FEAT-WEB-21 | `PRD-0006` |
+| `US-0022` | Compute sun, moon, daylight and golden hour locally | Accepted | Wren | FEAT-ALMA-22 | `PRD-0006` |
+| `US-0023` | Add an animated radar loop centred on Whidbey Island | Accepted | Wren | FEAT-WEB-23 | `PRD-0006` |
+| `US-0024` | Add marine conditions for Saratoga Passage and Admiralty Inlet | Accepted | Wren | FEAT-FORE-24 | `PRD-0006` |
+| `US-0025` | Roll up daily summaries and render a calendar heatmap | Accepted | Wren | FEAT-ANAL-25 | `PRD-0007` |
+| `US-0026` | Compare today with normals and records | Accepted | Wren | FEAT-ANAL-26 | `PRD-0007` |
+| `US-0027` | Track water-year precipitation against normal | Accepted | Wren | FEAT-ANAL-27 | `PRD-0007` |
+| `US-0028` | Score forecast accuracy by source and lead time | Accepted | Wren | FEAT-ANAL-28 | `PRD-0008` |
+| `US-0030` | Accept local sensor readings with per-device tokens and source precedence | Accepted | Rowan | FEAT-SENS-30 | `PRD-0009` |
+| `US-0031` | Publish dashboard read models as static JSON to S3 behind CloudFront after each collection | Accepted | Wren | FEAT-INGE-31 | `PRD-0004` |
+| `US-0032` | Archive raw provider payloads to S3 and replay them to rebuild the database | Accepted | Wren | FEAT-INGE-32 | `PRD-0004` |
+| `US-0033` | Poll NWS alerts every 15 minutes without waking the database | Accepted | Wren | FEAT-FORE-33 | `PRD-0004` |
+| `US-0034` | Prune forecast versions to verification lead times after 30 days | Accepted | Wren | FEAT-FORE-34 | `PRD-0004` |

@@ -1,0 +1,18 @@
+.worktrees/
+dist/
+site/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+.mutmut-cache/
+mutants/
+.task-prompt.md
+HANDOVER.md
+.specops/*
+!.specops/grandfathered_debt.json
+
+# Local secrets & precise home location (ADR-0021)
+.env
+.env.*
+!.env.example
