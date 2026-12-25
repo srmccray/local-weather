@@ -172,3 +172,30 @@ test("collector permissions are scoped: archive raw/*, site data/*, one distribu
     if (/^s3:|cloudfront:/.test(actions)) assert.notEqual(s.Resource, "*", `wildcard resource on ${actions}`);
   }
 });
+
+test("collector alarms notify the monitoring topic on missed runs and stale data (US-0044)", () => {
+  const alarms = template.findResources("AWS::CloudWatch::Alarm", {
+    Properties: { Namespace: "LocalWeather" },
+  });
+  const byMetric = Object.fromEntries(
+    Object.values(alarms).map((a) => [a.Properties.MetricName, a.Properties]),
+  );
+  const notRunning = byMetric.CollectorRunOk;
+  assert.ok(notRunning, "CollectorRunOk alarm");
+  assert.equal(notRunning.Statistic, "Sum");
+  assert.equal(notRunning.Period, 10800);
+  assert.equal(notRunning.ComparisonOperator, "LessThanThreshold");
+  assert.equal(notRunning.Threshold, 1);
+  assert.equal(notRunning.TreatMissingData, "breaching");
+  const stale = byMetric.NewestObservationAgeSeconds;
+  assert.ok(stale, "NewestObservationAgeSeconds alarm");
+  assert.equal(stale.Statistic, "Minimum");
+  assert.equal(stale.Threshold, 10800);
+  assert.equal(stale.EvaluationPeriods, 2);
+  assert.equal(stale.TreatMissingData, "notBreaching");
+  for (const props of [notRunning, stale]) {
+    assert.equal(props.AlarmActions.length, 1);
+    assert.match(JSON.stringify(props.AlarmActions[0]), /Monitoring/);
+    assert.match(JSON.stringify(props.Dimensions), /FunctionName/);
+  }
+});

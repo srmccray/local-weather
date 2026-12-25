@@ -32,6 +32,25 @@ The job returns a summary:
 - **Provider failures:** a timeout, an HTTP error or a malformed payload is reported in the summary and never raised.
 - **Database failures:** these raise, so EventBridge Scheduler retries twice and then parks the event in the schedule's dead-letter queue.
 
+## Metrics and alarms
+
+Each run prints one CloudWatch [Embedded Metric Format](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format_Specification.html) line. CloudWatch turns it into metrics in namespace `LocalWeather`, with dimension `FunctionName`, at no cost beyond the log line:
+
+| Metric | Meaning |
+|---|---|
+| `CollectorRunOk` | `1` when every source is `ok` or `skipped`, otherwise `0` |
+| `RowsWritten` | observations inserted plus updated |
+| `NewestObservationAgeSeconds` | age of the newest stored observation across all stations; omitted until one exists |
+
+Two alarms email the `ApiMonitoring` topic (TASK-0044):
+
+| Alarm | Fires when | Missing data |
+|---|---|---|
+| `CollectorNotRunningAlarm` | `CollectorRunOk` sums to less than 1 over 3 h | counts as breaching, because no run is the failure |
+| `ObservationsStaleAlarm` | the minimum `NewestObservationAgeSeconds` is over 3 h for 2 consecutive hours | not breaching, because the first alarm covers it |
+
+The age uses the newest observation across all stations, because single stations lag: K0S9 is often about 2 hours behind.
+
 ## Freshness
 
 `GET /api/v1/freshness` reports each source's `last_success_at`, `newest_observed_at` and `status`:

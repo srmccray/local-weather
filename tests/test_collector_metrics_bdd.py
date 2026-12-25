@@ -1,0 +1,68 @@
+"""TASK-0044 scenarios: the collect job's EMF line, through the entrypoint and collector."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+from pytest_bdd import given, scenarios, then, when
+
+from ingestion.collector import STATIONS
+from ingestion.run_metrics import NAMESPACE, emf_document
+from tests.test_collector_bdd import run
+from tests.test_collector_bdd import world as make_world
+from tests.test_lambda_entrypoint_bdd import load_handler
+
+scenarios("collector_metrics.feature")
+
+
+@given("the Lambda handler loaded with a migrated database", target_fixture="module")
+def handler_module(monkeypatch: pytest.MonkeyPatch, database_url: str) -> ModuleType:
+    return load_handler(monkeypatch, database_url)
+
+
+@given("a migrated database and an empty archive", target_fixture="world")
+def world(database_url: str, tmp_path: Path) -> dict[str, Any]:
+    return make_world(database_url, tmp_path)
+
+
+@when("the collector runs at 05:00 UTC while every station times out")
+def all_down(world: dict[str, Any]) -> None:
+    run(world, "05:00", failing=STATIONS)
+
+
+@when("the scheduler invokes the collect job and its log line is captured", target_fixture="emf")
+def captured(module: Any, capsys: pytest.CaptureFixture[str]) -> dict[str, Any]:
+    module.handler({"job": "collect"}, None)
+    lines = [line for line in capsys.readouterr().out.splitlines() if '"_aws"' in line]
+    assert len(lines) == 1, lines
+    return dict(json.loads(lines[0]))
+
+
+@then("the EMF line reports CollectorRunOk 1, rows written, and an observation age")
+def check_healthy(emf: dict[str, Any]) -> None:
+    [directive] = emf["_aws"]["CloudWatchMetrics"]
+    assert directive["Namespace"] == NAMESPACE and directive["Dimensions"] == [["FunctionName"]]
+    names = {m["Name"] for m in directive["Metrics"]}
+    assert names == {"CollectorRunOk", "RowsWritten", "NewestObservationAgeSeconds"}
+    assert emf["CollectorRunOk"] == 1 and emf["RowsWritten"] == 30
+    assert emf["NewestObservationAgeSeconds"] >= 0 and emf["FunctionName"] == "local"
+
+
+@then("its metrics report CollectorRunOk 0 and no observation age")
+def check_failed(world: dict[str, Any]) -> None:
+    [summary] = world["runs"]
+    document = emf_document(
+        function_name="local-weather-api",
+        ok=summary.ok,
+        rows_written=summary.rows_written,
+        newest_observed_at=summary.newest_observed_at,
+        now=summary.started_at,
+    )
+    assert document["CollectorRunOk"] == 0 and document["RowsWritten"] == 0
+    assert "NewestObservationAgeSeconds" not in document
+    names = [m["Name"] for m in document["_aws"]["CloudWatchMetrics"][0]["Metrics"]]
+    assert names == ["CollectorRunOk", "RowsWritten"]

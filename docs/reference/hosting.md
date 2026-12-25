@@ -4,7 +4,7 @@
 
 | Stack | Deployed by | Contents |
 |---|---|---|
-| `LocalWeatherStack` | `deploy.yml` on `main` | Site bucket, raw archive bucket, ECR `local-weather-api`, ARM64 container Lambda `local-weather-api` with a `live` alias, HTTP API, CloudFront at `weather.stephenmccray.com` (ACM certificate plus Route 53 alias records), `ApiMonitoring` alarms, the `collect` schedule, and the standard outputs |
+| `LocalWeatherStack` | `deploy.yml` on `main` | Site bucket, raw archive bucket, ECR `local-weather-api`, ARM64 container Lambda `local-weather-api` with a `live` alias, HTTP API, CloudFront at `weather.stephenmccray.com` (ACM certificate plus Route 53 alias records), `ApiMonitoring` alarms plus the collector alarms ([collector](collector.md#metrics-and-alarms)), the `collect` schedule, and the standard outputs |
 | `LocalWeatherStackOidcRoles` | by hand, once ([deploy](../how-to/deploy-to-aws.md)) | GitHub OIDC deploy and preflight roles, trusted only by `repo:srmccray/local-weather:*` |
 
 ## Runtime

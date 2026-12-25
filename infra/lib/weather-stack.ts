@@ -1,5 +1,7 @@
 import * as path from "node:path";
 import * as cdk from "aws-cdk-lib";
+import * as cloudwatch from "aws-cdk-lib/aws-cloudwatch";
+import * as cwActions from "aws-cdk-lib/aws-cloudwatch-actions";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as logs from "aws-cdk-lib/aws-logs";
 import * as s3 from "aws-cdk-lib/aws-s3";
@@ -135,13 +137,42 @@ export class WeatherStack extends cdk.Stack {
       enabled: props.collectScheduleEnabled ?? false,
     });
 
-    new ApiMonitoring(this, "Monitoring", {
+    const monitoring = new ApiMonitoring(this, "Monitoring", {
       serviceName: SERVICE_NAME,
       stage,
       apiFunction: fn,
       httpApi: edge.httpApi,
       alertEmail: props.alertEmail || undefined,
     });
+
+    // Collector health from the job's EMF line (TASK-0044): a broken schedule keeps every
+    // HTTP health check green, so alarm on the data itself.
+    const collectorMetric = (metricName: string, statistic: string, period: cdk.Duration) =>
+      new cloudwatch.Metric({
+        namespace: "LocalWeather",
+        metricName,
+        dimensionsMap: { FunctionName: fn.functionName },
+        statistic,
+        period,
+      });
+    const alert = new cwActions.SnsAction(monitoring.topic);
+    new cloudwatch.Alarm(this, "CollectorNotRunningAlarm", {
+      alarmDescription: "No successful hourly collection for 3 hours (TASK-0044).",
+      metric: collectorMetric("CollectorRunOk", "Sum", cdk.Duration.hours(3)),
+      comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
+      threshold: 1,
+      evaluationPeriods: 1,
+      treatMissingData: cloudwatch.TreatMissingData.BREACHING,
+    }).addAlarmAction(alert);
+    new cloudwatch.Alarm(this, "ObservationsStaleAlarm", {
+      alarmDescription: "Newest stored observation older than 3 hours for 2 hours (TASK-0044).",
+      metric: collectorMetric("NewestObservationAgeSeconds", "Minimum", cdk.Duration.hours(1)),
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+      threshold: 3 * 60 * 60,
+      evaluationPeriods: 2,
+      // Missing data means no run, which CollectorNotRunningAlarm already reports.
+      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+    }).addAlarmAction(alert);
 
     emitStandardOutputs(this, {
       siteBucket,

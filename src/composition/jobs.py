@@ -8,11 +8,14 @@ the database.
 from __future__ import annotations
 
 import asyncio
+import json
+import os
 from collections.abc import Callable, Mapping
 from typing import Any
 
 from core.settings import Settings
 from ingestion.collector import collect as run_collector
+from ingestion.run_metrics import emf_document
 
 Job = Callable[[Settings, Mapping[str, Any]], Mapping[str, Any]]
 
@@ -26,7 +29,16 @@ def heartbeat(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any
 
 
 def collect(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
-    return asyncio.run(run_collector(settings)).as_dict()
+    summary = asyncio.run(run_collector(settings))
+    document = emf_document(
+        function_name=os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "local"),
+        ok=summary.ok,
+        rows_written=summary.rows_written,
+        newest_observed_at=summary.newest_observed_at,
+        now=summary.started_at,
+    )
+    print(json.dumps(document, separators=(",", ":")), flush=True)  # EMF -> CloudWatch metrics
+    return summary.as_dict()
 
 
 JOBS: dict[str, Job] = {"heartbeat": heartbeat, "collect": collect}

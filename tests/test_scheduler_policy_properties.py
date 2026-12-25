@@ -42,8 +42,11 @@ def test_no_data_is_never(now: datetime) -> None:
 
 @given(moments, cadences)
 def test_due_is_unaffected_by_the_caller_timezone(last: datetime, cadence: timedelta) -> None:
-    pacific = last.astimezone(ZoneInfo("America/Los_Angeles"))
-    assert due(pacific, last + cadence, cadence) and due(last, pacific + cadence, cadence)
+    pacific = ZoneInfo("America/Los_Angeles")
+    later = last + cadence  # absolute arithmetic in UTC, then shown in Pacific time
+    assert due(last.astimezone(pacific), later, cadence)
+    assert due(last, later.astimezone(pacific), cadence)
+    assert not due(last.astimezone(pacific), later - JITTER - timedelta(seconds=1), cadence)
 
 
 def test_naive_times_are_rejected() -> None:

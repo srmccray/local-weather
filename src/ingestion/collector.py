@@ -46,6 +46,7 @@ class SourceOutcome:
 class CollectSummary:
     started_at: datetime
     outcomes: tuple[SourceOutcome, ...] = field(default_factory=tuple)
+    newest_observed_at: datetime | None = None
 
     @property
     def ok(self) -> bool:
@@ -141,7 +142,8 @@ async def collect(
                 raise ValueError(f"no collector registered for source {source.name!r}")
             async with build_nws_adapter(settings, transport) as nws:
                 outcomes.append(await collect_observations(db, nws, raw, now))
+        newest = await db.newest_observed_at("nws:")
     finally:
         if owned:
             await db.dispose()
-    return CollectSummary(now, tuple(outcomes))
+    return CollectSummary(now, tuple(outcomes), newest)
