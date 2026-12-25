@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0037'
 title: "Upstream platform-ci: smoke-check and canary support for sign-in-gated sites"
-status: Proposed
+status: Complete
+prs: ["platform-ci#1", "platform-ci#2"]
 created: 2026-12-25
 target_bc: infra
 target_release: M3
@@ -73,3 +74,11 @@ Scenario: Gated root fails when it serves the SPA anonymously
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
 - Upstream-first (ADR-0017): released in platform-ci, then the 40-character SHA pin is bumped in TASK-0041.
 - The default behaviour is unchanged for existing consumers (identity-service, movie-ranking-v2).
+
+## Completion Evidence (2026-12-25)
+
+Shipped upstream as platform-ci TASK-0033 and released as **v0.3.0** (`7617f733ba93d5972da52cc24438c7835ac32d47`). local-weather pins it via #25.
+
+- **CLI:** `smoke-check --spa-expect-redirect <prefix>` checks the redirect without following it, and accepts 301/302/303/307/308.
+- **Workflows:** `reusable-deploy-serverless.yml` and `reusable-canary.yml` have the optional `smoke-spa-expect-redirect` input.
+- **For TASK-0041:** the gate redirects to `/api/v1/auth/resume`, so pass `smoke-spa-expect-redirect: /api/v1/auth/resume` in both workflows.

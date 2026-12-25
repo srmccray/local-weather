@@ -87,8 +87,8 @@ Ideally this lands before TASK-0031, so the read models are never public. Existi
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0036`: Upstream platform-cdk: add an opt-in site-session gate to createEdgeRouting](../../backlog/proposed/0036-upstream-platform-cdk-add-an-opt-in-site-session-g.md)
-- [`TASK-0037`: Upstream platform-ci: smoke-check and canary support for sign-in-gated sites](../../backlog/proposed/0037-upstream-platform-ci-smoke-check-and-canary-suppor.md)
+- [`TASK-0036`: Upstream platform-cdk: add an opt-in site-session gate to createEdgeRouting](../../backlog/complete/0036-upstream-platform-cdk-add-an-opt-in-site-session-g.md)
+- [`TASK-0037`: Upstream platform-ci: smoke-check and canary support for sign-in-gated sites](../../backlog/complete/0037-upstream-platform-ci-smoke-check-and-canary-suppor.md)
 - [`TASK-0038`: Mint an edge-verifiable site-session cookie at sign-in, refresh and sign-out](../../backlog/proposed/0038-mint-an-edge-verifiable-site-session-cookie-at-sig.md)
 - [`TASK-0039`: Require a signed-in owner on every API route except sign-in and health](../../backlog/proposed/0039-require-a-signed-in-owner-on-every-api-route-excep.md)
 - [`TASK-0040`: Gate the web app on the session instead of rendering anonymously](../../backlog/proposed/0040-gate-the-web-app-on-the-session-instead-of-renderi.md)
