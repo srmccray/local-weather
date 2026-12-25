@@ -40,6 +40,9 @@ jobs:
       infra-dir: "infra"
       static-dir: "web"
       run-migrations: true
+      # Migrations live in the package (alembic.ini: script_location = observations:migrations),
+      # so tell the deploy which changes must trigger `alembic upgrade head` (platform-ci TASK-0034).
+      migrations-dir: "src/observations/migrations"
       enable-cdk-deploy: ${{ vars.ENABLE_CDK_DEPLOY || 'false' }}
       enable-smoke-check: ${{ vars.ENABLE_SMOKE_CHECK || 'false' }}
       # Private site (ADR-0026): `/` must redirect to sign-in, so a vanished gate fails.
