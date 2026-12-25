@@ -1,0 +1,95 @@
+/* The next-48-hours chart (TASK-0018). */
+.next48-caption {
+  margin: var(--space-2) 0 var(--space-3);
+  font-weight: 600;
+}
+
+.next48-chart {
+  border-radius: var(--radius-sm);
+  touch-action: pan-y;
+}
+
+.next48-chart:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.next48-chart svg {
+  display: block;
+  width: 100%;
+  height: clamp(13rem, 40vw, 17rem);
+  min-height: 2.75rem;
+  cursor: crosshair;
+}
+
+.chart-night {
+  fill: var(--surface-raised);
+}
+
+.chart-axis,
+.chart-hour,
+.chart-qpf {
+  font-size: 10px;
+  fill: var(--text-secondary);
+}
+
+.chart-axis {
+  text-anchor: end;
+}
+
+.chart-hour,
+.chart-qpf {
+  text-anchor: middle;
+}
+
+.chart-temp,
+.chart-dew,
+.chart-wind,
+.chart-gust {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-temp {
+  stroke: var(--status-error);
+  stroke-width: 2.5;
+}
+
+.chart-dew {
+  stroke: var(--status-ok);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.chart-rain {
+  fill: var(--accent);
+  opacity: 0.6;
+}
+
+.chart-wind {
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+}
+
+.chart-gust {
+  stroke: var(--text-secondary);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.chart-arrow {
+  fill: var(--text-secondary);
+}
+
+.chart-crosshair {
+  stroke: var(--text-primary);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.next48-readout {
+  margin: var(--space-2) 0 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}

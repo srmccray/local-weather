@@ -25,6 +25,7 @@ Explore our living project dependency graph in real time:
 - [Configure the home location](how-to/configure-the-home-location.md)
 - [Deploy to AWS](how-to/deploy-to-aws.md)
 - [Rotate the site-session key](how-to/rotate-the-site-session-key.md)
+- [Use the dashboard](how-to/use-the-dashboard.md)
 
 ## Reference
 

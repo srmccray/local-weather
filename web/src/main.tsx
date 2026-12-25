@@ -5,6 +5,9 @@ import { SessionGate } from "./SessionGate";
 import "./styles/tokens.css";
 import "./styles/shell.css";
 import "./styles/dashboard.css";
+import "./styles/hero.css";
+import "./styles/chart.css";
+import "./styles/sky.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");
