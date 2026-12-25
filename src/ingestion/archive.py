@@ -1,7 +1,7 @@
 """Raw payload archive (ADR-0023): one gzip JSON batch per provider per run.
 
 ``archive_from_url`` picks the adapter: ``file://<path>`` for dev/tests and
-``s3://<bucket>/<prefix>`` in production (bucket and Glacier IR lifecycle: TASK-0006).
+``s3://<bucket>/<prefix>`` in production (bucket and Glacier IR lifecycle: TASK-0043).
 """
 
 from __future__ import annotations

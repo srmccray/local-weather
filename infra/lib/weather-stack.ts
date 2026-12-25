@@ -1,6 +1,8 @@
 import * as path from "node:path";
 import * as cdk from "aws-cdk-lib";
+import * as iam from "aws-cdk-lib/aws-iam";
 import * as logs from "aws-cdk-lib/aws-logs";
+import * as s3 from "aws-cdk-lib/aws-s3";
 import {
   ApiMonitoring,
   createApiRepository,
@@ -14,6 +16,10 @@ import type { Construct } from "constructs";
 
 export const SERVICE_NAME = "local-weather";
 export const DEFAULT_DOMAIN = "weather.stephenmccray.com";
+/** Raw provider payloads live under this prefix in the archive bucket (ADR-0023). */
+export const ARCHIVE_PREFIX = "raw";
+/** Static read models the collector publishes into the site bucket (TASK-0031). */
+export const READ_MODEL_PREFIX = "data";
 
 export interface WeatherStackProps extends cdk.StackProps {
   readonly stage?: string;
@@ -43,6 +49,22 @@ export class WeatherStack extends cdk.Stack {
     const domainName = props.domainName || undefined;
 
     const siteBucket = createSiteBucket(this);
+    // Permanent, replayable record of every provider payload (ADR-0018 §2, ADR-0023).
+    const archiveBucket = new s3.Bucket(this, "ArchiveBucket", {
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      encryption: s3.BucketEncryption.S3_MANAGED,
+      enforceSSL: true,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+      lifecycleRules: [
+        {
+          id: "raw-to-glacier-ir",
+          prefix: `${ARCHIVE_PREFIX}/`,
+          transitions: [
+            { storageClass: s3.StorageClass.GLACIER_INSTANT_RETRIEVAL, transitionAfter: cdk.Duration.days(90) },
+          ],
+        },
+      ],
+    });
     const repository = createApiRepository(this, { serviceName: SERVICE_NAME, stage });
     const { fn, liveAlias } = createContainerFunction(this, {
       serviceName: SERVICE_NAME,
@@ -52,12 +74,15 @@ export class WeatherStack extends cdk.Stack {
         : { kind: "ecr", repository, tagOrDigest: "latest" },
       repository,
       logging: { kind: "log-group", retention: logs.RetentionDays.TWO_WEEKS },
-      timeout: cdk.Duration.seconds(30),
+      // HTTP requests are still cut at 30 s by API Gateway; scheduled jobs get the headroom.
+      timeout: cdk.Duration.seconds(90),
+      memorySize: 1024,
       environment: {
         ENVIRONMENT: "prod",
         SSM_PARAMETER_PREFIX: `${prefix}/`,
         IDENTITY_ISSUER: "https://auth.stephenmccray.com",
         PUBLIC_BASE_URL: `https://${domainName ?? DEFAULT_DOMAIN}`,
+        ARCHIVE_URL: `s3://${archiveBucket.bucketName}/${ARCHIVE_PREFIX}`,
       },
       ssmParameterPrefix: prefix,
     });
@@ -72,6 +97,33 @@ export class WeatherStack extends cdk.Stack {
       hostedZoneId: props.hostedZoneId,
       certificateArn: props.certificateArn,
     });
+
+    // Least privilege for the collector: archive put/get/list, read-model writes, one invalidation.
+    fn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["s3:PutObject", "s3:GetObject"],
+        resources: [archiveBucket.arnForObjects(`${ARCHIVE_PREFIX}/*`)],
+      }),
+    );
+    fn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["s3:ListBucket"],
+        resources: [archiveBucket.bucketArn],
+        conditions: { StringLike: { "s3:prefix": [`${ARCHIVE_PREFIX}/*`] } },
+      }),
+    );
+    fn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["s3:PutObject"],
+        resources: [siteBucket.arnForObjects(`${READ_MODEL_PREFIX}/*`)],
+      }),
+    );
+    fn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["cloudfront:CreateInvalidation"],
+        resources: [edge.distribution.distributionArn],
+      }),
+    );
 
     createScheduledInvocation(this, {
       serviceName: SERVICE_NAME,
@@ -99,5 +151,6 @@ export class WeatherStack extends cdk.Stack {
       httpApi: edge.httpApi,
       domainName,
     });
+    new cdk.CfnOutput(this, "ArchiveBucketName", { value: archiveBucket.bucketName });
   }
 }

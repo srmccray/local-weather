@@ -61,9 +61,10 @@ test("the function runs in prod mode with only the SSM prefix as configuration",
     FunctionName: "local-weather-api",
     PackageType: "Image",
     Architectures: ["arm64"],
-    Timeout: 30,
+    Timeout: 90,
     Environment: {
       Variables: {
+        ARCHIVE_URL: Match.anyValue(),
         ENVIRONMENT: "prod",
         SSM_PARAMETER_PREFIX: "/local-weather/prod/",
         IDENTITY_ISSUER: "https://auth.stephenmccray.com",
@@ -110,4 +111,64 @@ test("firstDeploy builds the image as an asset instead of pulling :latest", () =
     .find((r) => r.includes("local-weather-api"));
   assert.ok(fn && !fn.includes(":latest"), "asset image, not the ECR :latest tag");
   assert.ok(JSON.stringify(template.toJSON()).includes(":latest"), "default deploy pulls :latest");
+});
+
+test("the archive bucket is private, TLS-only, retained and tiers raw/ to Glacier IR at 90 days (US-0043)", () => {
+  const buckets = template.findResources("AWS::S3::Bucket", {
+    Properties: { LifecycleConfiguration: Match.anyValue() },
+  });
+  const [id, archive] = Object.entries(buckets).find(([, b]) =>
+    JSON.stringify(b).includes("raw-to-glacier-ir"),
+  ) ?? [];
+  assert.ok(id && archive, "archive bucket not found");
+  assert.equal(archive.DeletionPolicy, "Retain");
+  assert.deepEqual(archive.Properties.PublicAccessBlockConfiguration, {
+    BlockPublicAcls: true,
+    BlockPublicPolicy: true,
+    IgnorePublicAcls: true,
+    RestrictPublicBuckets: true,
+  });
+  const rule = archive.Properties.LifecycleConfiguration.Rules[0];
+  assert.equal(rule.Prefix, "raw/");
+  assert.deepEqual(rule.Transitions, [{ StorageClass: "GLACIER_IR", TransitionInDays: 90 }]);
+  assert.equal(rule.ExpirationInDays, undefined, "the archive is permanent");
+  template.hasResourceProperties("AWS::S3::BucketPolicy", {
+    Bucket: { Ref: id },
+    PolicyDocument: Match.objectLike({
+      Statement: Match.arrayWith([
+        Match.objectLike({ Effect: "Deny", Condition: { Bool: { "aws:SecureTransport": "false" } } }),
+      ]),
+    }),
+  });
+  assert.ok(Object.keys(template.findOutputs("ArchiveBucketName")).length === 1);
+});
+
+test("the collector gets ARCHIVE_URL, 90 s and 1024 MB (US-0043)", () => {
+  template.hasResourceProperties("AWS::Lambda::Function", {
+    Timeout: 90,
+    MemorySize: 1024,
+    Environment: {
+      Variables: Match.objectLike({
+        ARCHIVE_URL: { "Fn::Join": ["", ["s3://", Match.anyValue(), "/raw"]] },
+      }),
+    },
+  });
+});
+
+test("collector permissions are scoped: archive raw/*, site data/*, one distribution (US-0043)", () => {
+  const policies = template.findResources("AWS::IAM::Policy");
+  const statements = Object.values(policies).flatMap((p) => p.Properties.PolicyDocument.Statement);
+  const text = (s: unknown) => JSON.stringify(s);
+  const s3Writes = statements.filter((s) => [s.Action].flat().includes("s3:PutObject"));
+  assert.equal(s3Writes.length, 2, text(s3Writes));
+  assert.ok(s3Writes.some((s) => text(s.Resource).includes("/raw/*")));
+  assert.ok(s3Writes.some((s) => text(s.Resource).includes("/data/*")));
+  const invalidation = statements.find((s) => [s.Action].flat().includes("cloudfront:CreateInvalidation"));
+  assert.ok(invalidation && !text(invalidation.Resource).includes('"*"'), text(invalidation));
+  const listing = statements.find((s) => [s.Action].flat().includes("s3:ListBucket"));
+  assert.deepEqual(listing?.Condition, { StringLike: { "s3:prefix": ["raw/*"] } });
+  for (const s of statements) {
+    const actions = [s.Action].flat().join(",");
+    if (/^s3:|cloudfront:/.test(actions)) assert.notEqual(s.Resource, "*", `wildcard resource on ${actions}`);
+  }
 });

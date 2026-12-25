@@ -4,14 +4,21 @@
 
 | Stack | Deployed by | Contents |
 |---|---|---|
-| `LocalWeatherStack` | `deploy.yml` on `main` | Site bucket, ECR `local-weather-api`, ARM64 container Lambda `local-weather-api` with a `live` alias, HTTP API, CloudFront at `weather.stephenmccray.com` (ACM certificate plus Route 53 alias records), `ApiMonitoring` alarms, the `collect` schedule, and the standard outputs |
+| `LocalWeatherStack` | `deploy.yml` on `main` | Site bucket, raw archive bucket, ECR `local-weather-api`, ARM64 container Lambda `local-weather-api` with a `live` alias, HTTP API, CloudFront at `weather.stephenmccray.com` (ACM certificate plus Route 53 alias records), `ApiMonitoring` alarms, the `collect` schedule, and the standard outputs |
 | `LocalWeatherStackOidcRoles` | by hand, once ([deploy](../how-to/deploy-to-aws.md)) | GitHub OIDC deploy and preflight roles, trusted only by `repo:srmccray/local-weather:*` |
 
 ## Runtime
 
 - **Image:** the root `Dockerfile` builds on the Lambda Python 3.13 base, pinned by digest. Dependencies are installed from `uv export --require-hashes`, and `identity-client` is installed by SHA. The entrypoint is `lambda_handler.handler`.
 - **Events:** HTTP events go through Mangum to the FastAPI app. A scheduled event shaped `{"job": "<name>"}` runs a job from `composition.jobs`. An unknown job raises, so a mis-targeted schedule fails loudly and lands in its dead-letter queue. `heartbeat` answers without touching the database.
-- **Configuration:** the function gets `ENVIRONMENT=prod`, `SSM_PARAMETER_PREFIX=/local-weather/prod/`, `IDENTITY_ISSUER` and `PUBLIC_BASE_URL`. Everything secret comes from SSM SecureStrings under the prefix ([owner sign-in](owner-sign-in.md#secrets-in-production)):
+- **Size:** 1024 MB and a 90 s timeout. API Gateway still cuts HTTP requests at 30 s, so only scheduled jobs use the extra headroom.
+- **Raw archive:** a private, TLS-only, retained bucket (output `ArchiveBucketName`). Provider payloads go under `raw/` and move to Glacier Instant Retrieval after 90 days. They never expire, because they are the replayable record (ADR-0018 §2, ADR-0023).
+- **Collector permissions:** only these, with no wildcard resources:
+  - `s3:PutObject` and `s3:GetObject` on the archive's `raw/*`
+  - `s3:ListBucket` on the archive, limited to that prefix
+  - `s3:PutObject` on the site bucket's `data/*` (read models)
+  - `cloudfront:CreateInvalidation` on this distribution
+- **Configuration:** the function gets `ENVIRONMENT=prod`, `SSM_PARAMETER_PREFIX=/local-weather/prod/`, `IDENTITY_ISSUER`, `PUBLIC_BASE_URL` and `ARCHIVE_URL=s3://<archive bucket>/raw`. Everything secret comes from SSM SecureStrings under the prefix ([owner sign-in](owner-sign-in.md#secrets-in-production)):
   - `DATABASE_URL` and `DATABASE_URL_UNPOOLED` (Neon project `local-weather`, `aws-us-east-1`)
   - `BFF_STATE_SIGNING_KEY`
   - `OWNER_EMAILS`
