@@ -1,7 +1,10 @@
 ---
 id: 'TASK-0004'
 title: "Deliver dev.py up and doctor with offline recorded-fixture provider mode"
-status: Refined
+status: Complete
+prs:
+  - '3'
+  - '6'
 created: 2026-12-24
 target_bc: core
 target_release: M1
@@ -67,3 +70,6 @@ Scenario: Doctor pinpoints a missing prerequisite
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 300
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- Group A, PR #3, commit `61ec569`. `scripts/dev.py up` (sqlite or postgres, `--offline`) and `doctor` (`--json`) are in place, and fixtures mode blocks non-loopback URLs (`core.outbound`). Commit `9f41838` (PR #6) pinned the Node 22 boundary.

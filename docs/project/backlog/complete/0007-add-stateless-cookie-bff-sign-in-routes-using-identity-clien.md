@@ -1,7 +1,10 @@
 ---
 id: 'TASK-0007'
 title: "Add Stateless Cookie BFF sign-in routes using identity-client"
-status: Refined
+status: Complete
+prs:
+  - '2'
+  - '6'
 created: 2026-12-24
 target_bc: composition
 target_release: M2
@@ -82,3 +85,6 @@ Scenario: Mutations without CSRF token are rejected
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 380
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- Group D, PR #6, commit `6eda9af`. The Stateless Cookie BFF uses identity-client pinned at `685e496a`, and `OWNER_EMAILS` admits only the owner (403 otherwise; an empty list fails closed). `precision=exact` is owner-only, errors are RFC 7807, settings overlay from SSM, and the web client does single-flight refresh. pytest has 157 tests, mutmut killed 792 with 0 survivors, and Playwright passes 4/4. The prod SSM `BFF_STATE_SIGNING_KEY` and `OWNER_EMAILS` are created.

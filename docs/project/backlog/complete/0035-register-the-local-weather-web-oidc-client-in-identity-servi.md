@@ -1,7 +1,11 @@
 ---
 id: 'TASK-0035'
 title: "Register the local-weather-web OIDC client in identity-service"
-status: Refined
+status: Complete
+prs:
+  - 'srmccray/identity-service#64'
+  - 'srmccray/identity-service#65'
+  - 'srmccray/identity-service#66'
 created: 2026-12-24
 target_bc: composition
 target_release: M2
@@ -64,3 +68,6 @@ Scenario: Unregistered redirect URIs are refused
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 60
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- Delivered upstream as identity-service TASK-0086: PRs #64, #65 and #66. `local-weather-web` is seeded in production (a rerun reports `unchanged`), and `/oauth/authorize` returns 302 to Google.

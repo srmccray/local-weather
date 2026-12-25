@@ -1,7 +1,9 @@
 ---
 id: 'TASK-0003'
 title: "Scaffold React, TypeScript and Vite web shell with tokens, generated API types and Playwright axe harness"
-status: Refined
+status: Complete
+prs:
+  - '3'
 created: 2026-12-24
 target_bc: web
 target_release: M1
@@ -65,3 +67,6 @@ Scenario: Generated API types stay in sync
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 350
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- Group A, PR #3, commit `058d858`. The React 18/TypeScript/Vite shell has semantic day and night tokens, generated OpenAPI types (`export_openapi.py --check`) and Playwright with axe on Pixel 7 and desktop; it is axe AA clean in both themes.

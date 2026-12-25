@@ -1,7 +1,9 @@
 ---
 id: 'TASK-0010'
 title: "Create the observation time-series store with idempotent ingest and a run ledger"
-status: Refined
+status: Complete
+prs:
+  - '5'
 created: 2026-12-24
 target_bc: observations
 target_release: M3
@@ -67,3 +69,6 @@ Scenario: Corrected values update in place
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 350
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- Group C, PR #5, commit `6ec79da`. The observation store does commutative, idempotent ingest (revision and touched handling) with an ingestion run ledger, Alembic migrations and `GET /api/v1/observations`.

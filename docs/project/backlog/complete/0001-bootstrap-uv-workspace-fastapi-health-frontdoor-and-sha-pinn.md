@@ -1,7 +1,9 @@
 ---
 id: 'TASK-0001'
 title: "Bootstrap uv workspace, FastAPI health frontdoor and SHA-pinned platform-ci"
-status: Refined
+status: Complete
+prs:
+  - '3'
 created: 2026-12-24
 target_bc: composition
 target_release: M1
@@ -70,3 +72,6 @@ Scenario: Local guardrails mirror CI
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 300
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- Group A, PR #3, commit `7ca62b0`. The uv workspace, FastAPI `/healthz` frontdoor, SHA-pinned platform-ci and CI workflow landed on `main`; CI is green.

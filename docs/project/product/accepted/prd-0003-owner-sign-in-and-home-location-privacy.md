@@ -41,6 +41,6 @@ component: composition
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0035`: Register the local-weather-web OIDC client in identity-service](../../backlog/refined/0035-register-the-local-weather-web-oidc-client-in-identity-servi.md)
-- [`TASK-0007`: Add Stateless Cookie BFF sign-in routes using identity-client](../../backlog/refined/0007-add-stateless-cookie-bff-sign-in-routes-using-identity-clien.md)
-- [`TASK-0008`: Hold home location in SSM and expose only a coarse public location](../../backlog/refined/0008-hold-home-location-in-ssm-and-expose-only-a-coarse-public-lo.md)
+- [`TASK-0035`: Register the local-weather-web OIDC client in identity-service](../../backlog/complete/0035-register-the-local-weather-web-oidc-client-in-identity-servi.md)
+- [`TASK-0007`: Add Stateless Cookie BFF sign-in routes using identity-client](../../backlog/complete/0007-add-stateless-cookie-bff-sign-in-routes-using-identity-clien.md)
+- [`TASK-0008`: Hold home location in SSM and expose only a coarse public location](../../backlog/complete/0008-hold-home-location-in-ssm-and-expose-only-a-coarse-public-lo.md)

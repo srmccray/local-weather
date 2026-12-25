@@ -1,7 +1,9 @@
 ---
 id: 'TASK-0032'
 title: "Archive raw provider payloads to S3 and replay them to rebuild the database"
-status: Refined
+status: Complete
+prs:
+  - '5'
 created: 2026-12-24
 target_bc: ingestion
 target_release: M3
@@ -67,3 +69,6 @@ Scenario: Replay rebuilds an empty database
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 280
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- Group C, PR #5, commit `8f62733`. Gzip payloads are archived deterministically to `file://` or `s3://` through an httpx response hook, and `scripts/replay.py` rebuilds the observations.

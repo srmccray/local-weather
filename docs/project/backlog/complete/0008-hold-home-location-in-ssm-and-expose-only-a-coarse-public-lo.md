@@ -1,7 +1,9 @@
 ---
 id: 'TASK-0008'
 title: "Hold home location in SSM and expose only a coarse public location"
-status: Refined
+status: Complete
+prs:
+  - '4'
 created: 2026-12-24
 target_bc: core
 target_release: M2
@@ -65,3 +67,6 @@ Scenario: Precise coordinates never reach tracked files
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 200
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- Group B, PR #4, commit `badd314`. `HomeLocation` (with `repr=False`) and its public projection are rounded to 2 decimals, `GET /api/v1/location` is served, and the `check_location_leak.py` gate runs in pre-push, preflight and CI.

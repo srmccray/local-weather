@@ -2,18 +2,18 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0001 (Refined)**: [`0001-bootstrap-uv-workspace-fastapi-health-frontdoor-and-sha-pinn`](refined/0001-bootstrap-uv-workspace-fastapi-health-frontdoor-and-sha-pinn.md)
+- **TASK-0001 (Complete)**: [`0001-bootstrap-uv-workspace-fastapi-health-frontdoor-and-sha-pinn`](complete/0001-bootstrap-uv-workspace-fastapi-health-frontdoor-and-sha-pinn.md)
 - **SPIKE-0002 (Refined)**: [`0002-spike-validate-composite-storage-static-read-models-s3-archive-neo`](refined/0002-spike-validate-composite-storage-static-read-models-s3-archive-neo.md) · sequence `TASK-0002`
-- **TASK-0003 (Refined)**: [`0003-scaffold-react-typescript-and-vite-web-shell-with-tokens-gen`](refined/0003-scaffold-react-typescript-and-vite-web-shell-with-tokens-gen.md)
-- **TASK-0004 (Refined)**: [`0004-deliver-dev-py-up-and-doctor-with-offline-recorded-fixture-p`](refined/0004-deliver-dev-py-up-and-doctor-with-offline-recorded-fixture-p.md)
-- **TASK-0005 (Refined)**: [`0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f`](refined/0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f.md)
+- **TASK-0003 (Complete)**: [`0003-scaffold-react-typescript-and-vite-web-shell-with-tokens-gen`](complete/0003-scaffold-react-typescript-and-vite-web-shell-with-tokens-gen.md)
+- **TASK-0004 (Complete)**: [`0004-deliver-dev-py-up-and-doctor-with-offline-recorded-fixture-p`](complete/0004-deliver-dev-py-up-and-doctor-with-offline-recorded-fixture-p.md)
+- **TASK-0005 (Complete)**: [`0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f`](complete/0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f.md)
 - **TASK-0006 (Refined)**: [`0006-compose-weatherstack-from-sha-pinned-platform-cdk-at-weather`](refined/0006-compose-weatherstack-from-sha-pinned-platform-cdk-at-weather.md)
-- **TASK-0035 (Refined)**: [`0035-register-the-local-weather-web-oidc-client-in-identity-servi`](refined/0035-register-the-local-weather-web-oidc-client-in-identity-servi.md)
-- **TASK-0007 (Refined)**: [`0007-add-stateless-cookie-bff-sign-in-routes-using-identity-clien`](refined/0007-add-stateless-cookie-bff-sign-in-routes-using-identity-clien.md)
-- **TASK-0008 (Refined)**: [`0008-hold-home-location-in-ssm-and-expose-only-a-coarse-public-lo`](refined/0008-hold-home-location-in-ssm-and-expose-only-a-coarse-public-lo.md)
-- **TASK-0009 (Refined)**: [`0009-add-the-nws-provider-adapter-behind-weathersourceport-with-r`](refined/0009-add-the-nws-provider-adapter-behind-weathersourceport-with-r.md)
-- **TASK-0032 (Refined)**: [`0032-archive-raw-provider-payloads-to-s3-and-replay-them-to-rebui`](refined/0032-archive-raw-provider-payloads-to-s3-and-replay-them-to-rebui.md)
-- **TASK-0010 (Refined)**: [`0010-create-the-observation-time-series-store-with-idempotent-ing`](refined/0010-create-the-observation-time-series-store-with-idempotent-ing.md)
+- **TASK-0035 (Complete)**: [`0035-register-the-local-weather-web-oidc-client-in-identity-servi`](complete/0035-register-the-local-weather-web-oidc-client-in-identity-servi.md)
+- **TASK-0007 (Complete)**: [`0007-add-stateless-cookie-bff-sign-in-routes-using-identity-clien`](complete/0007-add-stateless-cookie-bff-sign-in-routes-using-identity-clien.md)
+- **TASK-0008 (Complete)**: [`0008-hold-home-location-in-ssm-and-expose-only-a-coarse-public-lo`](complete/0008-hold-home-location-in-ssm-and-expose-only-a-coarse-public-lo.md)
+- **TASK-0009 (Complete)**: [`0009-add-the-nws-provider-adapter-behind-weathersourceport-with-r`](complete/0009-add-the-nws-provider-adapter-behind-weathersourceport-with-r.md)
+- **TASK-0032 (Complete)**: [`0032-archive-raw-provider-payloads-to-s3-and-replay-them-to-rebui`](complete/0032-archive-raw-provider-payloads-to-s3-and-replay-them-to-rebui.md)
+- **TASK-0010 (Complete)**: [`0010-create-the-observation-time-series-store-with-idempotent-ing`](complete/0010-create-the-observation-time-series-store-with-idempotent-ing.md)
 - **TASK-0011 (Proposed)**: [`0011-run-the-scheduled-collector-for-nearby-station-observations`](proposed/0011-run-the-scheduled-collector-for-nearby-station-observations.md)
 - **TASK-0031 (Proposed)**: [`0031-publish-dashboard-read-models-as-static-json-to-s3-behind-cl`](proposed/0031-publish-dashboard-read-models-as-static-json-to-s3-behind-cl.md)
 - **TASK-0012 (Proposed)**: [`0012-append-forecast-vintages-from-nws-and-open-meteo-models`](proposed/0012-append-forecast-vintages-from-nws-and-open-meteo-models.md)

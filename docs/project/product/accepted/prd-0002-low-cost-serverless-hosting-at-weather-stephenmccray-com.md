@@ -41,5 +41,5 @@ component: infra
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0005`: Upstream platform-cdk: add a scheduled-invocation construct for container Lambda aliases](../../backlog/refined/0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f.md)
+- [`TASK-0005`: Upstream platform-cdk: add a scheduled-invocation construct for container Lambda aliases](../../backlog/complete/0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f.md)
 - [`TASK-0006`: Compose WeatherStack from SHA-pinned platform-cdk at weather.stephenmccray.com](../../backlog/refined/0006-compose-weatherstack-from-sha-pinned-platform-cdk-at-weather.md)

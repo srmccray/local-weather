@@ -1,7 +1,10 @@
 ---
 id: 'TASK-0005'
 title: "Upstream platform-cdk: add a scheduled-invocation construct for container Lambda aliases"
-status: Refined
+status: Complete
+prs:
+  - 'srmccray/platform-cdk#2'
+  - 'srmccray/platform-cdk#3'
 created: 2026-12-24
 target_bc: infra
 target_release: M2
@@ -64,3 +67,6 @@ Scenario: Construct release is consumable by SHA
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 250
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- Delivered upstream as platform-cdk TASK-0019: PRs #2 and #3, released as v0.2.0 at `7f2192fc450d33fcb33156b9bb7074d35a28441f` (additive). local-weather pins this SHA in Group E.

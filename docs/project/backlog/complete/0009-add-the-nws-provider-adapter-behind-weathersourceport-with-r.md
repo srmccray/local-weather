@@ -1,7 +1,9 @@
 ---
 id: 'TASK-0009'
 title: "Add the NWS provider adapter behind WeatherSourcePort with recorded fixtures"
-status: Refined
+status: Complete
+prs:
+  - '4'
 created: 2026-12-24
 target_bc: providers
 target_release: M3
@@ -66,3 +68,6 @@ Scenario: Missing values stay missing
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 380
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- Group B, PR #4, commit `a16b0a0`. `NwsAdapter` sits behind the provider ports with If-Modified-Since caching; the recorded fixtures are packaged and replayed over loopback.
