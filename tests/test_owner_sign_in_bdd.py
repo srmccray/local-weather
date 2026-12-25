@@ -5,42 +5,19 @@ The owner is ``owner@example.com``; the real owner address lives only in SSM/.en
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from identity_client.testing import LocalIssuer
 from pytest_bdd import given, scenarios, then, when
 
-from composition.app import create_app
-from core.settings import Settings
+from tests.identity_sandbox import OWNER, Identity, build_client, set_cookies, sign_in
 
-ISSUER = "https://auth.example.test"
-OWNER = "owner@example.com"
 LANDMARK = (47.6205063, -122.3492774, 158.0)
 
 scenarios("owner_sign_in.feature")
-
-
-class Identity:
-    """Stand-in for identity-service: JWKS plus /oauth/token minting for ``email``."""
-
-    def __init__(self) -> None:
-        self.issuer = LocalIssuer(issuer=ISSUER, audience="local-weather-web")
-        self.email = OWNER
-        self.grants: list[dict[str, list[str]]] = []
-
-    def handle(self, request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/.well-known/jwks.json":
-            return httpx.Response(200, json=self.issuer.jwks())
-        if request.url.path == "/oauth/token":
-            form = parse_qs(request.content.decode())
-            self.grants.append(form)
-            token = self.issuer.mint_token(sub="usr_owner", email=self.email, amr=("google",))
-            return httpx.Response(200, json={"access_token": token, "refresh_token": "rt-1"})
-        return httpx.Response(404)
 
 
 @pytest.fixture
@@ -49,36 +26,14 @@ def identity() -> Identity:
 
 
 @pytest.fixture
-def client(identity: Identity, tmp_path: Any) -> TestClient:
-    settings = Settings(
-        _env_file=None,
-        identity_issuer=ISSUER,
-        public_base_url="https://weather.example.test",
-        cookie_secure=True,
-        owner_emails=f" {OWNER.upper()} ",
+def client(identity: Identity, tmp_path: Path) -> TestClient:
+    return build_client(
+        identity,
+        tmp_path,
         home_lat=LANDMARK[0],
         home_lon=LANDMARK[1],
         home_elevation_m=LANDMARK[2],
-        database_url=f"sqlite+aiosqlite:///{tmp_path / 'auth.db'}",
     )
-    app = create_app(settings, identity_transport=httpx.MockTransport(identity.handle))
-    return TestClient(app, base_url="https://testserver", follow_redirects=False)
-
-
-def sign_in(client: TestClient) -> httpx.Response:
-    login = client.get("/api/v1/auth/login", params={"return_to": "/owner"})
-    assert login.status_code == 302
-    target = urlsplit(login.headers["location"])
-    query = parse_qs(target.query)
-    assert target.path == "/oauth/authorize"
-    assert query["client_id"] == ["local-weather-web"]
-    assert query["code_challenge_method"] == ["S256"] and query["idp_hint"] == ["google"]
-    assert query["redirect_uri"] == ["https://weather.example.test/api/v1/auth/callback"]
-    return client.get("/api/v1/auth/callback", params={"code": "c-1", "state": query["state"][0]})
-
-
-def set_cookies(response: httpx.Response) -> list[str]:
-    return response.headers.get_list("set-cookie")
 
 
 @given("the identity sandbox seeded with local-weather-web", target_fixture="ctx")

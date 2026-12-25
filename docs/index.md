@@ -24,6 +24,7 @@ Explore our living project dependency graph in real time:
 - [Run the stack locally](how-to/run-the-stack-locally.md)
 - [Configure the home location](how-to/configure-the-home-location.md)
 - [Deploy to AWS](how-to/deploy-to-aws.md)
+- [Rotate the site-session key](how-to/rotate-the-site-session-key.md)
 
 ## Reference
 

@@ -9,8 +9,9 @@ All routes are served by the FastAPI composition root (`src/composition/app.py`)
 | `GET` | `/api/v1/location` | none | Coarse public location: `{"label": "Greenbank, WA", "latitude": 48.09, "longitude": -122.58, "precision": "public", "elevation_m": null}` (2 decimals max, ADR-0021) | TASK-0008 |
 | `GET` | `/api/v1/location?precision=exact` | owner | Full configured coordinates and elevation, `"precision": "exact"`. Anonymous: `401`; a non-owner token: `403` | TASK-0007 |
 | `GET` | `/api/v1/auth/login?return_to=/path` | none | `302` to identity-service `/oauth/authorize` (PKCE S256, `idp_hint=google`); sets the signed 5-minute `lw_oidc_state` cookie | TASK-0007 |
-| `GET` | `/api/v1/auth/callback?code=&state=` | state cookie | Exchanges the code, verifies the token, admits only `OWNER_EMAILS`; `302` to `return_to` with session cookies, else `401`/`403` | TASK-0007 |
-| `POST` | `/api/v1/auth/refresh` | refresh cookie + CSRF | Rotates the session (`204`); a rejected refresh clears every session cookie (`401`) | TASK-0007 |
+| `GET` | `/api/v1/auth/callback?code=&state=` | state cookie | Exchanges the code, verifies the token, admits only `OWNER_EMAILS`; `302` to `return_to` with session cookies (including `lw_site`), else `401`/`403` | TASK-0007, TASK-0038 |
+| `GET` | `/api/v1/auth/resume?return_to=/path` | refresh cookie | Where the edge gate sends unsigned page requests. With a valid refresh token: re-checks `OWNER_EMAILS`, re-mints the access, refresh, CSRF and `lw_site` cookies, and `302`s to `return_to`. Otherwise it clears the session and `302`s to `/api/v1/auth/login?return_to=…`. A non-owner gets `403`. `Cache-Control: no-store` | TASK-0038 |
+| `POST` | `/api/v1/auth/refresh` | refresh cookie + CSRF | Rotates the session and re-mints `lw_site` (`204`); a rejected refresh clears every session cookie (`401`) | TASK-0007, TASK-0038 |
 | `POST` | `/api/v1/auth/logout` | CSRF | Clears the session cookies (`204`) | TASK-0007 |
 | `GET` | `/api/v1/auth/me` | owner | `{"sub": "...", "email": "..."}` for the signed-in owner | TASK-0007 |
 | `GET` | `/api/v1/freshness` | none | One entry per collected source: `source`, `status` (`fresh` while its newest record is under 3 h old, `stale`, or `never`), `last_success_at` and `newest_observed_at` | TASK-0011 |

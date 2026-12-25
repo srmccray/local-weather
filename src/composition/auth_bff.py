@@ -8,6 +8,7 @@ from __future__ import annotations
 import secrets
 import time
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
 from urllib.parse import urlencode
 
 import httpx
@@ -24,11 +25,17 @@ from identity_client import (
 from pydantic import BaseModel
 
 from composition import auth_session as s
+from composition.site_keys import KeyRingSource
+from composition.site_session import SITE_COOKIE, SITE_TTL_SECONDS, mint
 from core.problems import ForbiddenProblem, UnauthorizedProblem
 from core.settings import Settings
 
 PREFIX = "/api/v1/auth"
 SCOPES = "openid profile email offline_access"
+#: Widened from ``/refresh`` so ``/resume`` can read it (ADR-0026); the old path is cleared.
+REFRESH_PATH = PREFIX
+LEGACY_REFRESH_PATH = f"{PREFIX}/refresh"
+NO_STORE = {"Cache-Control": "no-store"}
 
 PrincipalDep = Callable[[Request], Awaitable[Principal]]
 
@@ -71,7 +78,10 @@ def callback_uri(settings: Settings) -> str:
     return f"{settings.public_base_url.rstrip('/')}{PREFIX}/callback"
 
 
-def set_session(response: Response, settings: Settings, access: str, refresh: str | None) -> None:
+def set_session(
+    response: Response, settings: Settings, access: str, refresh: str | None, site_token: str
+) -> None:
+    """Access, refresh, CSRF and the edge's ``lw_site`` cookie (minted only for the owner)."""
     secure = settings.secure_cookies
     response.set_cookie(
         s.ACCESS_COOKIE, access, httponly=True, secure=secure, samesite="lax", path="/api"
@@ -83,8 +93,17 @@ def set_session(response: Response, settings: Settings, access: str, refresh: st
             httponly=True,
             secure=secure,
             samesite="lax",
-            path=f"{PREFIX}/refresh",
+            path=REFRESH_PATH,
         )
+    response.set_cookie(
+        SITE_COOKIE,
+        site_token,
+        max_age=SITE_TTL_SECONDS,
+        httponly=True,
+        secure=secure,
+        samesite="lax",
+        path="/",
+    )
     response.set_cookie(
         s.CSRF_COOKIE,
         secrets.token_urlsafe(24),
@@ -98,7 +117,9 @@ def set_session(response: Response, settings: Settings, access: str, refresh: st
 def clear_session(response: Response, settings: Settings) -> None:
     secure = settings.secure_cookies
     response.delete_cookie(s.ACCESS_COOKIE, path="/api", secure=secure)
-    response.delete_cookie(s.REFRESH_COOKIE, path=f"{PREFIX}/refresh", secure=secure)
+    response.delete_cookie(s.REFRESH_COOKIE, path=REFRESH_PATH, secure=secure)
+    response.delete_cookie(s.REFRESH_COOKIE, path=LEGACY_REFRESH_PATH, secure=secure)
+    response.delete_cookie(SITE_COOKIE, path="/", secure=secure)
     response.delete_cookie(s.CSRF_COOKIE, path="/", secure=secure)
 
 
@@ -124,10 +145,27 @@ def build_auth_router(
     settings: Settings,
     verifier: JWTVerifier,
     require_owner: PrincipalDep,
+    site_keys: KeyRingSource,
     transport: httpx.AsyncBaseTransport | None = None,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> APIRouter:
     router = APIRouter(prefix=PREFIX, tags=["auth"])
     key = settings.state_signing_key
+
+    def start_session(response: Response, access: str, refresh: str | None) -> None:
+        site_token = mint(site_keys(), int(clock().timestamp()))
+        set_session(response, settings, access, refresh, site_token)
+
+    async def refreshed(token: str) -> tuple[str, str]:
+        """Exchange a refresh token and re-check the allow-list; 401 or 403 on failure."""
+        grant = {
+            "grant_type": "refresh_token",
+            "client_id": settings.identity_client_id,
+            "refresh_token": token,
+        }
+        access, rotated = await exchange(settings, transport, grant)
+        await verified_owner(access)
+        return access, rotated
 
     async def verified_owner(access: str) -> Principal:
         try:
@@ -199,7 +237,26 @@ def build_auth_router(
         await verified_owner(access)
         response = RedirectResponse(data["return_to"], status_code=status.HTTP_302_FOUND)
         response.delete_cookie(s.STATE_COOKIE, path=PREFIX, secure=settings.secure_cookies)
-        set_session(response, settings, access, refresh or None)
+        start_session(response, access, refresh or None)
+        return response
+
+    @router.get("/resume")
+    async def resume(request: Request, return_to: str = Query(default="/")) -> RedirectResponse:
+        """Silent re-entry from the edge gate: refresh if possible, else start sign-in."""
+        target = s.sanitize_return_to(return_to)
+        token = request.cookies.get(s.REFRESH_COOKIE, "")
+        if token:
+            try:
+                access, rotated = await refreshed(token)
+            except UnauthorizedProblem:
+                pass
+            else:
+                response = RedirectResponse(target, status.HTTP_302_FOUND, headers=NO_STORE)
+                start_session(response, access, rotated or None)
+                return response
+        login_url = f"{PREFIX}/login?{urlencode({'return_to': target})}"
+        response = RedirectResponse(login_url, status.HTTP_302_FOUND, headers=NO_STORE)
+        clear_session(response, settings)
         return response
 
     @router.post("/refresh", status_code=status.HTTP_204_NO_CONTENT)
@@ -208,20 +265,14 @@ def build_auth_router(
         token = request.cookies.get(s.REFRESH_COOKIE, "")
         if not token:
             raise UnauthorizedProblem("Missing refresh cookie.")
-        grant = {
-            "grant_type": "refresh_token",
-            "client_id": settings.identity_client_id,
-            "refresh_token": token,
-        }
         try:
-            access, rotated = await exchange(settings, transport, grant)
-            await verified_owner(access)
+            access, rotated = await refreshed(token)
         except UnauthorizedProblem as exc:
             holder = Response()
             clear_session(holder, settings)
             raise UnauthorizedProblem("Refresh session rejected.", holder.raw_headers) from exc
         response = Response(status_code=status.HTTP_204_NO_CONTENT)
-        set_session(response, settings, access, rotated or None)
+        start_session(response, access, rotated or None)
         return response
 
     @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
