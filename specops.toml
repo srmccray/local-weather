@@ -36,6 +36,13 @@ slices = [
 testing_style = "blackbox-frontdoor"
 require_bdd = true
 preflight = [
+  "uv lock --check",
+  "uv run platform-ci invariants --all",
+  "uv run platform-ci supply-chain",
+  "uv run platform-ci specops-guard --check-graph",
+  "uv run ruff check src tests",
+  "uv run ruff format --check src tests",
+  "uv run mypy src",
   "uv run pytest"
 ]
 

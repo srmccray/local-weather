@@ -1,0 +1,15 @@
+# Automated version-bump PRs are disabled (ADR-0011, ADR-0017; platform-ci ADR-0014).
+# Passive GitHub security alerts stay on; updates are human-reviewed PRs with a 7-day cooldown.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0

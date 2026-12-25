@@ -1,0 +1,87 @@
+name: CI Quality Gate (local-weather)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  specops-gate:
+    name: SpecOps Fast Invariants
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python & uv
+        uses: srmccray/platform-ci/actions/setup-toolchain@fe40954dfe8e30e52c5ce379107c79285829c4ec
+
+      - name: Verify dependency lockfile integrity
+        run: uv lock --check
+
+      - name: Verify SpecOps invariants (file limits, DDD purity, DAG, IDs, registries, links, secrets, supply-chain)
+        run: |
+          uv run platform-ci invariants --all
+          uv run platform-ci supply-chain
+          uv run platform-ci specops-guard --check-graph
+
+      - name: Enforce active Refined SpecOps-Task on non-docs PRs
+        if: github.event_name == 'pull_request'
+        run: uv run platform-ci specops-guard --verify-pr --base-ref origin/${{ github.base_ref }}
+
+  backend:
+    name: Backend Lint, Types, Audit & Tests
+    needs: [specops-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python & uv
+        uses: srmccray/platform-ci/actions/setup-toolchain@fe40954dfe8e30e52c5ce379107c79285829c4ec
+
+      - name: Run Ruff lint & format checks
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+
+      - name: Run mypy static type checks
+        run: uv run mypy src
+
+      - name: Run pip-audit supply-chain vulnerability scan
+        run: |
+          uv export --frozen --no-editable --no-hashes --no-emit-project -o /tmp/audit-reqs.txt
+          grep -v "git+https://" /tmp/audit-reqs.txt > /tmp/audit-pypi.txt || true
+          uv run pip-audit -r /tmp/audit-pypi.txt --no-deps --disable-pip
+          rm -f /tmp/audit-reqs.txt /tmp/audit-pypi.txt
+
+      - name: Execute blackbox, BDD & property test suite
+        run: uv run pytest
+
+  preflight-and-invariants:
+    name: SpecOps Invariant & Health Check
+    needs: [specops-gate, backend]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all CI jobs passed
+        run: |
+          for res in "${{ needs.specops-gate.result }}" "${{ needs.backend.result }}"; do
+            if [ "$res" != "success" ]; then
+              echo "Dependent CI job failed ($res)"
+              exit 1
+            fi
+          done

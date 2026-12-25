@@ -10,15 +10,34 @@ Governed end-to-end by **SpecOps** Project Management as Code. Built on the shar
 | [`platform-cdk`](https://github.com/srmccray/platform-cdk) | CDK constructs: CloudFront + S3, HTTP API, ARM64 container Lambda, OIDC deploy roles, alarms (SHA-pinned) |
 | [`identity-service`](https://github.com/srmccray/identity-service) | Google-only owner sign-in through a Stateless Cookie BFF; public weather needs no account |
 
-## Status
+## Quickstart
 
-Bootstrapped: specifications only. No runtime code exists yet. Start with [`TASK-0001`](docs/project/backlog/refined/0001-bootstrap-uv-workspace-fastapi-health-frontdoor-and-sha-pinn.md) and the [roadmap](docs/project/backlog/ROADMAP.md).
+```bash
+uv sync --locked
+uv run platform-ci hooks install --repo .
+uv run uvicorn composition.app:app --app-dir src --port 8100
+curl -s localhost:8100/healthz
+```
+
+## Local preflight (same gates as CI)
+
+```bash
+uv lock --check
+uv run platform-ci invariants --all
+uv run platform-ci supply-chain
+uv run platform-ci specops-guard --check-graph
+uv run ruff check src tests && uv run ruff format --check src tests
+uv run mypy src
+uv run pytest
+```
+
+Execution order and PR groups: [roadmap](docs/project/backlog/ROADMAP.md).
 
 ## Working on it (Claude Code or Antigravity)
 
 - Agent rules: [`AGENTS.md`](AGENTS.md) (full constitution), [`CLAUDE.md`](CLAUDE.md), [`GEMINI.md`](GEMINI.md). Skills (`/curate`, `/health`, `/worker`, `spec-ops`) live in `.agents/skills/`, and `.claude/skills` links to the same files.
 - Autonomous workers run through `agy` (`[execution].agent_command` in `specops.toml`).
-- Until `TASK-0001` adds `pyproject.toml`, run SpecOps from the sibling checkout:
+- SpecOps itself is not a dependency of this repo; run it from the sibling checkout:
   ```bash
   uv run --project ../spec-ops spec-ops health
   uv run --project ../spec-ops spec-ops trace --verify

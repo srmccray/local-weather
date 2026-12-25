@@ -16,3 +16,15 @@ This documentation follows the 4-quadrant **Diataxis framework**:
 Explore our living project dependency graph in real time:
 
 👉 **[Launch Interactive 2D Graph Visualizer](visualizer/)**
+
+---
+
+## Reference
+
+- [API Endpoints](reference/api-endpoints.md)
+- [CLI Reference](reference/cli.md)
+
+## Explanation
+
+- [Weather data sources, features and structure](explanation/weather-data-sources-and-feature-research.md)
+- [Project Management as Code](explanation/project-management-as-code.md)

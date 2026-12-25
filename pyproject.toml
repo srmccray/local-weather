@@ -1,0 +1,117 @@
+[project]
+name = "local-weather"
+version = "0.1.0"
+description = "Personal weather dashboard for Greenbank, WA: public data accumulation and rendering."
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi==0.168.3",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "hypothesis==6.177.1",
+    "mutmut==3.10.0",
+    "mypy==2.5.0",
+    "pip-audit==2.10.1",
+    "platform-ci",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-bdd==9.0.1",
+    "ruff==0.17.8",
+]
+
+[tool.uv.sources]
+platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "fe40954dfe8e30e52c5ce379107c79285829c4ec" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/core",
+    "src/composition",
+    "src/providers",
+    "src/ingestion",
+    "src/observations",
+    "src/forecasts",
+    "src/almanac",
+    "src/analytics",
+    "src/sensors",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-q --strict-markers"
+bdd_features_base_dir = "tests/features"
+
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = true
+explicit_package_bases = true
+mypy_path = ["src"]
+
+[tool.mutmut]
+source_paths = ["src"]
+only_mutate = ["src/core/settings.py"]
+disable_mutation_types = ["string.lower", "string.upper", "string.wrap"]
+pytest_add_cli_args_test_selection = ["tests/test_settings_properties.py"]
+
+[tool.platform_ci.invariants]
+source_roots = ["src", "tests", "scripts", "web", "infra"]
+max_lines = 499
+warn_lines = 400
+bc_names = ["core", "composition", "providers", "ingestion", "observations", "forecasts", "almanac", "analytics", "sensors"]
+css_styles_dir = "web/src/styles"
+
+# Dependency DAG from ADR-0014.
+[tool.platform_ci.invariants.allowed_bc_deps]
+core = []
+providers = ["core"]
+observations = ["core"]
+forecasts = ["core"]
+almanac = ["core"]
+sensors = ["core", "observations"]
+ingestion = ["core", "providers", "observations", "forecasts", "almanac"]
+analytics = ["core", "observations", "forecasts", "almanac"]
+composition = ["core", "providers", "ingestion", "observations", "forecasts", "almanac", "analytics", "sensors"]
+
+[tool.platform_ci.supply_chain]
+node_dirs = []
+cdn_html_globs = []
+git_sha_packages = ["platform-ci"]
+
+[tool.platform_ci.hooks]
+pre_push = [
+    "uv lock --check",
+    "uv run ruff check src tests",
+    "uv run ruff format --check src tests",
+    "uv run mypy src",
+    "uv run pytest",
+]
+
+[tool.platform_ci.aws]
+region = "us-east-1"
+stack_prefix = "LocalWeatherStack"
+ssm_prefix = "/local-weather/prod"
+function_name = "local-weather-api"
+ecr_repo_name = "local-weather-api"
+bucket_prefix = "localweatherstack"
+
+[tool.platform_ci.branch_protection]
+repo = "srmccray/local-weather"
+branch = "main"
+required_checks = ["SpecOps Invariant & Health Check"]
