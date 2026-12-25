@@ -17,6 +17,10 @@ uv sync --locked
 uv run platform-ci hooks install --repo .
 uv run uvicorn composition.app:app --app-dir src --port 8100
 curl -s localhost:8100/healthz
+
+# in another terminal: the web shell on :5173 (proxies /api and /healthz to :8100)
+npm --prefix web ci --ignore-scripts
+npm --prefix web run dev
 ```
 
 ## Local preflight (same gates as CI)
@@ -26,9 +30,11 @@ uv lock --check
 uv run platform-ci invariants --all
 uv run platform-ci supply-chain
 uv run platform-ci specops-guard --check-graph
-uv run ruff check src tests && uv run ruff format --check src tests
+uv run ruff check src tests scripts && uv run ruff format --check src tests scripts
 uv run mypy src
 uv run pytest
+uv run python scripts/export_openapi.py --check
+npm --prefix web run lint && npm --prefix web run typecheck && npm --prefix web test && npm --prefix web run test:e2e
 ```
 
 Execution order and PR groups: [roadmap](docs/project/backlog/ROADMAP.md).

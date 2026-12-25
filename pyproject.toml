@@ -90,17 +90,21 @@ analytics = ["core", "observations", "forecasts", "almanac"]
 composition = ["core", "providers", "ingestion", "observations", "forecasts", "almanac", "analytics", "sensors"]
 
 [tool.platform_ci.supply_chain]
-node_dirs = []
-cdn_html_globs = []
+node_dirs = ["web"]
+cdn_html_globs = ["web/index.html"]
 git_sha_packages = ["platform-ci"]
 
 [tool.platform_ci.hooks]
 pre_push = [
     "uv lock --check",
-    "uv run ruff check src tests",
-    "uv run ruff format --check src tests",
+    "uv run ruff check src tests scripts",
+    "uv run ruff format --check src tests scripts",
     "uv run mypy src",
     "uv run pytest",
+    "uv run python scripts/export_openapi.py --check",
+    "npm --prefix web run lint",
+    "npm --prefix web run typecheck",
+    "npm --prefix web run test",
 ]
 
 [tool.platform_ci.aws]

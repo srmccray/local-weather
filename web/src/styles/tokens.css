@@ -1,0 +1,71 @@
+/* Semantic design tokens (ADR-0016). Components use only these custom properties. */
+:root {
+  color-scheme: light;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-numeric: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius-sm: 0.5rem;
+  --radius-lg: 1rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --z-base: 0;
+  --z-header: 10;
+  --z-overlay: 100;
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 160ms;
+
+  /* Day theme */
+  --surface-page: #f3f6f8;
+  --surface-card: #ffffff;
+  --surface-raised: #e8eef2;
+  --text-primary: #12202b;
+  --text-secondary: #46596a;
+  --border-subtle: #cdd8e0;
+  --accent: #0b6aa2;
+  --status-ok: #1d7a46;
+  --status-warn: #8a5a00;
+  --status-error: #b3261e;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --surface-page: #0b1220;
+  --surface-card: #121b2d;
+  --surface-raised: #1a2740;
+  --text-primary: #e8eef7;
+  --text-secondary: #a7b6cc;
+  --border-subtle: #2a3a57;
+  --accent: #7cc4f5;
+  --status-ok: #6fd39b;
+  --status-warn: #f2c46d;
+  --status-error: #ff8a80;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]) {
+    color-scheme: dark;
+    --surface-page: #0b1220;
+    --surface-card: #121b2d;
+    --surface-raised: #1a2740;
+    --text-primary: #e8eef7;
+    --text-secondary: #a7b6cc;
+    --border-subtle: #2a3a57;
+    --accent: #7cc4f5;
+    --status-ok: #6fd39b;
+    --status-warn: #f2c46d;
+    --status-error: #ff8a80;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+  }
+}

@@ -54,8 +54,8 @@ jobs:
 
       - name: Run Ruff lint & format checks
         run: |
-          uv run ruff check src tests
-          uv run ruff format --check src tests
+          uv run ruff check src tests scripts
+          uv run ruff format --check src tests scripts
 
       - name: Run mypy static type checks
         run: uv run mypy src
@@ -70,16 +70,49 @@ jobs:
       - name: Execute blackbox, BDD & property test suite
         run: uv run pytest
 
+  frontend:
+    name: Web Build, Vitest & Playwright Axe E2E
+    needs: [specops-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python, uv & Node
+        uses: srmccray/platform-ci/actions/setup-toolchain@fe40954dfe8e30e52c5ce379107c79285829c4ec
+        with:
+          setup-node: "true"
+          node-version: "22"
+          node-cache-dependency-path: "web/package-lock.json"
+
+      - name: Run web checks with OpenAPI drift guard
+        run: |
+          uv run python scripts/export_openapi.py --check
+          npm --prefix web ci --ignore-scripts
+          npm --prefix web run generate:api
+          git diff --exit-code web/src/api/schema.generated.ts
+          npm --prefix web run lint
+          npm --prefix web run typecheck
+          npm --prefix web run test
+          npm --prefix web run build
+
+      - name: Install Playwright Chromium
+        run: npx --prefix web playwright install --with-deps chromium
+
+      - name: Run Playwright E2E & WCAG AA accessibility checks
+        run: npm --prefix web run test:e2e
+
   preflight-and-invariants:
     name: SpecOps Invariant & Health Check
-    needs: [specops-gate, backend]
+    needs: [specops-gate, backend, frontend]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Verify all CI jobs passed
         run: |
-          for res in "${{ needs.specops-gate.result }}" "${{ needs.backend.result }}"; do
+          for res in "${{ needs.specops-gate.result }}" "${{ needs.backend.result }}" "${{ needs.frontend.result }}"; do
             if [ "$res" != "success" ]; then
               echo "Dependent CI job failed ($res)"
               exit 1

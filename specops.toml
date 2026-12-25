@@ -40,10 +40,15 @@ preflight = [
   "uv run platform-ci invariants --all",
   "uv run platform-ci supply-chain",
   "uv run platform-ci specops-guard --check-graph",
-  "uv run ruff check src tests",
-  "uv run ruff format --check src tests",
+  "uv run ruff check src tests scripts",
+  "uv run ruff format --check src tests scripts",
   "uv run mypy src",
-  "uv run pytest"
+  "uv run pytest",
+  "uv run python scripts/export_openapi.py --check",
+  "npm --prefix web run lint",
+  "npm --prefix web run typecheck",
+  "npm --prefix web run test",
+  "npm --prefix web run test:e2e"
 ]
 
 [execution]

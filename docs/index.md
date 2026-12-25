@@ -22,6 +22,7 @@ Explore our living project dependency graph in real time:
 ## Reference
 
 - [API Endpoints](reference/api-endpoints.md)
+- [Web Frontend](reference/web-frontend.md)
 - [CLI Reference](reference/cli.md)
 
 ## Explanation
