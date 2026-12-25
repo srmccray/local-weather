@@ -93,6 +93,17 @@ class HistoryStore:
             rows = (await conn.execute(query.order_by(*order))).all()
         return [_record(r) for r in rows]
 
+    async def same_day(self, source: str, month: int, day: int) -> list[DailyRecord]:
+        """One source's rows for a calendar date in every year (Coupeville's records)."""
+        query = sa.select(daily_history).where(
+            daily_history.c.source == source,
+            sa.extract("month", daily_history.c.day) == month,
+            sa.extract("day", daily_history.c.day) == day,
+        )
+        async with self.engine.connect() as conn:
+            rows = (await conn.execute(query.order_by(daily_history.c.day))).all()
+        return [_record(r) for r in rows]
+
     async def normals(self, station: str) -> dict[tuple[int, int], DailyNormal]:
         """A station's normals keyed by ``(month, day)``."""
         query = sa.select(daily_normals).where(daily_normals.c.station == station)

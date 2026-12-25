@@ -183,6 +183,241 @@
         "title": "AlertOut",
         "type": "object"
       },
+      "ClimateNormal": {
+        "properties": {
+          "precip_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precip Mm"
+          },
+          "tmax_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmax C"
+          },
+          "tmin_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmin C"
+          }
+        },
+        "required": [
+          "tmax_c",
+          "tmin_c",
+          "precip_mm"
+        ],
+        "title": "ClimateNormal",
+        "type": "object"
+      },
+      "ClimateObserved": {
+        "properties": {
+          "station": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station"
+          },
+          "tmax_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmax C"
+          },
+          "tmin_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmin C"
+          }
+        },
+        "required": [
+          "tmax_c",
+          "tmin_c",
+          "station"
+        ],
+        "title": "ClimateObserved",
+        "type": "object"
+      },
+      "ClimateRecord": {
+        "properties": {
+          "tied": {
+            "title": "Tied",
+            "type": "boolean"
+          },
+          "value_c": {
+            "title": "Value C",
+            "type": "number"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value_c",
+          "year",
+          "tied"
+        ],
+        "title": "ClimateRecord",
+        "type": "object"
+      },
+      "ClimateRecords": {
+        "properties": {
+          "high": {
+            "$ref": "#/components/schemas/ClimateRecord"
+          },
+          "low": {
+            "$ref": "#/components/schemas/ClimateRecord"
+          },
+          "years": {
+            "title": "Years",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "high",
+          "low",
+          "years"
+        ],
+        "title": "ClimateRecords",
+        "type": "object"
+      },
+      "ClimateStation": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "period"
+        ],
+        "title": "ClimateStation",
+        "type": "object"
+      },
+      "ClimateTodayOut": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "departure_high_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure High C"
+          },
+          "departure_low_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure Low C"
+          },
+          "new_record": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Record"
+          },
+          "normal": {
+            "$ref": "#/components/schemas/ClimateNormal"
+          },
+          "observed": {
+            "$ref": "#/components/schemas/ClimateObserved"
+          },
+          "records": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClimateRecords"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "station": {
+            "$ref": "#/components/schemas/ClimateStation"
+          }
+        },
+        "required": [
+          "date",
+          "station",
+          "normal",
+          "records",
+          "observed",
+          "departure_high_c",
+          "departure_low_c",
+          "new_record"
+        ],
+        "title": "ClimateTodayOut",
+        "type": "object"
+      },
       "CurrentOut": {
         "properties": {
           "aqi": {
@@ -2165,6 +2400,62 @@
         "summary": "Resume",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/climate/today": {
+      "get": {
+        "description": "``date`` (default: local today) against the Coupeville 1991\u20132020 normal and its\nrecords for that calendar date, with our own rollup as the observed values.",
+        "operationId": "today_api_v1_climate_today_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClimateTodayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Today",
+        "tags": [
+          "climate"
         ]
       }
     },

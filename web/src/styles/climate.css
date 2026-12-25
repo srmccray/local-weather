@@ -1,0 +1,63 @@
+/* Normals, records and the water year (TASK-0026, TASK-0027). Tokens only (ADR-0016). */
+.normal-chip {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.climate-new-record {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--status-warn);
+  background: var(--surface-raised);
+}
+
+.climate-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-3) 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.climate-facts dt {
+  font-weight: 600;
+}
+
+.climate-facts dd {
+  margin: 0;
+}
+
+.climate-station {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.climate-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.climate-band {
+  fill: var(--surface-raised);
+  stroke: var(--border-subtle);
+}
+
+.climate-bar {
+  fill: var(--accent);
+}
+
+.climate-bar[data-kind="modelled"] {
+  fill: var(--text-secondary);
+}
+
+.climate-day {
+  text-anchor: middle;
+}

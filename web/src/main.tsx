@@ -12,6 +12,7 @@ import "./styles/outlook.css";
 import "./styles/coast.css";
 import "./styles/radar.css";
 import "./styles/history.css";
+import "./styles/climate.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");
