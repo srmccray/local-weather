@@ -8,6 +8,7 @@ never into Neon (ADR-0018).
 
 from __future__ import annotations
 
+import asyncio
 import gzip
 import json
 import time
@@ -34,6 +35,10 @@ ERA5_LAG = timedelta(days=7)
 #: The Lambda shares the API's 90 s timeout; stop starting chunks after this.
 LAMBDA_BUDGET_S = 60.0
 ERRORS = (httpx.HTTPError, TimeoutError, ValueError, KeyError, TypeError)
+
+
+def _reason(error: BaseException) -> str:
+    return f"{type(error).__name__}: {error}"
 
 
 def spans(today: date) -> tuple[Span, ...]:
@@ -82,10 +87,13 @@ class BackfillSummary:
 
 
 async def _era5_chunk(
-    era5: Era5Adapter, raw: PayloadArchive, start: date, end: date
+    era5: Era5Adapter, raw: PayloadArchive, start: date, end: date, pace_s: float
 ) -> list[history.DailyRecord]:
     records = history.parse_era5(await era5.daily(start, end))
     for year in range(start.year, end.year + 1):
+        # Open-Meteo weighs a year of hourly data as about ten calls; pacing keeps a long
+        # load under its per-minute limit.
+        await asyncio.sleep(pace_s)
         first, last = max(start, date(year, 1, 1)), min(end, date(year, 12, 31))
         payload = await era5.hourly(first, last)
         await raw.put(
@@ -113,6 +121,7 @@ async def backfill(
     until: date | None = None,
     only: str | None = None,
     budget_s: float | None = None,
+    pace_s: float = 0.0,
     transports: Mapping[str, httpx.AsyncBaseTransport] | None = None,
     monotonic: Callable[[], float] = time.monotonic,
 ) -> BackfillSummary:
@@ -149,11 +158,19 @@ async def backfill(
                     break
                 try:
                     if span.source == ERA5:
-                        records = await _era5_chunk(era5, raw, start, end)
+                        records = await _era5_chunk(era5, raw, start, end, pace_s)
                     else:
                         records = await _acis_chunk(acis, span.source, start, end)
+                except httpx.HTTPStatusError as error:
+                    if error.response.status_code != 429:
+                        progress.status, progress.error = "failed", _reason(error)
+                        break
+                    host = error.request.url.host
+                    progress.status = "partial"
+                    progress.error = f"rate limited by {host}; rerun later to resume"
+                    break
                 except ERRORS as error:
-                    progress.status, progress.error = "failed", f"{type(error).__name__}: {error}"
+                    progress.status, progress.error = "failed", _reason(error)
                     break
                 progress.rows += await store.record(span.source, records, end)
                 progress.completed_through = end

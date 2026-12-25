@@ -15,6 +15,11 @@ Feature: Backfill long daily history (US-0016, TASK-0016)
     When it is backfilled
     Then the trace day stores 0 mm flagged `trace` and the missing day stores no precipitation
 
+  Scenario: A rate limit pauses the backfill instead of failing it
+    Given ERA5 answers 429 for the hourly data of 1942
+    When the backfill runs and is rerun after the limit clears
+    Then the first run is partial with its progress kept through 1941, and the rerun completes the range
+
   Scenario: Hourly ERA5 stays out of the database
     Given a completed ERA5 backfill
     When the archive is listed

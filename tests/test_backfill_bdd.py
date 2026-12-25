@@ -11,6 +11,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+import httpx
 import pytest
 from pytest_bdd import given, scenarios, then, when
 
@@ -20,6 +21,7 @@ from ingestion.archive import archive_from_url
 from ingestion.backfill import BackfillSummary, backfill
 from observations.migrate import upgrade
 from observations.store import ObservationStore
+from providers.history import FixtureTransport
 from tests.identity_sandbox import signed_in_client
 
 scenarios("backfill.feature")
@@ -48,7 +50,8 @@ def cli(
     monkeypatch.setenv("DATABASE_URL", db)
     monkeypatch.setenv("ARCHIVE_URL", f"file://{archive}")
     capsys.readouterr()
-    assert load_cli().main(list(args)) == 0
+    # No pacing against the recorded fake; the live default spaces hourly requests.
+    assert load_cli().main([*args, "--pace", "0"]) == 0
     return dict(json.loads(capsys.readouterr().out))
 
 
@@ -212,3 +215,63 @@ def check_hourly(world: dict[str, Any]) -> None:
     assert last["hourly"]["time"][0] == "1945-01-01T00:00"
     assert last["hourly"]["time"][-1] == "1945-06-30T23:00"
     assert counts(world["db"]) == {"era5": (date(1945, 6, 30) - date(1940, 1, 1)).days + 1}
+
+
+class LimitedEra5(FixtureTransport):
+    """The recorded ERA5 fake, answering 429 for hourly data of ``year`` while ``limited``."""
+
+    def __init__(self, year: int) -> None:
+        super().__init__()
+        self.year, self.limited = year, True
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        params = request.url.params
+        if self.limited and "hourly" in params and params["start_date"].startswith(str(self.year)):
+            return httpx.Response(429, json={"reason": "Too many requests"}, request=request)
+        return await super().handle_async_request(request)
+
+
+@given("ERA5 answers 429 for the hourly data of 1942", target_fixture="world")
+def limited(database_url: str, tmp_path: Path) -> dict[str, Any]:
+    world = new_world(database_url, tmp_path)
+    world["era5"] = LimitedEra5(1942)
+    return world
+
+
+@when("the backfill runs and is rerun after the limit clears")
+def run_limited(world: dict[str, Any]) -> None:
+    settings: Settings = world["settings"]
+
+    async def go() -> BackfillSummary:
+        db = ObservationStore.from_url(settings.database_url)
+        try:
+            return await backfill(
+                settings,
+                HistoryStore(db.engine),
+                archive_from_url(settings.archive_url),
+                TODAY,
+                until=date(1945, 12, 31),
+                only="era5",
+                transports={"era5": world["era5"]},
+            )
+        finally:
+            await db.dispose()
+
+    world["first"] = asyncio.run(go())
+    world["era5"].limited = False
+    world["second"] = asyncio.run(go())
+
+
+@then(
+    "the first run is partial with its progress kept through 1941, "
+    "and the rerun completes the range"
+)
+def check_limited(world: dict[str, Any]) -> None:
+    first, second = world["first"], world["second"]
+    [era5] = first.sources
+    assert first.status == "partial" and era5.status == "partial"
+    assert era5.error == "rate limited by localhost; rerun later to resume"
+    assert era5.completed_through is None or era5.completed_through < date(1942, 1, 1)
+    [done] = second.sources
+    assert second.status == "ok" and done.completed_through == date(1945, 12, 31)
+    assert counts(world["db"]) == {"era5": (date(1945, 12, 31) - date(1940, 1, 1)).days + 1}

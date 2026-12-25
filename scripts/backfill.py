@@ -2,7 +2,7 @@
 
 Usage: uv run python scripts/backfill.py [--source era5|acis-coupeville|cocorahs-greenbank]
                                           [--until YYYY-MM-DD] [--url DATABASE_URL]
-                                          [--archive-url URL]
+                                          [--archive-url URL] [--pace SECONDS]
 
 Without --until it loads everything to the present and runs until done (no time box).
 """
@@ -36,6 +36,7 @@ async def run(args: argparse.Namespace) -> BackfillSummary:
             datetime.now(UTC).date(),
             until=args.until,
             only=args.source,
+            pace_s=args.pace,
         )
     finally:
         await store.dispose()
@@ -47,6 +48,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--until", type=date.fromisoformat)
     parser.add_argument("--url", help="database URL (defaults to DATABASE_URL)")
     parser.add_argument("--archive-url", help="raw archive (defaults to ARCHIVE_URL)")
+    parser.add_argument(
+        "--pace",
+        type=float,
+        default=6.0,
+        help="seconds between hourly ERA5 requests (Open-Meteo rate limits; default 6)",
+    )
     summary = asyncio.run(run(parser.parse_args(argv)))
     print(json.dumps(summary.as_dict(), indent=2))
     return 0 if summary.status != "failed" else 1
