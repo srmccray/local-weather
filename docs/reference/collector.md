@@ -133,7 +133,7 @@ The initial multi-decade load runs from this command. In prod the `history` sche
 {"job": "backfill", "status": "ok", "sources": [{"source": "era5", "status": "ok", "rows": 1, "completed_through": "2026-12-18"}]}
 ```
 
-`status` is `partial` when the budget ran out first, and `failed` when a provider errored. A failed source stops at its last good chunk, and the other sources still run.
+`status` is `partial` when the budget ran out first, or when a provider answered `429`: Open-Meteo weighs a year of hourly ERA5 as about ten calls, so a long load can reach its per-minute limit. The CLI waits `--pace` seconds (default 6) between hourly years to stay under it. A rate-limited run keeps its progress, so a rerun resumes. Any other provider error makes the status `failed`. A failed source stops at its last good chunk, and the other sources still run.
 
 ## Read models
 
