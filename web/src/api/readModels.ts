@@ -250,6 +250,20 @@ export type HistoryDay = {
   sources: { temperature: SourceLabel | null; precip: SourceLabel | null };
 };
 
+export type ClimateRecord = { value_c: number; year: number; tied: boolean };
+
+export type Climate = {
+  date: string;
+  station: { id: string; name: string; period: string | null };
+  normal: { tmax_c: number | null; tmin_c: number | null; precip_mm: number | null };
+  records: { high: ClimateRecord; low: ClimateRecord; years: number } | null;
+  observed: { tmax_c: number | null; tmin_c: number | null; station: string | null };
+  departure_high_c: number | null;
+  departure_low_c: number | null;
+  new_record: "high" | "low" | null;
+  month: HistoryDay[];
+};
+
 export type ReadModels = {
   "now.json": Envelope & {
     primary: string | null;
@@ -281,6 +295,8 @@ export type ReadModels = {
   "marine.json": Envelope & Marine;
   /** The last 366 local days by the history source rule (TASK-0025). */
   "history.json": Envelope & { days: HistoryDay[] };
+  /** Today against the Coupeville normal and records, and this month (TASK-0026). */
+  "climate.json": Envelope & Climate;
 };
 
 export type ReadModelName = keyof ReadModels;

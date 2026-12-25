@@ -54,6 +54,15 @@ export function precipitation(mm: number | null | undefined, units: UnitSystem):
   return units === "US" ? `${round(mmToIn(mm), 2)} in` : `${round(mm, 1)} mm`;
 }
 
+/** A temperature difference: "+6°F", "−2°C", "±0°F". Converted, then rounded. */
+export function temperatureDelta(c: number | null | undefined, units: UnitSystem): string {
+  if (!present(c)) return MISSING;
+  const value = Math.round(units === "US" ? c * 1.8 : c);
+  const unit = units === "US" ? "°F" : "°C";
+  if (value === 0) return `±0${unit}`;
+  return `${value > 0 ? "+" : "−"}${Math.abs(value)}${unit}`;
+}
+
 /** Tide and water heights: feet (one decimal) or metres (two). */
 export function height(m: number | null | undefined, units: UnitSystem): string {
   if (!present(m)) return MISSING;

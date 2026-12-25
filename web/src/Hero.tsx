@@ -3,7 +3,7 @@ import { FreshnessChip } from "./FreshnessChip";
 import { useUnits } from "./UnitsContext";
 import { WindCompass } from "./WindCompass";
 import { feelsLikeC } from "./lib/feelsLike";
-import { percent, precipitation, pressure, temperature } from "./lib/units";
+import { percent, precipitation, pressure, temperature, temperatureDelta } from "./lib/units";
 import { useReadModel } from "./useReadModel";
 
 const TREND = { rising: "↑", falling: "↓", steady: "→" } as const;
@@ -92,6 +92,7 @@ export function Hero() {
           <dt>Today</dt>
           <dd>
             {temperature(today.high_c, units)} / {temperature(today.low_c, units)}
+            <NormalChips />
           </dd>
         </div>
         <div>
@@ -100,5 +101,19 @@ export function Hero() {
         </div>
       </dl>
     </section>
+  );
+}
+
+/** "+6°F vs normal" for today's high so far, from climate.json (TASK-0026). */
+function NormalChips() {
+  const { data } = useReadModel("climate.json");
+  const { units } = useUnits();
+  const delta = data?.departure_high_c;
+  if (typeof delta !== "number") return null;
+  return (
+    <span className="normal-chip" data-sign={Math.sign(delta)}>
+      <span className="visually-hidden">High </span>
+      {temperatureDelta(delta, units)} vs normal
+    </span>
   );
 }

@@ -19,6 +19,7 @@ from composition.air_api import build_air_router
 from composition.alerts_api import build_alerts_router
 from composition.almanac_api import build_almanac_router
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
+from composition.climate_api import build_climate_router
 from composition.forecast_api import build_forecast_router
 from composition.history_api import build_history_router
 from composition.marine_api import build_marine_router
@@ -182,6 +183,7 @@ def create_app(
     )
     owner_api.include_router(build_air_router(AirStore(db.engine), clock))
     owner_api.include_router(build_history_router(HistoryStore(db.engine)))
+    owner_api.include_router(build_climate_router(HistoryStore(db.engine), clock, cfg.zone))
     owner_api.include_router(build_almanac_router(clock, cfg.zone))
     app.include_router(owner_api)
     return app

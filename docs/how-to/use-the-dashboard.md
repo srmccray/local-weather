@@ -63,3 +63,9 @@ The calendar shows the last 366 days as weeks, Monday at the top. **Temperature*
 
 Select a day, or move with the arrow keys (up and down by day, left and right by week) and press Enter. A drawer shows the day's high, low, rain, gust, heating and cooling degree days, and the normal, and says where each value came from. From 2026-12-25 on, temperatures are our own observations ("observed at KNUW"). Before that they are ERA5 (modelled). Rain comes from the CoCoRaHS Greenbank gauge where it reported.
 
+## Normals and records
+
+The chip beside today's high and low in **Now** shows how today's high so far compares with the 1991–2020 normal for the date, such as `+6°F vs normal`.
+
+The **Normals and records** card gives the date's normal high and low, and the record high and low with their years. A record that several years share says "tied", with the most recent year. The records come from Coupeville's weather station, which observed from 1895 until 2020, and they are labelled with that period. When today's high beats the record in whole degrees, the card says **New record** with the old value and year. The chart shows this month's daily highs and lows against the normal range. Bars from our own observations are blue, and modelled (ERA5) days are grey.
+

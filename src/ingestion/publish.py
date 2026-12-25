@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
+from almanac.climate_query import climate_today
 from almanac.history_days import days_doc
 from almanac.history_store import HistoryStore
 from almanac.rollups import local_day
@@ -143,6 +144,9 @@ async def gather_inputs(
     past = HistoryStore(db.engine)
     today = local_day(now, zone or ZoneInfo("UTC"))
     first = today - timedelta(days=HISTORY_DAYS - 1)
+    days = days_doc(
+        first, today, await past.between(first, today), await past.normals(COUPEVILLE_SID)
+    )
     forecasts = ForecastStore(db.engine)
     marine = MarineStore(db.engine)
     history = {s: await db.observations_since(s, since, HISTORY_ROWS) for s in stations}
@@ -156,12 +160,13 @@ async def gather_inputs(
         periods=await PeriodStore(db.engine).latest(),
         marine_zones=await marine.zones(),
         marine_hours=await marine.hours(now - timedelta(hours=1)),
-        history_days=days_doc(
-            first,
-            today,
-            await past.between(first, today),
-            await past.normals(COUPEVILLE_SID),
-        ),
+        history_days=days,
+        climate={
+            **await climate_today(past, today),
+            "month": [
+                d for d in days if d["date"].month == today.month and d["date"].year == today.year
+            ],
+        },
     )
 
 

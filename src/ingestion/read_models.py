@@ -38,6 +38,7 @@ NAMES = (
     "almanac.json",
     "marine.json",
     "history.json",
+    "climate.json",
 )
 ALMANAC_DAYS = 8  # today and the next 7
 TIDE_DAYS = 7
@@ -88,6 +89,8 @@ class ReadModelInputs:
     marine_hours: Sequence[MarineHour] = field(default_factory=tuple)
     #: The last 366 local days by the history source rule (TASK-0025), oldest first.
     history_days: Sequence[Mapping[str, Any]] = field(default_factory=tuple)
+    #: Today against normal and the Coupeville records, plus this month (TASK-0026).
+    climate: Mapping[str, Any] = field(default_factory=dict)
 
 
 def observation_doc(stored: StoredObservation) -> dict[str, Any]:
@@ -210,6 +213,7 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
     )
     files["marine.json"] = encode({**common, **marine})
     files["history.json"] = encode({**common, "days": list(inputs.history_days)})
+    files["climate.json"] = encode({**common, **inputs.climate})
     local_today = generated_at.astimezone(zone).date()
     files["almanac.json"] = encode(
         {

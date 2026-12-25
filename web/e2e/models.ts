@@ -222,6 +222,7 @@ export const everything = (duskAgo: number) => ({
   "tides.json": tidesJson(),
   "marine.json": marineJson(),
   "history.json": historyJson(),
+  "climate.json": climateJson(),
 });
 
 export function tidesJson() {
@@ -333,5 +334,31 @@ export function historyJson() {
     location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
     sources: [],
     days,
+  };
+}
+
+const fToC = (deg: number) => ((deg - 32) * 5) / 9;
+
+export function climateJson(observedHighF = 52, newRecord: "high" | "low" | null = null) {
+  const days = historyJson().days;
+  const today = days[days.length - 1].date;
+  return {
+    schema: 1,
+    generated_at: new Date().toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    date: today,
+    station: { id: "USC00451783", name: "Coupeville", period: "1895–2020" },
+    normal: { tmax_c: fToC(46), tmin_c: fToC(36), precip_mm: 5 },
+    records: {
+      high: { value_c: fToC(55), year: 1934, tied: false },
+      low: { value_c: fToC(12), year: 1990, tied: false },
+      years: 124,
+    },
+    observed: { tmax_c: fToC(observedHighF), tmin_c: fToC(38), station: "KNUW" },
+    departure_high_c: fToC(observedHighF) - fToC(46),
+    departure_low_c: fToC(38) - fToC(36),
+    new_record: newRecord,
+    month: days.filter((d) => d.date.slice(0, 7) === today.slice(0, 7)),
   };
 }
