@@ -149,7 +149,7 @@ test("the collector gets ARCHIVE_URL, 90 s and 1024 MB (US-0043)", () => {
     MemorySize: 1024,
     Environment: {
       Variables: Match.objectLike({
-        ARCHIVE_URL: { "Fn::Join": ["", ["s3://", Match.anyValue(), "/raw"]] },
+        ARCHIVE_URL: { "Fn::Join": ["", ["s3://", Match.anyValue()]] },
       }),
     },
   });

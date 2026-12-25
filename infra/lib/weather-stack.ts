@@ -84,7 +84,8 @@ export class WeatherStack extends cdk.Stack {
         SSM_PARAMETER_PREFIX: `${prefix}/`,
         IDENTITY_ISSUER: "https://auth.stephenmccray.com",
         PUBLIC_BASE_URL: `https://${domainName ?? DEFAULT_DOMAIN}`,
-        ARCHIVE_URL: `s3://${archiveBucket.bucketName}/${ARCHIVE_PREFIX}`,
+        // Archive keys already start with `raw/` (ingestion.archive_keys), so point at the bucket root.
+        ARCHIVE_URL: `s3://${archiveBucket.bucketName}`,
       },
       ssmParameterPrefix: prefix,
     });
