@@ -6,7 +6,7 @@ The repository and docs site are public, so the precise home location is configu
 |---|---|
 | Production | SSM parameters `/local-weather/prod/HOME_LAT`, `HOME_LON`, `HOME_ELEVATION_M` as `SecureString`; the stack (TASK-0006) injects them as environment variables |
 | Local | `HOME_LAT`, `HOME_LON`, `HOME_ELEVATION_M` in your git-ignored `.env` (start from `.env.example`) |
-| CI | Optional repository secrets `HOME_LAT` / `HOME_LON`, used only by the leak check |
+| CI | Optional repository secrets `HOME_LAT`, `HOME_LON` and `HOME_ADDRESS`, used only by the leak check |
 
 Unset values fall back to the town-level `48.09, -122.58`.
 

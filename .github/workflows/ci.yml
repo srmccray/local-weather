@@ -74,6 +74,7 @@ jobs:
         env:
           HOME_LAT: ${{ secrets.HOME_LAT }}
           HOME_LON: ${{ secrets.HOME_LON }}
+          HOME_ADDRESS: ${{ secrets.HOME_ADDRESS }}
         run: uv run python scripts/check_location_leak.py
 
   frontend:
