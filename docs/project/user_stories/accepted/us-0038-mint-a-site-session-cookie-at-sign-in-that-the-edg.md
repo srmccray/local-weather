@@ -11,6 +11,8 @@ scenarios:
   - "Sign-in sets the site cookie"
   - "Refresh re-mints the site cookie"
   - "Sign-out clears the site cookie"
+  - "Resume re-mints a lapsed site cookie without a Google round trip"
+  - "Resume without a refresh token starts sign-in"
   - "A non-owner never receives a site cookie"
 ---
 
@@ -46,6 +48,20 @@ Scenario: Sign-out clears the site cookie
   Given a signed-in owner
   When `POST /api/v1/auth/logout` is called
   Then `lw_site`, the access, refresh and CSRF cookies are all cleared
+```
+
+```gherkin
+Scenario: Resume re-mints a lapsed site cookie without a Google round trip
+  Given a signed-in owner whose `lw_site` has expired but whose refresh token is valid
+  When the browser follows the edge redirect to `GET /api/v1/auth/resume?return_to=%2Fhistory`
+  Then the response sets a fresh `lw_site` and access cookie and redirects to `/history` without contacting `/oauth/authorize`
+```
+
+```gherkin
+Scenario: Resume without a refresh token starts sign-in
+  Given a browser with no refresh cookie
+  When it requests `GET /api/v1/auth/resume?return_to=%2Fhistory`
+  Then it is redirected to `/api/v1/auth/login?return_to=%2Fhistory`
 ```
 
 ```gherkin

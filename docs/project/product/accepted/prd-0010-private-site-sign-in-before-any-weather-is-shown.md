@@ -12,7 +12,7 @@ component: composition
 ## Who this is for
 
 - **Wren**: the owner wants the whole site private, not just the owner-only panels inside a public dashboard.
-- **Allow-listed household**: family members can be let in by adding their Google accounts to the same allow-list. There is still only one role.
+- **Owner only (decided 2026-12-25)**: the allow-list is just the owner for now. Adding someone later is configuration only (`OWNER_EMAILS` and identity-service `ALLOWED_EMAILS`), with no code change.
 
 ## What the person cannot do today
 
@@ -30,7 +30,7 @@ component: composition
 
 | Option | How it works | Verdict |
 |---|---|---|
-| **A. CloudFront Function + KeyValueStore (recommended)** | A `cloudfront-js-2.0` viewer-request function verifies a short HS256 site cookie (`lw_site`) against keys in a KeyValueStore. Unsigned page requests get `302` to `/api/v1/auth/login?return_to=…`, unsigned JSON gets `401`, and verified requests get today's SPA rewrite. It runs before the cache on the default and cached behaviours, but not on `/api/*` or `/healthz`. | Sub-millisecond, with no origin call or cold start. Costs fractions of a cent at household traffic. AWS publishes this exact pattern (KVS-backed HS256 JWT check). Needs an upstream platform-cdk change, because the SPA function is fixed today. |
+| **A. CloudFront Function + KeyValueStore (recommended)** | A `cloudfront-js-2.0` viewer-request function verifies a short HS256 site cookie (`lw_site`) against keys in a KeyValueStore. Unsigned page requests get `302` to `/api/v1/auth/resume?return_to=…`, which falls back to `/login`, unsigned JSON gets `401`, and verified requests get today's SPA rewrite. It runs before the cache on the default and cached behaviours, but not on `/api/*` or `/healthz`. | Sub-millisecond, with no origin call or cold start. Costs fractions of a cent at household traffic. AWS publishes this exact pattern (KVS-backed HS256 JWT check). Needs an upstream platform-cdk change, because the SPA function is fixed today. |
 | B. Lambda@Edge verifying the identity-service RS256 token | Verify the access token itself at the edge, with the JWKS cached | Region-pinned replication, cold starts, a JWKS fetch, per-request cost several times A's, and the access cookie is scoped to `/api`. Rejected. |
 | C. CloudFront signed cookies (trusted key groups) | The BFF issues CloudFront policy cookies, and CloudFront enforces them natively | No code at the edge, but an unsigned request gets a bare `403`: no redirect without a distribution-wide custom error page, which would also mask S3 errors. It also needs RSA key-pair groups and re-issuing. Viable fallback. |
 | D. Serve everything through the Lambda | Move the SPA and read models behind FastAPI auth | Every page view runs the Lambda (the first one hits the 14.5 s cold start) and loses the CDN. Contradicts ADR-0018. Rejected. |
@@ -75,11 +75,11 @@ Ideally this lands before TASK-0031, so the read models are never public. Existi
 - TASK-0020: the service worker must not cache redirects or `401`.
 - TASK-0017: the read model's location is the town point.
 
-## Open questions
+## Decisions (owner, 2026-12-25)
 
-1. Should family members have access (allow-list only), or the owner alone?
-2. Site cookie lifetime: 12 h with silent re-mint on refresh, or longer?
-3. Should the edge redirect go to a `GET /api/v1/auth/resume` that uses the refresh token, avoiding a full OIDC round trip after the site cookie expires?
+1. **Owner only.** `OWNER_EMAILS` holds just the owner. Family access is deferred, and needs no code when wanted.
+2. **The site cookie lasts 12 h** and is silently re-minted on every refresh.
+3. **Silent resume:** the edge redirects an expired or missing `lw_site` to `GET /api/v1/auth/resume?return_to=…`. When a valid refresh token is present, resume re-checks the allow-list, re-mints the access and site cookies, and redirects back. Only when there is no usable refresh token does it fall through to the full OIDC `/login`. The refresh cookie's path widens from `/api/v1/auth/refresh` to `/api/v1/auth` so `resume` receives it.
 
 ## Linked User Stories
 

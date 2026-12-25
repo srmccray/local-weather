@@ -30,7 +30,7 @@ scenarios:
 Scenario: Unsigned page request redirects to sign-in
   Given a synthesized stack with `viewerGate` enabled and the composed function under CloudFront's function test harness
   When a viewer requests `/history` with no `lw_site` cookie
-  Then the function returns `302` with `Location: /api/v1/auth/login?return_to=%2Fhistory`, and an unsigned `/data/now.json` request returns `401`
+  Then the function returns `302` with `Location: /api/v1/auth/resume?return_to=%2Fhistory`, and an unsigned `/data/now.json` request returns `401`
 ```
 
 ```gherkin

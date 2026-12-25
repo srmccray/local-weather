@@ -7,7 +7,7 @@ target_bc: composition
 target_release: M3
 slice_type: feat
 persona: "Wren"
-expected_lines: 260
+expected_lines: 330
 dependencies:
   - TASK-0007
 governing_adrs:
@@ -40,7 +40,11 @@ The existing session cookies cannot do this job:
 
 A separate, short-lived, HMAC-signed site cookie fits within CloudFront Functions limits. It is re-minted on refresh so an active owner never notices it.
 
-One question for refinement: should the edge's `302` point at a `GET /api/v1/auth/resume` that can use the refresh token (which means widening that cookie's path) rather than always restarting OIDC? A full restart is cheap only while the identity-service and Google sessions are still alive.
+**Decided (2026-12-25): silent resume.** Add `GET /api/v1/auth/resume?return_to=…`:
+- With a valid refresh token, it exchanges that token, re-checks `OWNER_EMAILS`, re-mints the access, site and CSRF cookies, and `302`s to the sanitized `return_to`.
+- Otherwise it `302`s to `/api/v1/auth/login` with the same `return_to`.
+
+The refresh cookie path widens to `/api/v1/auth`. `resume` is a top-level GET that only refreshes the caller's own session and never accepts a token from the query, so it needs no CSRF token. The edge gate's login URL becomes `/api/v1/auth/resume`.
 
 - Governing PRD: [`PRD-0010`](../../product/accepted/prd-0010-private-site-sign-in-before-any-weather-is-shown.md)
 - Governing story: [`US-0038`](../../user_stories/accepted/us-0038-mint-a-site-session-cookie-at-sign-in-that-the-edg.md)
@@ -73,6 +77,20 @@ Scenario: Sign-out clears the site cookie
   Given a signed-in owner
   When `POST /api/v1/auth/logout` is called
   Then `lw_site`, the access, refresh and CSRF cookies are all cleared
+```
+
+```gherkin
+Scenario: Resume re-mints a lapsed site cookie without a Google round trip
+  Given a signed-in owner whose `lw_site` has expired but whose refresh token is valid
+  When the browser follows the edge redirect to `GET /api/v1/auth/resume?return_to=%2Fhistory`
+  Then the response sets a fresh `lw_site` and access cookie and redirects to `/history` without contacting `/oauth/authorize`
+```
+
+```gherkin
+Scenario: Resume without a refresh token starts sign-in
+  Given a browser with no refresh cookie
+  When it requests `GET /api/v1/auth/resume?return_to=%2Fhistory`
+  Then it is redirected to `/api/v1/auth/login?return_to=%2Fhistory`
 ```
 
 ```gherkin

@@ -26,7 +26,7 @@ mutation_scope:
 Add an opt-in `viewerGate` prop to platform-cdk's `createEdgeRouting`. When it is set:
 - The fixed SPA-rewrite CloudFront Function becomes one composed `cloudfront-js-2.0` viewer-request function. A distribution allows only one function per event type, so the gate and the rewrite must share it.
 - That function verifies an HS256 cookie (default name `lw_site`) against signing keys held in a CloudFront KeyValueStore, looked up by `kid`.
-- On failure it answers `302` to a configurable login URL (`/api/v1/auth/login?return_to=<uri>`) for page requests, and `401` for paths matching `jsonPathPatterns` such as `/data/*`.
+- On failure it answers `302` to a configurable sign-in URL (`/api/v1/auth/resume?return_to=<uri>`) for page requests, and `401` for paths matching `jsonPathPatterns` such as `/data/*`.
 - On success it applies the existing SPA rewrite.
 - The gate is associated with the default behaviour **and** every cached behaviour. The uncached `/api/*` and `/healthz` behaviours are never gated, so sign-in and health keep working.
 - The construct exposes the `KeyValueStore`, so the consumer can write keys into it.
@@ -56,7 +56,7 @@ Research, 2026-12-25:
 Scenario: Unsigned page request redirects to sign-in
   Given a synthesized stack with `viewerGate` enabled and the composed function under CloudFront's function test harness
   When a viewer requests `/history` with no `lw_site` cookie
-  Then the function returns `302` with `Location: /api/v1/auth/login?return_to=%2Fhistory`, and an unsigned `/data/now.json` request returns `401`
+  Then the function returns `302` with `Location: /api/v1/auth/resume?return_to=%2Fhistory`, and an unsigned `/data/now.json` request returns `401`
 ```
 
 ```gherkin

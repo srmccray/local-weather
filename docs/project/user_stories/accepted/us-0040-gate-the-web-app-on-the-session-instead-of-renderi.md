@@ -30,7 +30,7 @@ scenarios:
 Scenario: Anonymous visit lands on Google sign-in
   Given a browser with no cookies (Playwright against the dev server with the identity-client test issuer)
   When it opens `/history`
-  Then it is sent to `/api/v1/auth/login?return_to=%2Fhistory` and no weather values are ever painted
+  Then it is sent to `/api/v1/auth/resume?return_to=%2Fhistory`, which falls back to Google sign-in and no weather values are ever painted
 ```
 
 ```gherkin

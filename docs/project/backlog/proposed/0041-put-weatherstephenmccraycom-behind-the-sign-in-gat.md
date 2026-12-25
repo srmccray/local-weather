@@ -31,11 +31,11 @@ mutation_scope:
 
 ## Summary
 Bump platform-cdk to the 0.3.0 SHA and pass `viewerGate` to `createEdgeRouting` in `WeatherStack`.
-- **Gate settings:** cookie `lw_site`, login URL `/api/v1/auth/login`, and `jsonPathPatterns: ["/data/*"]`.
+- **Gate settings:** cookie `lw_site`, sign-in URL `/api/v1/auth/resume`, and `jsonPathPatterns: ["/data/*"]`.
 - **KeyValueStore:** grant the Lambda role nothing on it. Only the rotation script, run by the deploy role or the owner, writes it.
-- **platform-ci:** bump the pin and set `smoke-spa-expect-redirect: /api/v1/auth/login` in `deploy.yml` and `canary.yml`.
+- **platform-ci:** bump the pin and set `smoke-spa-expect-redirect: /api/v1/auth/` in `deploy.yml` and `canary.yml`.
 - **Cutover runbook (`docs/how-to/deploy-to-aws.md`):** seed `SITE_SESSION_KEYS` and the first KVS key with `scripts/rotate_site_key.py`, deploy, sign in, then verify anonymously.
-- **Allow-list:** to let family in, add their accounts to `OWNER_EMAILS` and to identity-service `ALLOWED_EMAILS`. The site has one role.
+- **Allow-list:** owner only (decided 2026-12-25). `OWNER_EMAILS` holds just the owner.
 
 ## Problem Statement & Context
 The static read models stay behind CloudFront caching. The gate runs on viewer-request, before the cache, so cached objects are only ever served to verified viewers, and ADR-0018's "page views never touch the database" still holds.
@@ -60,7 +60,7 @@ Sign-in itself hits the Lambda, so the 14.5 s cold start seen on the first reque
 Scenario: Anonymous visitor cannot fetch the dashboard or read models
   Given the deployed gated stack
   When an anonymous client requests `/`, `/history` and `/data/now.json`
-  Then it gets `302` to the login route for the pages and `401` for the JSON, and no response body contains weather data
+  Then it gets `302` to `/api/v1/auth/resume` for the pages and `401` for the JSON, and no response body contains weather data
 ```
 
 ```gherkin
@@ -74,7 +74,7 @@ Scenario: Signed-in owner loads the dashboard from the edge
 Scenario: Deploy smoke check passes against the gated site
   Given a push to `main`
   When `deploy.yml` runs
-  Then the live smoke check passes with `healthz` `db: ok` and `spa_html` redirecting to `/api/v1/auth/login`, and the CDK template test asserts the gate is on every non-API behaviour
+  Then the live smoke check passes with `healthz` `db: ok` and `spa_html` redirecting to `/api/v1/auth/resume`, and the CDK template test asserts the gate is on every non-API behaviour
 ```
 
 ## Mutation Testing Scope

@@ -30,7 +30,7 @@ scenarios:
 Scenario: Anonymous visitor cannot fetch the dashboard or read models
   Given the deployed gated stack
   When an anonymous client requests `/`, `/history` and `/data/now.json`
-  Then it gets `302` to the login route for the pages and `401` for the JSON, and no response body contains weather data
+  Then it gets `302` to `/api/v1/auth/resume` for the pages and `401` for the JSON, and no response body contains weather data
 ```
 
 ```gherkin
@@ -44,5 +44,5 @@ Scenario: Signed-in owner loads the dashboard from the edge
 Scenario: Deploy smoke check passes against the gated site
   Given a push to `main`
   When `deploy.yml` runs
-  Then the live smoke check passes with `healthz` `db: ok` and `spa_html` redirecting to `/api/v1/auth/login`, and the CDK template test asserts the gate is on every non-API behaviour
+  Then the live smoke check passes with `healthz` `db: ok` and `spa_html` redirecting to `/api/v1/auth/resume`, and the CDK template test asserts the gate is on every non-API behaviour
 ```
