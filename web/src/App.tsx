@@ -1,5 +1,6 @@
 import { AlertBanner } from "./AlertBanner";
 import { MarineCard } from "./coast/MarineCard";
+import { RadarCard } from "./radar/RadarCard";
 import { TideCard } from "./coast/TideCard";
 import { Hero } from "./Hero";
 import { Next48 } from "./Next48";
@@ -34,6 +35,7 @@ export function App() {
           <Next48 />
           <Outlook />
           <TideCard />
+          <RadarCard />
           <MarineCard />
           <SkyCard />
         </main>

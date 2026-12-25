@@ -10,6 +10,7 @@ import "./styles/chart.css";
 import "./styles/sky.css";
 import "./styles/outlook.css";
 import "./styles/coast.css";
+import "./styles/radar.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");

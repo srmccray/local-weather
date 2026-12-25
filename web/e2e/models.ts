@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import recordedIndex from "../src/radar/weather-maps.fixture.json" with { type: "json" };
 
 // Read models for the signed-in dashboard against stubbed data: no live identity-service,
 // database or providers (ADR-0020). They are served the way the edge serves them.
@@ -44,7 +45,39 @@ export function nowJson(minutesOld: number) {
   };
 }
 
-export async function signedIn(page: Page, models: Record<string, unknown>) {
+/** An empty 512 px image standing in for every RainViewer tile. */
+const BLANK_TILE = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"/>';
+
+/** The recorded RainViewer index with its 13 frames moved to end ``newestAgo`` minutes ago. */
+export function radarIndex(newestAgo = 5) {
+  const past = recordedIndex.radar.past;
+  const shift = Math.floor(Date.now() / 1000) - newestAgo * 60 - past[past.length - 1].time;
+  return {
+    ...recordedIndex,
+    radar: { ...recordedIndex.radar, past: past.map((f) => ({ ...f, time: f.time + shift })) },
+  };
+}
+
+export type RadarRequest = { url: string; referer: string | undefined };
+
+/** Serve RainViewer from fixtures (ADR-0020); ``requests`` records every tile asked for. */
+export async function stubRadar(page: Page, index: unknown = radarIndex()) {
+  const requests: RadarRequest[] = [];
+  await page.route("https://api.rainviewer.com/**", (route) =>
+    index === null
+      ? route.fulfill({ status: 503, body: "" })
+      : route.fulfill({ json: index, headers: { "Access-Control-Allow-Origin": "*" } }),
+  );
+  await page.route("https://tilecache.rainviewer.com/**", (route) => {
+    const request = route.request();
+    requests.push({ url: request.url(), referer: request.headers()["referer"] });
+    return route.fulfill({ body: BLANK_TILE, contentType: "image/svg+xml" });
+  });
+  return requests;
+}
+
+export async function signedIn(page: Page, models: Record<string, unknown>, radar?: unknown) {
+  const tiles = await stubRadar(page, radar === undefined ? radarIndex() : radar);
   await page.route("**/api/v1/auth/me", (route) => route.fulfill({ json: owner }));
   await page.route("**/data/*.json", (route) => {
     const name = new URL(route.request().url()).pathname.split("/").pop() ?? "";
@@ -52,6 +85,7 @@ export async function signedIn(page: Page, models: Record<string, unknown>) {
       ? route.fulfill({ json: models[name] })
       : route.fulfill({ status: 404, body: "" });
   });
+  return tiles;
 }
 
 export function hourlyJson() {

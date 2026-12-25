@@ -23,6 +23,8 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - It stopped being committed when it outgrew the 500-line limit (ADR-0002), which every new endpoint would otherwise hit. It lives under `dist/`, which the platform-ci and spec-ops file-limit scanners skip as build output.
 - **Authenticated calls.** Use `apiFetch` from `src/api/session.ts` for every API and `/data/*.json` read. It sends cookies, adds `X-CSRF-Token` on unsafe methods, and coalesces concurrent `401`s into one refresh. See [Owner Sign-In](owner-sign-in.md).
 
+- **External origins (TASK-0023).** The browser itself calls only RainViewer, and only for the radar card. It fetches the index from `https://api.rainviewer.com/public/weather-maps.json` (`credentials: "omit"`, no referrer) and loads tiles from `https://tilecache.rainviewer.com` as `<img referrerPolicy="no-referrer">`. Both send `Access-Control-Allow-Origin: *`. Every other read is same-origin. The site serves no Content-Security-Policy today; one added later must allow `img-src https://tilecache.rainviewer.com` and `connect-src https://api.rainviewer.com`. Playwright routes both hosts to fixtures (`e2e/models.ts`).
+
 ## Session gate
 
 The site is private (ADR-0026). In production CloudFront redirects unsigned page loads before the SPA is even served, so `src/SessionGate.tsx` (wrapping `<App/>` in `main.tsx`) is the second line of defence. It covers a cached tab with an expired `lw_site`, a session revoked while the page is open, and local dev, where there is no edge.
@@ -53,5 +55,6 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `Outlook` (`icons/WeatherIcon`, scale in `lib/outlook.ts`) | `daily.json` | TASK-0019 |
 | `coast/TideCard` (maths in `coast/tideCurve.ts`; reuses `AlertDialog`) | `tides.json`, `alerts.json`, `almanac.json` | TASK-0021 |
 | `coast/MarineCard` (formatting in `coast/marine.ts`) | `marine.json` | TASK-0024 |
+| `radar/RadarCard` (maths in `radar/frames.ts`; coastline in `radar/coast.json` from `scripts/build_coastline.py`) | RainViewer (browser, not a read model) | TASK-0023 |
 
 Preferences (`lw.units`, `lw.theme`) go through `lib/storage.ts`, which tolerates blocked storage.

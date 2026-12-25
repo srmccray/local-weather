@@ -51,3 +51,9 @@ The marine card covers the two waters beside Greenbank: Saratoga Passage and Hol
 
 Below that are the model's wave height now, a sparkline of the next 24 hours and the sea-surface temperature. These come from Open-Meteo Marine, whose coastal accuracy is limited: they are a model, not for navigation. Any active Small Craft Advisory or Gale Warning for either zone is shown at the top of the card.
 
+## Radar
+
+The radar card loops the last two hours of RainViewer radar over Whidbey Island, one frame every 10 minutes, and pauses for a moment on the newest frame. KATX, the NWS radar on Camano Island, is a few kilometres from Greenbank, so the coverage is good. Use **Pause**/**Play**, or drag the slider to step through the frames. The time under the map is when that frame was taken. If your system asks for reduced motion, the card shows the newest frame and does not play until you press **Play**.
+
+The map is fixed. RainViewer serves this area at regional zoom only, so the view does not pan or zoom. If RainViewer is unreachable, the card says "Radar unavailable" and still draws the coastline.
+
