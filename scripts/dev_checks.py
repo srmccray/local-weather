@@ -73,7 +73,7 @@ def check_node_version(version_text: str | None) -> Check:
 
 
 def check_port(port: int) -> Check:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+    with socket.socket() as sock:
         in_use = sock.connect_ex(("127.0.0.1", port)) == 0
     if in_use:
         return Check(

@@ -23,3 +23,6 @@ web/dist/
 web/test-results/
 web/playwright-report/
 *.tsbuildinfo
+
+# Local dev data (dev.py up)
+.local/

@@ -41,8 +41,9 @@ def stack(request: pytest.FixtureRequest) -> Iterator[list[subprocess.Popen[byte
 
 
 @when("running dev.py up with --db sqlite --offline --no-web", target_fixture="health")
-def run_up(port: int, stack: list[subprocess.Popen[bytes]]) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if k not in {"PROVIDER_MODE", "DATABASE_URL"}}
+def run_up(port: int, stack: list[subprocess.Popen[bytes]], tmp_path: Path) -> dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if k != "PROVIDER_MODE"}
+    env["DATABASE_URL"] = f"sqlite+aiosqlite:///{tmp_path / 'dev.db'}"
     cmd = [*DEV, "up", "--db", "sqlite", "--offline", "--no-web", "--port", str(port)]
     stack.append(
         subprocess.Popen(

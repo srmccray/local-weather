@@ -1,0 +1,182 @@
+"""Async SQL adapter for the observation store and run ledger (ADR-0018).
+
+Writes for one ingest happen in a single transaction: one database wake per run.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
+
+import sqlalchemy as sa
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
+
+from observations.aggregate import (
+    VALUE_FIELDS,
+    ObservationKey,
+    ObservationRecord,
+    ObservationValues,
+    StoredObservation,
+    plan_ingest,
+)
+from observations.tables import ingestion_runs, observations
+
+
+@dataclass(frozen=True)
+class IngestResult:
+    run_id: int
+    inserted: int
+    updated: int
+    touched: int
+
+
+@dataclass(frozen=True)
+class RunEntry:
+    id: int
+    provider: str
+    started_at: datetime
+    finished_at: datetime | None
+    rows_inserted: int
+    rows_updated: int
+    status: str
+    error: str | None
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def to_row(stored: StoredObservation) -> dict[str, Any]:
+    record, values = stored.record, stored.record.values
+    return {
+        "source": record.key.source,
+        "station": record.key.station,
+        "observed_at": record.key.observed_at,
+        **{name: getattr(values, name) for name in VALUE_FIELDS},
+        "description": values.description,
+        "qc": dict(values.qc),
+        "fetched_at": record.fetched_at,
+        "revision": stored.revision,
+    }
+
+
+def from_row(row: sa.Row[Any]) -> StoredObservation:
+    m = row._mapping
+    values = ObservationValues(
+        **{name: m[name] for name in VALUE_FIELDS},
+        description=m["description"],
+        qc=tuple(sorted((m["qc"] or {}).items())),
+    )
+    key = ObservationKey(m["source"], m["station"], m["observed_at"])
+    return StoredObservation(ObservationRecord(key, values, m["fetched_at"]), m["revision"])
+
+
+class ObservationStore:
+    def __init__(self, engine: AsyncEngine, clock: Callable[[], datetime] = utc_now) -> None:
+        self.engine = engine
+        self.clock = clock
+
+    @classmethod
+    def from_url(cls, url: str, clock: Callable[[], datetime] = utc_now) -> ObservationStore:
+        return cls(create_async_engine(url), clock)
+
+    async def dispose(self) -> None:
+        await self.engine.dispose()
+
+    async def _existing(
+        self, conn: AsyncConnection, keys: set[ObservationKey]
+    ) -> dict[ObservationKey, StoredObservation]:
+        if not keys:
+            return {}
+        query = sa.select(observations).where(
+            observations.c.station.in_({k.station for k in keys}),
+            observations.c.observed_at.between(
+                min(k.observed_at for k in keys), max(k.observed_at for k in keys)
+            ),
+        )
+        found = (from_row(r) for r in await conn.execute(query))
+        return {s.record.key: s for s in found if s.record.key in keys}
+
+    async def record_observations(
+        self, provider: str, records: Iterable[ObservationRecord]
+    ) -> IngestResult:
+        """Idempotent upsert of ``records`` plus one ``ingestion_runs`` ledger row."""
+        batch = list(records)
+        started = self.clock()
+        try:
+            async with self.engine.begin() as conn:
+                existing = await self._existing(conn, {r.key for r in batch})
+                plan = plan_ingest(existing, batch)
+                if plan.inserts:
+                    await conn.execute(
+                        observations.insert(), [to_row(s) for s in plan.inserts.values()]
+                    )
+                for key, stored in plan.updates.items():
+                    await conn.execute(
+                        observations.update()
+                        .where(
+                            observations.c.source == key.source,
+                            observations.c.station == key.station,
+                            observations.c.observed_at == key.observed_at,
+                        )
+                        .values(to_row(stored))
+                    )
+                run_id = await self._ledger(
+                    conn, provider, started, plan.inserted, plan.updated, None
+                )
+        except Exception as error:
+            async with self.engine.begin() as conn:
+                await self._ledger(
+                    conn, provider, started, 0, 0, f"{type(error).__name__}: {error}"
+                )
+            raise
+        return IngestResult(run_id, plan.inserted, plan.updated, plan.touched)
+
+    async def _ledger(
+        self,
+        conn: AsyncConnection,
+        provider: str,
+        started: datetime,
+        inserted: int,
+        updated: int,
+        error: str | None,
+    ) -> int:
+        result = await conn.execute(
+            ingestion_runs.insert().values(
+                provider=provider,
+                started_at=started,
+                finished_at=self.clock(),
+                rows_inserted=inserted,
+                rows_updated=updated,
+                status="failed" if error else "succeeded",
+                error=error,
+            )
+        )
+        key = result.inserted_primary_key
+        if key is None:
+            raise RuntimeError("ingestion_runs insert returned no primary key")
+        return int(key[0])
+
+    async def observations_since(
+        self, station: str, since: datetime, limit: int = 500
+    ) -> Sequence[StoredObservation]:
+        query = (
+            sa.select(observations)
+            .where(observations.c.station == station, observations.c.observed_at >= since)
+            .order_by(observations.c.observed_at, observations.c.source)
+            .limit(limit)
+        )
+        async with self.engine.connect() as conn:
+            return [from_row(r) for r in await conn.execute(query)]
+
+    async def count(self) -> int:
+        async with self.engine.connect() as conn:
+            total = await conn.scalar(sa.select(sa.func.count()).select_from(observations))
+        return int(total or 0)
+
+    async def recent_runs(self, limit: int = 20) -> list[RunEntry]:
+        query = sa.select(ingestion_runs).order_by(ingestion_runs.c.id.desc()).limit(limit)
+        async with self.engine.connect() as conn:
+            return [RunEntry(**r._mapping) for r in await conn.execute(query)]

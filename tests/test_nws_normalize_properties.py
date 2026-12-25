@@ -17,6 +17,7 @@ from providers.nws_normalize import (
     parse_alerts,
     parse_forecast,
     parse_observation,
+    parse_point,
     parse_wind_speed,
     quantity,
     to_si,
@@ -312,3 +313,29 @@ def test_missing_period_text_fields_default_to_empty() -> None:
     [p] = parse_forecast({"properties": {"periods": [period()]}}, "s")
     assert (p.short_forecast, p.detailed_forecast, p.issued_at) == ("", "", None)
     assert (p.dewpoint_c, p.humidity_pct, p.precip_probability_pct) == (None, None, None)
+
+
+def test_points_payload_maps_to_the_grid() -> None:
+    point = parse_point(
+        {
+            "properties": {
+                "gridId": "SEW",
+                "gridX": "121",
+                "gridY": 92,
+                "forecastZone": "https://api.weather.gov/zones/forecast/WAZ333",
+                "county": "https://api.weather.gov/zones/county/WAC029",
+                "fireWeatherZone": "https://api.weather.gov/zones/fire/WAZ653",
+                "radarStation": "KATX",
+                "timeZone": "America/Los_Angeles",
+            }
+        }
+    )
+    assert (point.office, point.grid_x, point.grid_y) == ("SEW", 121, 92)
+    assert (point.forecast_zone, point.county_zone, point.fire_zone) == (
+        "WAZ333",
+        "WAC029",
+        "WAZ653",
+    )
+    assert (point.radar, point.time_zone) == ("KATX", "America/Los_Angeles")
+    bare = parse_point({"properties": {"gridId": "SEW", "gridX": 1, "gridY": 2}})
+    assert (bare.forecast_zone, bare.radar, bare.time_zone) == ("", "", "")

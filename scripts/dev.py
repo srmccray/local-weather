@@ -38,9 +38,11 @@ def api_env(args: argparse.Namespace) -> dict[str, str]:
     env = dict(os.environ)
     env["ENVIRONMENT"] = env.get("ENVIRONMENT", "local")
     env["PROVIDER_MODE"] = "fixtures" if args.offline else env.get("PROVIDER_MODE", "live")
-    env["DATABASE_URL"] = (
-        SQLITE_URL if args.db == "sqlite" else env.get("DATABASE_URL", POSTGRES_URL)
-    )
+    configured = env.get("DATABASE_URL", "")
+    if args.db == "sqlite":
+        env["DATABASE_URL"] = configured if configured.startswith("sqlite") else SQLITE_URL
+    else:
+        env["DATABASE_URL"] = configured or POSTGRES_URL
     return env
 
 
@@ -51,9 +53,15 @@ def cmd_up(args: argparse.Namespace) -> int:
             ["docker", "compose", "-f", str(ROOT / "compose.dev.yml"), "up", "-d", "--wait"],
             check=True,
         )
+    env = api_env(args)
+    scripts = Path(__file__).resolve().parent
+    subprocess.run([sys.executable, str(scripts / "migrate.py")], cwd=ROOT, env=env, check=True)
+    if args.seed_week:
+        seed = [sys.executable, str(scripts / "seed.py"), "--week"]
+        subprocess.run(seed, cwd=ROOT, env=env, check=True)
     api = [sys.executable, "-m", "uvicorn", "composition.app:app", "--app-dir", str(ROOT / "src")]
     api += ["--host", "127.0.0.1", "--port", str(args.port)]
-    procs = [subprocess.Popen(api, cwd=ROOT, env=api_env(args))]
+    procs = [subprocess.Popen(api, cwd=ROOT, env=env)]
     if not args.no_web:
         procs.append(subprocess.Popen(["npm", "--prefix", "web", "run", "dev"], cwd=ROOT))
     mode = "fixtures (offline)" if args.offline else "live providers"
@@ -83,6 +91,9 @@ def main(argv: list[str] | None = None) -> int:
     up = sub.add_parser("up", help="start the API (and web) locally")
     up.add_argument("--db", choices=["sqlite", "postgres"], default="sqlite")
     up.add_argument("--offline", action="store_true", help="fixture providers, no outbound network")
+    up.add_argument(
+        "--seed-week", action="store_true", help="seed 7 days of fixture-derived observations"
+    )
     up.add_argument("--no-web", action="store_true", help="start only the API")
     up.add_argument("--port", type=int, default=8100)
     up.set_defaults(func=cmd_up)

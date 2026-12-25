@@ -6,7 +6,7 @@
 uv sync --locked
 npm --prefix web ci --ignore-scripts
 uv run python scripts/dev.py doctor            # human-readable; add --json for machines
-uv run python scripts/dev.py up --db sqlite --offline
+uv run python scripts/dev.py up --db sqlite --offline --seed-week
 ```
 
 Open http://localhost:5173. The API listens on http://127.0.0.1:8100 (`/healthz`, `/docs`).
@@ -16,8 +16,11 @@ Open http://localhost:5173. The API listens on http://127.0.0.1:8100 (`/healthz`
 | `--db sqlite` (default) | `DATABASE_URL=sqlite+aiosqlite:///./.local/weather.db` |
 | `--db postgres` | Starts digest-pinned Postgres 16 from `compose.dev.yml` on `127.0.0.1:5433` and uses it unless `DATABASE_URL` is already set |
 | `--offline` | `PROVIDER_MODE=fixtures`: every provider adapter uses recorded fixtures, and `core.outbound.assert_outbound_allowed` refuses any non-loopback request |
+| `--seed-week` | After migrating, seed 7 days of hourly K0S9/KNUW observations derived from the recorded fixtures (ledger provider `seed`) |
 | `--no-web` | API only |
 | `--port N` | API port (default `8100`) |
+
+Every `up` first applies the Alembic migrations (`scripts/migrate.py`). With `--db sqlite`, a `DATABASE_URL` that starts with `sqlite` is respected.
 
 `GET /healthz` reports `provider_mode` and `database`, so you can confirm the mode the API actually runs in.
 
