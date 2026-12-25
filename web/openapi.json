@@ -278,6 +278,130 @@
         "title": "DailyForecast",
         "type": "object"
       },
+      "DailyHistoryOut": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "normal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NormalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/DailyRecordOut"
+            },
+            "title": "Records",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "records",
+          "normal"
+        ],
+        "title": "DailyHistoryOut",
+        "type": "object"
+      },
+      "DailyRecordOut": {
+        "properties": {
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "precip_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precip Mm"
+          },
+          "snow_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snow Mm"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          },
+          "tmax_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmax C"
+          },
+          "tmin_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmin C"
+          },
+          "wind_max_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Max Ms"
+          }
+        },
+        "required": [
+          "source",
+          "station",
+          "kind",
+          "tmax_c",
+          "tmin_c",
+          "precip_mm",
+          "snow_mm",
+          "wind_max_ms",
+          "flags"
+        ],
+        "title": "DailyRecordOut",
+        "type": "object"
+      },
       "ForecastDayOut": {
         "properties": {
           "day": {
@@ -645,6 +769,55 @@
           "email"
         ],
         "title": "Me",
+        "type": "object"
+      },
+      "NormalOut": {
+        "properties": {
+          "precip_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precip Mm"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          },
+          "tmax_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmax C"
+          },
+          "tmin_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmin C"
+          }
+        },
+        "required": [
+          "station",
+          "tmax_c",
+          "tmin_c",
+          "precip_mm"
+        ],
+        "title": "NormalOut",
         "type": "object"
       },
       "ObservationOut": {
@@ -1618,6 +1791,55 @@
         "summary": "Source Freshness",
         "tags": [
           "observations"
+        ]
+      }
+    },
+    "/api/v1/history/daily": {
+      "get": {
+        "description": "Every source's row for ``date``, labelled ``modelled`` or ``observed``, and the\nCoupeville 1991-2020 normal for that month and day.",
+        "operationId": "daily_api_v1_history_daily_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyHistoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Daily",
+        "tags": [
+          "history"
         ]
       }
     },

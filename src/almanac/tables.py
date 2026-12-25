@@ -23,3 +23,37 @@ water_levels = sa.Table(
     sa.Column("observed_m", sa.Float, nullable=False),
     sa.Column("predicted_m", sa.Float, nullable=False),
 )
+
+#: One row per source and local day (TASK-0016); upserts keep reruns idempotent.
+daily_history = sa.Table(
+    "daily_history",
+    metadata,
+    sa.Column("source", sa.String(32), primary_key=True),
+    sa.Column("day", sa.Date, primary_key=True),
+    sa.Column("station", sa.String(40), nullable=False),
+    sa.Column("kind", sa.String(12), nullable=False),
+    sa.Column("tmax_c", sa.Float, nullable=True),
+    sa.Column("tmin_c", sa.Float, nullable=True),
+    sa.Column("precip_mm", sa.Float, nullable=True),
+    sa.Column("snow_mm", sa.Float, nullable=True),
+    sa.Column("wind_max_ms", sa.Float, nullable=True),
+    sa.Column("flags", sa.String(120), nullable=False, server_default=""),
+)
+
+daily_normals = sa.Table(
+    "daily_normals",
+    metadata,
+    sa.Column("station", sa.String(40), primary_key=True),
+    sa.Column("month", sa.Integer, primary_key=True),
+    sa.Column("day", sa.Integer, primary_key=True),
+    sa.Column("tmax_c", sa.Float, nullable=True),
+    sa.Column("tmin_c", sa.Float, nullable=True),
+    sa.Column("precip_mm", sa.Float, nullable=True),
+)
+
+backfill_progress = sa.Table(
+    "backfill_progress",
+    metadata,
+    sa.Column("source", sa.String(32), primary_key=True),
+    sa.Column("completed_through", sa.Date, nullable=False),
+)

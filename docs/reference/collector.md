@@ -103,6 +103,38 @@ The summary returned by the `alerts` job is:
 
 The hourly collector still records `nws-alerts` too. Its write keeps alert freshness and history truthful while the feed is quiet, since a quiet poll writes nothing.
 
+## History backfill
+
+Long daily history loads separately from the hourly collector (TASK-0016):
+
+| Source | Where from | Range | Kind |
+|---|---|---|---|
+| `era5` | Open-Meteo ERA5 archive (`models=era5`) at the town point, which lands in the cell at 48.25, -122.50 | 1940-01-01 to today − 7 days (ERA5 lags about 5 days) | `modelled` |
+| `acis-coupeville` | ACIS `StnData` for COUPEVILLE 1 S `USC00451783` | 1895-11-01 to 2020-08-31; the station closed | `observed` |
+| `cocorahs-greenbank` | ACIS `StnData` element `pcpn` for GREENBANK 0.8 W `US1WAIS0022` | 2011-07-01 to yesterday | `observed` |
+
+The 1991–2020 Coupeville daily normals load once (ACIS `normal: "91"`).
+
+**Resumable and idempotent:**
+- Each source loads in chunks of up to 10 calendar years. A chunk's rows and its `backfill_progress.completed_through` commit together, so a rerun resumes the day after the last finished chunk.
+- Rows are replaced by `(source, day)`, so rerunning a range changes nothing.
+
+**Hourly ERA5** goes to the raw archive only, as `raw/era5-hourly/<year>.json.gz` (ADR-0018). It never goes into Neon.
+
+```bash
+uv run python scripts/backfill.py                       # everything, to the present; no time box
+uv run python scripts/backfill.py --until 1990-12-31    # stop early; rerun to resume
+uv run python scripts/backfill.py --source era5 --url "$DATABASE_URL_UNPOOLED" --archive-url s3://<archive bucket>
+```
+
+The initial multi-decade load runs from this command. In prod the `history` schedule then invokes the `backfill` job daily, which resumes each source and stops starting chunks after 60 s, inside the function's 90 s timeout. Its summary is:
+
+```json
+{"job": "backfill", "status": "ok", "sources": [{"source": "era5", "status": "ok", "rows": 1, "completed_through": "2026-12-18"}]}
+```
+
+`status` is `partial` when the budget ran out first, and `failed` when a provider errored. A failed source stops at its last good chunk, and the other sources still run.
+
 ## Read models
 
 At the end of a run that wrote at least one row, the collector renders three documents and publishes them under `data/` in the site bucket (TASK-0031). The documents are rendered by `ingestion.read_models.render` and published through `ingestion.publish`. Page views read them from the edge, so they never wake the database (ADR-0018). Rendering reuses the run's own session.

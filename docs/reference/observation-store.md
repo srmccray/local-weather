@@ -2,7 +2,7 @@
 
 The `observations` bounded context holds station observations and the ingestion run ledger (ADR-0018, ADR-0022, TASK-0010).
 
-## Schema (Alembic `0001` to `0006`)
+## Schema (Alembic `0001` to `0007`)
 
 | Table | Key | Columns |
 |---|---|---|
@@ -12,6 +12,9 @@ The `observations` bounded context holds station observations and the ingestion 
 | `alerts` | `id` (CAP id) | `event`, `status`, `message_type`, `severity`, `urgency`, `certainty`, `headline`, `description`, `instruction`, `area`, `zones` and `references` (JSON), `sent`, `effective`, `onset`, `expires`, `ends`, `first_seen_at`, `last_seen_at` (indexed). Content never changes per id (TASK-0013) |
 | `alert_feed` | `id` (always 1) | `last_fetch_at`: the latest alert fetch, even an empty one |
 | `air_quality` | `source`, `time`, `parameter` | `aqi`, `concentration` (µg/m³, CAMS only), `site` (AirNow monitor). `parameter` is `overall`, `PM2.5`, `PM10` or `OZONE`. A later CAMS run overwrites its hours; kept forever, about 170 rows a day (TASK-0015) |
+| `daily_history` | `source`, `day` (local date) | `station` (the ERA5 cell, or the ACIS id), `kind` (`modelled` or `observed`), `tmax_c`, `tmin_c`, `precip_mm`, `snow_mm`, `wind_max_ms`, `flags` (comma-separated). Indexed by `day` (TASK-0016) |
+| `daily_normals` | `station`, `month`, `day` | the 1991–2020 `tmax_c`, `tmin_c` and `precip_mm`, including Feb 29 (TASK-0016) |
+| `backfill_progress` | `source` | `completed_through`: the last day a finished chunk loaded (TASK-0016) |
 | `tide_extremes` | `station`, `time` | `kind` (`high` or `low`), `height_m` above MLLW. Each daily fetch rewrites its 30 days in place (TASK-0014) |
 | `water_levels` | `station`, `time` | `observed_m`, `predicted_m`, 6-minute for 30 days, then top-of-hour only (TASK-0014) |
 | `ingestion_runs` | `id` | `provider`, `started_at`, `finished_at`, `rows_inserted`, `rows_updated`, `status` (`succeeded` / `failed`), `error` |
