@@ -221,6 +221,7 @@ export const everything = (duskAgo: number) => ({
   "alerts.json": alertsJson(),
   "tides.json": tidesJson(),
   "marine.json": marineJson(),
+  "history.json": historyJson(),
 });
 
 export function tidesJson() {
@@ -296,5 +297,41 @@ export function marineJson(alerts: unknown[] = []) {
       kind: "model",
     })),
     alerts,
+  };
+}
+
+export function historyJson() {
+  const today = new Date();
+  const era5 = { source: "era5", station: "era5:48.25,-122.50", kind: "modelled" };
+  const knuw = { source: "nws-observed", station: "KNUW", kind: "observed" };
+  const days = Array.from({ length: 366 }, (_, i) => {
+    const date = new Date(today.getTime() - (365 - i) * 86_400_000).toISOString().slice(0, 10);
+    const anomaly = Math.round(Math.sin(i / 9) * 60) / 10;
+    const missing = i > 355 && i < 361;
+    return {
+      date,
+      tmax_c: missing ? null : 9 + anomaly,
+      tmin_c: missing ? null : 3 + anomaly,
+      tmean_c: null,
+      precip_mm: missing ? null : i % 4 === 0 ? (i % 30) + 0.5 : 0,
+      gust_ms: missing ? null : 11,
+      hdd: missing ? null : 20,
+      cdd: missing ? null : 0,
+      normal_tmax_c: 9,
+      normal_tmin_c: 3,
+      normal_precip_mm: 4,
+      anomaly_c: missing ? null : anomaly,
+      sources: {
+        temperature: missing ? null : i === 365 ? knuw : era5,
+        precip: missing ? null : era5,
+      },
+    };
+  });
+  return {
+    schema: 1,
+    generated_at: today.toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    days,
   };
 }

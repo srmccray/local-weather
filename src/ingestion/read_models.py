@@ -37,9 +37,11 @@ NAMES = (
     "air.json",
     "almanac.json",
     "marine.json",
+    "history.json",
 )
 ALMANAC_DAYS = 8  # today and the next 7
 TIDE_DAYS = 7
+HISTORY_DAYS = 366  # the heatmap's rolling year, today included
 #: The airports; the 5-minute CWOP station is primary only when none of them is fresh.
 PRIMARY_CANDIDATES = ("K0S9", "KNUW", "KPAE")
 PRIMARY_MAX_AGE = timedelta(minutes=90)
@@ -84,6 +86,8 @@ class ReadModelInputs:
     #: Marine zone text by zone and model wave hours (TASK-0024).
     marine_zones: Mapping[str, Sequence[MarinePeriod]] = field(default_factory=dict)
     marine_hours: Sequence[MarineHour] = field(default_factory=tuple)
+    #: The last 366 local days by the history source rule (TASK-0025), oldest first.
+    history_days: Sequence[Mapping[str, Any]] = field(default_factory=tuple)
 
 
 def observation_doc(stored: StoredObservation) -> dict[str, Any]:
@@ -205,6 +209,7 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
         generated_at,
     )
     files["marine.json"] = encode({**common, **marine})
+    files["history.json"] = encode({**common, "days": list(inputs.history_days)})
     local_today = generated_at.astimezone(zone).date()
     files["almanac.json"] = encode(
         {

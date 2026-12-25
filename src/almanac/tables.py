@@ -38,6 +38,9 @@ daily_history = sa.Table(
     sa.Column("snow_mm", sa.Float, nullable=True),
     sa.Column("wind_max_ms", sa.Float, nullable=True),
     sa.Column("flags", sa.String(120), nullable=False, server_default=""),
+    #: Rollups of our own observations only (TASK-0025, migration 0010).
+    sa.Column("tmean_c", sa.Float, nullable=True),
+    sa.Column("hours", sa.Integer, nullable=True),
 )
 
 daily_normals = sa.Table(

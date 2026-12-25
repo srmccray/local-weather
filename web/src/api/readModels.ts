@@ -232,6 +232,24 @@ export type MarineHour = {
 
 export type Marine = { zones: MarineZone[]; hours: MarineHour[]; alerts: Alert[] };
 
+export type SourceLabel = { source: string; station: string; kind: "observed" | "modelled" };
+
+export type HistoryDay = {
+  date: string;
+  tmax_c: number | null;
+  tmin_c: number | null;
+  tmean_c: number | null;
+  precip_mm: number | null;
+  gust_ms: number | null;
+  hdd: number | null;
+  cdd: number | null;
+  normal_tmax_c: number | null;
+  normal_tmin_c: number | null;
+  normal_precip_mm: number | null;
+  anomaly_c: number | null;
+  sources: { temperature: SourceLabel | null; precip: SourceLabel | null };
+};
+
 export type ReadModels = {
   "now.json": Envelope & {
     primary: string | null;
@@ -261,6 +279,8 @@ export type ReadModels = {
   "almanac.json": Envelope & { days: SkyDay[]; next_phases: MoonPhases };
   /** PZZ133/PZZ134 zone text, model waves and marine alerts (TASK-0024). */
   "marine.json": Envelope & Marine;
+  /** The last 366 local days by the history source rule (TASK-0025). */
+  "history.json": Envelope & { days: HistoryDay[] };
 };
 
 export type ReadModelName = keyof ReadModels;

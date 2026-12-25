@@ -28,6 +28,7 @@ def _record(row: sa.Row[tuple[object, ...]]) -> DailyRecord:
     return DailyRecord(
         m["source"], m["station"], m["day"], m["kind"], m["tmax_c"], m["tmin_c"],
         m["precip_mm"], m["snow_mm"], m["wind_max_ms"], flags,
+        m.get("tmean_c"), m.get("hours"),
     )  # fmt: skip
 
 
@@ -83,6 +84,21 @@ class HistoryStore:
         async with self.engine.connect() as conn:
             rows = (await conn.execute(query.order_by(daily_history.c.source))).all()
         return [_record(r) for r in rows]
+
+    async def between(self, start: date, end: date) -> list[DailyRecord]:
+        """Every source's rows for ``start`` to ``end`` inclusive, by day then source."""
+        query = sa.select(daily_history).where(daily_history.c.day.between(start, end))
+        order = (daily_history.c.day, daily_history.c.source)
+        async with self.engine.connect() as conn:
+            rows = (await conn.execute(query.order_by(*order))).all()
+        return [_record(r) for r in rows]
+
+    async def normals(self, station: str) -> dict[tuple[int, int], DailyNormal]:
+        """A station's normals keyed by ``(month, day)``."""
+        query = sa.select(daily_normals).where(daily_normals.c.station == station)
+        async with self.engine.connect() as conn:
+            rows = (await conn.execute(query)).all()
+        return {(r.month, r.day): DailyNormal(**r._mapping) for r in rows}
 
     async def normal(self, station: str, month: int, day: int) -> DailyNormal | None:
         query = sa.select(daily_normals).where(

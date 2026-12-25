@@ -57,3 +57,9 @@ The radar card loops the last two hours of RainViewer radar over Whidbey Island,
 
 The map is fixed. RainViewer serves this area at regional zoom only, so the view does not pan or zoom. If RainViewer is unreachable, the card says "Radar unavailable" and still draws the coastline.
 
+## The last year
+
+The calendar shows the last 366 days as weeks, Monday at the top. **Temperature** colours each day by its mean against the 1991–2020 Coupeville normal: blue is colder and red is warmer, with steps at 1, 3 and 5 °C. **Rain** shades by the day's total. Hollow days have no record. On a phone the calendar scrolls sideways and opens at the newest weeks.
+
+Select a day, or move with the arrow keys (up and down by day, left and right by week) and press Enter. A drawer shows the day's high, low, rain, gust, heating and cooling degree days, and the normal, and says where each value came from. From 2026-12-25 on, temperatures are our own observations ("observed at KNUW"). Before that they are ERA5 (modelled). Rain comes from the CoCoRaHS Greenbank gauge where it reported.
+
