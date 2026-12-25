@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0023'
 title: "Add an animated radar loop centred on Whidbey Island"
-status: Refined
+status: Complete
+prs: ["#48"]
 created: 2026-12-24
 target_bc: web
 target_release: M5
@@ -107,3 +108,7 @@ Scenario: Radar is credited and private
 - **Base map:** OpenStreetMap tiles would add a second external origin and a usage policy to follow. A committed public-domain coastline adds neither.
 - **Privacy:** the browser requests only a z7 tile, which is regional (about 300 km). The home location is never sent anywhere (ADR-0021).
 - **CSP gap:** the site serves no Content-Security-Policy today. If one is added later, it must allow `img-src https://tilecache.rainviewer.com` and `connect-src https://api.rainviewer.com`. That is noted in `web-frontend.md` rather than added here.
+
+## Completion Evidence (2026-12-25)
+
+The radar card loops RainViewer's 13 past frames over the z7 tile (20, 44), using a no-referrer `<img>` and a credential-less, no-referrer index fetch. Playwright serves both RainViewer hosts from fixtures and asserts that every tile URL is zoom 7 and scheme 2 and carries no Referer. The base map is `web/src/radar/coast.json` (10 kB), built by `scripts/build_coastline.py` from Natural Earth 10 m land at commit ca96624 (SHA-256 checked). `tests/test_coastline_properties.py` pins it and checks land and water points around Whidbey. No map library or other dependency was added, so ADR-0016 stands. `web-frontend.md` notes the missing CSP and the two origins it must allow. Deployed from #48 on 2026-12-25 (the deploy job succeeded at f2f4a2a; the bundle in the site bucket contains the tide, marine and radar cards). CI passed pytest, Vitest and Playwright with axe on Pixel 7 and desktop, light and dark.

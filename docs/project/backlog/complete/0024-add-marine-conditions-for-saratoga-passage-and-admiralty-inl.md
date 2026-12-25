@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0024'
 title: "Add marine conditions for Saratoga Passage and Admiralty Inlet"
-status: Refined
+status: Complete
+prs: ["#48"]
 created: 2026-12-24
 target_bc: forecasts
 target_release: M5
@@ -119,3 +120,7 @@ Scenario: A failed zone fetch keeps the other zone
   - The town point and a Saratoga Passage point both snap to the 48.125, -122.542 cell and return full, non-null hours.
   - Waves come from MeteoFrance MFWAM, ECMWF WAM and GFS Wave; SST comes from MeteoFrance (0.08°).
   - The docs warn that "accuracy at coastal areas is limited" and that it is not for navigation, so the card says so.
+
+## Completion Evidence (2026-12-25)
+
+Migration `0009` ran on deploy: prod `alembic_version` is `0009`. The first prod run stored 22 `marine_periods` (11 each for PZZ133 and PZZ134, issued 2026-12-25 20:48Z) and 48 `marine_hours`. Prod `marine.json` has both zones (Tonight: SE 10-15 kt and SE 15-20 kt, waves 2 ft or less), 24 model hours from 22:00Z (0.44 m, SST 9.3 C, all `model`), both sources `fresh`, and two live Gale Warnings for the zones. Deviation: the zone text is fetched as JSON-LD (about 270 KB, with the polygon as WKT) instead of 1.2 MB of GeoJSON, and the whole response is archived. Mutation: `forecasts.marine` 92%. Deployed from #48 on 2026-12-25 (the deploy job succeeded at f2f4a2a; the bundle in the site bucket contains the tide, marine and radar cards). CI passed pytest, Vitest and Playwright with axe on Pixel 7 and desktop, light and dark.

@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0021'
 title: "Render the tide curve with king-tide and coastal-flood flags"
-status: Refined
+status: Complete
+prs: ["#48"]
 created: 2026-12-24
 target_bc: web
 target_release: M5
@@ -112,3 +113,7 @@ Scenario: Observed surge is shown with the prediction
 - **CO-OPS limits:** a high/low prediction request may span a year; 6-minute data is limited to a month. `coops-tides` stays one request per day.
 - **Why the coming 365 days:** a calendar-year threshold would change every January 1. The rolling year uses the predictions already fetched.
 - **Surge station:** Greenbank (9447883) is a subordinate prediction station with no water-level sensor. The surge is Port Townsend's (9444900), labelled as such (TASK-0014).
+
+## Completion Evidence (2026-12-25)
+
+`coops-tides` now asks CO-OPS for 366 days of Greenbank predictions in one request. The recorded year from 2026-12-25 has 1,414 extremes, a king threshold of 3.964 m and king highs on Dec 26, 27 and 28. Prod `tides.json` (22:10 UTC) carries `king_threshold_m` and flags the 2026-12-26 15:25Z high (4.154 m) as `king`. Until the next daily fetch (about 2026-12-26 20:34Z), prod still holds the 30-day fetch (115 extremes), so its threshold is 4.123 m, computed from that window. The year-long fetch replaces it on that run. The card cosine-interpolates the curve, marks now with rising or falling, shades night, links the Coastal Flood badge to the alert (now a shared `AlertDialog`), and dashes a with-surge estimate when |surge| >= 0.1 m. Mutation: `almanac.tides` 98%. Deployed from #48 on 2026-12-25 (the deploy job succeeded at f2f4a2a; the bundle in the site bucket contains the tide, marine and radar cards). CI passed pytest, Vitest and Playwright with axe on Pixel 7 and desktop, light and dark.
