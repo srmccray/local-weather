@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Coroutine, Mapping
 from typing import Any
 
 from core.settings import Settings
@@ -28,8 +28,22 @@ def heartbeat(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any
     return {"job": "heartbeat", "status": "ok", "version": settings.app_version}
 
 
+def run_on_container_loop[T](coroutine: Coroutine[Any, Any, T]) -> T:
+    """Run on the thread's persistent loop, the one Mangum uses for HTTP events.
+
+    ``asyncio.run`` would close the loop and unset it, and every later HTTP request in
+    the same warm container would then fail in Mangum's ``asyncio.get_event_loop()``.
+    """
+    try:
+        loop = asyncio.get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+    return loop.run_until_complete(coroutine)
+
+
 def collect(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
-    summary = asyncio.run(run_collector(settings))
+    summary = run_on_container_loop(run_collector(settings))
     document = emf_document(
         function_name=os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "local"),
         ok=summary.ok,

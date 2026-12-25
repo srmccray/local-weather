@@ -116,3 +116,18 @@ def check_collect(collected: dict[str, Any]) -> None:
     [observations] = collected["sources"]
     assert observations["source"] == "nws-observations" and observations["status"] == "ok"
     assert observations["inserted"] > 0 and observations["failed_stations"] == []
+
+
+@when(
+    'the scheduler invokes {"job": "collect"} and API Gateway then sends GET /healthz and '
+    "GET /api/v1/freshness",
+    target_fixture="after_job",
+)
+def job_then_http(module: ModuleType) -> list[tuple[int, Any]]:
+    module.handler({"job": "collect"}, None)
+    return [call(module, "/healthz"), call(module, "/api/v1/freshness")]
+
+
+@then("both HTTP requests answer 200")
+def check_after_job(after_job: list[tuple[int, Any]]) -> None:
+    assert [status for status, _ in after_job] == [200, 200], after_job
