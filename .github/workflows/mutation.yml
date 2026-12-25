@@ -10,6 +10,6 @@ permissions:
 
 jobs:
   mutmut-domain:
-    uses: srmccray/platform-ci/.github/workflows/reusable-mutation.yml@fe40954dfe8e30e52c5ce379107c79285829c4ec
+    uses: srmccray/platform-ci/.github/workflows/reusable-mutation.yml@ca804c493978ec416ba59906e7e1382141767790 # v0.1.0
     with:
       min-score: "80"

@@ -39,7 +39,7 @@ constraint-dependencies = ["botocore==1.45.2", "s3transfer==0.19.4"]
 
 [tool.uv.sources]
 identity-client = { git = "https://github.com/srmccray/identity-service.git", rev = "685e496aee3289c39d8f931754b92a0469fcd167", subdirectory = "packages/identity-client" }
-platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "fe40954dfe8e30e52c5ce379107c79285829c4ec" }
+platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "ca804c493978ec416ba59906e7e1382141767790" } # v0.1.0
 
 [build-system]
 requires = ["hatchling"]
@@ -154,3 +154,8 @@ bucket_prefix = "localweatherstack"
 repo = "srmccray/local-weather"
 branch = "main"
 required_checks = ["SpecOps Invariant & Health Check"]
+
+[tool.platform_ci.specops_guard]
+# ADR-0025: SHA-pin-only srmccray/* PRs (reusable-bump-pins.yml) pass --verify-pr
+# without a SpecOps-Task trailer.
+first_party_owners = ["srmccray"]

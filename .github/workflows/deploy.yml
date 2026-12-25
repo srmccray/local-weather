@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-serverless.yml@fe40954dfe8e30e52c5ce379107c79285829c4ec
+    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-serverless.yml@ca804c493978ec416ba59906e7e1382141767790 # v0.1.0
     with:
       stack-name: "LocalWeatherStack"
       ssm-prefix: "/local-weather/prod"
