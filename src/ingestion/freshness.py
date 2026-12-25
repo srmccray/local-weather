@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
 
+from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
 from ingestion.scheduler_policy import SOURCES, Source, freshness
 from observations.store import ObservationStore
@@ -27,6 +28,7 @@ def newest_lookups(
         "nws-observations": lambda: db.newest_observed_at("nws:"),
         "nws-forecast": lambda: forecasts.newest_issued_at("nws"),
         "open-meteo": lambda: forecasts.newest_issued_at("open-meteo"),
+        "nws-alerts": AlertStore(db.engine).latest_fetch,
     }
 
 

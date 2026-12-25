@@ -80,3 +80,5 @@ class Alert:
     onset: datetime | None
     expires: datetime | None
     ends: datetime | None
+    #: CAP ids this message updates or cancels (TASK-0013).
+    references: tuple[str, ...] = ()

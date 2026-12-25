@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
+from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
 from ingestion.freshness import source_freshness
 from ingestion.read_models import ReadModelInputs, render
@@ -103,6 +104,7 @@ async def gather_inputs(
         history=history,
         vintage=await forecasts.latest("nws", "gridpoint"),
         sources=await source_freshness(db, forecasts, now),
+        alerts=await AlertStore(db.engine).active(now),
     )
 
 

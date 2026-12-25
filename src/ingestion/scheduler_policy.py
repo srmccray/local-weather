@@ -33,6 +33,8 @@ SOURCES: tuple[Source, ...] = (
     Source("nws-forecast", timedelta(hours=1), fresh_for=timedelta(hours=6)),
     # About 8 calls a day, far under Open-Meteo's free non-commercial tier (TASK-0049).
     Source("open-meteo", timedelta(hours=3), fresh_for=timedelta(hours=9)),
+    # Freshness by the latest fetch, so an empty feed is still "fresh" (TASK-0013).
+    Source("nws-alerts", timedelta(hours=1), fresh_for=timedelta(hours=3)),
 )
 
 

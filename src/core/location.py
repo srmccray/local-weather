@@ -71,8 +71,21 @@ class NwsArea:
     county_zone: str = "WAC029"
     fire_zone: str = "WAZ653"
     marine_zone: str = "PZZ133"
+    #: Admiralty Inlet, off the west shore (TASK-0013; PZZ133 covers Saratoga Passage).
+    admiralty_zone: str = "PZZ134"
     radar: str = "KATX"
     stations: tuple[str, ...] = ("K0S9", "KNUW", "KPAE")
+
+    @property
+    def alert_zones(self) -> tuple[str, ...]:
+        """Every zone whose alerts concern Greenbank, fetched in one request."""
+        return (
+            self.forecast_zone,
+            self.county_zone,
+            self.marine_zone,
+            self.admiralty_zone,
+            self.fire_zone,
+        )
 
 
 GREENBANK_NWS = NwsArea()

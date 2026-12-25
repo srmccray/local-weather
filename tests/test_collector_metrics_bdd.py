@@ -24,6 +24,12 @@ from tests.test_lambda_entrypoint_bdd import load_handler
 scenarios("collector_metrics.feature")
 
 FIXTURE = files("providers") / "fixtures" / "nws" / "gridpoints.json"
+#: Every alert in the recorded multi-zone feed is new on the first run (TASK-0013).
+ALERTS = len(
+    json.loads((files("providers") / "fixtures" / "nws" / "alerts_active.json").read_text())[
+        "features"
+    ]
+)
 OPEN_METEO_FIXTURE = files("providers") / "fixtures" / "open_meteo" / "forecast.json"
 NOW = datetime.now(UTC)
 #: Every hour of the fixtures' first NWS vintage and of the four Open-Meteo vintages.
@@ -62,7 +68,7 @@ def check_healthy(emf: dict[str, Any]) -> None:
     names = {m["Name"] for m in directive["Metrics"]}
     assert names == {"CollectorRunOk", "RowsWritten", "NewestObservationAgeSeconds"}
     # 30 new observations plus every hour of the fixtures' first forecast vintages.
-    assert emf["CollectorRunOk"] == 1 and emf["RowsWritten"] == 30 + FORECAST_HOURS
+    assert emf["CollectorRunOk"] == 1 and emf["RowsWritten"] == 30 + FORECAST_HOURS + ALERTS
     assert emf["NewestObservationAgeSeconds"] >= 0 and emf["FunctionName"] == "local"
 
 
@@ -78,7 +84,7 @@ def check_failed(world: dict[str, Any]) -> None:
     )
     observed = [o for o in summary.outcomes if o.source == "nws-observations"]
     assert [o.status for o in observed] == ["failed"] and observed[0].inserted == 0
-    assert document["CollectorRunOk"] == 0 and document["RowsWritten"] == FORECAST_HOURS
+    assert document["CollectorRunOk"] == 0 and document["RowsWritten"] == FORECAST_HOURS + ALERTS
     assert "NewestObservationAgeSeconds" not in document
     names = [m["Name"] for m in document["_aws"]["CloudWatchMetrics"][0]["Metrics"]]
     assert names == ["CollectorRunOk", "RowsWritten"]

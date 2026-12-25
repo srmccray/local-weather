@@ -52,7 +52,9 @@ class FixtureTransport(httpx.AsyncBaseTransport):
             case ["gridpoints", _, _, "forecast", "hourly"]:
                 return "forecast_hourly.json"
             case ["alerts", "active"]:
-                return f"alerts_{request.url.params.get('zone', '')}.json"
+                zone = request.url.params.get("zone", "")
+                # The collector asks for every Greenbank zone at once (TASK-0013).
+                return "alerts_active.json" if "," in zone else f"alerts_{zone}.json"
         return None
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
@@ -143,8 +145,10 @@ class NwsAdapter:
         payload = await self.get_json(f"{self.grid_path}/forecast")
         return normalize.parse_forecast(payload, f"{self.grid_source}:daily")
 
-    async def active_alerts(self, zone: str) -> list[Alert]:
-        return normalize.parse_alerts(await self.get_json("/alerts/active", {"zone": zone}))
+    async def active_alerts(self, zone: str | tuple[str, ...]) -> list[Alert]:
+        """Active alerts for one zone, or the union for several in one request."""
+        zones = zone if isinstance(zone, str) else ",".join(zone)
+        return normalize.parse_alerts(await self.get_json("/alerts/active", {"zone": zones}))
 
 
 def build_nws_adapter(

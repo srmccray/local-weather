@@ -212,6 +212,9 @@ def parse_alerts(payload: Json) -> list[Alert]:
                 onset=utc(p.get("onset")),
                 expires=utc(p.get("expires")),
                 ends=utc(p.get("ends")),
+                references=tuple(
+                    r["identifier"] for r in p.get("references") or () if r.get("identifier")
+                ),
             )
         )
     return alerts
