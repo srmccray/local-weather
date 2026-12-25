@@ -62,6 +62,23 @@ Normalized records (`providers.models`) follow ADR-0022:
 
 `almanac.tides` parses the strings, makes extremes alternate (a flat double tide keeps its more extreme reading), and joins observed with predicted points by timestamp for `surge_m`.
 
+## Air quality adapters (`providers.air_quality`)
+
+Both adapters ask about the town point only (TASK-0015):
+
+- **`OpenMeteoAirAdapter.hourly()`:** `https://air-quality-api.open-meteo.com/v1/air-quality` (CAMS, no key) with `hourly=us_aqi,pm2_5,pm10,us_aqi_pm2_5,us_aqi_pm10&past_days=1&forecast_days=2`.
+- **`AirNowAdapter.current()`:** `https://www.airnowapi.org/aq/observation/current/ziplatlong/`. This replaces `aq/observation/latLong/current`, which AirNow retired on 2026-10-01; the retired service now answers with a `WebServiceError`. The replacement returns one row per pollutant (`parameterName`, `nowcastAQI`, `aqiCategoryName`, `siteName`, `dateObserved`, `hourObserved`, `localTimeZone`) from the nearest monitor within a fixed 50 miles.
+
+**The AirNow key is a secret.** AirNow only accepts it as the `API_KEY` query parameter, so:
+
+- the archive stores every fetched URL with `API_KEY` (and any `key` or `token`) replaced by `<redacted>`
+- a failed fetch's reason, which httpx builds from the full URL, is redacted before it is ledgered
+- `httpx` and `httpcore` request logging is held at WARNING
+
+A scenario checks the archive, the logs, the run summary and `/api/v1/freshness` for the key.
+
+`observations.aqi` maps AQI to the EPA bands: 0–50 Good `#00E400`, 51–100 Moderate `#FFFF00`, 101–150 Unhealthy for Sensitive Groups `#FF7E00`, 151–200 Unhealthy `#FF0000`, 201–300 Very Unhealthy `#8F3F97`, and above 300 Hazardous `#7E0023`.
+
 ## Fixture mode
 
 With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses its own `FixtureTransport`. Open-Meteo's serves `src/providers/fixtures/open_meteo/forecast.json`, the 4-model response recorded at the town point on 2026-12-25, from `http://localhost/open-meteo`. The NWS adapter's It serves the recorded JSON in `src/providers/fixtures/nws/` from base URL `http://localhost/nws`. Any absolute non-loopback URL is refused by `core.outbound` before a request is built. Unknown stations return `404`; unrecorded alert zones return an empty collection.
@@ -75,6 +92,8 @@ With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses 
 | `gridpoints.json` | the raw SEW 121,92 grid, 2026-12-25, trimmed to its first 2 days |
 | `alerts_WAZ333.json` | `/alerts/active?zone=WAZ333` during a coastal flood advisory |
 | `alerts_active.json` | the multi-zone request `?zone=WAZ333,WAC029,PZZ133,PZZ134,WAZ653`, with the same recording: a Coastal Flood Advisory update (referencing the original), a Coastal Flood Watch and a Special Weather Statement |
+| `open_meteo/air_quality.json` | 72 hours of CAMS air quality at the town point from 2026-12-24 |
+| `airnow/current.json` | the 2026-12-25 11:00 PST AirNow reading: PM2.5 13 (Port Townsend), OZONE 31 (Anacortes), PM10 2 (Everett) |
 | `coops/hilo_9447883.json` | 30 days of Greenbank high/low predictions from 2026-12-25 (115 events) |
 | `coops/predictions_9444900.json`, `coops/water_level_9444900.json` | 24 h of 6-minute Port Townsend predictions and observations ending 2026-12-25 19:36Z |
 

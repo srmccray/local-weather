@@ -11,6 +11,8 @@ The `collect` job (TASK-0011) runs once an hour from the `local-weather-collect`
 | `nws-alerts` | 1 h | one `/alerts/active` request for `WAZ333` (Island County land), `WAC029` (the county), `PZZ133` (Saratoga Passage and Holmes Harbor), `PZZ134` (Admiralty Inlet) and `WAZ653` (fire weather) (TASK-0013) | the current feed |
 | `coops-tides` | 24 h | NOAA CO-OPS high/low predictions for Greenbank `9447883`, 30 days from midnight UTC (TASK-0014) | 30 days |
 | `coops-water-level` | 1 h | the last 24 h of 6-minute observed water level and predictions at Port Townsend `9444900`, joined by timestamp (TASK-0014) | 24 h |
+| `open-meteo-air` | 1 h | Open-Meteo CAMS air quality at the town point: `us_aqi`, `pm2_5`, `pm10` and their per-pollutant AQIs, yesterday to tomorrow (TASK-0015) | 3 days |
+| `airnow` | 1 h | **only with `AIRNOW_API_KEY`:** AirNow's nearest monitor per pollutant within 50 miles (`aq/observation/current/ziplatlong/`). Without the key the source does not exist, so it never reads as stale (TASK-0015) | the current hour |
 | `open-meteo` | 3 h | one multi-model call at the town point: `best_match`, `gfs_hrrr`, `ecmwf_ifs025`, `gem_hrdps_continental` (TASK-0049) | 7 days |
 
 - **Cadence:** a source is due when it has never succeeded, or when at least its cadence, less 10 minutes of scheduler jitter, has passed since its last successful run (`ingestion.scheduler_policy.due`). Cadence is data, so adding a source needs no infrastructure change.
@@ -125,7 +127,7 @@ A run that wrote nothing publishes nothing. The run summary's `published` lists 
 | `file://<dir>` | `FileSink` writes the files atomically. `dev.py collect` uses `web/public/data` |
 | empty (default) | nothing is published |
 
-A fourth document, `alerts.json` (TASK-0013), holds `digest` and `alerts`: the active set in display order. The digest is a SHA-256 over the sorted `(id, sent, message_type)`, which TASK-0033's poller compares. A fifth document, `tides.json` (TASK-0014), has the `GET /api/v1/tides` shape for the next 7 days: `station`, `extremes` and `water_level` (`station`, `latest`, `series`). The web app reads read models with `fetchReadModel(name)` from `web/src/api/readModels.ts`.
+A fourth document, `alerts.json` (TASK-0013), holds `digest` and `alerts`: the active set in display order. The digest is a SHA-256 over the sorted `(id, sent, message_type)`, which TASK-0033's poller compares. A fifth document, `tides.json` (TASK-0014), has the `GET /api/v1/tides` shape for the next 7 days: `station`, `extremes` and `water_level` (`station`, `latest`, `series`). A sixth document, `air.json` (TASK-0015), has the `GET /api/v1/air-quality` shape: `current`, `pollutants` and `hourly`. The web app reads read models with `fetchReadModel(name)` from `web/src/api/readModels.ts`.
 
 ## Local runs
 

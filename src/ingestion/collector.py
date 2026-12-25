@@ -20,6 +20,12 @@ from almanac.tide_store import TideStore
 from core.settings import Settings
 from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
+from ingestion.air_collection import (
+    AIRNOW,
+    OPEN_METEO_AIR,
+    collect_airnow,
+    collect_open_meteo_air,
+)
 from ingestion.alert_collection import NWS_ALERTS, collect_alerts
 from ingestion.archive import PayloadArchive, archive_from_url, archiving
 from ingestion.forecast_collection import (
@@ -31,7 +37,7 @@ from ingestion.forecast_collection import (
 from ingestion.observation_mapping import to_record
 from ingestion.outcomes import SourceOutcome
 from ingestion.publish import ReadModelSink, publish_read_models, sink_from_url
-from ingestion.scheduler_policy import SOURCES, Source, due
+from ingestion.scheduler_policy import Source, due, sources_for
 from ingestion.tide_collection import (
     COOPS_TIDES,
     COOPS_WATER_LEVEL,
@@ -39,7 +45,9 @@ from ingestion.tide_collection import (
     collect_water_levels,
 )
 from observations.aggregate import ObservationRecord
+from observations.air_store import AirStore
 from observations.store import ObservationStore
+from providers.air_quality import build_airnow_adapter, build_open_meteo_air_adapter
 from providers.coops import build_coops_adapter
 from providers.nws import NwsAdapter, build_nws_adapter
 from providers.open_meteo import build_open_meteo_adapter
@@ -173,6 +181,16 @@ async def run_water_levels(ctx: RunContext) -> SourceOutcome:
         return await collect_water_levels(ctx.db, store, coops, ctx.raw, ctx.now)
 
 
+async def run_open_meteo_air(ctx: RunContext) -> SourceOutcome:
+    async with build_open_meteo_air_adapter(ctx.settings, ctx.transport("air")) as om:
+        return await collect_open_meteo_air(ctx.db, AirStore(ctx.db.engine), om, ctx.raw)
+
+
+async def run_airnow(ctx: RunContext) -> SourceOutcome:
+    async with build_airnow_adapter(ctx.settings, ctx.transport("air")) as airnow:
+        return await collect_airnow(ctx.db, AirStore(ctx.db.engine), airnow, ctx.raw)
+
+
 #: Every source this collector knows how to fetch; ``SOURCES`` decides which are due.
 COLLECTORS: Mapping[str, Callable[[RunContext], Awaitable[SourceOutcome]]] = {
     OBSERVATIONS: run_observations,
@@ -181,6 +199,8 @@ COLLECTORS: Mapping[str, Callable[[RunContext], Awaitable[SourceOutcome]]] = {
     NWS_ALERTS: run_alerts,
     COOPS_TIDES: run_tides,
     COOPS_WATER_LEVEL: run_water_levels,
+    OPEN_METEO_AIR: run_open_meteo_air,
+    AIRNOW: run_airnow,
 }
 
 
@@ -191,7 +211,7 @@ async def collect(
     archive: PayloadArchive | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
     clock: Callable[[], datetime] = utc_now,
-    sources: tuple[Source, ...] = SOURCES,
+    sources: tuple[Source, ...] | None = None,
     open_meteo_transport: httpx.AsyncBaseTransport | None = None,
     read_models: ReadModelSink | None = None,
     transports: Mapping[str, httpx.AsyncBaseTransport] | None = None,
@@ -214,7 +234,7 @@ async def collect(
     ctx = RunContext(settings, db, raw, now, fakes)
     outcomes: list[SourceOutcome] = []
     try:
-        for source in sources:
+        for source in sources_for(settings) if sources is None else sources:
             if not due(await db.last_success(source.name), now, source.cadence):
                 outcomes.append(SourceOutcome(source.name, "skipped"))
                 continue
@@ -227,7 +247,9 @@ async def collect(
         sink = read_models or sink_from_url(settings.read_model_url, settings.distribution_id)
         # Same session as the collection: page views never wake the database (ADR-0018).
         if sink is not None and summary.rows_written > 0:
-            published = await publish_read_models(db, sink, STATIONS, now, settings.zone)
+            published = await publish_read_models(
+                db, sink, STATIONS, now, settings.zone, sources_for(settings)
+            )
             summary = replace(summary, published=published)
     finally:
         if owned:

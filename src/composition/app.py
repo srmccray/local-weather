@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from almanac.tide_store import TideStore
 from composition.admin_api import build_admin_router
+from composition.air_api import build_air_router
 from composition.alerts_api import build_alerts_router
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
 from composition.forecast_api import build_forecast_router
@@ -26,7 +27,9 @@ from core.settings import Settings
 from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
 from ingestion import freshness
+from ingestion.scheduler_policy import sources_for
 from observations.aggregate import VALUE_FIELDS, StoredObservation
+from observations.air_store import AirStore
 from observations.store import ObservationStore
 
 DEFAULT_WINDOW = timedelta(hours=24)
@@ -162,13 +165,14 @@ def create_app(
     @owner_api.get("/freshness", response_model=list[SourceFreshness], tags=["observations"])
     async def source_freshness() -> list[SourceFreshness]:
         """Last successful run and newest record per source (TASK-0011)."""
-        entries = await freshness.source_freshness(db, forecasts, clock())
+        entries = await freshness.source_freshness(db, forecasts, clock(), sources_for(cfg))
         return [SourceFreshness(**vars(entry)) for entry in entries]
 
     owner_api.include_router(build_forecast_router(forecasts, clock, cfg.zone))
     owner_api.include_router(build_admin_router(forecasts, clock))
     owner_api.include_router(build_alerts_router(AlertStore(db.engine), clock))
     owner_api.include_router(build_tides_router(TideStore(db.engine), clock))
+    owner_api.include_router(build_air_router(AirStore(db.engine), clock))
     app.include_router(owner_api)
     return app
 

@@ -2,7 +2,7 @@
 
 The `observations` bounded context holds station observations and the ingestion run ledger (ADR-0018, ADR-0022, TASK-0010).
 
-## Schema (Alembic `0001` to `0005`)
+## Schema (Alembic `0001` to `0006`)
 
 | Table | Key | Columns |
 |---|---|---|
@@ -11,6 +11,7 @@ The `observations` bounded context holds station observations and the ingestion 
 | `forecast_hours` | `(vintage_id, valid_at)` | `temperature_c`, `dewpoint_c`, `humidity_pct`, `wind_speed_ms`, `wind_gust_ms`, `wind_dir_deg`, `precip_probability_pct`, `precip_mm` (this hour's share of the interval total), `sky_cover_pct`. One wide row per valid hour, about 10× smaller than one row per variable |
 | `alerts` | `id` (CAP id) | `event`, `status`, `message_type`, `severity`, `urgency`, `certainty`, `headline`, `description`, `instruction`, `area`, `zones` and `references` (JSON), `sent`, `effective`, `onset`, `expires`, `ends`, `first_seen_at`, `last_seen_at` (indexed). Content never changes per id (TASK-0013) |
 | `alert_feed` | `id` (always 1) | `last_fetch_at`: the latest alert fetch, even an empty one |
+| `air_quality` | `source`, `time`, `parameter` | `aqi`, `concentration` (µg/m³, CAMS only), `site` (AirNow monitor). `parameter` is `overall`, `PM2.5`, `PM10` or `OZONE`. A later CAMS run overwrites its hours; kept forever, about 170 rows a day (TASK-0015) |
 | `tide_extremes` | `station`, `time` | `kind` (`high` or `low`), `height_m` above MLLW. Each daily fetch rewrites its 30 days in place (TASK-0014) |
 | `water_levels` | `station`, `time` | `observed_m`, `predicted_m`, 6-minute for 30 days, then top-of-hour only (TASK-0014) |
 | `ingestion_runs` | `id` | `provider`, `started_at`, `finished_at`, `rows_inserted`, `rows_updated`, `status` (`succeeded` / `failed`), `error` |

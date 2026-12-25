@@ -149,6 +149,17 @@ def archive_from_url(url: str, s3_client: Any = None) -> PayloadArchive:
     raise ValueError(f"ARCHIVE_URL must be file:// or s3://, got {url!r}")
 
 
+SECRET_PARAMS = frozenset({"api_key", "apikey", "key", "token"})
+
+
+def redact_url(url: httpx.URL) -> str:
+    """The URL with secret query values (AirNow's ``API_KEY``) replaced (TASK-0015)."""
+    params = [
+        (k, "<redacted>" if k.lower() in SECRET_PARAMS else v) for k, v in url.params.multi_items()
+    ]
+    return str(url.copy_with(params=params)) if params else str(url)
+
+
 @dataclass
 class ArchiveRecorder:
     """Collects every 200 JSON response of an httpx client during one run."""
@@ -161,7 +172,7 @@ class ArchiveRecorder:
             return
         await response.aread()
         self.fetches.append(
-            ArchivedFetch(str(response.request.url), self.clock(), 200, response.json())
+            ArchivedFetch(redact_url(response.request.url), self.clock(), 200, response.json())
         )
 
     async def flush(self, archive: PayloadArchive, provider: str, started: datetime) -> str | None:

@@ -105,6 +105,31 @@ export type Tides = {
   } | null;
 };
 
+export type AirReading = {
+  time: string;
+  parameter: string;
+  aqi: number | null;
+  category: string;
+  color: string;
+  concentration: number | null;
+  site: string | null;
+};
+
+export type AirQuality = {
+  current: {
+    aqi: number;
+    category: string;
+    color: string;
+    kind: "observed" | "modelled";
+    source: string;
+    time: string;
+    dominant: string | null;
+    site: string | null;
+  } | null;
+  pollutants: AirReading[];
+  hourly: AirReading[];
+};
+
 export type ForecastIssue = {
   source: string;
   model: string;
@@ -127,6 +152,8 @@ export type ReadModels = {
   "alerts.json": Envelope & { digest: string; alerts: Alert[] };
   /** Greenbank tides for 7 days and the last 24 h of Port Townsend surge (TASK-0014). */
   "tides.json": Envelope & Tides;
+  /** US AQI now (AirNow when recent, else CAMS) and the next 24 hours (TASK-0015). */
+  "air.json": Envelope & AirQuality;
 };
 
 export type ReadModelName = keyof ReadModels;

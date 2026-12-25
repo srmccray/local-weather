@@ -108,13 +108,7 @@ def already_collected(database_url: str, tmp_path: Path) -> dict[str, Any]:
 @when("read models are rendered")
 def finish(world: dict[str, Any]) -> None:
     summary = run(world, RUN_AT)
-    assert summary.published == (
-        "alerts.json",
-        "daily.json",
-        "hourly.json",
-        "now.json",
-        "tides.json",
-    )
+    assert summary.published == tuple(sorted(NAMES))
 
 
 @when("the collector runs")

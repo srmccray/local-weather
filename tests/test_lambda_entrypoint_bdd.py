@@ -42,6 +42,8 @@ def load_handler(monkeypatch: pytest.MonkeyPatch, database_url: str) -> ModuleTy
         "ARCHIVE_URL", f"file://{database_url.rsplit('/', 1)[0].split(':///')[-1]}/archive"
     )
     monkeypatch.setenv("ENVIRONMENT", "test")
+    # A local .env may hold the real AirNow key; the handler runs keyless here (TASK-0015).
+    monkeypatch.setenv("AIRNOW_API_KEY", "")
     monkeypatch.delenv("SSM_PARAMETER_PREFIX", raising=False)
     from composition.runtime_config import get_settings
 

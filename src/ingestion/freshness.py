@@ -10,6 +10,7 @@ from almanac.tide_store import PORT_TOWNSEND, TideStore
 from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
 from ingestion.scheduler_policy import SOURCES, Source, freshness
+from observations.air_store import AirStore
 from observations.store import ObservationStore
 
 
@@ -33,6 +34,9 @@ def newest_lookups(
         # Predictions run 30 days ahead, so their freshness is the last successful fetch.
         "coops-tides": lambda: db.last_success("coops-tides"),
         "coops-water-level": lambda: TideStore(db.engine).newest_level_at(PORT_TOWNSEND),
+        # CAMS runs two days ahead, so its freshness is the last successful fetch too.
+        "open-meteo-air": lambda: db.last_success("open-meteo-air"),
+        "airnow": lambda: AirStore(db.engine).newest("airnow"),
     }
 
 
