@@ -92,7 +92,7 @@ class Settings(BaseSettings):
     # Raw payload archive (ADR-0023): file://<path> locally, s3://<bucket>/<prefix> in prod.
     archive_url: str = "file://.local/archive"
     # Precise home location (ADR-0021): SSM in prod, git-ignored .env locally. repr=False
-    # keeps it out of logs and tracebacks; anonymous callers only see public_projection().
+    # keeps it out of logs and tracebacks; only the signed-in owner sees it (ADR-0026).
     home_lat: float = Field(default=TOWN_LAT, repr=False)
     home_lon: float = Field(default=TOWN_LON, repr=False)
     home_elevation_m: float = Field(default=TOWN_ELEVATION_M, repr=False)

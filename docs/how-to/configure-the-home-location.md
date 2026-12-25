@@ -12,9 +12,9 @@ Unset values fall back to the town-level `48.09, -122.58`.
 
 ## What the app exposes
 
-- `GET /api/v1/location` (anonymous) returns `{"label": "Greenbank, WA", "latitude": 48.09, "longitude": -122.58}`. It always goes through `core.location.public_projection`, which rounds to 2 decimals (~1 km).
+- Only the signed-in owner sees the configured point: `GET /api/v1/location` answers `401` to anyone else (ADR-0026). There is no anonymous or rounded projection any more.
+- Anything written where it may be cached or shared, such as the static read models under `/data/*`, uses the fixed town point `core.location.TOWN_POINT` (48.09, -122.58). It never derives from the home.
 - `Settings` and `HomeLocation` hide the coordinates in `repr`, so they don't reach logs or tracebacks.
-- The owner-only `?precision=exact` view arrives with sign-in (TASK-0007).
 
 ## Leak check
 

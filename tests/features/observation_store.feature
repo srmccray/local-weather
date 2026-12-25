@@ -12,5 +12,5 @@ Feature: Observation time-series store (US-0010)
 
   Scenario: Recorded observations are served by station
     Given a recorded observation
-    When an anonymous client calls GET /api/v1/observations for K0S9
+    When the signed-in owner calls GET /api/v1/observations for K0S9
     Then the response lists it in SI units with UTC timestamps

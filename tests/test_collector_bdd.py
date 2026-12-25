@@ -8,15 +8,14 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi.testclient import TestClient
 from pytest_bdd import given, scenarios, then, when
 
-from composition.app import create_app
 from core.settings import Settings
 from ingestion.archive import archive_from_url
 from ingestion.collector import STATIONS, CollectSummary, collect
 from observations.store import ObservationStore
 from providers.nws import FixtureTransport
+from tests.identity_sandbox import signed_in_client
 
 scenarios("collector.feature")
 
@@ -90,8 +89,7 @@ def stored_stations(world: dict[str, Any]) -> set[str]:
 
 
 def freshness_at(world: dict[str, Any], hhmm: str) -> list[dict[str, Any]]:
-    app = create_app(world["settings"], clock=lambda: at(hhmm))
-    with TestClient(app) as client:
+    with signed_in_client(world["settings"], clock=lambda: at(hhmm)) as client:
         response = client.get("/api/v1/freshness")
     assert response.status_code == 200
     return list(response.json())

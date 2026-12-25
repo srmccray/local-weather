@@ -7,15 +7,14 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi.testclient import TestClient
 from pytest_bdd import given, scenarios, then, when
 
-from composition.app import create_app
 from core.settings import Settings
 from ingestion.observation_mapping import to_record
 from observations.aggregate import ObservationRecord
 from observations.store import IngestResult, ObservationStore
 from providers.nws import build_nws_adapter
+from tests.identity_sandbox import signed_in_client
 
 scenarios("observation_store.feature")
 
@@ -98,10 +97,10 @@ def check_corrected(database_url: str) -> None:
     assert (row.record.values.temperature_c, row.revision) == (7.5, 2)
 
 
-@when("an anonymous client calls GET /api/v1/observations for K0S9", target_fixture="body")
+@when("the signed-in owner calls GET /api/v1/observations for K0S9", target_fixture="body")
 def call_api(database_url: str) -> list[dict[str, Any]]:
     settings = Settings(database_url=database_url, _env_file=None)
-    with TestClient(create_app(settings)) as client:
+    with signed_in_client(settings) as client:
         response = client.get(
             "/api/v1/observations", params={"station": "K0S9", "since": "2026-12-24T00:00:00Z"}
         )

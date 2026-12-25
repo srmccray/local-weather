@@ -22,5 +22,5 @@ Feature: Lambda entrypoint for the hosted stack (US-0006, TASK-0006)
 
   Scenario: HTTP still works in the same container after a scheduled job
     Given the Lambda handler loaded with a migrated database
-    When the scheduler invokes {"job": "collect"} and API Gateway then sends GET /healthz and GET /api/v1/freshness
+    When the scheduler invokes {"job": "collect"} and API Gateway then sends GET /healthz and GET /healthz?check_db=true
     Then both HTTP requests answer 200
