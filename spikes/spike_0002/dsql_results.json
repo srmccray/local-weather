@@ -1,0 +1,29 @@
+{
+  "days_simulated": 30,
+  "batches": 720,
+  "batch_write": {
+    "n": 720,
+    "p50_ms": 936.2,
+    "p95_ms": 1102.5,
+    "max_ms": 1838.9
+  },
+  "history_warm": {
+    "n": 50,
+    "p50_ms": 310.2,
+    "p95_ms": 352.9,
+    "max_ms": 394.6
+  },
+  "history_fresh_connection": {
+    "n": 8,
+    "p50_ms": 1028.8,
+    "p95_ms": 1167.4,
+    "max_ms": 1167.4
+  },
+  "row_counts": {
+    "observations": 6489,
+    "spike_forecast_periods": 25116,
+    "ingestion_runs": 720
+  },
+  "finished_at": "2026-12-25T02:52:42.654819+00:00",
+  "client": "laptop (Whidbey Island) -> us-east-1"
+}

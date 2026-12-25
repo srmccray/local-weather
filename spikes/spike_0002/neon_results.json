@@ -1,0 +1,38 @@
+{
+  "days_simulated": 30,
+  "batches": 720,
+  "batch_write": {
+    "n": 720,
+    "p50_ms": 1440.6,
+    "p95_ms": 1668.6,
+    "max_ms": 2300.0
+  },
+  "sizes_bytes": {
+    "alembic_version": 24576,
+    "observations": 2170880,
+    "ingestion_runs": 122880,
+    "spike_forecast_periods": 5906432,
+    "_database": 16261120,
+    "_observation_rows": 6489,
+    "_forecast_rows": 25116
+  },
+  "history_warm": {
+    "n": 50,
+    "p50_ms": 560.6,
+    "p95_ms": 613.1,
+    "max_ms": 671.3
+  },
+  "wake_connect": {
+    "n": 8,
+    "p50_ms": 2636.4,
+    "p95_ms": 3055.2,
+    "max_ms": 3055.2
+  },
+  "history_cold": {
+    "n": 8,
+    "p50_ms": 2628.2,
+    "p95_ms": 2872.0,
+    "max_ms": 2872.0
+  },
+  "client": "laptop (Whidbey Island) -> aws-us-east-1; Lambda in-region would be faster"
+}
