@@ -31,6 +31,10 @@ Add `/api/v1/auth/{login,callback,refresh,logout,me}` using SHA-pinned `identity
 ## Problem Statement & Context
 Copy movie-ranking-v2's proven BFF (ADR-0015/0016 there) and its single-flight refresh fix (TASK-0039 there) instead of re-deriving it. Reading weather stays public; sign-in only unlocks owner panels (precise location, sensors, admin).
 
+The service is private to its owner. `OWNER_EMAILS` (SSM `/local-weather/prod/OWNER_EMAILS`, comma-separated; git-ignored `.env` locally) lists the only accounts allowed a session. The callback refuses any other verified Google account with `403` and sets no session cookies, and an empty list admits nobody. The owner's address is never committed: the repository is public (ADR-0021), and tests use `owner@example.com`. identity-service's service-wide `ALLOWED_EMAILS` is left alone so other clients are unaffected.
+
+Runtime configuration follows movie-ranking-v2. The Lambda receives only `SSM_PARAMETER_PREFIX`, and `Settings` overlays every parameter under it with decryption. `BFF_STATE_SIGNING_KEY` and a non-empty `OWNER_EMAILS` are required in `prod`. GitHub secrets hold only the AWS deploy role ARNs.
+
 - Governing PRD: [`PRD-0003: Owner Sign-In and Home Location Privacy`](../../product/accepted/prd-0003-owner-sign-in-and-home-location-privacy.md)
 - Governing story: [`US-0007`](../../user_stories/accepted/us-0007-sign-in-as-the-owner-through-identity-service.md)
 - Persona: Wren
@@ -54,6 +58,11 @@ Scenario: Owner sees precise location
   When calling `GET /api/v1/location?precision=exact`
   Then the full configured coordinates are returned
   And an anonymous call with `precision=exact` answers `401`
+
+Scenario: A non-owner account is refused
+  Given OWNER_EMAILS lists only the owner
+  When a different verified Google account completes the callback
+  Then the API answers `403` as RFC 7807 Problem Details and sets no session cookies
 
 Scenario: Mutations without CSRF token are rejected
   Given a signed-in session
