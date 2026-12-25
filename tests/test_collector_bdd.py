@@ -44,6 +44,7 @@ class TimingOutTransport(FixtureTransport):
 def world(database_url: str, tmp_path: Path) -> dict[str, Any]:
     archive_url = f"file://{tmp_path / 'archive'}"
     settings = Settings(
+        _env_file=None,
         environment="test",
         provider_mode="fixtures",
         database_url=database_url,

@@ -1,6 +1,41 @@
 {
   "components": {
     "schemas": {
+      "AirQualityOut": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hourly": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingOut"
+            },
+            "title": "Hourly",
+            "type": "array"
+          },
+          "pollutants": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingOut"
+            },
+            "title": "Pollutants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "current",
+          "pollutants",
+          "hourly"
+        ],
+        "title": "AirQualityOut",
+        "type": "object"
+      },
       "AlertOut": {
         "properties": {
           "area": {
@@ -146,6 +181,69 @@
           "expires"
         ],
         "title": "AlertOut",
+        "type": "object"
+      },
+      "CurrentOut": {
+        "properties": {
+          "aqi": {
+            "title": "Aqi",
+            "type": "integer"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "dominant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dominant"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "aqi",
+          "category",
+          "color",
+          "kind",
+          "source",
+          "time",
+          "dominant",
+          "site"
+        ],
+        "title": "CurrentOut",
         "type": "object"
       },
       "DailyForecast": {
@@ -719,6 +817,64 @@
         "title": "ObservationOut",
         "type": "object"
       },
+      "ReadingOut": {
+        "properties": {
+          "aqi": {
+            "title": "Aqi",
+            "type": "integer"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "concentration": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concentration"
+          },
+          "parameter": {
+            "title": "Parameter",
+            "type": "string"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site"
+          },
+          "time": {
+            "format": "date-time",
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "parameter",
+          "aqi",
+          "category",
+          "color",
+          "concentration",
+          "site"
+        ],
+        "title": "ReadingOut",
+        "type": "object"
+      },
       "SourceFreshness": {
         "description": "Collection health for one source: ``fresh``, ``stale`` or ``never``.",
         "properties": {
@@ -986,6 +1142,33 @@
         "summary": "Storage",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/v1/air-quality": {
+      "get": {
+        "description": "US AQI now (AirNow when recent, else the CAMS model) and the next 24 hours.",
+        "operationId": "air_quality_api_v1_air_quality_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirQualityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Air Quality",
+        "tags": [
+          "air-quality"
         ]
       }
     },

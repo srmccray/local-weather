@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from core.settings import Settings
+
 #: EventBridge Scheduler fires within a minute or so of the hour; a run that lands a
 #: little early must not skip a whole cadence.
 JITTER = timedelta(minutes=10)
@@ -38,6 +40,9 @@ SOURCES: tuple[Source, ...] = (
     # Tide predictions are deterministic: one 30-day fetch a day (TASK-0014).
     Source("coops-tides", timedelta(hours=24), fresh_for=timedelta(hours=36)),
     Source("coops-water-level", timedelta(hours=1), fresh_for=timedelta(hours=3)),
+    Source("open-meteo-air", timedelta(hours=1), fresh_for=timedelta(hours=3)),
+    # Only with AIRNOW_API_KEY (TASK-0015); without it the source does not exist at all.
+    Source("airnow", timedelta(hours=1), fresh_for=timedelta(hours=3)),
 )
 
 
@@ -61,3 +66,8 @@ def freshness(newest: datetime | None, now: datetime, fresh_for: timedelta = FRE
     if newest is None:
         return "never"
     return "fresh" if now - newest < fresh_for else "stale"
+
+
+def sources_for(settings: Settings) -> tuple[Source, ...]:
+    """The sources this deployment runs: ``airnow`` only when its key is configured."""
+    return tuple(s for s in SOURCES if s.name != "airnow" or settings.airnow_api_key)

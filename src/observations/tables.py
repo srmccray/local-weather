@@ -45,3 +45,16 @@ ingestion_runs = sa.Table(
     sa.Column("status", sa.String(16), nullable=False),
     sa.Column("error", sa.Text),
 )
+
+
+#: Hourly air quality by source and parameter (TASK-0015); kept forever, ~170 rows a day.
+air_quality = sa.Table(
+    "air_quality",
+    metadata,
+    sa.Column("source", sa.String(32), primary_key=True),
+    sa.Column("time", UtcDateTime, primary_key=True),
+    sa.Column("parameter", sa.String(16), primary_key=True),
+    sa.Column("aqi", sa.Integer, nullable=True),
+    sa.Column("concentration", sa.Float, nullable=True),
+    sa.Column("site", sa.String(120), nullable=True),
+)

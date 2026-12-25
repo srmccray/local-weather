@@ -116,6 +116,9 @@ class Settings(BaseSettings):
     owner_emails: str = Field(default="", repr=False)
     # Edge site-cookie key ring JSON (ADR-0026): SSM SecureString in prod; ephemeral locally.
     site_session_keys: str = Field(default="", repr=False)
+    # AirNow (TASK-0015): optional; SSM SecureString in prod, .env locally. Without it the
+    # airnow source is not registered. Never logged: it travels as a query parameter.
+    airnow_api_key: str = Field(default="", repr=False)
 
     @field_validator("home_tz")
     @classmethod

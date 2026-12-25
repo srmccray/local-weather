@@ -17,6 +17,7 @@ from forecasts.open_meteo import split_models
 from forecasts.vintages import nws_vintage
 from ingestion.collector import STATIONS
 from ingestion.run_metrics import NAMESPACE, emf_document
+from observations.aqi import parse_open_meteo
 from providers.open_meteo import MODELS
 from tests.test_collector_bdd import run
 from tests.test_collector_bdd import world as make_world
@@ -39,6 +40,14 @@ TIDES = len(parse_extremes(json.loads((COOPS / "hilo_9447883.json").read_text())
     join_levels(
         parse_series(json.loads((COOPS / "water_level_9444900.json").read_text()), "data"),
         parse_series(json.loads((COOPS / "predictions_9444900.json").read_text()), "predictions"),
+    )
+)
+#: Every CAMS hour gives overall, PM2.5 and PM10 rows; AirNow needs a key (TASK-0015).
+AIR = len(
+    parse_open_meteo(
+        json.loads(
+            (files("providers") / "fixtures" / "open_meteo" / "air_quality.json").read_text()
+        )
     )
 )
 NOW = datetime.now(UTC)
@@ -78,7 +87,10 @@ def check_healthy(emf: dict[str, Any]) -> None:
     names = {m["Name"] for m in directive["Metrics"]}
     assert names == {"CollectorRunOk", "RowsWritten", "NewestObservationAgeSeconds"}
     # 30 new observations plus every hour of the fixtures' first forecast vintages.
-    assert emf["CollectorRunOk"] == 1 and emf["RowsWritten"] == 30 + FORECAST_HOURS + ALERTS + TIDES
+    assert (
+        emf["CollectorRunOk"] == 1
+        and emf["RowsWritten"] == 30 + FORECAST_HOURS + ALERTS + TIDES + AIR
+    )
     assert emf["NewestObservationAgeSeconds"] >= 0 and emf["FunctionName"] == "local"
 
 
@@ -96,7 +108,7 @@ def check_failed(world: dict[str, Any]) -> None:
     assert [o.status for o in observed] == ["failed"] and observed[0].inserted == 0
     assert (
         document["CollectorRunOk"] == 0
-        and document["RowsWritten"] == FORECAST_HOURS + ALERTS + TIDES
+        and document["RowsWritten"] == FORECAST_HOURS + ALERTS + TIDES + AIR
     )
     assert "NewestObservationAgeSeconds" not in document
     names = [m["Name"] for m in document["_aws"]["CloudWatchMetrics"][0]["Metrics"]]

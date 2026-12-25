@@ -27,6 +27,7 @@ from ingestion.archive import ArchiveRecorder, PayloadArchive, archive_from_url
 from ingestion.freshness import source_freshness
 from ingestion.publish import ReadModelSink, sink_from_url
 from ingestion.read_models import alerts_document
+from ingestion.scheduler_policy import sources_for
 from observations.store import ObservationStore
 from providers.nws import build_nws_adapter
 
@@ -106,7 +107,7 @@ async def poll_alerts(
         inserted = await store.record(records, now)
         await db.record_succeeded_run(NWS_ALERTS, now, inserted)
         stored = await store.active(now)
-        sources = await source_freshness(db, ForecastStore(db.engine), now)
+        sources = await source_freshness(db, ForecastStore(db.engine), now, sources_for(settings))
     finally:
         await db.dispose()
     await recorder.flush(archive or archive_from_url(settings.archive_url), NWS_ALERTS, now)

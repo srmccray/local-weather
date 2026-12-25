@@ -21,9 +21,10 @@ from forecasts.vintages import Vintage, daily_summary, upcoming
 from ingestion.freshness import FreshnessEntry
 from observations.aggregate import VALUE_FIELDS as OBSERVATION_FIELDS
 from observations.aggregate import StoredObservation
+from observations.aqi import AirReading, AirSummary, category
 
 SCHEMA = 1
-NAMES = ("now.json", "hourly.json", "daily.json", "alerts.json", "tides.json")
+NAMES = ("now.json", "hourly.json", "daily.json", "alerts.json", "tides.json", "air.json")
 TIDE_DAYS = 7
 #: The airports; the 5-minute CWOP station is primary only when none of them is fresh.
 PRIMARY_CANDIDATES = ("K0S9", "KNUW", "KPAE")
@@ -62,6 +63,8 @@ class ReadModelInputs:
     alerts: Sequence[AlertRecord] = field(default_factory=tuple)
     #: Upcoming extremes and recent surge (TASK-0014); ``None`` before any tide fetch.
     tides: TideSnapshot | None = None
+    #: Current and next-day air quality (TASK-0015); ``None`` before any fetch.
+    air: AirSummary | None = None
 
 
 def observation_doc(stored: StoredObservation) -> dict[str, Any]:
@@ -170,7 +173,32 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
     files = {name: encode(doc) for name, doc in docs.items()}
     files["alerts.json"] = alerts_document(inputs.alerts, generated_at, inputs.sources)
     files["tides.json"] = encode({**common, **tides_doc(inputs.tides)})
+    files["air.json"] = encode({**common, **air_doc(inputs.air)})
     return files
+
+
+def _reading(r: AirReading) -> dict[str, Any]:
+    name, color = category(r.aqi or 0)
+    return {
+        "time": r.time,
+        "parameter": r.parameter,
+        "aqi": r.aqi,
+        "category": name,
+        "color": color,
+        "concentration": r.concentration,
+        "site": r.site,
+    }
+
+
+def air_doc(summary: AirSummary | None) -> dict[str, Any]:
+    """The ``GET /api/v1/air-quality`` shape."""
+    if summary is None:
+        return {"current": None, "pollutants": [], "hourly": []}
+    return {
+        "current": vars(summary.current) if summary.current else None,
+        "pollutants": [_reading(r) for r in summary.pollutants],
+        "hourly": [_reading(r) for r in summary.hourly],
+    }
 
 
 def _level(level: WaterLevel) -> dict[str, Any]:

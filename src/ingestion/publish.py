@@ -20,6 +20,8 @@ from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
 from ingestion.freshness import source_freshness
 from ingestion.read_models import TIDE_DAYS, ReadModelInputs, render
+from ingestion.scheduler_policy import SOURCES, Source
+from observations.air_store import AirStore
 from observations.store import ObservationStore
 
 CACHE_CONTROL = "public, max-age=60, must-revalidate"
@@ -125,7 +127,10 @@ def sink_from_url(
 
 
 async def gather_inputs(
-    db: ObservationStore, stations: tuple[str, ...], now: datetime
+    db: ObservationStore,
+    stations: tuple[str, ...],
+    now: datetime,
+    sources: tuple[Source, ...] = SOURCES,
 ) -> ReadModelInputs:
     since = now - timedelta(hours=24)
     forecasts = ForecastStore(db.engine)
@@ -133,9 +138,10 @@ async def gather_inputs(
     return ReadModelInputs(
         history=history,
         vintage=await forecasts.latest("nws", "gridpoint"),
-        sources=await source_freshness(db, forecasts, now),
+        sources=await source_freshness(db, forecasts, now, sources),
         alerts=await AlertStore(db.engine).active(now),
         tides=await TideStore(db.engine).snapshot(now, TIDE_DAYS),
+        air=await AirStore(db.engine).summary(now),
     )
 
 
@@ -145,7 +151,8 @@ async def publish_read_models(
     stations: tuple[str, ...],
     now: datetime,
     zone: ZoneInfo,
+    sources: tuple[Source, ...] = SOURCES,
 ) -> tuple[str, ...]:
-    files = render(await gather_inputs(db, stations, now), now, zone)
+    files = render(await gather_inputs(db, stations, now, sources), now, zone)
     await sink.publish(files)
     return tuple(sorted(files))

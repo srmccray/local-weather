@@ -11,7 +11,7 @@ scenarios("health.feature")
 
 @given(parsers.parse('the API is running with version "{version}"'), target_fixture="client")
 def running_api(version: str) -> TestClient:
-    return TestClient(create_app(Settings(app_version=version, environment="test")))
+    return TestClient(create_app(Settings(_env_file=None, app_version=version, environment="test")))
 
 
 @when("a client calls GET /healthz", target_fixture="response")
