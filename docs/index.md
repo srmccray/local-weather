@@ -23,6 +23,7 @@ Explore our living project dependency graph in real time:
 
 - [Run the stack locally](how-to/run-the-stack-locally.md)
 - [Configure the home location](how-to/configure-the-home-location.md)
+- [Deploy to AWS](how-to/deploy-to-aws.md)
 
 ## Reference
 
@@ -32,6 +33,7 @@ Explore our living project dependency graph in real time:
 - [Observation Store](reference/observation-store.md)
 - [Owner Sign-In](reference/owner-sign-in.md)
 - [Raw Payload Archive](reference/payload-archive.md)
+- [Hosting (WeatherStack)](reference/hosting.md)
 - [CLI Reference](reference/cli.md)
 
 ## Explanation

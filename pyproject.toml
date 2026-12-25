@@ -13,6 +13,7 @@ dependencies = [
     "fastapi==0.168.3",
     "httpx==0.29.0",
     "identity-client",
+    "mangum==0.22.0",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "sqlalchemy[asyncio]==2.1.10",
@@ -86,6 +87,7 @@ only_mutate = [
     "src/ingestion/archive_keys.py",
     "src/composition/auth_session.py",
     "src/core/ssm.py",
+    "src/core/database_url.py",
     "scripts/dev_checks.py",
 ]
 disable_mutation_types = ["string.lower", "string.upper", "string.wrap"]
@@ -98,6 +100,7 @@ pytest_add_cli_args_test_selection = [
     "tests/test_observation_aggregate_properties.py",
     "tests/test_archive_keys_properties.py",
     "tests/test_auth_session_properties.py",
+    "tests/test_database_url_properties.py",
 ]
 
 [tool.platform_ci.invariants]
@@ -120,7 +123,7 @@ analytics = ["core", "observations", "forecasts", "almanac"]
 composition = ["core", "providers", "ingestion", "observations", "forecasts", "almanac", "analytics", "sensors"]
 
 [tool.platform_ci.supply_chain]
-node_dirs = ["web"]
+node_dirs = ["web", "infra"]
 cdn_html_globs = ["web/index.html"]
 git_sha_packages = ["identity-client", "platform-ci"]
 
@@ -128,14 +131,15 @@ git_sha_packages = ["identity-client", "platform-ci"]
 pre_push = [
     "uv lock --check",
     "uv run python scripts/check_location_leak.py",
-    "uv run ruff check src tests scripts",
-    "uv run ruff format --check src tests scripts",
-    "uv run mypy src",
+    "uv run ruff check src tests scripts lambda_handler.py",
+    "uv run ruff format --check src tests scripts lambda_handler.py",
+    "uv run mypy src lambda_handler.py",
     "uv run pytest",
     "uv run python scripts/export_openapi.py --check",
     "npm --prefix web run lint",
     "npm --prefix web run typecheck",
     "npm --prefix web run test",
+    "npm --prefix infra test",
 ]
 
 [tool.platform_ci.aws]

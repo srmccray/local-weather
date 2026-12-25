@@ -1,0 +1,21 @@
+name: Canary Smoke Check (local-weather)
+
+# Hourly probes hit /healthz and the SPA only; the database check runs once a day
+# (check-db-mode: daily-hour) so the canary does not wake Neon (TASK-0006).
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    uses: srmccray/platform-ci/.github/workflows/reusable-canary.yml@fe40954dfe8e30e52c5ce379107c79285829c4ec
+    with:
+      base-url: "https://weather.stephenmccray.com"
+      enable-smoke-check: ${{ vars.ENABLE_SMOKE_CHECK || 'false' }}
+      check-db-mode: "daily-hour"
+      check-db-hour-utc: "15"
+      dispatch-check-db: true

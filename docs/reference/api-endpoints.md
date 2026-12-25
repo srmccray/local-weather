@@ -5,6 +5,7 @@ All routes are served by the FastAPI composition root (`src/composition/app.py`)
 | Method | Path | Auth | Purpose | Since |
 |---|---|---|---|---|
 | `GET` | `/healthz` | none | Liveness: `status`, `version`, `environment` (`local\|test\|prod`), `provider_mode` (`live\|fixtures`), `database` (`sqlite\|postgres\|unknown`) | TASK-0001, TASK-0004 |
+| `GET` | `/healthz?check_db=true` | none | Same, plus `db`: `"ok"` after `SELECT 1`, or `503` with `"db": "error"` and `status: "degraded"`. Only this form touches the database | TASK-0006 |
 | `GET` | `/api/v1/location` | none | Coarse public location: `{"label": "Greenbank, WA", "latitude": 48.09, "longitude": -122.58, "precision": "public", "elevation_m": null}` (2 decimals max, ADR-0021) | TASK-0008 |
 | `GET` | `/api/v1/location?precision=exact` | owner | Full configured coordinates and elevation, `"precision": "exact"`. Anonymous: `401`; a non-owner token: `403` | TASK-0007 |
 | `GET` | `/api/v1/auth/login?return_to=/path` | none | `302` to identity-service `/oauth/authorize` (PKCE S256, `idp_hint=google`); sets the signed 5-minute `lw_oidc_state` cookie | TASK-0007 |

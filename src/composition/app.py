@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
 import httpx
-from fastapi import Depends, FastAPI, Query, Request
+from fastapi import FastAPI, Query, Request, Response
 from identity_client import JWTVerifier
 from pydantic import BaseModel
 
@@ -39,6 +39,8 @@ class Health(BaseModel):
     environment: str
     provider_mode: str
     database: str
+    # Present only for ?check_db=true: "ok" or "error" (platform-ci smoke contract).
+    db: str | None = None
 
 
 class ObservationOut(BaseModel):
@@ -95,17 +97,21 @@ def create_app(
     register_problem_handlers(app)
     app.include_router(build_auth_router(cfg, jwt, require_owner, identity_transport))
 
-    def current_settings() -> Settings:
-        return cfg
-
-    @app.get("/healthz", response_model=Health, tags=["ops"])
-    def healthz(cfg: Settings = Depends(current_settings)) -> Health:
+    @app.get("/healthz", response_model=Health, response_model_exclude_none=True, tags=["ops"])
+    async def healthz(response: Response, check_db: bool = False) -> Health:
+        """Liveness. Only ``check_db=true`` touches (and so wakes) the database."""
+        db_state = None
+        if check_db:
+            db_state = "ok" if await db.ping() else "error"
+            if db_state == "error":
+                response.status_code = 503
         return Health(
-            status="ok",
+            status="degraded" if db_state == "error" else "ok",
             version=cfg.app_version,
             environment=cfg.environment,
             provider_mode=cfg.provider_mode,
             database=cfg.database,
+            db=db_state,
         )
 
     @app.get("/api/v1/location", response_model=Location, tags=["location"])

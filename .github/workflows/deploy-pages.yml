@@ -1,0 +1,20 @@
+name: Deploy Documentation to GitHub Pages (local-weather)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy-pages:
+    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-pages.yml@fe40954dfe8e30e52c5ce379107c79285829c4ec
+    with:
+      site-title: "Greenbank Weather"
+      openapi-file: "web/openapi.json"

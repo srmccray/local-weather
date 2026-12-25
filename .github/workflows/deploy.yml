@@ -1,0 +1,53 @@
+name: Deploy local-weather (AWS Serverless)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'web/**'
+      - 'infra/**'
+      - 'alembic.ini'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'lambda_handler.py'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/deploy.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'infra/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-local-weather
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: read
+
+jobs:
+  deploy:
+    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-serverless.yml@fe40954dfe8e30e52c5ce379107c79285829c4ec
+    with:
+      stack-name: "LocalWeatherStack"
+      ssm-prefix: "/local-weather/prod"
+      function-name: "local-weather-api"
+      ecr-repo-name: "local-weather-api"
+      infra-dir: "infra"
+      static-dir: "web"
+      run-migrations: true
+      enable-cdk-deploy: ${{ vars.ENABLE_CDK_DEPLOY || 'false' }}
+      enable-smoke-check: ${{ vars.ENABLE_SMOKE_CHECK || 'false' }}
+      domain-name: ${{ vars.DOMAIN_NAME }}
+      hosted-zone-id: ${{ vars.HOSTED_ZONE_ID }}
+      acm-certificate-arn: ${{ vars.ACM_CERTIFICATE_ARN }}
+      alert-email: ${{ vars.ALERT_EMAIL }}
+      runner: "ubuntu-24.04-arm"
+    secrets:
+      AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+      AWS_PREFLIGHT_ROLE_ARN: ${{ secrets.AWS_PREFLIGHT_ROLE_ARN }}

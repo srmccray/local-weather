@@ -1,0 +1,113 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as cdk from "aws-cdk-lib";
+import { Match, Template } from "aws-cdk-lib/assertions";
+import { DEFAULT_DOMAIN, WeatherStack, type WeatherStackProps } from "../lib/weather-stack";
+
+const STANDARD_OUTPUTS = [
+  "SiteBucketName",
+  "DistributionId",
+  "LambdaFunctionName",
+  "EcrRepositoryUri",
+  "DomainUrl",
+  "CloudFrontUrl",
+  "HttpApiEndpoint",
+];
+
+function synth(extra: Partial<WeatherStackProps> = {}): Template {
+  const app = new cdk.App();
+  const stack = new WeatherStack(app, "LocalWeatherStack", {
+    env: { account: "111122223333", region: "us-east-1" },
+    ssmParameterPrefix: "/local-weather/prod/",
+    domainName: DEFAULT_DOMAIN,
+    hostedZoneName: "stephenmccray.com",
+    hostedZoneId: "Z0000000000000EXAMPLE",
+    ...extra,
+  });
+  return Template.fromStack(stack);
+}
+
+const template = synth();
+
+test("Stack synthesizes with standard outputs and the schedule (US-0006)", () => {
+  template.hasResourceProperties("AWS::CloudFront::Distribution", {
+    DistributionConfig: Match.objectLike({ Aliases: [DEFAULT_DOMAIN] }),
+  });
+  template.resourceCountIs("AWS::Scheduler::Schedule", 1);
+  const outputs = Object.keys(template.toJSON().Outputs ?? {});
+  for (const key of STANDARD_OUTPUTS) assert.ok(outputs.includes(key), `missing output ${key}`);
+  assert.equal(
+    template.findOutputs("DomainUrl").DomainUrl.Value,
+    `https://${DEFAULT_DOMAIN}`,
+  );
+});
+
+test("the hourly collect schedule targets the live alias and starts disabled", () => {
+  template.hasResourceProperties("AWS::Scheduler::Schedule", {
+    ScheduleExpression: "rate(1 hour)",
+    State: "DISABLED",
+    Target: Match.objectLike({
+      Arn: Match.objectLike({ Ref: Match.stringLikeRegexp("LiveAlias") }),
+      Input: JSON.stringify({ job: "collect" }),
+    }),
+  });
+  synth({ collectScheduleEnabled: true }).hasResourceProperties("AWS::Scheduler::Schedule", {
+    State: "ENABLED",
+  });
+});
+
+test("the function runs in prod mode with only the SSM prefix as configuration", () => {
+  template.hasResourceProperties("AWS::Lambda::Function", {
+    FunctionName: "local-weather-api",
+    PackageType: "Image",
+    Architectures: ["arm64"],
+    Timeout: 30,
+    Environment: {
+      Variables: {
+        ENVIRONMENT: "prod",
+        SSM_PARAMETER_PREFIX: "/local-weather/prod/",
+        IDENTITY_ISSUER: "https://auth.stephenmccray.com",
+        PUBLIC_BASE_URL: `https://${DEFAULT_DOMAIN}`,
+      },
+    },
+  });
+  const json = JSON.stringify(template.toJSON());
+  assert.ok(json.includes("parameter/local-weather/prod/*"), "SSM grant scoped to the prefix");
+  assert.ok(!/OWNER_EMAILS|DATABASE_URL|@gmail\.com/.test(json), "no secrets or owner address in the template");
+  template.hasResourceProperties("AWS::ECR::Repository", { RepositoryName: "local-weather-api" });
+  template.hasResourceProperties("AWS::Logs::LogGroup", { RetentionInDays: 14 });
+});
+
+test("monitoring subscribes the alert email only when one is configured", () => {
+  template.resourceCountIs("AWS::SNS::Subscription", 0);
+  synth({ alertEmail: "alerts@example.com" }).hasResourceProperties("AWS::SNS::Subscription", {
+    Protocol: "email",
+    Endpoint: "alerts@example.com",
+  });
+});
+
+test("without a domain the stack still synthesizes on the CloudFront URL", () => {
+  const bare = synth({ domainName: undefined, hostedZoneId: undefined });
+  bare.resourceCountIs("AWS::CertificateManager::Certificate", 0);
+  bare.resourceCountIs("AWS::Route53::RecordSet", 0);
+  bare.hasResourceProperties("AWS::Lambda::Function", {
+    Environment: { Variables: Match.objectLike({ PUBLIC_BASE_URL: `https://${DEFAULT_DOMAIN}` }) },
+  });
+});
+
+test("a non-prod stage suffixes names and keeps its own SSM prefix", () => {
+  const dev = synth({ stage: "dev", ssmParameterPrefix: "/local-weather/dev", domainName: undefined });
+  dev.hasResourceProperties("AWS::Lambda::Function", {
+    FunctionName: "local-weather-api-dev",
+    Environment: { Variables: Match.objectLike({ SSM_PARAMETER_PREFIX: "/local-weather/dev/" }) },
+  });
+});
+
+test("firstDeploy builds the image as an asset instead of pulling :latest", () => {
+  const first = synth({ firstDeploy: true });
+  const fn = Object.values(first.findResources("AWS::Lambda::Function"))
+    .map((r) => JSON.stringify(r))
+    .find((r) => r.includes("local-weather-api"));
+  assert.ok(fn && !fn.includes(":latest"), "asset image, not the ECR :latest tag");
+  assert.ok(JSON.stringify(template.toJSON()).includes(":latest"), "default deploy pulls :latest");
+});

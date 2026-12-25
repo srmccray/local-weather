@@ -13,6 +13,7 @@ from typing import Any
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
+from core.database_url import to_async_url
 from observations.aggregate import (
     VALUE_FIELDS,
     ObservationKey,
@@ -80,7 +81,15 @@ class ObservationStore:
 
     @classmethod
     def from_url(cls, url: str, clock: Callable[[], datetime] = utc_now) -> ObservationStore:
-        return cls(create_async_engine(url), clock)
+        return cls(create_async_engine(to_async_url(url), pool_pre_ping=True), clock)
+
+    async def ping(self) -> bool:
+        """``True`` when the database answers ``SELECT 1``; never raises."""
+        try:
+            async with self.engine.connect() as conn:
+                return (await conn.execute(sa.text("SELECT 1"))).scalar_one() == 1
+        except Exception:  # noqa: BLE001 - any driver failure means "not healthy"
+            return False
 
     async def dispose(self) -> None:
         await self.engine.dispose()

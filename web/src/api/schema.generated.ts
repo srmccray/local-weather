@@ -130,7 +130,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Healthz */
+        /**
+         * Healthz
+         * @description Liveness. Only ``check_db=true`` touches (and so wakes) the database.
+         */
         get: operations["healthz_healthz_get"];
         put?: never;
         post?: never;
@@ -153,6 +156,8 @@ export interface components {
         Health: {
             /** Database */
             database: string;
+            /** Db */
+            db?: string | null;
             /** Environment */
             environment: string;
             /** Provider Mode */
@@ -439,7 +444,9 @@ export interface operations {
     };
     healthz_healthz_get: {
         parameters: {
-            query?: never;
+            query?: {
+                check_db?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -453,6 +460,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -26,3 +26,8 @@ web/playwright-report/
 
 # Local dev data (dev.py up)
 .local/
+
+# CDK synth output
+infra/cdk.out/
+infra/.cdk.out/
+infra/node_modules/

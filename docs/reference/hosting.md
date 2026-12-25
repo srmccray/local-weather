@@ -1,0 +1,44 @@
+# Reference: Hosting (WeatherStack)
+
+`infra/` is a CDK v2 TypeScript app composed only from platform-cdk factories, pinned by 40-character SHA (ADR-0017). The pin is v0.2.0, `7f2192fc450d33fcb33156b9bb7074d35a28441f`, and the stack uses platform-cdk defaults with no `ids` overrides.
+
+| Stack | Deployed by | Contents |
+|---|---|---|
+| `LocalWeatherStack` | `deploy.yml` on `main` | Site bucket, ECR `local-weather-api`, ARM64 container Lambda `local-weather-api` with a `live` alias, HTTP API, CloudFront at `weather.stephenmccray.com` (ACM certificate plus Route 53 alias records), `ApiMonitoring` alarms, the `collect` schedule, and the standard outputs |
+| `LocalWeatherStackOidcRoles` | by hand, once ([deploy](../how-to/deploy-to-aws.md)) | GitHub OIDC deploy and preflight roles, trusted only by `repo:srmccray/local-weather:*` |
+
+## Runtime
+
+- **Image:** the root `Dockerfile` builds on the Lambda Python 3.13 base, pinned by digest. Dependencies are installed from `uv export --require-hashes`, and `identity-client` is installed by SHA. The entrypoint is `lambda_handler.handler`.
+- **Events:** HTTP events go through Mangum to the FastAPI app. A scheduled event shaped `{"job": "<name>"}` runs a job from `composition.jobs`. An unknown job raises, so a mis-targeted schedule fails loudly and lands in its dead-letter queue. `heartbeat` answers without touching the database.
+- **Configuration:** the function gets `ENVIRONMENT=prod`, `SSM_PARAMETER_PREFIX=/local-weather/prod/`, `IDENTITY_ISSUER` and `PUBLIC_BASE_URL`. Everything secret comes from SSM SecureStrings under the prefix ([owner sign-in](owner-sign-in.md#secrets-in-production)):
+  - `DATABASE_URL` and `DATABASE_URL_UNPOOLED` (Neon project `local-weather`, `aws-us-east-1`)
+  - `BFF_STATE_SIGNING_KEY`
+  - `OWNER_EMAILS`
+  - optionally the precise `HOME_*` values ([home location](../how-to/configure-the-home-location.md))
+- **Database URLs:** Neon's libpq URL (`postgresql://…?sslmode=require&channel_binding=require`) is translated by `core.database_url.to_async_url` into `postgresql+asyncpg://…?ssl=require`. The store, migrations and scripts all share that rule.
+
+## Schedule
+
+`createScheduledInvocation` creates the hourly `collect` schedule: `rate(1 hour)`, payload `{"job": "collect"}`, with two retries and an encrypted dead-letter queue. It targets the `live` alias.
+
+It is deployed **disabled**. TASK-0011 registers the `collect` job and sets `collectScheduleEnabled`, so nothing runs on a schedule before the collector exists.
+
+## Health and canary
+
+- `GET /healthz` never touches the database. `GET /healthz?check_db=true` runs `SELECT 1` and adds `"db": "ok"`, or answers `503` with `"db": "error"`.
+- After each release, `deploy.yml` runs the live smoke check with `--check-db`. The live alias rolls back if it fails.
+- `canary.yml` probes every hour at :23, but checks the database only at 15:00 UTC (`check-db-mode: daily-hour`), so hourly probes never wake Neon.
+
+## Deploy pipeline
+
+`deploy.yml` is a thin caller of platform-ci's `reusable-deploy-serverless.yml` at the pinned SHA. On a push to `main` that touches the runtime, `infra/`, `web/` or `alembic.ini`, it runs:
+
+1. `cdk deploy LocalWeatherStack`.
+2. `alembic upgrade head` against `DATABASE_URL_UNPOOLED`.
+3. The SPA sync to S3, with two-tier caching.
+4. The image build, an offline container smoke test and a Trivy scan.
+5. The ECR push, a new version and the `live` alias move, then a CloudFront invalidation.
+6. The live smoke check.
+
+Pull requests that touch `infra/` get an IAM-simulation preflight against the live stack. Both `ENABLE_CDK_DEPLOY` and `ENABLE_SMOKE_CHECK` are repository variables, and they default to off until the bootstrap is done.

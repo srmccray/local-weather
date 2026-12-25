@@ -3,15 +3,21 @@
 from __future__ import annotations
 
 import asyncio
+import os
 
 from alembic import context
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
+from core.database_url import to_async_url
 from observations.tables import metadata
 
-url = context.config.get_main_option("sqlalchemy.url") or ""
+# scripts/migrate.py sets sqlalchemy.url; the CI deploy runs `alembic upgrade head` with
+# DATABASE_URL from SSM, so fall back to the environment.
+url = to_async_url(
+    context.config.get_main_option("sqlalchemy.url") or os.environ.get("DATABASE_URL", "")
+)
 
 
 def run(connection: Connection) -> None:

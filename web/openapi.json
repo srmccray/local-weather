@@ -20,6 +20,17 @@
             "title": "Database",
             "type": "string"
           },
+          "db": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Db"
+          },
           "environment": {
             "title": "Environment",
             "type": "string"
@@ -598,7 +609,20 @@
     },
     "/healthz": {
       "get": {
+        "description": "Liveness. Only ``check_db=true`` touches (and so wakes) the database.",
         "operationId": "healthz_healthz_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "check_db",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Check Db",
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -609,6 +633,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Healthz",
