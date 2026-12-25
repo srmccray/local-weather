@@ -38,6 +38,8 @@ component: ingestion
 
 ## Linked User Stories
 
+- [`US-0044`](../../user_stories/accepted/us-0044-alarm-when-collection-fails-or-a-source-goes-stale.md)
+- [`US-0043`](../../user_stories/accepted/us-0043-provision-the-raw-archive-bucket-and-the-collector.md)
 - [`US-0009`: Add the NWS provider adapter behind WeatherSourcePort with recorded fixtures](../../user_stories/accepted/us-0009-add-the-nws-provider-adapter-behind-weathersourcep.md)
 - [`US-0010`: Create the observation time-series store with idempotent ingest and a run ledger](../../user_stories/accepted/us-0010-create-the-observation-time-series-store-with-idem.md)
 - [`US-0011`: Run the scheduled collector for nearby station observations and surface data freshness](../../user_stories/accepted/us-0011-run-the-scheduled-collector-for-nearby-station-obs.md)
@@ -62,3 +64,5 @@ component: ingestion
 - [`TASK-0032`: Archive raw provider payloads to S3 and replay them to rebuild the database](../../backlog/complete/0032-archive-raw-provider-payloads-to-s3-and-replay-them-to-rebui.md)
 - [`TASK-0033`: Poll NWS alerts every 15 minutes without waking the database](../../backlog/proposed/0033-poll-nws-alerts-every-15-minutes-without-waking-the-database.md)
 - [`TASK-0034`: Prune forecast versions to verification lead times after 30 days](../../backlog/proposed/0034-prune-forecast-versions-to-verification-lead-times-after-30.md)
+- [`TASK-0043`: Provision the raw archive bucket and the collector's AWS permissions](../../backlog/proposed/0043-provision-the-raw-archive-bucket-and-the-collector.md)
+- [`TASK-0044`: Alarm when collection fails or a source goes stale](../../backlog/proposed/0044-alarm-when-collection-fails-or-a-source-goes-stale.md)

@@ -25,7 +25,7 @@ mutation_scope:
 # TASK-0013: Ingest NWS alerts for Island County and Admiralty Inlet with history
 
 ## Summary
-Collect active alerts for land zone `WAZ333` (Island County), marine zone `PZZ133`, and county `WAC029` every collector run; persist each alert by its CAP `id` with onset/ends/expires and supersession (`references`). Expose `GET /api/v1/alerts?active=true` and alert history.
+Collect active alerts for land zone `WAZ333` (Island County), marine zones `PZZ133` (Northern Inland Waters, which covers Saratoga Passage and Holmes Harbor on Greenbank's east shore) and `PZZ134` (Admiralty Inlet, west shore), and county `WAC029` every collector run; persist each alert by its CAP `id` with onset/ends/expires and supersession (`references`). Expose `GET /api/v1/alerts?active=true` and alert history.
 
 ## Problem Statement & Context
 Coastal Flood Advisories and Watches (king tides), wind advisories, and winter weather statements are the most relevant hazards for a Whidbey home; one was active while this backlog was written.
@@ -66,3 +66,7 @@ Scenario: Superseded alerts leave the active list
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 300
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Research Notes (verified 2026-12-25)
+- **Zones:** checked with `/zones?type=marine&point=…`. Saratoga Passage near Greenbank resolves to **PZZ133** and Admiralty Inlet to **PZZ134**; the summary previously paired PZZ133 with Admiralty Inlet. Also include fire-weather zone **WAZ653** (from `/points`), which carries red flag warnings.
+- **One request:** `/alerts/active?zone=WAZ333,WAC029,PZZ133,PZZ134,WAZ653` answers 200 with the union.

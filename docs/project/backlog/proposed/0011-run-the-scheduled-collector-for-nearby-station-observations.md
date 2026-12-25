@@ -11,6 +11,8 @@ expected_lines: 300
 dependencies:
   - TASK-0006
   - TASK-0010
+  - TASK-0043
+  - TASK-0032
 governing_adrs:
   - ADR-0019
   - ADR-0018
@@ -68,3 +70,24 @@ Scenario: One failing provider does not stop the run
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 300
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Research Notes (verified 2026-12-25)
+- **Stations:** the NWS station list for grid SEW/121,92 is ordered by distance. Collect `K0S9` (Port Townsend airport, ~20 min cadence), `KNUW` (NAS Whidbey, hourly plus specials), `KPAE` (Everett, ~5 min) and **`C1035`** (CWOP Port Townsend, 5 min). C1035 is a citizen station delivered with MADIS QC flags: keep its `qc` and prefer the airports when they disagree.
+- **Late data:** at 04:5x UTC, K0S9's newest observation was 02:55 and KNUW's was 03:38. Each run therefore re-requests a trailing **3-hour window** (`/stations/{id}/observations?start=…`) and relies on the store's idempotent upsert; never use `/latest` alone.
+- **User-Agent:** NWS requires one and may reject requests without it with 403. Use `local-weather (https://github.com/srmccray/local-weather)`, never a personal email, because the repo is public (ADR-0021).
+- **Pacing:** the NWS rate limit is undisclosed ("generous"); stay at roughly 1 request a second per host. Back off on 429/5xx and retry after about 5 s.
+- **Cadence registry** (data, not infra):
+
+  | Source | Cadence |
+  |---|---|
+  | Observations | Every run |
+  | NWS gridpoint forecast | Every run, skipped when `updateTime` is unchanged |
+  | Open-Meteo | Every 3 h |
+  | Air quality | Every run |
+  | Alerts | Every run |
+  | Tides | Daily after 10:00 UTC |
+  | Backfill | Never scheduled |
+
+- **Run order:** fetch every due source concurrently, each with its own timeout. Archive each raw payload as it arrives (TASK-0032 `ArchiveRecorder`). Then write everything to Neon in **one transaction** and record the run in the ledger: one wake an hour (ADR-0018, ADR-0024).
+- **Turning it on:** this task registers `collect` in `composition.jobs.JOBS` and sets `collectScheduleEnabled: true` in `infra/bin/app.ts`. The `local-weather-collect` schedule is deployed DISABLED today.
+- **Time budget:** the run must finish well inside the function timeout (90 s after TASK-0043), cold start included.

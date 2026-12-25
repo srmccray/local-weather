@@ -67,3 +67,8 @@ Scenario: Sources are labelled by kind
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 350
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Research Notes (verified 2026-12-25)
+- **ERA5:** `archive-api.open-meteo.com` snaps 48.09,-122.58 to a cell centred at 48.05,-122.50 (elevation 97 m), a 0.25° cell that includes water. Evaluate `models=era5_land` (0.1°) for temperature at refinement, and record which model fed each row.
+- **COUPEVILLE 1 S** (`USC00451783`): ACIS reports valid dates **1895-11-01 to 2020-08-31**, so the station is no longer reporting. Records and the 1991-2020 normals are frozen; post-2020 history comes from ERA5 and CoCoRaHS.
+- **CoCoRaHS `GREENBANK 0.8 W`** (`US1WAIS0022`) is served by ACIS (`StnData`, element `pcpn`) from 2011-07-01 to yesterday. No separate CoCoRaHS integration is needed.

@@ -40,3 +40,6 @@
 | `US-0040` | Gate the web app on the session instead of rendering anonymously | Accepted | Wren | FEAT-PRIV-05 | `PRD-0010` |
 | `US-0041` | Put weather.stephenmccray.com behind the sign-in gate | Accepted | Wren | FEAT-PRIV-06 | `PRD-0010` |
 | `US-0042` | Check the street address in the CI location-leak step | Accepted | Dev | FEAT-PRIV-07 | `PRD-0003` |
+| `US-0043` | Provision the raw archive bucket and the collector's AWS permissions | Accepted | Wren | FEAT-INGE-43 | `PRD-0004` |
+| `US-0044` | Alarm when collection fails or a source goes stale | Accepted | Wren | FEAT-INGE-44 | `PRD-0004` |
+| `US-0045` | Slim the Lambda image so cold starts fit the collector and sign-in budgets | Accepted | Wren | FEAT-HOST-45 | `PRD-0002` |

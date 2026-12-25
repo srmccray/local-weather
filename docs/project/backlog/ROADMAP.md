@@ -13,13 +13,19 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **U2: identity-service client** *(upstream)* | in `srmccray/identity-service` | TASK-0035 `local-weather-web` client | — | identity-service deploy |
 | **D: Owner sign-in** | `feat/m2-owner-sign-in` | TASK-0007 BFF routes + owner-exact location | A, B, U2 | — |
 | **E: Hosting & first deploy** | `feat/m2-hosting` | TASK-0006 WeatherStack, then SPIKE-0002 measured on live Neon | C, U1 | AWS bootstrap, OIDC role stack, DNS/ACM, Neon project, GitHub secrets |
-| **F: Collection pipeline** | `feat/m3-collection` | TASK-0011 collector, TASK-0031 static read models, TASK-0012 forecast vintages, TASK-0034 vintage pruning | E | — |
-| **G: Alerts** | `feat/m3-alerts` | TASK-0013 alerts + history, TASK-0033 15-minute alert poller | F | — |
+| **F: Collection foundation** | `feat/m3-collection` | TASK-0042 CI address check, TASK-0043 archive bucket + collector IAM/timeout, TASK-0045 slim image, TASK-0011 collector + freshness (turns the hourly schedule on), TASK-0044 run/staleness alarms | E | Confirm the SNS alert email |
+| **U3: platform-cdk site gate** *(upstream)* | in `srmccray/platform-cdk` | TASK-0036 `viewerGate` on `createEdgeRouting`, release 0.3.0 | — | Release review |
+| **U4: platform-ci gated smoke** *(upstream)* | in `srmccray/platform-ci` | TASK-0037 `--spa-expect-redirect` + workflow inputs | — | — |
+| **P: Private site** | `feat/m3-private-site` | TASK-0038 site cookie + silent resume (ADR-0025), TASK-0039 owner-only API, TASK-0040 SPA gate, TASK-0041 WeatherStack cutover | D, E, U3, U4 | Seed `SITE_SESSION_KEYS` |
+| **F2: Forecasts & read models** | `feat/m3-forecasts` | TASK-0012 forecast vintages, TASK-0031 static read models, TASK-0034 vintage pruning | F, P | — |
+| **G: Alerts** | `feat/m3-alerts` | TASK-0013 alerts + history, TASK-0033 15-minute alert poller | F2 | — |
 | **H: More sources & backfill** | `feat/m3-sources-backfill` | TASK-0014 tides, TASK-0015 air quality, TASK-0016 history backfill | F | Optional AirNow key |
-| **I: Now & Next UI** | `feat/m4-now-and-next` | TASK-0017 hero, TASK-0018 48-hour chart, TASK-0019 7-day + alerts banner, TASK-0020 PWA | F, G | — |
+| **I: Now & Next UI** | `feat/m4-now-and-next` | TASK-0017 hero, TASK-0018 48-hour chart, TASK-0019 7-day + alerts banner, TASK-0020 PWA | F2, G | — |
 | **J: Coast & Sky** | `feat/m5-coast-and-sky` | TASK-0022 sun/moon, TASK-0021 tide curve, TASK-0024 marine, TASK-0023 radar (needs ADR-0016 amendment) | H, I | — |
 | **K: History & climate** | `feat/m6-history` | TASK-0025 rollups + heatmap, TASK-0026 normals/records, TASK-0027 water year | H | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0008 (verification) and PRD-0009 (home station) once each PRD is accepted | K | PRD acceptance, station hardware |
+
+P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
 
 Refinement is just in time: each group's tasks are refined (on a `chore/` branch) before the group starts, keeping about 10 tasks in `refined/`.
 

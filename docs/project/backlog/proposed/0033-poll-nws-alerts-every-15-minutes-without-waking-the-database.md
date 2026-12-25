@@ -27,7 +27,7 @@ mutation_scope:
 # TASK-0033: Poll NWS alerts every 15 minutes without waking the database
 
 ## Summary
-A second, 15-minute schedule runs a lightweight alert poller: a conditional GET to NWS (`If-Modified-Since`/ETag), a comparison with the published `alerts.json`, and a write to Neon plus republish only when the active alert set changes.
+A second, 15-minute schedule runs a lightweight alert poller: a plain GET to NWS (the alerts endpoint ignores conditional requests), a comparison of the active-set digest with the published `alerts.json`, and a write to Neon plus republish only when the active alert set changes.
 
 ## Problem Statement & Context
 Keeps alert freshness at 15 minutes while database wakes stay near 24 per day; most polls end with `304 Not Modified` and no writes.
@@ -68,3 +68,7 @@ Scenario: A new advisory is published within one poll
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 220
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Research Notes (verified 2026-12-25)
+- **No conditional GET:** `/alerts/active` returns a weak `ETag`, but `If-None-Match` still answers **200**, not 304, with `Cache-Control: max-age=5`. Change detection must be local: compute a digest of the sorted `(id, sent, messageType)` tuples, store it in `alerts.json`, and only write to Neon and republish when the digest changes.
+- **Cost:** 96 small invocations a day, with no Neon wake unless alerts change. After PRD-0010, `alerts.json` sits behind the sign-in gate like the other read models.

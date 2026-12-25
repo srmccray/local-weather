@@ -66,3 +66,10 @@ Scenario: Surge is computed from observed minus predicted
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 300
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Research Notes (verified 2026-12-25)
+- **Stations,** from the CO-OPS metadata API:
+  - `9447883` "Green Bank" at 48.105,-122.570, on the east shore, with harmonic predictions; both `interval=hilo` and `interval=6` work.
+  - `9444900` Port Townsend at 48.111,-122.760, with observed water level.
+  - `9447952` Crescent Harbor, a backup.
+- **Request:** `api/prod/datagetter?product=predictions&datum=MLLW&units=metric&time_zone=gmt&format=json&application=local-weather`. Fetch daily with `begin_date`/`range`, and confirm CO-OPS's per-request range limits at refinement.

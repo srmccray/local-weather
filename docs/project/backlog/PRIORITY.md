@@ -41,3 +41,6 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0040 (Proposed)**: [`0040-gate-the-web-app-on-the-session-instead-of-renderi`](proposed/0040-gate-the-web-app-on-the-session-instead-of-renderi.md)
 - **TASK-0041 (Proposed)**: [`0041-put-weatherstephenmccraycom-behind-the-sign-in-gat`](proposed/0041-put-weatherstephenmccraycom-behind-the-sign-in-gat.md)
 - **TASK-0042 (Proposed)**: [`0042-check-the-home-street-address-in-the-ci-location-l`](proposed/0042-check-the-home-street-address-in-the-ci-location-l.md)
+- **TASK-0043 (Proposed)**: [`0043-provision-the-raw-archive-bucket-and-the-collector`](proposed/0043-provision-the-raw-archive-bucket-and-the-collector.md)
+- **TASK-0044 (Proposed)**: [`0044-alarm-when-collection-fails-or-a-source-goes-stale`](proposed/0044-alarm-when-collection-fails-or-a-source-goes-stale.md)
+- **TASK-0045 (Proposed)**: [`0045-slim-the-lambda-image-so-cold-starts-fit-the-colle`](proposed/0045-slim-the-lambda-image-so-cold-starts-fit-the-colle.md)

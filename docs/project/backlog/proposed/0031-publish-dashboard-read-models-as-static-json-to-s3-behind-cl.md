@@ -12,6 +12,7 @@ dependencies:
   - TASK-0006
   - TASK-0011
   - TASK-0012
+  - TASK-0043
 governing_adrs:
   - ADR-0018
   - ADR-0024
@@ -69,3 +70,8 @@ Scenario: Public page load does not touch the database
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 300
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Research Notes (verified 2026-12-25)
+- **Permissions** (S3 `data/*` and the CloudFront invalidation) come from TASK-0043.
+- **Ordering:** land this after the PRD-0010 gate (TASK-0041) so `/data/*.json` is never public. Its anonymous-load scenario becomes "loaded by a signed-in owner".
+- **Location:** read models embed only the fixed town point (TASK-0039).

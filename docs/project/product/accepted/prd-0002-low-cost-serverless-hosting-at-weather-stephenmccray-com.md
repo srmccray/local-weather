@@ -36,6 +36,7 @@ component: infra
 
 ## Linked User Stories
 
+- [`US-0045`](../../user_stories/accepted/us-0045-slim-the-lambda-image-so-cold-starts-fit-the-colle.md)
 - [`US-0005`: Upstream platform-cdk: add a scheduled-invocation construct for container Lambda aliases](../../user_stories/accepted/us-0005-upstream-platform-cdk-add-a-scheduled-invocation-c.md)
 - [`US-0006`: Compose WeatherStack from SHA-pinned platform-cdk at weather.stephenmccray.com](../../user_stories/accepted/us-0006-compose-weatherstack-from-sha-pinned-platform-cdk.md)
 
@@ -43,3 +44,4 @@ component: infra
 
 - [`TASK-0005`: Upstream platform-cdk: add a scheduled-invocation construct for container Lambda aliases](../../backlog/complete/0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f.md)
 - [`TASK-0006`: Compose WeatherStack from SHA-pinned platform-cdk at weather.stephenmccray.com](../../backlog/complete/0006-compose-weatherstack-from-sha-pinned-platform-cdk-at-weather.md)
+- [`TASK-0045`: Slim the Lambda image so cold starts fit the collector and sign-in budgets](../../backlog/proposed/0045-slim-the-lambda-image-so-cold-starts-fit-the-colle.md)
