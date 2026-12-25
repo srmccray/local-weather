@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
 
+from almanac.tide_store import PORT_TOWNSEND, TideStore
 from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
 from ingestion.scheduler_policy import SOURCES, Source, freshness
@@ -29,6 +30,9 @@ def newest_lookups(
         "nws-forecast": lambda: forecasts.newest_issued_at("nws"),
         "open-meteo": lambda: forecasts.newest_issued_at("open-meteo"),
         "nws-alerts": AlertStore(db.engine).latest_fetch,
+        # Predictions run 30 days ahead, so their freshness is the last successful fetch.
+        "coops-tides": lambda: db.last_success("coops-tides"),
+        "coops-water-level": lambda: TideStore(db.engine).newest_level_at(PORT_TOWNSEND),
     }
 
 

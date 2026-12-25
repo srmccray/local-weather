@@ -9,13 +9,14 @@ one database wake per hour (ADR-0018, ADR-0024).
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
 
+from almanac.tide_store import TideStore
 from core.settings import Settings
 from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
@@ -31,8 +32,15 @@ from ingestion.observation_mapping import to_record
 from ingestion.outcomes import SourceOutcome
 from ingestion.publish import ReadModelSink, publish_read_models, sink_from_url
 from ingestion.scheduler_policy import SOURCES, Source, due
+from ingestion.tide_collection import (
+    COOPS_TIDES,
+    COOPS_WATER_LEVEL,
+    collect_tides,
+    collect_water_levels,
+)
 from observations.aggregate import ObservationRecord
 from observations.store import ObservationStore
+from providers.coops import build_coops_adapter
 from providers.nws import NwsAdapter, build_nws_adapter
 from providers.open_meteo import build_open_meteo_adapter
 
@@ -42,8 +50,6 @@ WINDOW = timedelta(hours=3)
 STATION_TIMEOUT_S = 20.0
 OBSERVATIONS = "nws-observations"
 ARCHIVE_PROVIDER = "nws"
-#: Sources this collector knows how to fetch; ``SOURCES`` decides which are due.
-COLLECTORS = frozenset({OBSERVATIONS, NWS_FORECAST, OPEN_METEO, NWS_ALERTS})
 
 
 @dataclass(frozen=True)
@@ -120,6 +126,64 @@ async def collect_observations(
     )
 
 
+@dataclass(frozen=True)
+class RunContext:
+    """What one source run needs: the run's stores, archive, clock and fake transports."""
+
+    settings: Settings
+    db: ObservationStore
+    raw: PayloadArchive
+    now: datetime
+    #: Provider name (``nws``, ``open-meteo``, ``coops``, ...) -> a test transport.
+    transports: Mapping[str, httpx.AsyncBaseTransport]
+
+    def transport(self, provider: str) -> httpx.AsyncBaseTransport | None:
+        return self.transports.get(provider)
+
+
+async def run_observations(ctx: RunContext) -> SourceOutcome:
+    async with build_nws_adapter(ctx.settings, ctx.transport("nws")) as nws:
+        return await collect_observations(ctx.db, nws, ctx.raw, ctx.now)
+
+
+async def run_nws_forecast(ctx: RunContext) -> SourceOutcome:
+    async with build_nws_adapter(ctx.settings, ctx.transport("nws")) as nws:
+        return await collect_nws_forecast(ctx.db, ForecastStore(ctx.db.engine), nws, ctx.raw)
+
+
+async def run_alerts(ctx: RunContext) -> SourceOutcome:
+    async with build_nws_adapter(ctx.settings, ctx.transport("nws")) as nws:
+        return await collect_alerts(ctx.db, AlertStore(ctx.db.engine), nws, ctx.raw)
+
+
+async def run_open_meteo(ctx: RunContext) -> SourceOutcome:
+    async with build_open_meteo_adapter(ctx.settings, ctx.transport("open-meteo")) as om:
+        forecasts = ForecastStore(ctx.db.engine)
+        return await collect_open_meteo(ctx.db, forecasts, om, ctx.raw, ctx.now)
+
+
+async def run_tides(ctx: RunContext) -> SourceOutcome:
+    async with build_coops_adapter(ctx.settings, ctx.transport("coops")) as coops:
+        return await collect_tides(ctx.db, TideStore(ctx.db.engine), coops, ctx.raw, ctx.now)
+
+
+async def run_water_levels(ctx: RunContext) -> SourceOutcome:
+    async with build_coops_adapter(ctx.settings, ctx.transport("coops")) as coops:
+        store = TideStore(ctx.db.engine)
+        return await collect_water_levels(ctx.db, store, coops, ctx.raw, ctx.now)
+
+
+#: Every source this collector knows how to fetch; ``SOURCES`` decides which are due.
+COLLECTORS: Mapping[str, Callable[[RunContext], Awaitable[SourceOutcome]]] = {
+    OBSERVATIONS: run_observations,
+    NWS_FORECAST: run_nws_forecast,
+    OPEN_METEO: run_open_meteo,
+    NWS_ALERTS: run_alerts,
+    COOPS_TIDES: run_tides,
+    COOPS_WATER_LEVEL: run_water_levels,
+}
+
+
 async def collect(
     settings: Settings,
     *,
@@ -130,6 +194,7 @@ async def collect(
     sources: tuple[Source, ...] = SOURCES,
     open_meteo_transport: httpx.AsyncBaseTransport | None = None,
     read_models: ReadModelSink | None = None,
+    transports: Mapping[str, httpx.AsyncBaseTransport] | None = None,
 ) -> CollectSummary:
     """Run every due source once.
 
@@ -141,26 +206,22 @@ async def collect(
     # The ledger must stamp runs with the same clock that decides due-ness.
     db = store or ObservationStore.from_url(settings.database_url, clock=clock)
     raw = archive or archive_from_url(settings.archive_url)
+    fakes = {
+        **({"nws": transport} if transport else {}),
+        **({"open-meteo": open_meteo_transport} if open_meteo_transport else {}),
+        **(transports or {}),
+    }
+    ctx = RunContext(settings, db, raw, now, fakes)
     outcomes: list[SourceOutcome] = []
     try:
         for source in sources:
             if not due(await db.last_success(source.name), now, source.cadence):
                 outcomes.append(SourceOutcome(source.name, "skipped"))
                 continue
-            if source.name not in COLLECTORS:
+            runner = COLLECTORS.get(source.name)
+            if runner is None:
                 raise ValueError(f"no collector registered for source {source.name!r}")
-            forecasts = ForecastStore(db.engine)
-            if source.name == OPEN_METEO:
-                async with build_open_meteo_adapter(settings, open_meteo_transport) as om:
-                    outcomes.append(await collect_open_meteo(db, forecasts, om, raw, now))
-                continue
-            async with build_nws_adapter(settings, transport) as nws:
-                if source.name == OBSERVATIONS:
-                    outcomes.append(await collect_observations(db, nws, raw, now))
-                elif source.name == NWS_ALERTS:
-                    outcomes.append(await collect_alerts(db, AlertStore(db.engine), nws, raw))
-                else:
-                    outcomes.append(await collect_nws_forecast(db, forecasts, nws, raw))
+            outcomes.append(await runner(ctx))
         newest = await db.newest_observed_at("nws:")
         summary = CollectSummary(now, tuple(outcomes), newest)
         sink = read_models or sink_from_url(settings.read_model_url, settings.distribution_id)

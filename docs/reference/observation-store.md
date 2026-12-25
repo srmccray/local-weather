@@ -2,7 +2,7 @@
 
 The `observations` bounded context holds station observations and the ingestion run ledger (ADR-0018, ADR-0022, TASK-0010).
 
-## Schema (Alembic `0001` to `0004`)
+## Schema (Alembic `0001` to `0005`)
 
 | Table | Key | Columns |
 |---|---|---|
@@ -11,6 +11,8 @@ The `observations` bounded context holds station observations and the ingestion 
 | `forecast_hours` | `(vintage_id, valid_at)` | `temperature_c`, `dewpoint_c`, `humidity_pct`, `wind_speed_ms`, `wind_gust_ms`, `wind_dir_deg`, `precip_probability_pct`, `precip_mm` (this hour's share of the interval total), `sky_cover_pct`. One wide row per valid hour, about 10× smaller than one row per variable |
 | `alerts` | `id` (CAP id) | `event`, `status`, `message_type`, `severity`, `urgency`, `certainty`, `headline`, `description`, `instruction`, `area`, `zones` and `references` (JSON), `sent`, `effective`, `onset`, `expires`, `ends`, `first_seen_at`, `last_seen_at` (indexed). Content never changes per id (TASK-0013) |
 | `alert_feed` | `id` (always 1) | `last_fetch_at`: the latest alert fetch, even an empty one |
+| `tide_extremes` | `station`, `time` | `kind` (`high` or `low`), `height_m` above MLLW. Each daily fetch rewrites its 30 days in place (TASK-0014) |
+| `water_levels` | `station`, `time` | `observed_m`, `predicted_m`, 6-minute for 30 days, then top-of-hour only (TASK-0014) |
 | `ingestion_runs` | `id` | `provider`, `started_at`, `finished_at`, `rows_inserted`, `rows_updated`, `status` (`succeeded` / `failed`), `error` |
 
 Timestamps are stored as UTC `timestamptz` on Postgres and as naive UTC on SQLite, and always read back timezone-aware. Migrations ship inside the package (`observations:migrations`).
@@ -39,6 +41,8 @@ The daily `prune` job (`ForecastStore.prune`, TASK-0034) keeps the forecast stor
 - **Inside the window:** a vintage issued in the last 30 days keeps every hour.
 - **Outside the window:** an older vintage keeps only hours whose lead time is one forecast verification scores: 6, 12, 24, 48, 72, 120 or 168 h. The lead time is `valid_at - issued_at`, rounded to the hour with half-hours rounding up.
 - **Empty vintages:** a vintage left with no hours is deleted. Rows inside the window are never changed.
+
+The same job thins `water_levels` (TASK-0014): points older than 30 days keep only the top of each hour, reported as `water_levels_thinned`.
 
 Pruning is idempotent. A second run at the same time deletes nothing.
 

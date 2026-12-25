@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from almanac.tides import TideSnapshot, WaterLevel
 from core.location import TOWN_POINT
 from forecasts.alerts import AlertRecord, digest
 from forecasts.vintages import VALUE_FIELDS as FORECAST_FIELDS
@@ -22,7 +23,8 @@ from observations.aggregate import VALUE_FIELDS as OBSERVATION_FIELDS
 from observations.aggregate import StoredObservation
 
 SCHEMA = 1
-NAMES = ("now.json", "hourly.json", "daily.json", "alerts.json")
+NAMES = ("now.json", "hourly.json", "daily.json", "alerts.json", "tides.json")
+TIDE_DAYS = 7
 #: The airports; the 5-minute CWOP station is primary only when none of them is fresh.
 PRIMARY_CANDIDATES = ("K0S9", "KNUW", "KPAE")
 PRIMARY_MAX_AGE = timedelta(minutes=90)
@@ -58,6 +60,8 @@ class ReadModelInputs:
     sources: Sequence[FreshnessEntry] = field(default_factory=tuple)
     #: The active alerts in display order (TASK-0013).
     alerts: Sequence[AlertRecord] = field(default_factory=tuple)
+    #: Upcoming extremes and recent surge (TASK-0014); ``None`` before any tide fetch.
+    tides: TideSnapshot | None = None
 
 
 def observation_doc(stored: StoredObservation) -> dict[str, Any]:
@@ -165,7 +169,32 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
     }
     files = {name: encode(doc) for name, doc in docs.items()}
     files["alerts.json"] = alerts_document(inputs.alerts, generated_at, inputs.sources)
+    files["tides.json"] = encode({**common, **tides_doc(inputs.tides)})
     return files
+
+
+def _level(level: WaterLevel) -> dict[str, Any]:
+    return {
+        "time": level.time,
+        "observed_m": level.observed_m,
+        "predicted_m": level.predicted_m,
+        "surge_m": level.surge_m,
+    }
+
+
+def tides_doc(snap: TideSnapshot | None) -> dict[str, Any]:
+    """The ``GET /api/v1/tides`` shape; empty lists until the first tide fetch."""
+    if snap is None:
+        return {"station": None, "extremes": [], "water_level": None}
+    return {
+        "station": snap.station,
+        "extremes": [vars(e) for e in snap.extremes],
+        "water_level": {
+            "station": snap.level_station,
+            "latest": _level(snap.latest) if snap.latest else None,
+            "series": [_level(w) for w in snap.series],
+        },
+    }
 
 
 def encode(doc: Mapping[str, Any]) -> bytes:

@@ -35,6 +35,9 @@ SOURCES: tuple[Source, ...] = (
     Source("open-meteo", timedelta(hours=3), fresh_for=timedelta(hours=9)),
     # Freshness by the latest fetch, so an empty feed is still "fresh" (TASK-0013).
     Source("nws-alerts", timedelta(hours=1), fresh_for=timedelta(hours=3)),
+    # Tide predictions are deterministic: one 30-day fetch a day (TASK-0014).
+    Source("coops-tides", timedelta(hours=24), fresh_for=timedelta(hours=36)),
+    Source("coops-water-level", timedelta(hours=1), fresh_for=timedelta(hours=3)),
 )
 
 
