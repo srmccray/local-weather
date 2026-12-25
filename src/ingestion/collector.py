@@ -19,13 +19,19 @@ import httpx
 from core.settings import Settings
 from forecasts.store import ForecastStore
 from ingestion.archive import PayloadArchive, archive_from_url, archiving
-from ingestion.forecast_collection import NWS_FORECAST, collect_nws_forecast
+from ingestion.forecast_collection import (
+    NWS_FORECAST,
+    OPEN_METEO,
+    collect_nws_forecast,
+    collect_open_meteo,
+)
 from ingestion.observation_mapping import to_record
 from ingestion.outcomes import SourceOutcome
 from ingestion.scheduler_policy import SOURCES, Source, due
 from observations.aggregate import ObservationRecord
 from observations.store import ObservationStore
 from providers.nws import NwsAdapter, build_nws_adapter
+from providers.open_meteo import build_open_meteo_adapter
 
 #: Nearest reporting stations for grid SEW/121,92, airports first; C1035 is a 5-minute CWOP site.
 STATIONS: tuple[str, ...] = ("K0S9", "KNUW", "KPAE", "C1035")
@@ -34,7 +40,7 @@ STATION_TIMEOUT_S = 20.0
 OBSERVATIONS = "nws-observations"
 ARCHIVE_PROVIDER = "nws"
 #: Sources this collector knows how to fetch; ``SOURCES`` decides which are due.
-COLLECTORS = frozenset({OBSERVATIONS, NWS_FORECAST})
+COLLECTORS = frozenset({OBSERVATIONS, NWS_FORECAST, OPEN_METEO})
 
 
 @dataclass(frozen=True)
@@ -116,6 +122,7 @@ async def collect(
     transport: httpx.AsyncBaseTransport | None = None,
     clock: Callable[[], datetime] = utc_now,
     sources: tuple[Source, ...] = SOURCES,
+    open_meteo_transport: httpx.AsyncBaseTransport | None = None,
 ) -> CollectSummary:
     """Run every due source once.
 
@@ -135,11 +142,15 @@ async def collect(
                 continue
             if source.name not in COLLECTORS:
                 raise ValueError(f"no collector registered for source {source.name!r}")
+            forecasts = ForecastStore(db.engine)
+            if source.name == OPEN_METEO:
+                async with build_open_meteo_adapter(settings, open_meteo_transport) as om:
+                    outcomes.append(await collect_open_meteo(db, forecasts, om, raw, now))
+                continue
             async with build_nws_adapter(settings, transport) as nws:
                 if source.name == OBSERVATIONS:
                     outcomes.append(await collect_observations(db, nws, raw, now))
                 else:
-                    forecasts = ForecastStore(db.engine)
                     outcomes.append(await collect_nws_forecast(db, forecasts, nws, raw))
         newest = await db.newest_observed_at("nws:")
     finally:

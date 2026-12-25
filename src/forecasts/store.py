@@ -8,6 +8,7 @@ from typing import Any
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from forecasts.open_meteo import content_hash
 from forecasts.tables import forecast_hours, forecast_vintages
 from forecasts.vintages import VALUE_FIELDS, ForecastHour, Vintage
 
@@ -23,8 +24,13 @@ class ForecastStore:
     def __init__(self, engine: AsyncEngine) -> None:
         self.engine = engine
 
-    async def append(self, vintage: Vintage) -> bool:
-        """Store ``vintage`` once; ``False`` when that issuance is already stored."""
+    async def append(self, vintage: Vintage, skip_unchanged: bool = False) -> bool:
+        """Store ``vintage`` once; ``False`` when that issuance is already stored.
+
+        With ``skip_unchanged`` (sources that report no run time), a vintage whose
+        hours match the model's latest stored vintage is not stored either.
+        """
+        digest = content_hash(vintage.hours)
         async with self.engine.begin() as conn:
             exists = await conn.scalar(
                 sa.select(forecast_vintages.c.id).where(
@@ -33,6 +39,18 @@ class ForecastStore:
                     forecast_vintages.c.issued_at == vintage.issued_at,
                 )
             )
+            if exists is None and skip_unchanged:
+                newest = await conn.scalar(
+                    sa.select(forecast_vintages.c.content_hash)
+                    .where(
+                        forecast_vintages.c.source == vintage.source,
+                        forecast_vintages.c.model == vintage.model,
+                    )
+                    .order_by(forecast_vintages.c.issued_at.desc())
+                    .limit(1)
+                )
+                if newest == digest:
+                    return False
             if exists is None:
                 result = await conn.execute(
                     forecast_vintages.insert().values(
@@ -40,6 +58,7 @@ class ForecastStore:
                         model=vintage.model,
                         issued_at=vintage.issued_at,
                         fetched_at=vintage.fetched_at,
+                        content_hash=digest,
                     )
                 )
                 vintage_id = int(result.inserted_primary_key[0])  # type: ignore[index]

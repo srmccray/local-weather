@@ -840,8 +840,11 @@
             "name": "source",
             "required": false,
             "schema": {
-              "const": "nws",
               "default": "nws",
+              "enum": [
+                "nws",
+                "open-meteo"
+              ],
               "title": "Source",
               "type": "string"
             }
@@ -906,8 +909,11 @@
             "name": "source",
             "required": false,
             "schema": {
-              "const": "nws",
               "default": "nws",
+              "enum": [
+                "nws",
+                "open-meteo"
+              ],
               "title": "Source",
               "type": "string"
             }

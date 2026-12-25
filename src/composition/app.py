@@ -21,7 +21,7 @@ from core.problems import register_problem_handlers
 from core.settings import Settings
 from forecasts.store import ForecastStore
 from ingestion.collector import OBSERVATIONS
-from ingestion.forecast_collection import NWS_FORECAST
+from ingestion.forecast_collection import NWS_FORECAST, OPEN_METEO
 from ingestion.scheduler_policy import SOURCES, freshness
 from observations.aggregate import VALUE_FIELDS, StoredObservation
 from observations.store import ObservationStore
@@ -106,6 +106,7 @@ def create_app(
     newest_of = {
         OBSERVATIONS: lambda: db.newest_observed_at("nws:"),
         NWS_FORECAST: lambda: forecasts.newest_issued_at("nws"),
+        OPEN_METEO: lambda: forecasts.newest_issued_at("open-meteo"),
     }
     jwt = verifier or build_verifier(cfg, identity_transport)
     require_owner = owner_dependency(cfg, jwt)

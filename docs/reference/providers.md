@@ -34,11 +34,25 @@ Normalized records (`providers.models`) follow ADR-0022:
 - **Revalidation:** responses with `Last-Modified` are cached per URL. Repeat calls send `If-Modified-Since` and reuse the cached payload on `304`.
 - **Wind speed text:** forecast text such as `"5 to 10 mph"` normalizes to the upper bound in m/s. Compass directions become degrees.
 - **Unknown units:** an unknown WMO unit raises `ValueError` instead of guessing.
-- **Raw grid:** the raw `/gridpoints` grid comes with forecast vintages (TASK-0012).
+- **Raw grid:** `NwsAdapter.gridpoint()` returns the raw `/gridpoints/SEW/121,92` properties. `forecasts.vintages.nws_vintage` turns them into an hourly vintage (TASK-0012).
+
+## Open-Meteo adapter (`providers.open_meteo`)
+
+`OpenMeteoAdapter.forecast()` makes one request to `https://api.open-meteo.com/v1/forecast` for every model (TASK-0049):
+
+- **Point:** always the town point, `latitude=48.09&longitude=-122.58`. The precise home is never sent (ADR-0021).
+- **Models:** `best_match`, `gfs_hrrr` (3 km HRRR), `ecmwf_ifs025`, `gem_hrdps_continental` (2.5 km Canadian HRDPS).
+- **Hourly variables:** `temperature_2m`, `dew_point_2m`, `relative_humidity_2m`, `precipitation`, `precipitation_probability`, `wind_speed_10m`, `wind_gusts_10m`, `wind_direction_10m`, `cloud_cover`, with `wind_speed_unit=ms`, `timezone=GMT` and `forecast_days=7`.
+- **Terms:** no key is needed. The free tier allows 10,000 calls a day for non-commercial use. This personal site makes about 8.
+
+`forecasts.open_meteo.split_models` splits the per-model columns (`temperature_2m_gfs_hrrr`) into one vintage per model:
+
+- **Model horizon:** an hour belongs to a model only when one of the model's own values is set. Open-Meteo fills `precipitation_probability` from ensemble data past a short-range model's end. On 2026-12-25 HRRR had 168 hours of it against 61 of temperature, so that field alone never extends a model. HRDPS reports no probability at all.
+- **Issued time:** Open-Meteo reports no model run, so `issued_at` is the 3-hour collection slot. The store skips a model whose hours hash the same as its latest vintage.
 
 ## Fixture mode
 
-With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), the adapter uses `FixtureTransport`. It serves the recorded JSON in `src/providers/fixtures/nws/` from base URL `http://localhost/nws`. Any absolute non-loopback URL is refused by `core.outbound` before a request is built. Unknown stations return `404`; unrecorded alert zones return an empty collection.
+With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses its own `FixtureTransport`. Open-Meteo's serves `src/providers/fixtures/open_meteo/forecast.json`, the 4-model response recorded at the town point on 2026-12-25, from `http://localhost/open-meteo`. The NWS adapter's It serves the recorded JSON in `src/providers/fixtures/nws/` from base URL `http://localhost/nws`. Any absolute non-loopback URL is refused by `core.outbound` before a request is built. Unknown stations return `404`; unrecorded alert zones return an empty collection.
 
 | Fixture | Recorded from |
 |---|---|
@@ -46,6 +60,7 @@ With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), the adapter uses `
 | `observation_K0S9.json` | a K0S9 report with temperature and wind but no gust |
 | `observation_KNUW.json` | `/stations/KNUW/observations/latest` |
 | `forecast.json`, `forecast_hourly.json` | SEW 121,92 (hourly trimmed to 48 periods) |
+| `gridpoints.json` | the raw SEW 121,92 grid, 2026-12-25, trimmed to its first 2 days |
 | `alerts_WAZ333.json` | `/alerts/active?zone=WAZ333` during a coastal flood advisory |
 
 To re-record, fetch with the same `User-Agent` and `Accept` headers, then pretty-print with `indent=1`. Only ever use town-level coordinates.
