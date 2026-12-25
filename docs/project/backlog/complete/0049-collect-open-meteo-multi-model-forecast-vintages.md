@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0049'
 title: "Collect Open-Meteo multi-model forecast vintages every 3 hours"
-status: Refined
+status: Complete
+prs: ["#32"]
 created: 2026-12-25
 target_bc: forecasts
 target_release: M3
@@ -93,3 +94,12 @@ Scenario: The request uses the town point
 - estimated_lines: 260.
 - Touched source files stay strictly under 500 lines (ADR-0002).
 - No API key and no secret. The request carries only the town point.
+
+## Completion Evidence (2026-12-25)
+
+Shipped in #32 (deploy run 51836515398), plus the clock fix #34. The deploy skipped Alembic, because platform-ci only watched `alembic/**` and this repo's migrations live in `src/observations/migrations`. A manual `workflow_dispatch` (run 51837286399) applied 0002 and 0003, and platform-ci v0.4.0 (TASK-0034) adds the `migrations-dir` input that prevents a repeat.
+
+- **Location change:** the normalizer is `src/forecasts/open_meteo.py`, not `src/providers/open_meteo_normalize.py`. ADR-0014 does not let `providers` import `forecasts`, so the adapter (`providers/open_meteo.py`) returns raw JSON, the same split as `nws_vintage`.
+- **Finding:** Open-Meteo fills the ensemble-derived `precipitation_probability` past a short-range model's end. HRRR had 168 hours of it against 61 of temperature. That field never extends a model's hours, so HRRR and HRDPS stop where their own values end.
+- **Tests:** 4 BDD scenarios (one vintage per model, unchanged runs skipped by content hash, the town point only, unknown model `422`), plus lossless split, order-independent hash and slot-flooring properties.
+- **Mutation:** `forecasts/open_meteo.py` killed 74 of 79 mutants (94%).

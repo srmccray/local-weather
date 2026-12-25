@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0034'
 title: "Prune forecast versions to verification lead times after 30 days"
-status: Refined
+status: Complete
+prs: ["#32", "#34"]
 created: 2026-12-24
 target_bc: forecasts
 target_release: M3
@@ -96,3 +97,12 @@ Scenario: The owner sees storage use
 - Target bounded context: `forecasts`, plus the job registration and the WeatherStack schedule.
 - estimated_lines: 220.
 - Touched source files stay strictly under 500 lines (ADR-0002).
+
+## Completion Evidence (2026-12-25)
+
+Shipped in #32 (deploy run 51836515398), plus the clock fix #34. The deploy skipped Alembic, because platform-ci only watched `alembic/**` and this repo's migrations live in `src/observations/migrations`. A manual `workflow_dispatch` (run 51837286399) applied 0002 and 0003, and platform-ci v0.4.0 (TASK-0034) adds the `migrations-dir` input that prevents a repeat.
+
+- **Schedule:** `local-weather-prune` runs `cron(15 11 * * ? *)` UTC and is enabled with the collect flag.
+- **Tests:** 4 BDD scenarios through the `prune` job and `GET /api/v1/admin/storage`: compaction to the 7 leads, recent vintages untouched, a second run deletes nothing, and the anonymous call answers `401`. There are also idempotence and window properties. #34 fixed the scenario's clock bracketing.
+- **Mutation:** `forecasts/retention.py` killed 23 of 23 mutants (100%).
+- **Design note:** a pure decision plus a batched delete replaces the planned single SQL `DELETE`. Rounding the lead time in SQL differs between Postgres and SQLite.

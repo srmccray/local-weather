@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0012'
 title: "Append NWS gridpoint forecast vintages and serve the latest forecast"
-status: Refined
+status: Complete
+prs: ["#32"]
 created: 2026-12-24
 target_bc: forecasts
 target_release: M3
@@ -119,3 +120,12 @@ Scenario: The daily forecast rolls up local days
 - estimated_lines: 380.
 - Touched source files stay strictly under 500 lines (ADR-0002). `providers/nws.py` is 154 lines, so the grid normalization goes in `forecasts/vintages.py`, not the adapter.
 - One database wake per hour still (ADR-0018): forecast and observations are written in the same collector invocation.
+
+## Completion Evidence (2026-12-25)
+
+Shipped in #32 (deploy run 51836515398), plus the clock fix #34. The deploy skipped Alembic, because platform-ci only watched `alembic/**` and this repo's migrations live in `src/observations/migrations`. A manual `workflow_dispatch` (run 51837286399) applied 0002 and 0003, and platform-ci v0.4.0 (TASK-0034) adds the `migrations-dir` input that prevents a repeat.
+
+- **Prod:** the 19:36 UTC collection after the migration stored the NWS vintage issued `2026-12-25T18:26:52Z`. `hourly.json` serves its next 48 hours.
+- **Tests:** 4 BDD scenarios through `collect()` and the owner routes, plus properties for interval expansion, `latest`, `upcoming` and DST-safe daily rollups. The properties caught a crash on a grid with a missing layer; it now yields nulls.
+- **Mutation:** `forecasts/vintages.py` killed 145 of 158 mutants (92%).
+- **Design note:** ADR-0014 forbids `forecasts` and `observations` from importing each other. The shared `MetaData` and `UtcDateTime` moved to `core.sql`, and `ingestion` writes the run ledger.
