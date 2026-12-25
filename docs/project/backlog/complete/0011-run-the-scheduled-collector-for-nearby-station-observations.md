@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0011'
 title: "Run the scheduled collector for nearby station observations and surface data freshness"
-status: Refined
+status: Complete
+prs: ["#14", "#17"]
 created: 2026-12-24
 target_bc: ingestion
 target_release: M3
@@ -113,3 +114,7 @@ Slice:
 6. **Docs:** a `docs/reference/collector.md` page, the endpoint table, and a runbook line for `aws lambda invoke --payload '{"job":"collect"}'`.
 
 Tests: BDD through `lambda_handler.handler({"job": "collect"})` with fixture mode and SQLite, plus `/api/v1/freshness` through the app. Hypothesis covers due-ness. mutmut covers `scheduler_policy.py`. Expected diff is about 350 lines, plus fixtures.
+
+## Completion Evidence (2026-12-25)
+
+The hourly `collect` job is live, and the schedule is ENABLED. It wrote 30 observations from 4 stations in one transaction and archived one batch. `GET /api/v1/freshness` reports `fresh` in production. #17 fixed HTTP failing in a warm container after a job ran (`asyncio.run` closed the loop); a BDD regression scenario covers it. mutmut: 865 killed, 0 survived.

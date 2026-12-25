@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0043'
 title: "Provision the raw archive bucket and the collector's AWS permissions"
-status: Refined
+status: Complete
+prs: ["#14", "#19"]
 created: 2026-12-25
 target_bc: infra
 target_release: M3
@@ -111,3 +112,7 @@ Slice:
 5. **Output:** emit `ArchiveBucketName` as a stack output. Update `docs/reference/hosting.md`.
 
 Tests are CDK template assertions in `infra/tests/stack.test.ts`, which replace mutmut for infra. No new Python.
+
+## Completion Evidence (2026-12-25)
+
+The archive bucket is private, TLS-only, retained, and moves `raw/` to Glacier IR after 90 days. Grants are least-privilege, with 3 CDK assertions. Deployed 2026-12-25. #19 fixed a doubled `raw/raw/` key prefix; the first batch was moved to `raw/nws/...`.
