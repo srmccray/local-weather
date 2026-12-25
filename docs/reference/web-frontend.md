@@ -18,3 +18,4 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
 - **Day/night themes.** The night palette applies under `prefers-color-scheme: dark` unless `data-theme="day"` is set on `<html>`; `data-theme="night"` forces it. TASK-0022 switches it at the real local sunset.
 - **SI in, US units out.** API values are SI; convert only in `web/src/lib/format.ts` (ADR-0022). Missing values render as `—`, never `0`.
 - **Generated API types.** Import types from `src/api/schema.generated.ts` through `src/api/client.ts`; CI fails if the generated file drifts from the API.
+- **Authenticated calls.** Use `apiFetch` from `src/api/session.ts`. It sends cookies, adds `X-CSRF-Token` on unsafe methods, and coalesces concurrent `401`s into one refresh. See [Owner Sign-In](owner-sign-in.md).

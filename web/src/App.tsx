@@ -1,3 +1,4 @@
+import { OwnerMenu } from "./OwnerMenu";
 import { StatusChip } from "./StatusChip";
 
 export const PUBLIC_LOCATION_LABEL = "Greenbank, WA";
@@ -10,7 +11,10 @@ export function App() {
           <h1 className="shell-title">{PUBLIC_LOCATION_LABEL}</h1>
           <p className="shell-subtitle">Whidbey Island weather</p>
         </div>
-        <StatusChip />
+        <div className="shell-actions">
+          <StatusChip />
+          <OwnerMenu />
+        </div>
       </header>
       <main className="shell-main" id="main">
         <section className="placeholder-card" aria-labelledby="now-heading">

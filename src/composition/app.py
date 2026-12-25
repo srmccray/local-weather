@@ -5,13 +5,18 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Query
+import httpx
+from fastapi import Depends, FastAPI, Query, Request
+from identity_client import JWTVerifier
 from pydantic import BaseModel
 
-from core.location import public_projection
-from core.settings import Settings, get_settings
+from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
+from composition.runtime_config import get_settings
+from core.location import PUBLIC_LABEL, public_projection
+from core.problems import register_problem_handlers
+from core.settings import Settings
 from observations.aggregate import VALUE_FIELDS, StoredObservation
 from observations.store import ObservationStore
 
@@ -19,11 +24,13 @@ DEFAULT_WINDOW = timedelta(hours=24)
 
 
 class Location(BaseModel):
-    """Coarse public location: 2-decimal coordinates and the town label (ADR-0021)."""
+    """Coarse public location (2 decimals, ADR-0021); ``exact`` only for the signed-in owner."""
 
     label: str
     latitude: float
     longitude: float
+    precision: Literal["public", "exact"] = "public"
+    elevation_m: float | None = None
 
 
 class Health(BaseModel):
@@ -68,9 +75,16 @@ class ObservationOut(BaseModel):
         )
 
 
-def create_app(settings: Settings | None = None, store: ObservationStore | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    store: ObservationStore | None = None,
+    verifier: JWTVerifier | None = None,
+    identity_transport: httpx.AsyncBaseTransport | None = None,
+) -> FastAPI:
     cfg = settings or get_settings()
     db = store or ObservationStore.from_url(cfg.database_url)
+    jwt = verifier or build_verifier(cfg, identity_transport)
+    require_owner = owner_dependency(cfg, jwt)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -78,6 +92,8 @@ def create_app(settings: Settings | None = None, store: ObservationStore | None 
         await db.dispose()
 
     app = FastAPI(title="local-weather", version=cfg.app_version, lifespan=lifespan)
+    register_problem_handlers(app)
+    app.include_router(build_auth_router(cfg, jwt, require_owner, identity_transport))
 
     def current_settings() -> Settings:
         return cfg
@@ -93,7 +109,19 @@ def create_app(settings: Settings | None = None, store: ObservationStore | None 
         )
 
     @app.get("/api/v1/location", response_model=Location, tags=["location"])
-    def location(cfg: Settings = Depends(current_settings)) -> Location:
+    async def location(
+        request: Request, precision: Literal["public", "exact"] = "public"
+    ) -> Location:
+        if precision == "exact":
+            await require_owner(request)
+            home = cfg.home
+            return Location(
+                label=PUBLIC_LABEL,
+                latitude=home.latitude,
+                longitude=home.longitude,
+                precision="exact",
+                elevation_m=home.elevation_m,
+            )
         public = public_projection(cfg.home)
         return Location(label=public.label, latitude=public.latitude, longitude=public.longitude)
 

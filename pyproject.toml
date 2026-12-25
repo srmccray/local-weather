@@ -12,6 +12,7 @@ dependencies = [
     "boto3==1.45.2",
     "fastapi==0.168.3",
     "httpx==0.29.0",
+    "identity-client",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "sqlalchemy[asyncio]==2.1.10",
@@ -36,6 +37,7 @@ dev = [
 constraint-dependencies = ["botocore==1.45.2", "s3transfer==0.19.4"]
 
 [tool.uv.sources]
+identity-client = { git = "https://github.com/srmccray/identity-service.git", rev = "685e496aee3289c39d8f931754b92a0469fcd167", subdirectory = "packages/identity-client" }
 platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "fe40954dfe8e30e52c5ce379107c79285829c4ec" }
 
 [build-system]
@@ -82,6 +84,8 @@ only_mutate = [
     "src/providers/nws_normalize.py",
     "src/observations/aggregate.py",
     "src/ingestion/archive_keys.py",
+    "src/composition/auth_session.py",
+    "src/core/ssm.py",
     "scripts/dev_checks.py",
 ]
 disable_mutation_types = ["string.lower", "string.upper", "string.wrap"]
@@ -93,6 +97,7 @@ pytest_add_cli_args_test_selection = [
     "tests/test_nws_normalize_properties.py",
     "tests/test_observation_aggregate_properties.py",
     "tests/test_archive_keys_properties.py",
+    "tests/test_auth_session_properties.py",
 ]
 
 [tool.platform_ci.invariants]
@@ -117,7 +122,7 @@ composition = ["core", "providers", "ingestion", "observations", "forecasts", "a
 [tool.platform_ci.supply_chain]
 node_dirs = ["web"]
 cdn_html_globs = ["web/index.html"]
-git_sha_packages = ["platform-ci"]
+git_sha_packages = ["identity-client", "platform-ci"]
 
 [tool.platform_ci.hooks]
 pre_push = [

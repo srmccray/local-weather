@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
+import os
+import secrets
 from zoneinfo import ZoneInfo, available_timezones
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from core.location import TOWN_ELEVATION_M, TOWN_LAT, TOWN_LON, HomeLocation
@@ -14,6 +15,26 @@ DEFAULT_TZ = "America/Los_Angeles"
 ENVIRONMENTS = frozenset({"local", "test", "prod"})
 PROVIDER_MODES = frozenset({"live", "fixtures"})
 DEFAULT_DATABASE_URL = "sqlite+aiosqlite:///./.local/weather.db"
+# Per-process key for local/test only; prod must configure BFF_STATE_SIGNING_KEY (validated).
+EPHEMERAL_STATE_KEY = secrets.token_urlsafe(32)
+
+
+def parse_owner_emails(raw: str) -> frozenset[str]:
+    """Comma-separated owner allowlist, trimmed and lower-cased; blanks dropped."""
+    return frozenset(part.strip().lower() for part in raw.split(",") if part.strip())
+
+
+def validate_runtime_secrets(
+    environment: str, signing_key: str, owner_emails: str, ssm_prefix: str, on_lambda: bool
+) -> None:
+    """Fail closed: prod needs real secrets, and local mode never runs on AWS."""
+    if environment == "local" and (on_lambda or ssm_prefix.strip()):
+        raise ValueError("ENVIRONMENT=local is forbidden inside AWS Lambda or with SSM active")
+    if environment == "prod":
+        if not signing_key.strip():
+            raise ValueError("BFF_STATE_SIGNING_KEY is required in prod")
+        if not parse_owner_emails(owner_emails):
+            raise ValueError("OWNER_EMAILS is required in prod")
 
 
 def validate_timezone(value: str) -> str:
@@ -68,6 +89,19 @@ class Settings(BaseSettings):
     home_lat: float = Field(default=TOWN_LAT, repr=False)
     home_lon: float = Field(default=TOWN_LON, repr=False)
     home_elevation_m: float = Field(default=TOWN_ELEVATION_M, repr=False)
+    # Runtime config overlay (movie-ranking-v2 pattern): prod sets only SSM_PARAMETER_PREFIX.
+    ssm_parameter_prefix: str = ""
+    aws_region: str = "us-east-1"
+    # Owner sign-in through identity-service (ADR-0015, TASK-0007).
+    identity_issuer: str = "http://127.0.0.1:8000"
+    identity_client_id: str = "local-weather-web"
+    identity_idp_hint: str = "google"
+    identity_jwks_url: str | None = None
+    public_base_url: str = "http://localhost:5173"
+    cookie_secure: bool = False
+    bff_state_signing_key: str = Field(default="", repr=False)
+    # The only accounts allowed a session (comma-separated). Never committed (ADR-0021).
+    owner_emails: str = Field(default="", repr=False)
 
     @field_validator("home_tz")
     @classmethod
@@ -84,6 +118,29 @@ class Settings(BaseSettings):
     def _known_provider_mode(cls, value: str) -> str:
         return validate_provider_mode(value)
 
+    @model_validator(mode="after")
+    def _runtime_secrets(self) -> Settings:
+        validate_runtime_secrets(
+            self.environment,
+            self.bff_state_signing_key,
+            self.owner_emails,
+            self.ssm_parameter_prefix,
+            bool(os.environ.get("AWS_LAMBDA_FUNCTION_NAME")),
+        )
+        return self
+
+    @property
+    def owners(self) -> frozenset[str]:
+        return parse_owner_emails(self.owner_emails)
+
+    @property
+    def state_signing_key(self) -> str:
+        return self.bff_state_signing_key or EPHEMERAL_STATE_KEY
+
+    @property
+    def secure_cookies(self) -> bool:
+        return self.cookie_secure or self.environment == "prod"
+
     @property
     def home(self) -> HomeLocation:
         return HomeLocation(self.home_lat, self.home_lon, self.home_elevation_m)
@@ -95,8 +152,3 @@ class Settings(BaseSettings):
     @property
     def zone(self) -> ZoneInfo:
         return ZoneInfo(self.home_tz)
-
-
-@lru_cache(maxsize=1)
-def get_settings() -> Settings:
-    return Settings()

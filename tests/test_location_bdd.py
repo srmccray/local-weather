@@ -38,7 +38,13 @@ def call_location(client: TestClient) -> dict[str, object]:
 
 @then("latitude and longitude are rounded to at most 2 decimals and the label is the town name")
 def check_rounded(body: dict[str, object]) -> None:
-    assert body == {"label": "Greenbank, WA", "latitude": 47.62, "longitude": -122.35}
+    assert body == {
+        "label": "Greenbank, WA",
+        "latitude": 47.62,
+        "longitude": -122.35,
+        "precision": "public",
+        "elevation_m": None,
+    }
     assert LANDMARK_LAT[:6] not in str(body)
 
 

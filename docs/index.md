@@ -30,6 +30,7 @@ Explore our living project dependency graph in real time:
 - [Web Frontend](reference/web-frontend.md)
 - [Weather Providers](reference/providers.md)
 - [Observation Store](reference/observation-store.md)
+- [Owner Sign-In](reference/owner-sign-in.md)
 - [Raw Payload Archive](reference/payload-archive.md)
 - [CLI Reference](reference/cli.md)
 

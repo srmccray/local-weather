@@ -23,7 +23,8 @@ ZONES = sorted(available_timezones())
 
 @given(st.sampled_from(ZONES), st.sampled_from(["local", "test", "prod"]))
 def test_valid_settings_round_trip(tz: str, env: str) -> None:
-    s = Settings(home_tz=tz, environment=env)
+    secrets = {"bff_state_signing_key": "k" * 32, "owner_emails": "owner@example.com"}
+    s = Settings(home_tz=tz, environment=env, **(secrets if env == "prod" else {}))
     assert s.home_tz == tz
     assert s.zone.key == tz
     assert Settings(**s.model_dump()) == s
