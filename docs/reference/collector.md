@@ -147,7 +147,7 @@ Every document is compact JSON with sorted keys. It carries:
 
 | File | Contents |
 |---|---|
-| `now.json` | `primary` and `stations`, the latest observation per station, with the same fields as the API's observations. The primary station is the freshest of K0S9, KNUW and KPAE under 90 minutes old. When none of them is that fresh, it is the freshest station overall, which may be the CWOP station |
+| `now.json` | `primary` and `stations`, the latest observation per station, with the same fields as the API's observations. The primary station is the freshest of K0S9, KNUW and KPAE under 90 minutes old. When none of them is that fresh, it is the freshest station overall, which may be the CWOP station. `station_names` gives display names (`K0S9` Port Townsend, `KNUW` Whidbey NAS, `KPAE` Paine Field). `today` covers the primary station since local midnight in `HOME_TZ` (TASK-0017): `high_c`, `low_c`, `precip_mm` (the sum of reported `precip_last_hour_mm`, null when no hour reported it), `pressure_tendency_hpa` (sea-level pressure now minus the reading nearest 3 h earlier, within ±30 min) and `pressure_trend` (`rising`, `falling`, or `steady` within ±1 hPa) |
 | `hourly.json` | `station` (the primary), `observations` (its past 24 h), `forecast` (`source`, `model`, `issued_at` of the latest NWS vintage) and `hours` (the next 48 forecast hours) |
 | `daily.json` | `forecast` and `days`: the next 7 America/Los_Angeles days from the same vintage |
 

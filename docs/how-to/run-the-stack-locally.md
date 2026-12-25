@@ -32,6 +32,9 @@ The dashboard reads static JSON from `/data/` (TASK-0031). To produce it locally
 uv run python scripts/dev.py collect --offline   # same --db flag as up
 ```
 
+The dashboard reads only these files, so run `collect` once before `up` to see the hero. Without them the hero says "No observations yet." The `US`/`Metric` toggle in the header is remembered per browser.
+
+
 It migrates, runs every due source, and writes `now.json`, `hourly.json` and `daily.json` to `web/public/data/`. That directory is git-ignored, and Vite serves it at http://localhost:5173/data/. Set `READ_MODEL_URL` to write somewhere else.
 
 ## Doctor checks

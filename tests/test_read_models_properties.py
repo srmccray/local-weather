@@ -144,7 +144,11 @@ def test_documents_have_the_expected_shape() -> None:
     }
     daily = json.loads(files["daily.json"])
     assert daily["days"][0]["day"] == date(2026, 12, 25).isoformat()
-    assert now["sources"] == [] and b" " not in files["now.json"].replace(b"Greenbank, WA", b"")
+    # Compact separators: the only spaces are inside label and station-name strings.
+    compact = files["now.json"].replace(b"Greenbank, WA", b"")
+    for name in now["station_names"].values():
+        compact = compact.replace(name.encode(), b"")
+    assert now["sources"] == [] and b" " not in compact
 
 
 def test_history_older_than_a_day_is_left_out() -> None:
