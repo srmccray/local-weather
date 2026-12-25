@@ -42,6 +42,6 @@ component: almanac
 
 - [`TASK-0014`: Ingest Greenbank tide predictions and Port Townsend water levels](../../backlog/refined/0014-ingest-greenbank-tide-predictions-and-port-townsend-water-le.md)
 - [`TASK-0021`: Render the tide curve with king-tide and coastal-flood flags](../../backlog/proposed/0021-render-the-tide-curve-with-king-tide-and-coastal-flood-flags.md)
-- [`TASK-0022`: Compute sun, moon, daylight and golden hour locally](../../backlog/proposed/0022-compute-sun-moon-daylight-and-golden-hour-locally.md)
+- [`TASK-0022`: Compute sun, moon, daylight and golden hour locally](../../backlog/refined/0022-compute-sun-moon-daylight-and-golden-hour-locally.md)
 - [`TASK-0023`: Add an animated radar loop centred on Whidbey Island](../../backlog/proposed/0023-add-an-animated-radar-loop-centred-on-whidbey-island.md)
 - [`TASK-0024`: Add marine conditions for Saratoga Passage and Admiralty Inlet](../../backlog/proposed/0024-add-marine-conditions-for-saratoga-passage-and-admiralty-inl.md)
