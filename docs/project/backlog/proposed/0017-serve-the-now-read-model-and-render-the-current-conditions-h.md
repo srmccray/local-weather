@@ -16,7 +16,7 @@ governing_adrs:
   - ADR-0022
   - ADR-0006
   - ADR-0018
-- ADR-0024
+  - ADR-0024
 governing_prds:
   - PRD-0005
 governing_stories:

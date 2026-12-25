@@ -7,7 +7,6 @@
 | `US-0004` | Deliver dev.py up and doctor with offline recorded-fixture provider mode | Accepted | Dev | FEAT-CORE-04 | `PRD-0001` |
 | `US-0005` | Upstream platform-cdk: add a scheduled-invocation construct for container Lambda aliases | Accepted | Dev | FEAT-INFR-05 | `PRD-0002` |
 | `US-0006` | Compose WeatherStack from SHA-pinned platform-cdk at weather.stephenmccray.com | Accepted | Wren | FEAT-INFR-06 | `PRD-0002` |
-| `US-0035` | Register the weather app with the shared identity service | Accepted | Wren | FEAT-COMP-35 | `PRD-0003` |
 | `US-0007` | Sign in as the owner through identity-service | Accepted | Wren | FEAT-COMP-07 | `PRD-0003` |
 | `US-0008` | Hold home location in SSM and expose only a coarse public location | Accepted | Wren | FEAT-CORE-08 | `PRD-0003` |
 | `US-0009` | Add the NWS provider adapter behind WeatherSourcePort with recorded fixtures | Accepted | Wren | FEAT-PROV-09 | `PRD-0004` |
@@ -33,3 +32,11 @@
 | `US-0032` | Archive raw provider payloads to S3 and replay them to rebuild the database | Accepted | Wren | FEAT-INGE-32 | `PRD-0004` |
 | `US-0033` | Poll NWS alerts every 15 minutes without waking the database | Accepted | Wren | FEAT-FORE-33 | `PRD-0004` |
 | `US-0034` | Prune forecast versions to verification lead times after 30 days | Accepted | Wren | FEAT-FORE-34 | `PRD-0004` |
+| `US-0035` | Register the weather app with the shared identity service | Accepted | Wren | FEAT-COMP-35 | `PRD-0003` |
+| `US-0036` | Upstream platform-cdk: gate the CloudFront distribution behind a signed site-session cookie | Accepted | Wren | FEAT-PRIV-01 | `PRD-0010` |
+| `US-0037` | Upstream platform-ci: smoke-check and canary support for sign-in-gated sites | Accepted | Dev | FEAT-PRIV-02 | `PRD-0010` |
+| `US-0038` | Mint a site-session cookie at sign-in that the edge can verify | Accepted | Wren | FEAT-PRIV-03 | `PRD-0010` |
+| `US-0039` | Require a signed-in owner on every API route except sign-in and health | Accepted | Wren | FEAT-PRIV-04 | `PRD-0010` |
+| `US-0040` | Gate the web app on the session instead of rendering anonymously | Accepted | Wren | FEAT-PRIV-05 | `PRD-0010` |
+| `US-0041` | Put weather.stephenmccray.com behind the sign-in gate | Accepted | Wren | FEAT-PRIV-06 | `PRD-0010` |
+| `US-0042` | Check the street address in the CI location-leak step | Accepted | Dev | FEAT-PRIV-07 | `PRD-0003` |
