@@ -12,8 +12,9 @@ from datetime import UTC, datetime
 from urllib.parse import urlencode
 
 import httpx
-from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, Security, status
 from fastapi.responses import RedirectResponse
+from fastapi.security import APIKeyCookie
 from identity_client import (
     IdentityClientConfig,
     JWKSClient,
@@ -37,7 +38,15 @@ REFRESH_PATH = PREFIX
 LEGACY_REFRESH_PATH = f"{PREFIX}/refresh"
 NO_STORE = {"Cache-Control": "no-store"}
 
-PrincipalDep = Callable[[Request], Awaitable[Principal]]
+PrincipalDep = Callable[..., Awaitable[Principal]]
+
+#: Documents the owner requirement in OpenAPI; ``require_owner`` does the real check.
+OWNER_SESSION = APIKeyCookie(
+    name=s.ACCESS_COOKIE,
+    scheme_name="ownerSession",
+    description="identity-service access token for an OWNER_EMAILS account (ADR-0026).",
+    auto_error=False,
+)
 
 
 class Me(BaseModel):
@@ -65,7 +74,9 @@ def owner_dependency(settings: Settings, verifier: JWTVerifier) -> PrincipalDep:
         csrf_header_name=s.CSRF_HEADER,
     )
 
-    async def require_owner(request: Request) -> Principal:
+    async def require_owner(
+        request: Request, _session: str | None = Security(OWNER_SESSION)
+    ) -> Principal:
         principal = await principal_dep(request)
         if not s.is_owner(principal.email, settings.owners):
             raise ForbiddenProblem("This service is private to its owner.")

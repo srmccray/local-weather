@@ -70,6 +70,24 @@ def build_client(
     return TestClient(app, base_url="https://testserver", follow_redirects=False)
 
 
+def signed_in_client(settings: Settings, **create_kwargs: Any) -> TestClient:
+    """A client signed in as the owner against ``settings`` (issuer and allow-list swapped in)."""
+    identity = Identity()
+    owner_settings = settings.model_copy(
+        update={
+            "identity_issuer": ISSUER,
+            "owner_emails": OWNER,
+            "public_base_url": "https://weather.example.test",
+        }
+    )
+    app = create_app(
+        owner_settings, identity_transport=httpx.MockTransport(identity.handle), **create_kwargs
+    )
+    client = TestClient(app, base_url="https://testserver", follow_redirects=False)
+    assert sign_in(client).status_code == 302
+    return client
+
+
 def sign_in(client: TestClient, return_to: str = "/owner") -> httpx.Response:
     login = client.get("/api/v1/auth/login", params={"return_to": return_to})
     assert login.status_code == 302

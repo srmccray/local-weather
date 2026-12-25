@@ -76,9 +76,9 @@ def check_me(ctx: dict[str, Any]) -> None:
     assert me.json() == {"sub": "usr_owner", "email": OWNER}
 
 
-@when("calling GET /api/v1/location?precision=exact", target_fixture="exact")
+@when("calling GET /api/v1/location", target_fixture="exact")
 def exact_location(ctx: dict[str, Any]) -> httpx.Response:
-    return ctx["client"].get("/api/v1/location", params={"precision": "exact"})
+    return ctx["client"].get("/api/v1/location")
 
 
 @then("the full configured coordinates are returned")
@@ -93,14 +93,13 @@ def check_exact(exact: httpx.Response) -> None:
     }
 
 
-@then("an anonymous call with precision=exact answers 401")
+@then("an anonymous call answers 401")
 def check_anonymous(client: TestClient) -> None:
     client.cookies.clear()
-    response = client.get("/api/v1/location", params={"precision": "exact"})
+    response = client.get("/api/v1/location")
     assert response.status_code == 401
     assert response.headers["content-type"].startswith("application/problem+json")
     assert "47.62" not in response.text
-    assert client.get("/api/v1/location").json()["latitude"] == 47.62
 
 
 @when("a different verified Google account completes the callback")

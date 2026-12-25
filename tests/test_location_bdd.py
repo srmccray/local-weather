@@ -10,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import httpx
 from fastapi.testclient import TestClient
 from pytest_bdd import given, scenarios, then, when
 
@@ -29,23 +30,17 @@ def precise_client(monkeypatch) -> TestClient:  # type: ignore[no-untyped-def]
     return TestClient(create_app(Settings(_env_file=None)))
 
 
-@when("an anonymous client calls GET /api/v1/location", target_fixture="body")
-def call_location(client: TestClient) -> dict[str, object]:
-    response = client.get("/api/v1/location")
-    assert response.status_code == 200
-    return response.json()
+@when("an anonymous client calls GET /api/v1/location", target_fixture="response")
+def call_location(client: TestClient) -> httpx.Response:
+    return client.get("/api/v1/location")
 
 
-@then("latitude and longitude are rounded to at most 2 decimals and the label is the town name")
-def check_rounded(body: dict[str, object]) -> None:
-    assert body == {
-        "label": "Greenbank, WA",
-        "latitude": 47.62,
-        "longitude": -122.35,
-        "precision": "public",
-        "elevation_m": None,
-    }
-    assert LANDMARK_LAT[:6] not in str(body)
+@then("it answers 401 and the body holds no coordinates")
+def check_refused(response: httpx.Response) -> None:
+    assert response.status_code == 401
+    assert response.headers["content-type"].startswith("application/problem+json")
+    for fragment in (LANDMARK_LAT[:5], LANDMARK_LON[:6], "latitude"):
+        assert fragment not in response.text
 
 
 def git_repo(tmp_path: Path, files: dict[str, str]) -> Path:

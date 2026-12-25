@@ -59,7 +59,7 @@
         "type": "object"
       },
       "Location": {
-        "description": "Coarse public location (2 decimals, ADR-0021); ``exact`` only for the signed-in owner.",
+        "description": "The configured home point, for the signed-in owner only (ADR-0021, ADR-0026).",
         "properties": {
           "elevation_m": {
             "anyOf": [
@@ -85,11 +85,8 @@
             "type": "number"
           },
           "precision": {
-            "default": "public",
-            "enum": [
-              "public",
-              "exact"
-            ],
+            "const": "exact",
+            "default": "exact",
             "title": "Precision",
             "type": "string"
           }
@@ -382,6 +379,14 @@
         "title": "ValidationError",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "ownerSession": {
+        "description": "identity-service access token for an OWNER_EMAILS account (ADR-0026).",
+        "in": "cookie",
+        "name": "lw_access_token",
+        "type": "apiKey"
+      }
     }
   },
   "info": {
@@ -509,6 +514,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
         "summary": "Me",
         "tags": [
           "auth"
@@ -591,6 +601,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
         "summary": "Source Freshness",
         "tags": [
           "observations"
@@ -600,22 +615,6 @@
     "/api/v1/location": {
       "get": {
         "operationId": "location_api_v1_location_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "precision",
-            "required": false,
-            "schema": {
-              "default": "public",
-              "enum": [
-                "public",
-                "exact"
-              ],
-              "title": "Precision",
-              "type": "string"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "content": {
@@ -626,18 +625,13 @@
               }
             },
             "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
         "summary": "Location",
         "tags": [
           "location"
@@ -714,6 +708,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
         "summary": "List Observations",
         "tags": [
           "observations"

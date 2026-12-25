@@ -1,9 +1,9 @@
 Feature: Home location privacy (US-0008)
 
-  Scenario: Public endpoints never return precise coordinates
+  Scenario: Anonymous callers never receive a location
     Given HOME_LAT/HOME_LON set to a precise test location
     When an anonymous client calls GET /api/v1/location
-    Then latitude and longitude are rounded to at most 2 decimals and the label is the town name
+    Then it answers 401 and the body holds no coordinates
 
   Scenario: Precise coordinates never reach tracked files
     Given a tracked file containing the configured precise coordinates

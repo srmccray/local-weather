@@ -9,9 +9,11 @@ from hypothesis import strategies as st
 from core.location import (
     GREENBANK_NWS,
     PUBLIC_LABEL,
+    TOWN_LAT,
+    TOWN_LON,
+    TOWN_POINT,
     HomeLocation,
-    coarsen,
-    public_projection,
+    read_model_location,
     validate_latitude,
     validate_longitude,
 )
@@ -21,34 +23,12 @@ lats = st.floats(min_value=-90, max_value=90, allow_nan=False)
 lons = st.floats(min_value=-180, max_value=180, allow_nan=False)
 
 
-def decimals(value: float) -> int:
-    text = repr(value)
-    return len(text.partition(".")[2]) if "e" not in text else 99
-
-
 @given(lats, lons)
-def test_projection_is_within_0006_degrees_and_has_at_most_2_decimals(
-    lat: float, lon: float
-) -> None:
-    public = public_projection(HomeLocation(lat, lon))
-    assert public.label == PUBLIC_LABEL
-    assert abs(public.latitude - lat) <= 0.006
-    assert abs(public.longitude - lon) <= 0.006
-    assert decimals(public.latitude) <= 2
-    assert decimals(public.longitude) <= 2
-
-
-@given(st.floats(min_value=-1000, max_value=1000, allow_nan=False))
-def test_coarsen_is_idempotent_and_never_negative_zero(value: float) -> None:
-    once = coarsen(value)
-    assert coarsen(once) == once
-    assert repr(once) != "-0.0"
-
-
-def test_coarsen_rounds_to_two_decimals() -> None:
-    assert coarsen(47.6205063) == 47.62
-    assert coarsen(-122.3492774) == -122.35
-    assert repr(coarsen(-0.001)) == "0.0"
+def test_read_models_always_use_the_fixed_town_point(lat: float, lon: float) -> None:
+    point = read_model_location(HomeLocation(lat, lon))
+    assert point == TOWN_POINT
+    assert (point.label, point.latitude, point.longitude) == (PUBLIC_LABEL, TOWN_LAT, TOWN_LON)
+    assert (TOWN_LAT, TOWN_LON) == (48.09, -122.58)
 
 
 @given(

@@ -7,9 +7,9 @@ Feature: Owner-only sign-in through identity-service (US-0007)
 
   Scenario: Owner sees precise location
     Given a signed-in owner session
-    When calling GET /api/v1/location?precision=exact
+    When calling GET /api/v1/location
     Then the full configured coordinates are returned
-    And an anonymous call with precision=exact answers 401
+    And an anonymous call answers 401
 
   Scenario: A non-owner account is refused
     Given OWNER_EMAILS lists only the owner

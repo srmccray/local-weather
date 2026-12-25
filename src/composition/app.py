@@ -8,14 +8,14 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
 import httpx
-from fastapi import FastAPI, Query, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, Query, Response
 from identity_client import JWTVerifier
 from pydantic import BaseModel
 
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
 from composition.runtime_config import get_settings
 from composition.site_keys import KeyRingSource, key_ring_source
-from core.location import PUBLIC_LABEL, public_projection
+from core.location import PUBLIC_LABEL
 from core.problems import register_problem_handlers
 from core.settings import Settings
 from ingestion.collector import OBSERVATIONS
@@ -27,12 +27,12 @@ DEFAULT_WINDOW = timedelta(hours=24)
 
 
 class Location(BaseModel):
-    """Coarse public location (2 decimals, ADR-0021); ``exact`` only for the signed-in owner."""
+    """The configured home point, for the signed-in owner only (ADR-0021, ADR-0026)."""
 
     label: str
     latitude: float
     longitude: float
-    precision: Literal["public", "exact"] = "public"
+    precision: Literal["exact"] = "exact"
     elevation_m: float | None = None
 
 
@@ -133,24 +133,20 @@ def create_app(
             db=db_state,
         )
 
-    @app.get("/api/v1/location", response_model=Location, tags=["location"])
-    async def location(
-        request: Request, precision: Literal["public", "exact"] = "public"
-    ) -> Location:
-        if precision == "exact":
-            await require_owner(request)
-            home = cfg.home
-            return Location(
-                label=PUBLIC_LABEL,
-                latitude=home.latitude,
-                longitude=home.longitude,
-                precision="exact",
-                elevation_m=home.elevation_m,
-            )
-        public = public_projection(cfg.home)
-        return Location(label=public.label, latitude=public.latitude, longitude=public.longitude)
+    # Every data route needs the owner (ADR-0026): the execute-api URL bypasses the edge gate.
+    owner_api = APIRouter(prefix="/api/v1", dependencies=[Depends(require_owner)])
 
-    @app.get("/api/v1/observations", response_model=list[ObservationOut], tags=["observations"])
+    @owner_api.get("/location", response_model=Location, tags=["location"])
+    async def location() -> Location:
+        home = cfg.home
+        return Location(
+            label=PUBLIC_LABEL,
+            latitude=home.latitude,
+            longitude=home.longitude,
+            elevation_m=home.elevation_m,
+        )
+
+    @owner_api.get("/observations", response_model=list[ObservationOut], tags=["observations"])
     async def list_observations(
         station: Annotated[str, Query(pattern=r"^[A-Z0-9]{3,8}$")],
         since: datetime | None = None,
@@ -160,7 +156,7 @@ def create_app(
         start = start if start.tzinfo else start.replace(tzinfo=UTC)
         return [ObservationOut.of(s) for s in await db.observations_since(station, start, limit)]
 
-    @app.get("/api/v1/freshness", response_model=list[SourceFreshness], tags=["observations"])
+    @owner_api.get("/freshness", response_model=list[SourceFreshness], tags=["observations"])
     async def source_freshness() -> list[SourceFreshness]:
         """Last successful run and newest record per source (TASK-0011)."""
         now = clock()
@@ -177,6 +173,7 @@ def create_app(
             )
         return out
 
+    app.include_router(owner_api)
     return app
 
 

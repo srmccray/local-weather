@@ -120,14 +120,15 @@ def check_collect(collected: dict[str, Any]) -> None:
 
 @when(
     'the scheduler invokes {"job": "collect"} and API Gateway then sends GET /healthz and '
-    "GET /api/v1/freshness",
+    "GET /healthz?check_db=true",
     target_fixture="after_job",
 )
 def job_then_http(module: ModuleType) -> list[tuple[int, Any]]:
     module.handler({"job": "collect"}, None)
-    return [call(module, "/healthz"), call(module, "/api/v1/freshness")]
+    return [call(module, "/healthz"), call(module, "/healthz", "check_db=true")]
 
 
 @then("both HTTP requests answer 200")
 def check_after_job(after_job: list[tuple[int, Any]]) -> None:
     assert [status for status, _ in after_job] == [200, 200], after_job
+    assert after_job[1][1]["db"] == "ok"
