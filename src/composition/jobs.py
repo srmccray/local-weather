@@ -11,11 +11,14 @@ import asyncio
 import json
 import os
 from collections.abc import Callable, Coroutine, Mapping
+from datetime import UTC, datetime
 from typing import Any
 
 from core.settings import Settings
+from forecasts.store import ForecastStore, PruneResult
 from ingestion.collector import collect as run_collector
 from ingestion.run_metrics import emf_document
+from observations.store import ObservationStore
 
 Job = Callable[[Settings, Mapping[str, Any]], Mapping[str, Any]]
 
@@ -55,7 +58,26 @@ def collect(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
     return summary.as_dict()
 
 
-JOBS: dict[str, Job] = {"heartbeat": heartbeat, "collect": collect}
+def prune(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Daily forecast compaction (TASK-0034): its own invocation, so one wake a day."""
+
+    async def go() -> PruneResult:
+        store = ObservationStore.from_url(settings.database_url)
+        try:
+            return await ForecastStore(store.engine).prune(datetime.now(UTC))
+        finally:
+            await store.dispose()
+
+    result = run_on_container_loop(go())
+    return {
+        "job": "prune",
+        "status": "ok",
+        "hours_deleted": result.hours_deleted,
+        "vintages_deleted": result.vintages_deleted,
+    }
+
+
+JOBS: dict[str, Job] = {"heartbeat": heartbeat, "collect": collect, "prune": prune}
 
 
 def is_job_event(event: object) -> bool:

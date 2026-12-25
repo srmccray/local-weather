@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, FastAPI, Query, Response
 from identity_client import JWTVerifier
 from pydantic import BaseModel
 
+from composition.admin_api import build_admin_router
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
 from composition.forecast_api import build_forecast_router
 from composition.runtime_config import get_settings
@@ -161,6 +162,7 @@ def create_app(
         return [SourceFreshness(**vars(entry)) for entry in entries]
 
     owner_api.include_router(build_forecast_router(forecasts, clock, cfg.zone))
+    owner_api.include_router(build_admin_router(forecasts, clock))
     app.include_router(owner_api)
     return app
 

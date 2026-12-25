@@ -588,6 +588,67 @@
         "title": "SourceFreshness",
         "type": "object"
       },
+      "StorageReport": {
+        "properties": {
+          "forecast_hours_in_window": {
+            "title": "Forecast Hours In Window",
+            "type": "integer"
+          },
+          "forecast_hours_outside_window": {
+            "title": "Forecast Hours Outside Window",
+            "type": "integer"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/TableStorage"
+            },
+            "title": "Tables",
+            "type": "array"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tables",
+          "window_days",
+          "forecast_hours_in_window",
+          "forecast_hours_outside_window"
+        ],
+        "title": "StorageReport",
+        "type": "object"
+      },
+      "TableStorage": {
+        "properties": {
+          "bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "table": {
+            "title": "Table",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "rows",
+          "bytes"
+        ],
+        "title": "TableStorage",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -644,6 +705,33 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/storage": {
+      "get": {
+        "description": "Row counts and sizes per table, and how much forecast history the prune job compacts.",
+        "operationId": "storage_api_v1_admin_storage_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Storage",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/auth/callback": {
       "get": {
         "operationId": "callback_api_v1_auth_callback_get",

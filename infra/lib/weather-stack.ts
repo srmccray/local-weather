@@ -154,6 +154,17 @@ export class WeatherStack extends cdk.Stack {
       enabled: props.collectScheduleEnabled ?? false,
     });
 
+    // Forecast retention (TASK-0034): 03:15 Pacific standard time, its own daily database wake.
+    createScheduledInvocation(this, {
+      serviceName: SERVICE_NAME,
+      stage,
+      name: "prune",
+      target: liveAlias,
+      expression: "cron(15 11 * * ? *)",
+      payload: { job: "prune" },
+      enabled: props.collectScheduleEnabled ?? false,
+    });
+
     const monitoring = new ApiMonitoring(this, "Monitoring", {
       serviceName: SERVICE_NAME,
       stage,
