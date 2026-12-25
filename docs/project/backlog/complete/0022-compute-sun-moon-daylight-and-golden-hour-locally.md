@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0022'
 title: "Compute sun, moon, daylight and golden hour locally"
-status: Refined
+status: Complete
+prs: ["#45"]
 created: 2026-12-24
 target_bc: almanac
 target_release: M5
@@ -105,3 +106,7 @@ Scenario: Moon phases match published times
 
 
 - **No library:** the NOAA equations (the Solar Calculator spreadsheet) are accurate to about a minute at mid latitudes, and Meeus' phase algorithm to minutes. That is well inside the tolerances above, so no new dependency is added (and the 7-day cooldown and exact pins are not at stake).
+
+## Completion Evidence (2026-12-25)
+
+Prod `almanac.json` has 8 days at the town point (`Greenbank, WA`, 48.09, -122.58): 2026-12-25 sunrise 07:59:29 PST, sunset 16:21:40 PST, day length 8 h 22 m, +19 s on the day before; the moon 95% lit. Accuracy: the NOAA calculator within 2 min (BDD), the independent `astral` library within 35 s at four latitudes, the Meeus worked examples, and the USNO January 2024 phases within 33 s. No dependency was added. Lunar terms under about 15 s over 1900-2100 were dropped as untestable equivalents. Mutation: `almanac.sun` 85%, `almanac.moon` 81%. Deployed from #45 on 2026-12-25 (the deploy job succeeded; the bundle in the site bucket contains the hero, chart, sky card, outlook and alert dialog). CI passed Vitest and Playwright with axe on Pixel 7 and desktop, light and dark.

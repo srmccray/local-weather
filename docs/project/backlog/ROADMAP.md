@@ -20,7 +20,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **F2: Forecasts & read models** | `feat/m3-forecasts` | TASK-0012 NWS forecast vintages, TASK-0049 Open-Meteo models, TASK-0031 static read models, TASK-0034 vintage pruning | F, P | Complete (#32) |
 | **G: Alerts** | `feat/m3-alerts` | TASK-0013 alerts + history + `alerts.json`, TASK-0033 15-minute digest poller | F2 | Complete (#37, #38) |
 | **H: More sources & backfill** | `feat/m3-sources-backfill` | TASK-0014 tides, TASK-0015 air quality, TASK-0016 history backfill | F | Complete (#41, #43) |
-| **I: Now & Next UI** | `feat/m4-now-and-next` | TASK-0017 hero, TASK-0022 sun/moon (moved from J), TASK-0018 48-hour chart, TASK-0019 7-day + alerts banner; TASK-0020 PWA last | F2, G | Core refined (0017, 0022, 0018, 0019) |
+| **I: Now & Next UI** | `feat/m4-now-and-next` | TASK-0017 hero, TASK-0022 sun/moon (moved from J), TASK-0018 48-hour chart, TASK-0019 7-day + alerts banner; TASK-0020 PWA last | F2, G | Core complete (#45); TASK-0020 PWA remaining |
 | **J: Coast & Sky** | `feat/m5-coast-and-sky` | TASK-0021 tide curve, TASK-0024 marine (PZZ133 + PZZ134), TASK-0023 radar (no map library, so no ADR-0016 amendment) | H, I | Refined |
 | **K: History & climate** | `feat/m6-history` | TASK-0025 rollups + heatmap, TASK-0026 normals/records, TASK-0027 water year | H | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0008 (verification) and PRD-0009 (home station) once each PRD is accepted | K | PRD acceptance, station hardware |

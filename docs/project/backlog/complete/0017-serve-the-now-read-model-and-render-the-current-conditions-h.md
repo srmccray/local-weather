@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0017'
 title: "Serve the Now read model and render the current-conditions hero"
-status: Refined
+status: Complete
+prs: ["#45"]
 created: 2026-12-24
 target_bc: web
 target_release: M4
@@ -115,3 +116,7 @@ Scenario: Units toggle and persist
 
 
 - **`now.json` today** (verified 2026-12-25 in prod) has the `primary` and the per-station observations in SI units, with `description`. NWS reports `precip_last_hour_mm` only on some airport METARs, so the precipitation total is null when no hour reported it, never 0.
+
+## Completion Evidence (2026-12-25)
+
+Prod `now.json` (21:33 UTC) has `station_names` and `today` for the primary station: high 8.0 °C, low 4.0 °C, 0.9 mm of rain since local midnight, pressure +1.2 hPa over 3 h, `rising`. No `/api/v1/now` route was added: the hero reads only the read models. `lib/format.ts` was replaced by `lib/units.ts` (TASK-0018 commit). Mutation: `ingestion.now_summary` 84%. Deployed from #45 on 2026-12-25 (the deploy job succeeded; the bundle in the site bucket contains the hero, chart, sky card, outlook and alert dialog). CI passed Vitest and Playwright with axe on Pixel 7 and desktop, light and dark.

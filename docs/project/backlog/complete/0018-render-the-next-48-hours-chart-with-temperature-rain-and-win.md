@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0018'
 title: "Render the next-48-hours chart with temperature, rain and wind"
-status: Refined
+status: Complete
+prs: ["#45"]
 created: 2026-12-24
 target_bc: web
 target_release: M4
@@ -105,3 +106,7 @@ Scenario: Night is shaded from the real sun times
 
 
 - **`hourly.json`** (verified in prod, 2026-12-25) carries 48 hours of `temperature_c`, `dewpoint_c`, `precip_probability_pct`, `precip_mm`, `wind_speed_ms`, `wind_gust_ms`, `wind_dir_deg` and `sky_cover_pct`.
+
+## Completion Evidence (2026-12-25)
+
+The chart reads `hourly.json` and `almanac.json`. It scrubs by keyboard as an ARIA slider with a polite live readout, verified in Playwright on both devices (the slider is at least 44 px tall). Pointer and touch scrub too, with the crosshair easing on rAF only while it moves. `fast-check` was not added: the generative checks are seeded Vitest loops, so no new dependency. Mutmut covers Python only, so `lib/chart.ts` relies on boundary tables. Deployed from #45 on 2026-12-25 (the deploy job succeeded; the bundle in the site bucket contains the hero, chart, sky card, outlook and alert dialog). CI passed Vitest and Playwright with axe on Pixel 7 and desktop, light and dark.
