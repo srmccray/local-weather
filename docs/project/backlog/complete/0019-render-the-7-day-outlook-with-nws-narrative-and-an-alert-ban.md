@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0019'
 title: "Render the 7-day outlook with NWS narrative and an alert banner"
-status: Refined
+status: Complete
+prs: ["#45"]
 created: 2026-12-24
 target_bc: web
 target_release: M4
@@ -95,3 +96,7 @@ Scenario: The NWS narrative is collected and published
 
 
 - **NWS `/forecast`** (the recorded fixture, 2026-12-24) has 14 periods, starting with "This Afternoon". Each has a `temperature` in °F, `probabilityOfPrecipitation.value`, `shortForecast` ("Slight Chance Light Rain") and `detailedForecast`. `NwsAdapter.daily_forecast()` already normalizes them to `ForecastPeriod`.
+
+## Completion Evidence (2026-12-25)
+
+Migration `0008` ran on deploy: prod `alembic_version` is `0008`, and `forecast_periods` holds 14 rows. Prod `daily.json` pairs Christmas Day (`partly`) with Tonight (`rain`), Saturday with Saturday Night, and so on, and lists 14 `periods`. Deviations: the keys are `day_period` and `night_period` (`day` is the date key); `icon()` takes only the wording, with night glyphs drawn by the client; a failed `/forecast` fetch keeps the vintage and makes the run `partial`. Mutation: `forecasts.periods` 94%. Deployed from #45 on 2026-12-25 (the deploy job succeeded; the bundle in the site bucket contains the hero, chart, sky card, outlook and alert dialog). CI passed Vitest and Playwright with axe on Pixel 7 and desktop, light and dark.
