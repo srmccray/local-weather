@@ -79,6 +79,22 @@ A scenario checks the archive, the logs, the run summary and `/api/v1/freshness`
 
 `observations.aqi` maps AQI to the EPA bands: 0–50 Good `#00E400`, 51–100 Moderate `#FFFF00`, 101–150 Unhealthy for Sensitive Groups `#FF7E00`, 151–200 Unhealthy `#FF0000`, 201–300 Very Unhealthy `#8F3F97`, and above 300 Hazardous `#7E0023`.
 
+## History adapters (`providers.history`)
+
+Both are keyless (TASK-0016):
+
+- **`Era5Adapter`** reads `https://archive-api.open-meteo.com/v1/archive` at the town point with `models=era5&wind_speed_unit=ms`:
+  - `daily(start, end)`: `temperature_2m_max`, `temperature_2m_min`, `precipitation_sum`, `snowfall_sum` (cm, stored as mm) and `wind_speed_10m_max`, in `America/Los_Angeles` local days
+  - `hourly(start, end)`: `temperature_2m`, `precipitation`, `wind_speed_10m` and `pressure_msl` in GMT
+
+  The response names the cell used, 48.25, -122.50 (97 m). It is stored as the station, `era5:48.25,-122.50`. `era5_land` was not used: it starts in 1950 and returned no precipitation.
+- **`AcisAdapter`** POSTs to `https://data.rcc-acis.org/StnData`, with `daily(sid, start, end, elems)` and `normals(sid)` (`normal: "91"` over the 2020 leap year). Values come in °F and inches, as strings with flags:
+  - `M` is missing, and so is `S` (included in a later total)
+  - `T` is a trace: 0 mm with `precip_trace` or `snow_trace`
+  - an `A` suffix marks an accumulated total and keeps its value
+
+**The fixture transport covers any range.** It answers by cycling the recorded samples day by day, so a test can backfill decades offline with exactly the recorded shapes, units and flags.
+
 ## Fixture mode
 
 With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses its own `FixtureTransport`. Open-Meteo's serves `src/providers/fixtures/open_meteo/forecast.json`, the 4-model response recorded at the town point on 2026-12-25, from `http://localhost/open-meteo`. The NWS adapter's It serves the recorded JSON in `src/providers/fixtures/nws/` from base URL `http://localhost/nws`. Any absolute non-loopback URL is refused by `core.outbound` before a request is built. Unknown stations return `404`; unrecorded alert zones return an empty collection.
@@ -92,6 +108,8 @@ With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses 
 | `gridpoints.json` | the raw SEW 121,92 grid, 2026-12-25, trimmed to its first 2 days |
 | `alerts_WAZ333.json` | `/alerts/active?zone=WAZ333` during a coastal flood advisory |
 | `alerts_active.json` | the multi-zone request `?zone=WAZ333,WAC029,PZZ133,PZZ134,WAZ653`, with the same recording: a Coastal Flood Advisory update (referencing the original), a Coastal Flood Watch and a Special Weather Statement |
+| `era5/daily_1940.json`, `era5/hourly_1940-01-01.json` | ERA5 daily for 1940 and hourly for 1940-01-01 to 03 at the town point, cycled for any range |
+| `acis/coupeville_1895.json`, `acis/coupeville_normals.json`, `acis/greenbank_cocorahs_2026-12.json` | Coupeville daily data for 1895-11 to 1897-10 (with `M` and `T` flags), its 1991–2020 normals, and December 2026 of the Greenbank gauge |
 | `open_meteo/air_quality.json` | 72 hours of CAMS air quality at the town point from 2026-12-24 |
 | `airnow/current.json` | the 2026-12-25 11:00 PST AirNow reading: PM2.5 13 (Port Townsend), OZONE 31 (Anacortes), PM10 2 (Everett) |
 | `coops/hilo_9447883.json` | 30 days of Greenbank high/low predictions from 2026-12-25 (115 events) |

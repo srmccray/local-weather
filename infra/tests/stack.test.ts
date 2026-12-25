@@ -37,7 +37,7 @@ test("Stack synthesizes with standard outputs and the schedule (US-0006)", () =>
   template.hasResourceProperties("AWS::CloudFront::Distribution", {
     DistributionConfig: Match.objectLike({ Aliases: [DEFAULT_DOMAIN] }),
   });
-  template.resourceCountIs("AWS::Scheduler::Schedule", 3);
+  template.resourceCountIs("AWS::Scheduler::Schedule", 4);
   const outputs = Object.keys(template.toJSON().Outputs ?? {});
   for (const key of STANDARD_OUTPUTS)
     assert.ok(outputs.includes(key), `missing output ${key}`);
@@ -94,6 +94,13 @@ test("the alert poller runs every 15 minutes and may read back data/* (TASK-0033
   );
 });
 
+test("the daily history schedule resumes the backfill (TASK-0016)", () => {
+  template.hasResourceProperties("AWS::Scheduler::Schedule", {
+    ScheduleExpression: "cron(45 11 * * ? *)",
+    Target: Match.objectLike({ Input: JSON.stringify({ job: "backfill" }) }),
+  });
+});
+
 test("the daily prune schedule runs at 11:15 UTC with the collect flag (TASK-0034)", () => {
   template.hasResourceProperties("AWS::Scheduler::Schedule", {
     ScheduleExpression: "cron(15 11 * * ? *)",
@@ -109,7 +116,7 @@ test("the daily prune schedule runs at 11:15 UTC with the collect flag (TASK-003
   );
   assert.deepEqual(
     Object.values(enabled).map((s) => s.Properties.State),
-    ["ENABLED", "ENABLED", "ENABLED"],
+    ["ENABLED", "ENABLED", "ENABLED", "ENABLED"],
   );
 });
 

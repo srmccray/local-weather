@@ -61,6 +61,8 @@ It is **enabled** since TASK-0011 registered the `collect` job ([collector](coll
 
 A third schedule, `alerts`, runs `rate(15 minutes)` with payload `{"job": "alerts"}` under the same flag (TASK-0033). That is 96 short invocations a day. They wake Neon only when the active alert set changes, because the role may `s3:GetObject` the published `data/alerts.json` and compare digests ([alert poller](collector.md#alert-poller)).
 
+A fourth schedule, `history`, runs `cron(45 11 * * ? *)` with payload `{"job": "backfill"}` under the same flag (TASK-0016). It tops up ERA5 and the Greenbank gauge once a day ([history backfill](collector.md#history-backfill)).
+
 A second schedule, `prune`, runs `cron(15 11 * * ? *)` in UTC, which is 03:15 Pacific standard time and 04:15 in summer. Its payload is `{"job": "prune"}`, and the same `collectScheduleEnabled` flag turns it on. It compacts forecast vintages older than 30 days in its own invocation, so the database wakes for it once a day ([retention](observation-store.md#forecast-retention)). To run a collection by hand:
 
 ```bash

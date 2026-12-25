@@ -184,6 +184,17 @@ export class WeatherStack extends cdk.Stack {
       enabled: props.collectScheduleEnabled ?? false,
     });
 
+    // History top-up (TASK-0016): resumes the backfill each day, time-boxed to the Lambda.
+    createScheduledInvocation(this, {
+      serviceName: SERVICE_NAME,
+      stage,
+      name: "history",
+      target: liveAlias,
+      expression: "cron(45 11 * * ? *)",
+      payload: { job: "backfill" },
+      enabled: props.collectScheduleEnabled ?? false,
+    });
+
     // Forecast retention (TASK-0034): 03:15 Pacific standard time, its own daily database wake.
     createScheduledInvocation(this, {
       serviceName: SERVICE_NAME,

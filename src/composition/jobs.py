@@ -14,10 +14,14 @@ from collections.abc import Callable, Coroutine, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
+from almanac.history_store import HistoryStore
 from almanac.tide_store import TideStore
 from core.settings import Settings
 from forecasts.store import ForecastStore, PruneResult
 from ingestion.alert_poll import poll_alerts
+from ingestion.archive import archive_from_url
+from ingestion.backfill import LAMBDA_BUDGET_S, BackfillSummary
+from ingestion.backfill import backfill as run_backfill
 from ingestion.collector import collect as run_collector
 from ingestion.run_metrics import emf_document
 from observations.store import ObservationStore
@@ -87,11 +91,31 @@ def alerts(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
     return run_on_container_loop(poll_alerts(settings)).as_dict()
 
 
+def backfill(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Daily history top-up (TASK-0016); resumes and stops within the Lambda budget."""
+
+    async def go() -> BackfillSummary:
+        store = ObservationStore.from_url(settings.database_url)
+        try:
+            return await run_backfill(
+                settings,
+                HistoryStore(store.engine),
+                archive_from_url(settings.archive_url),
+                datetime.now(UTC).date(),
+                budget_s=LAMBDA_BUDGET_S,
+            )
+        finally:
+            await store.dispose()
+
+    return run_on_container_loop(go()).as_dict()
+
+
 JOBS: dict[str, Job] = {
     "heartbeat": heartbeat,
     "collect": collect,
     "prune": prune,
     "alerts": alerts,
+    "backfill": backfill,
 }
 
 
