@@ -1,7 +1,8 @@
 ---
 id: '0048'
 title: "Run pr-aws-preflight on every PR and keep auto-merge pin PRs up to date"
-status: Refined
+status: Complete
+prs: ["#23"]
 created: 2026-12-24
 target_bc: infra
 dependencies:

@@ -46,4 +46,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0045 (Complete)**: [`0045-slim-the-lambda-image-so-cold-starts-fit-the-colle`](complete/0045-slim-the-lambda-image-so-cold-starts-fit-the-colle.md)
 - **TASK-0046 (Complete)**: [`0046-adopt-tagged-first-party-releases-and-auto-merged-p`](complete/0046-adopt-tagged-first-party-releases-and-auto-merged-p.md)
 - **TASK-0047 (Complete)**: [`0047-document-release-driving-commit-messages-and-automa`](complete/0047-document-release-driving-commit-messages-and-automa.md)
-- **TASK-0048 (Refined)**: [`0048-run-pr-aws-preflight-on-every-pr-and-keep-auto-merg`](refined/0048-run-pr-aws-preflight-on-every-pr-and-keep-auto-merg.md)
+- **TASK-0048 (Complete)**: [`0048-run-pr-aws-preflight-on-every-pr-and-keep-auto-merg`](complete/0048-run-pr-aws-preflight-on-every-pr-and-keep-auto-merg.md)
