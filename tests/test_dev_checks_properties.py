@@ -72,6 +72,8 @@ def test_node_version_threshold(major: int, minor: int) -> None:
 def test_node_version_edge_cases() -> None:
     assert check_node_version(None).status == "fail"
     assert check_node_version("garbage").status == "fail"
+    assert check_node_version("v22.0.0").status == "ok"
+    assert check_node_version("v21.9.9").status == "fail"
     assert parse_node_major("garbage") is None
 
 
