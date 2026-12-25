@@ -845,8 +845,8 @@ wheels = [
 
 [[package]]
 name = "identity-client"
-version = "0.3.0"
-source = { git = "https://github.com/srmccray/identity-service.git?subdirectory=packages%2Fidentity-client&rev=685e496aee3289c39d8f931754b92a0469fcd167#685e496aee3289c39d8f931754b92a0469fcd167" }
+version = "0.4.0"
+source = { git = "https://github.com/srmccray/identity-service.git?subdirectory=packages%2Fidentity-client&rev=2428a6330c2b64ab7e9dadbb0f2f192d5eedf0de#2428a6330c2b64ab7e9dadbb0f2f192d5eedf0de" }
 dependencies = [
     { name = "cryptography" },
     { name = "fastapi" },
@@ -1079,7 +1079,7 @@ requires-dist = [
     { name = "boto3", specifier = "==1.45.2" },
     { name = "fastapi", specifier = "==0.168.3" },
     { name = "httpx", specifier = "==0.29.0" },
-    { name = "identity-client", git = "https://github.com/srmccray/identity-service.git?subdirectory=packages%2Fidentity-client&rev=685e496aee3289c39d8f931754b92a0469fcd167" },
+    { name = "identity-client", git = "https://github.com/srmccray/identity-service.git?subdirectory=packages%2Fidentity-client&rev=2428a6330c2b64ab7e9dadbb0f2f192d5eedf0de" },
     { name = "mangum", specifier = "==0.22.0" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pydantic-settings", specifier = "==2.16.4" },
