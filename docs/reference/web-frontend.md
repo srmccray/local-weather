@@ -14,6 +14,7 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
 ## Conventions
 
 - **Tokens only.** Components use the semantic custom properties in `web/src/styles/tokens.css` (`--surface-*`, `--text-*`, `--status-*`, `--space-*`, `--z-*`). `platform-ci invariants` fails on undefined `var(--token)` references.
+- **Data-viz scales.** `--viz-cold-*`, `--viz-neutral`, `--viz-warm-*` (diverging, temperature anomaly) and `--viz-rain-*` (sequential) are in `tokens.css`. Only `--viz-neutral` changes at night. Every coloured cell also has a text label, so colour is never the only cue.
 - **One stylesheet per domain** under `web/src/styles/`, each well under 300 lines.
 - **Day/night themes.** The night palette applies under `prefers-color-scheme: dark` unless `data-theme="day"` is set on `<html>`; `data-theme="night"` forces it. Under the `System` choice, `ThemeProvider` sets `data-theme` from civil dusk and dawn in `almanac.json` (TASK-0022); `Day` and `Night` override it.
 - **SI in, the owner's units out.** API values are SI; convert only in `web/src/lib/units.ts` (ADR-0022), which follows the `US`/`Metric` toggle. Missing values render as `—`, never `0`.
@@ -56,5 +57,6 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `coast/TideCard` (maths in `coast/tideCurve.ts`; reuses `AlertDialog`) | `tides.json`, `alerts.json`, `almanac.json` | TASK-0021 |
 | `coast/MarineCard` (formatting in `coast/marine.ts`) | `marine.json` | TASK-0024 |
 | `radar/RadarCard` (maths in `radar/frames.ts`; coastline in `radar/coast.json` from `scripts/build_coastline.py`) | RainViewer (browser, not a read model) | TASK-0023 |
+| `history/HistoryHeatmap` (layout and bins in `history/calendar.ts`) | `history.json` | TASK-0025 |
 
 Preferences (`lw.units`, `lw.theme`) go through `lib/storage.ts`, which tolerates blocked storage.

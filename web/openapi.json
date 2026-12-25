@@ -402,6 +402,36 @@
         "title": "DailyRecordOut",
         "type": "object"
       },
+      "DaySources": {
+        "properties": {
+          "precip": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "temperature",
+          "precip"
+        ],
+        "title": "DaySources",
+        "type": "object"
+      },
       "ForecastDayOut": {
         "properties": {
           "day": {
@@ -642,6 +672,157 @@
           "database"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "HistoryDayOut": {
+        "description": "One local day by the history source rule (TASK-0025).",
+        "properties": {
+          "anomaly_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anomaly C"
+          },
+          "cdd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cdd"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "gust_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gust Ms"
+          },
+          "hdd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hdd"
+          },
+          "normal_precip_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Precip Mm"
+          },
+          "normal_tmax_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Tmax C"
+          },
+          "normal_tmin_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Tmin C"
+          },
+          "precip_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precip Mm"
+          },
+          "sources": {
+            "$ref": "#/components/schemas/DaySources"
+          },
+          "tmax_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmax C"
+          },
+          "tmean_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmean C"
+          },
+          "tmin_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmin C"
+          }
+        },
+        "required": [
+          "date",
+          "tmax_c",
+          "tmin_c",
+          "tmean_c",
+          "precip_mm",
+          "gust_ms",
+          "hdd",
+          "cdd",
+          "normal_tmax_c",
+          "normal_tmin_c",
+          "normal_precip_mm",
+          "anomaly_c",
+          "sources"
+        ],
+        "title": "HistoryDayOut",
         "type": "object"
       },
       "HourlyForecast": {
@@ -1275,6 +1456,29 @@
           "newest_observed_at"
         ],
         "title": "SourceFreshness",
+        "type": "object"
+      },
+      "SourceLabel": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "station",
+          "kind"
+        ],
+        "title": "SourceLabel",
         "type": "object"
       },
       "StorageReport": {
@@ -2189,6 +2393,69 @@
           }
         ],
         "summary": "Daily",
+        "tags": [
+          "history"
+        ]
+      }
+    },
+    "/api/v1/history/days": {
+      "get": {
+        "description": "Each day from ``start`` to ``end`` (at most 400), oldest first: temperature and\ngust from our rollups, else ERA5, else Coupeville; rain from CoCoRaHS first.",
+        "operationId": "days_api_v1_history_days_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryDayOut"
+                  },
+                  "title": "Response Days Api V1 History Days Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Days",
         "tags": [
           "history"
         ]

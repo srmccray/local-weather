@@ -1,6 +1,9 @@
 /* Dashboard cards (TASK-0017 onward). Tokens only (ADR-0016). */
 .dashboard {
   display: grid;
+  /* minmax(0, ...) so a wide child (the heatmap) scrolls inside its card instead of
+     widening the column for every card. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 

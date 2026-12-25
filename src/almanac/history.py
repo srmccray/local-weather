@@ -28,6 +28,9 @@ class DailyRecord:
     snow_mm: float | None = None
     wind_max_ms: float | None = None
     flags: tuple[str, ...] = ()
+    #: Our own rollups only (TASK-0025): the hourly mean and how many hours it covers.
+    tmean_c: float | None = None
+    hours: int | None = None
 
 
 @dataclass(frozen=True)

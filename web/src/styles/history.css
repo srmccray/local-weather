@@ -1,0 +1,158 @@
+/* The history heatmap and day drawer (TASK-0025). Tokens only (ADR-0016). */
+.history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.history-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.history-toggle button {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.history-toggle button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--surface-card);
+}
+
+.history-scroll {
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+
+.history-months,
+.history-row {
+  display: grid;
+  grid-template-columns: 2rem repeat(53, 0.85rem);
+  gap: 2px;
+}
+
+.history-months {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-top: var(--space-3);
+}
+
+.history-months span {
+  white-space: nowrap;
+}
+
+.history-grid {
+  display: grid;
+  gap: 2px;
+}
+
+.history-day-label {
+  font-size: 0.7rem;
+  line-height: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.history-cell {
+  display: block;
+  width: 0.85rem;
+  height: 0.85rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--viz-neutral);
+  cursor: pointer;
+}
+
+.history-pad {
+  background: transparent;
+  cursor: default;
+}
+
+.history-cell:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 1px;
+}
+
+.history-cell[data-bin="none"] {
+  background: transparent;
+  border-color: var(--border-subtle);
+}
+
+[data-metric="temperature"] .history-cell[data-bin="-3"] {
+  background: var(--viz-cold-3);
+}
+[data-metric="temperature"] .history-cell[data-bin="-2"] {
+  background: var(--viz-cold-2);
+}
+[data-metric="temperature"] .history-cell[data-bin="-1"] {
+  background: var(--viz-cold-1);
+}
+[data-metric="temperature"] .history-cell[data-bin="1"] {
+  background: var(--viz-warm-1);
+}
+[data-metric="temperature"] .history-cell[data-bin="2"] {
+  background: var(--viz-warm-2);
+}
+[data-metric="temperature"] .history-cell[data-bin="3"] {
+  background: var(--viz-warm-3);
+}
+[data-metric="rain"] .history-cell[data-bin="1"] {
+  background: var(--viz-rain-1);
+}
+[data-metric="rain"] .history-cell[data-bin="2"] {
+  background: var(--viz-rain-2);
+}
+[data-metric="rain"] .history-cell[data-bin="3"] {
+  background: var(--viz-rain-3);
+}
+[data-metric="rain"] .history-cell[data-bin="4"] {
+  background: var(--viz-rain-4);
+}
+
+.history-legend,
+.history-sources {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.history-drawer {
+  width: min(24rem, 92vw);
+  margin-right: 0;
+  height: 100%;
+  max-height: none;
+  padding: var(--space-6);
+  border: 0;
+  border-left: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.history-drawer::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.history-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-facts dt {
+  font-weight: 600;
+}
+
+.history-facts dd {
+  margin: 0;
+}

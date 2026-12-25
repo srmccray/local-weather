@@ -1,6 +1,7 @@
 import { AlertBanner } from "./AlertBanner";
 import { MarineCard } from "./coast/MarineCard";
 import { RadarCard } from "./radar/RadarCard";
+import { HistoryHeatmap } from "./history/HistoryHeatmap";
 import { TideCard } from "./coast/TideCard";
 import { Hero } from "./Hero";
 import { Next48 } from "./Next48";
@@ -38,6 +39,7 @@ export function App() {
           <RadarCard />
           <MarineCard />
           <SkyCard />
+          <HistoryHeatmap />
         </main>
       </ThemeProvider>
     </UnitsProvider>

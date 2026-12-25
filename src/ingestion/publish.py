@@ -15,13 +15,17 @@ from pathlib import Path
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
+from almanac.history_days import days_doc
+from almanac.history_store import HistoryStore
+from almanac.rollups import local_day
 from almanac.tide_store import TideStore
 from forecasts.alert_store import AlertStore
 from forecasts.marine_store import MarineStore
 from forecasts.period_store import PeriodStore
 from forecasts.store import ForecastStore
+from ingestion.backfill import COUPEVILLE_SID
 from ingestion.freshness import source_freshness
-from ingestion.read_models import TIDE_DAYS, ReadModelInputs, render
+from ingestion.read_models import HISTORY_DAYS, TIDE_DAYS, ReadModelInputs, render
 from ingestion.scheduler_policy import SOURCES, Source
 from observations.air_store import AirStore
 from observations.store import ObservationStore
@@ -133,8 +137,12 @@ async def gather_inputs(
     stations: tuple[str, ...],
     now: datetime,
     sources: tuple[Source, ...] = SOURCES,
+    zone: ZoneInfo | None = None,
 ) -> ReadModelInputs:
     since = now - timedelta(hours=24)
+    past = HistoryStore(db.engine)
+    today = local_day(now, zone or ZoneInfo("UTC"))
+    first = today - timedelta(days=HISTORY_DAYS - 1)
     forecasts = ForecastStore(db.engine)
     marine = MarineStore(db.engine)
     history = {s: await db.observations_since(s, since, HISTORY_ROWS) for s in stations}
@@ -148,6 +156,12 @@ async def gather_inputs(
         periods=await PeriodStore(db.engine).latest(),
         marine_zones=await marine.zones(),
         marine_hours=await marine.hours(now - timedelta(hours=1)),
+        history_days=days_doc(
+            first,
+            today,
+            await past.between(first, today),
+            await past.normals(COUPEVILLE_SID),
+        ),
     )
 
 
@@ -159,6 +173,6 @@ async def publish_read_models(
     zone: ZoneInfo,
     sources: tuple[Source, ...] = SOURCES,
 ) -> tuple[str, ...]:
-    files = render(await gather_inputs(db, stations, now, sources), now, zone)
+    files = render(await gather_inputs(db, stations, now, sources, zone), now, zone)
     await sink.publish(files)
     return tuple(sorted(files))

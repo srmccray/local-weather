@@ -16,6 +16,7 @@ from typing import Any
 
 import httpx
 
+from almanac.history_store import HistoryStore
 from almanac.tide_store import TideStore
 from core.settings import Settings
 from forecasts.alert_store import AlertStore
@@ -45,6 +46,7 @@ from ingestion.marine_collection import (
 from ingestion.observation_mapping import to_record
 from ingestion.outcomes import SourceOutcome
 from ingestion.publish import ReadModelSink, publish_read_models, sink_from_url
+from ingestion.rollup import roll_up_recent
 from ingestion.scheduler_policy import Source, due, sources_for
 from ingestion.tide_collection import (
     COOPS_TIDES,
@@ -266,6 +268,8 @@ async def collect(
             if runner is None:
                 raise ValueError(f"no collector registered for source {source.name!r}")
             outcomes.append(await runner(ctx))
+        if any(o.source == OBSERVATIONS and o.inserted + o.updated for o in outcomes):
+            await roll_up_recent(db, HistoryStore(db.engine), now, settings.zone)
         newest = await db.newest_observed_at("nws:")
         summary = CollectSummary(now, tuple(outcomes), newest)
         sink = read_models or sink_from_url(settings.read_model_url, settings.distribution_id)
