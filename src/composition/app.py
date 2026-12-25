@@ -12,6 +12,8 @@ class Health(BaseModel):
     status: str
     version: str
     environment: str
+    provider_mode: str
+    database: str
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -22,7 +24,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/healthz", response_model=Health, tags=["ops"])
     def healthz(cfg: Settings = Depends(current_settings)) -> Health:
-        return Health(status="ok", version=cfg.app_version, environment=cfg.environment)
+        return Health(
+            status="ok",
+            version=cfg.app_version,
+            environment=cfg.environment,
+            provider_mode=cfg.provider_mode,
+            database=cfg.database,
+        )
 
     return app
 

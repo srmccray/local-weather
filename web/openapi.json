@@ -3,8 +3,16 @@
     "schemas": {
       "Health": {
         "properties": {
+          "database": {
+            "title": "Database",
+            "type": "string"
+          },
           "environment": {
             "title": "Environment",
+            "type": "string"
+          },
+          "provider_mode": {
+            "title": "Provider Mode",
             "type": "string"
           },
           "status": {
@@ -19,7 +27,9 @@
         "required": [
           "status",
           "version",
-          "environment"
+          "environment",
+          "provider_mode",
+          "database"
         ],
         "title": "Health",
         "type": "object"

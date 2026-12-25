@@ -10,8 +10,11 @@ from pydantic import ValidationError
 from core.settings import (
     DEFAULT_TZ,
     ENVIRONMENTS,
+    PROVIDER_MODES,
     Settings,
+    database_kind,
     validate_environment,
+    validate_provider_mode,
     validate_timezone,
 )
 
@@ -64,3 +67,35 @@ def test_validators_reject_unknown_values() -> None:
         validate_timezone("Mars/Olympus_Mons")
     with pytest.raises(ValueError, match="environment must be one of"):
         validate_environment("staging")
+
+
+@given(st.sampled_from(sorted(PROVIDER_MODES)))
+def test_provider_modes_round_trip(mode: str) -> None:
+    assert validate_provider_mode(mode) == mode
+    assert Settings(provider_mode=mode).provider_mode == mode
+
+
+@given(st.text().filter(lambda t: t not in PROVIDER_MODES))
+def test_unknown_provider_modes_are_rejected(mode: str) -> None:
+    with pytest.raises(ValidationError):
+        Settings(provider_mode=mode)
+    with pytest.raises(ValueError, match="provider_mode must be one of"):
+        validate_provider_mode(mode)
+
+
+@pytest.mark.parametrize(
+    ("url", "kind"),
+    [
+        ("sqlite+aiosqlite:///./.local/weather.db", "sqlite"),
+        ("sqlite:///:memory:", "sqlite"),
+        ("postgresql+asyncpg://u:p@h/db", "postgres"),
+        ("postgres://u:p@h/db", "postgres"),
+        ("POSTGRESQL://h/db", "postgres"),
+        ("sqlite+pysqlite+extra:///x.db", "sqlite"),
+        ("mysql://h/db", "unknown"),
+        ("", "unknown"),
+    ],
+)
+def test_database_kind(url: str, kind: str) -> None:
+    assert database_kind(url) == kind
+    assert Settings(database_url=url).database == kind

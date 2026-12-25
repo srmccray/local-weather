@@ -19,6 +19,10 @@ Explore our living project dependency graph in real time:
 
 ---
 
+## How-To
+
+- [Run the stack locally](how-to/run-the-stack-locally.md)
+
 ## Reference
 
 - [API Endpoints](reference/api-endpoints.md)

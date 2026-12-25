@@ -27,8 +27,12 @@ export interface components {
     schemas: {
         /** Health */
         Health: {
+            /** Database */
+            database: string;
             /** Environment */
             environment: string;
+            /** Provider Mode */
+            provider_mode: string;
             /** Status */
             status: string;
             /** Version */

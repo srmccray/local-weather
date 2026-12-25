@@ -1,0 +1,94 @@
+"""Local developer entry point (US-0004).
+
+uv run python scripts/dev.py doctor [--json]
+uv run python scripts/dev.py up [--db sqlite|postgres] [--offline] [--no-web] [--port 8100]
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import signal
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dev_checks import ROOT, overall_status, report_json, run_checks  # noqa: E402
+
+SQLITE_URL = "sqlite+aiosqlite:///./.local/weather.db"
+POSTGRES_URL = "postgresql+asyncpg://weather:weather@127.0.0.1:5433/weather"
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    checks = run_checks()
+    if args.json:
+        print(report_json(checks))
+    else:
+        for c in checks:
+            print(
+                f"[{c.status.upper():4}] {c.name}: {c.detail}"
+                + (f"  -> {c.hint}" if c.hint else "")
+            )
+        print(f"overall: {overall_status(checks)}")
+    return 1 if overall_status(checks) == "fail" else 0
+
+
+def api_env(args: argparse.Namespace) -> dict[str, str]:
+    env = dict(os.environ)
+    env["ENVIRONMENT"] = env.get("ENVIRONMENT", "local")
+    env["PROVIDER_MODE"] = "fixtures" if args.offline else env.get("PROVIDER_MODE", "live")
+    env["DATABASE_URL"] = (
+        SQLITE_URL if args.db == "sqlite" else env.get("DATABASE_URL", POSTGRES_URL)
+    )
+    return env
+
+
+def cmd_up(args: argparse.Namespace) -> int:
+    (ROOT / ".local").mkdir(exist_ok=True)
+    if args.db == "postgres":
+        subprocess.run(
+            ["docker", "compose", "-f", str(ROOT / "compose.dev.yml"), "up", "-d", "--wait"],
+            check=True,
+        )
+    api = [sys.executable, "-m", "uvicorn", "composition.app:app", "--app-dir", str(ROOT / "src")]
+    api += ["--host", "127.0.0.1", "--port", str(args.port)]
+    procs = [subprocess.Popen(api, cwd=ROOT, env=api_env(args))]
+    if not args.no_web:
+        procs.append(subprocess.Popen(["npm", "--prefix", "web", "run", "dev"], cwd=ROOT))
+    mode = "fixtures (offline)" if args.offline else "live providers"
+    print(f"API :{args.port} · {args.db} · {mode}" + ("" if args.no_web else " · web :5173"))
+
+    def stop(*_: object) -> None:
+        for p in procs:
+            if p.poll() is None:
+                p.terminate()
+
+    signal.signal(signal.SIGTERM, stop)
+    try:
+        return max(p.wait() for p in procs)
+    except KeyboardInterrupt:
+        stop()
+        return 0
+    finally:
+        stop()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="dev.py", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    doctor = sub.add_parser("doctor", help="check local prerequisites")
+    doctor.add_argument("--json", action="store_true")
+    doctor.set_defaults(func=cmd_doctor)
+    up = sub.add_parser("up", help="start the API (and web) locally")
+    up.add_argument("--db", choices=["sqlite", "postgres"], default="sqlite")
+    up.add_argument("--offline", action="store_true", help="fixture providers, no outbound network")
+    up.add_argument("--no-web", action="store_true", help="start only the API")
+    up.add_argument("--port", type=int, default=8100)
+    up.set_defaults(func=cmd_up)
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

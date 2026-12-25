@@ -14,14 +14,13 @@ Governed end-to-end by **SpecOps** Project Management as Code. Built on the shar
 
 ```bash
 uv sync --locked
-uv run platform-ci hooks install --repo .
-uv run uvicorn composition.app:app --app-dir src --port 8100
-curl -s localhost:8100/healthz
-
-# in another terminal: the web shell on :5173 (proxies /api and /healthz to :8100)
 npm --prefix web ci --ignore-scripts
-npm --prefix web run dev
+uv run platform-ci hooks install --repo .
+uv run python scripts/dev.py doctor
+uv run python scripts/dev.py up --db sqlite --offline   # API :8100 + web :5173, no outbound network
 ```
+
+See [Run the stack locally](docs/how-to/run-the-stack-locally.md).
 
 ## Local preflight (same gates as CI)
 

@@ -10,6 +10,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_TZ = "America/Los_Angeles"
 ENVIRONMENTS = frozenset({"local", "test", "prod"})
+PROVIDER_MODES = frozenset({"live", "fixtures"})
+DEFAULT_DATABASE_URL = "sqlite+aiosqlite:///./.local/weather.db"
 
 
 def validate_timezone(value: str) -> str:
@@ -17,6 +19,23 @@ def validate_timezone(value: str) -> str:
     if value not in available_timezones():
         raise ValueError(f"unknown IANA timezone: {value!r}")
     return value
+
+
+def validate_provider_mode(value: str) -> str:
+    """Return ``value`` if it is ``live`` or ``fixtures``, else raise ``ValueError``."""
+    if value not in PROVIDER_MODES:
+        raise ValueError(f"provider_mode must be one of {sorted(PROVIDER_MODES)}")
+    return value
+
+
+def database_kind(url: str) -> str:
+    """Classify a SQLAlchemy URL as ``sqlite``, ``postgres`` or ``unknown``."""
+    scheme = url.partition(":")[0].partition("+")[0].lower()
+    if scheme == "sqlite":
+        return "sqlite"
+    if scheme in {"postgres", "postgresql"}:
+        return "postgres"
+    return "unknown"
 
 
 def validate_environment(value: str) -> str:
@@ -38,6 +57,8 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     environment: str = "local"
     home_tz: str = DEFAULT_TZ
+    provider_mode: str = "live"
+    database_url: str = DEFAULT_DATABASE_URL
 
     @field_validator("home_tz")
     @classmethod
@@ -48,6 +69,15 @@ class Settings(BaseSettings):
     @classmethod
     def _known_environment(cls, value: str) -> str:
         return validate_environment(value)
+
+    @field_validator("provider_mode")
+    @classmethod
+    def _known_provider_mode(cls, value: str) -> str:
+        return validate_provider_mode(value)
+
+    @property
+    def database(self) -> str:
+        return database_kind(self.database_url)
 
     @property
     def zone(self) -> ZoneInfo:

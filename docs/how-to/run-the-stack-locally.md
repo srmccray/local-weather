@@ -1,0 +1,35 @@
+# How-To: Run the Stack Locally
+
+`scripts/dev.py` starts everything for local work (US-0004, PRD-0001).
+
+```bash
+uv sync --locked
+npm --prefix web ci --ignore-scripts
+uv run python scripts/dev.py doctor            # human-readable; add --json for machines
+uv run python scripts/dev.py up --db sqlite --offline
+```
+
+Open http://localhost:5173. The API listens on http://127.0.0.1:8100 (`/healthz`, `/docs`).
+
+| Flag | Effect |
+|---|---|
+| `--db sqlite` (default) | `DATABASE_URL=sqlite+aiosqlite:///./.local/weather.db` |
+| `--db postgres` | Starts digest-pinned Postgres 16 from `compose.dev.yml` on `127.0.0.1:5433` and uses it unless `DATABASE_URL` is already set |
+| `--offline` | `PROVIDER_MODE=fixtures`: every provider adapter uses recorded fixtures, and `core.outbound.assert_outbound_allowed` refuses any non-loopback request |
+| `--no-web` | API only |
+| `--port N` | API port (default `8100`) |
+
+`GET /healthz` reports `provider_mode` and `database`, so you can confirm the mode the API actually runs in.
+
+## Doctor checks
+
+| Check | Fails or warns when | Fix |
+|---|---|---|
+| `python` | Python < 3.13 | `uv python install 3.13` |
+| `uv`, `node`, `npm` | not on `PATH` | install the tool |
+| `node-version` | Node < 22 | install Node.js 22 LTS |
+| `web-deps` (warn) | `web/node_modules` missing | `npm --prefix web ci --ignore-scripts` |
+| `.env` (warn) | no `.env` | optional: `cp .env.example .env` |
+| `port-8100`, `port-5173` (warn) | port in use | stop the other process |
+
+`doctor` exits `1` when any check fails. Keep precise home coordinates only in your private `.env` (ADR-0021).

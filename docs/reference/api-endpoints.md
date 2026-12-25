@@ -4,4 +4,4 @@ All routes are served by the FastAPI composition root (`src/composition/app.py`)
 
 | Method | Path | Auth | Purpose | Since |
 |---|---|---|---|---|
-| `GET` | `/healthz` | none | Liveness: `{"status": "ok", "version": "...", "environment": "local\|test\|prod"}` | TASK-0001 |
+| `GET` | `/healthz` | none | Liveness: `status`, `version`, `environment` (`local\|test\|prod`), `provider_mode` (`live\|fixtures`), `database` (`sqlite\|postgres\|unknown`) | TASK-0001, TASK-0004 |
