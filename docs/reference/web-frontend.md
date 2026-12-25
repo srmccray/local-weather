@@ -49,5 +49,7 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `Hero` (`FreshnessChip`, `WindCompass`) | `now.json` | TASK-0017 |
 | `Next48` (geometry in `lib/chart.ts`) | `hourly.json`, `almanac.json` | TASK-0018 |
 | `SkyCard` (`MoonIcon`) | `almanac.json`, shared with `ThemeProvider` | TASK-0022 |
+| `AlertBanner` (a `<dialog>` with every alert) | `alerts.json` | TASK-0019 |
+| `Outlook` (`icons/WeatherIcon`, scale in `lib/outlook.ts`) | `daily.json` | TASK-0019 |
 
 Preferences (`lw.units`, `lw.theme`) go through `lib/storage.ts`, which tolerates blocked storage.

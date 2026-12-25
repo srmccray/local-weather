@@ -17,6 +17,7 @@ from almanac.sky import next_moon_phases, sky_days
 from almanac.tides import TideSnapshot, WaterLevel
 from core.location import TOWN_POINT
 from forecasts.alerts import AlertRecord, digest
+from forecasts.periods import NarrativePeriod, outlook, period_doc
 from forecasts.vintages import VALUE_FIELDS as FORECAST_FIELDS
 from forecasts.vintages import Vintage, daily_summary, upcoming
 from ingestion.freshness import FreshnessEntry
@@ -76,6 +77,8 @@ class ReadModelInputs:
     tides: TideSnapshot | None = None
     #: Current and next-day air quality (TASK-0015); ``None`` before any fetch.
     air: AirSummary | None = None
+    #: The latest NWS 12-hour narrative (TASK-0019).
+    periods: Sequence[NarrativePeriod] = field(default_factory=tuple)
 
 
 def observation_doc(stored: StoredObservation) -> dict[str, Any]:
@@ -182,7 +185,8 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
         "daily.json": {
             **common,
             "forecast": forecast_meta,
-            "days": [vars(d) for d in daily_summary(ahead, zone)[:FORECAST_DAYS]],
+            "days": outlook(daily_summary(ahead, zone)[:FORECAST_DAYS], inputs.periods, zone),
+            "periods": [period_doc(p) for p in inputs.periods],
         },
     }
     files = {name: encode(doc) for name, doc in docs.items()}

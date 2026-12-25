@@ -1,0 +1,133 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AlertBanner } from "./AlertBanner";
+import { Outlook } from "./Outlook";
+import { UnitsProvider } from "./UnitsContext";
+
+const fToC = (f: number) => ((f - 32) * 5) / 9;
+const envelope = {
+  schema: 1,
+  generated_at: "2026-12-25T17:00:00Z",
+  location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+  sources: [],
+};
+const LOWS = [34, 36, 41, 38, 35, 37, 39];
+const HIGHS = [44, 46, 52, 49, 45, 47, 48];
+const part = (name: string, detailed: string, icon = "rain", pop: number | null = 70) => ({
+  name,
+  short: "Light Rain",
+  detailed,
+  icon,
+  pop,
+});
+
+const daily = {
+  ...envelope,
+  forecast: null,
+  periods: [],
+  days: LOWS.map((low, i) => ({
+    day: `2026-12-${25 + i}`,
+    temperature_min_c: fToC(low),
+    temperature_max_c: fToC(HIGHS[i]),
+    precip_mm: 2,
+    precip_probability_max_pct: 70,
+    day_period: i === 0 ? part("Christmas Day", "Rain, mainly after 10am. High near 44.") : null,
+    night_period: i === 0 ? part("Friday Night", "Rain likely. Low around 36.", "rain", 91) : null,
+  })),
+};
+
+const advisory = {
+  id: "urn:oid:1",
+  event: "Coastal Flood Advisory",
+  severity: "Minor",
+  urgency: "Expected",
+  certainty: "Likely",
+  message_type: "Alert",
+  headline: "Coastal Flood Advisory issued December 25 until December 26",
+  description: "* WHAT...Minor coastal flooding.",
+  instruction: "Avoid driving through flooded roads.",
+  area: "Admiralty Inlet",
+  zones: ["WAZ558"],
+  references: [],
+  sent: "2026-12-25T10:00:00Z",
+  onset: null,
+  ends: null,
+  expires: null,
+};
+const alerts = (list: unknown[]) => ({ ...envelope, digest: "x", alerts: list });
+
+function serve(models: Record<string, unknown>) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input) => {
+      const name = String(input).split("/").pop() ?? "";
+      return name in models
+        ? new Response(JSON.stringify(models[name]), {
+            headers: { "Content-Type": "application/json" },
+          })
+        : new Response("", { status: 404 });
+    }),
+  );
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
+
+describe("US-0019 outlook", () => {
+  it("puts every bar on the same 34-52 °F scale", async () => {
+    serve({ "daily.json": daily });
+    const { container } = render(
+      <UnitsProvider>
+        <Outlook />
+      </UnitsProvider>,
+    );
+    await act(async () => {});
+    expect(container.querySelector(".outlook-days")).toHaveAttribute("data-scale", "34-52");
+    const bars = [...container.querySelectorAll(".outlook-bar")];
+    expect(bars).toHaveLength(7);
+    const at = (f: number) => ((f - 34) / 18).toFixed(3);
+    bars.forEach((b, i) => {
+      expect(b.getAttribute("data-left")).toBe(at(LOWS[i]));
+      expect(b.getAttribute("data-width")).toBe(((HIGHS[i] - LOWS[i]) / 18).toFixed(3));
+    });
+    expect(screen.getByText("Today")).toBeInTheDocument();
+    expect(screen.getByText("Sat")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Light Rain" })).toBeInTheDocument();
+    expect(screen.getByText("Rain likely. Low around 36.")).toBeInTheDocument();
+    expect(screen.getAllByText("No NWS narrative for this day yet.")).toHaveLength(6);
+    expect(screen.getByRole("link", { name: /forecast discussion/ })).toHaveAttribute(
+      "href",
+      "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD",
+    );
+  });
+});
+
+describe("US-0019 alert banner", () => {
+  it("shows the advisory headline and opens the full text", async () => {
+    serve({
+      "alerts.json": alerts([advisory, { ...advisory, id: "2" }, { ...advisory, id: "3" }]),
+    });
+    render(<AlertBanner />);
+    await act(async () => {});
+    const banner = screen.getByRole("button", { name: /Coastal Flood Advisory/ });
+    expect(banner).toHaveAttribute("data-significance", "advisory");
+    expect(banner).toHaveTextContent("Coastal Flood Advisory issued December 25");
+    expect(banner).toHaveTextContent("+2 more");
+    expect(banner.closest("[aria-live]")).toHaveAttribute("aria-live", "polite");
+    fireEvent.click(banner);
+    const dialog = screen.getByRole("dialog", { name: "Active alerts" });
+    expect(dialog).toHaveTextContent("* WHAT...Minor coastal flooding.");
+    expect(dialog).toHaveTextContent("Avoid driving through flooded roads.");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("renders nothing but its live region without alerts", async () => {
+    serve({ "alerts.json": alerts([]) });
+    const { container } = render(<AlertBanner />);
+    await act(async () => {});
+    expect(container.querySelector(".alert-region")).toBeEmptyDOMElement();
+  });
+});

@@ -7,7 +7,7 @@ The `collect` job (TASK-0011) runs once an hour from the `local-weather-collect`
 | Source | Cadence | Stations | Window |
 |---|---|---|---|
 | `nws-observations` | 1 h | `K0S9` (Port Townsend airport), `KNUW` (NAS Whidbey), `KPAE` (Everett), `C1035` (CWOP Port Townsend, 5-minute) | trailing 3 h |
-| `nws-forecast` | 1 h | the raw gridpoint `/gridpoints/SEW/121,92` (TASK-0012) | the current issuance |
+| `nws-forecast` | 1 h | the raw gridpoint `/gridpoints/SEW/121,92` (TASK-0012), then its 12-hour `/forecast` narrative (TASK-0019) | the current issuance |
 | `nws-alerts` | 1 h | one `/alerts/active` request for `WAZ333` (Island County land), `WAC029` (the county), `PZZ133` (Saratoga Passage and Holmes Harbor), `PZZ134` (Admiralty Inlet) and `WAZ653` (fire weather) (TASK-0013) | the current feed |
 | `coops-tides` | 24 h | NOAA CO-OPS high/low predictions for Greenbank `9447883`, 30 days from midnight UTC (TASK-0014) | 30 days |
 | `coops-water-level` | 1 h | the last 24 h of 6-minute observed water level and predictions at Port Townsend `9444900`, joined by timestamp (TASK-0014) | 24 h |
@@ -16,7 +16,7 @@ The `collect` job (TASK-0011) runs once an hour from the `local-weather-collect`
 | `open-meteo` | 3 h | one multi-model call at the town point: `best_match`, `gfs_hrrr`, `ecmwf_ifs025`, `gem_hrdps_continental` (TASK-0049) | 7 days |
 
 - **Cadence:** a source is due when it has never succeeded, or when at least its cadence, less 10 minutes of scheduler jitter, has passed since its last successful run (`ingestion.scheduler_policy.due`). Cadence is data, so adding a source needs no infrastructure change.
-- **Forecast vintages:** each run fetches the raw gridpoint, expands its interval layers into hourly SI values, and appends one vintage per NWS `updateTime` (ADR-0023). A run that sees an issuance it already has reports `inserted: 0`. The raw payload is archived under `raw/nws-forecast/`, separately from the observation batch. Open-Meteo vintages are issued at the 3-hour slot. A model whose hours hash the same as its latest stored vintage is skipped, and its raw payloads go to `raw/open-meteo/`.
+- **Forecast vintages:** each run fetches the raw gridpoint, expands its interval layers into hourly SI values, and appends one vintage per NWS `updateTime` (ADR-0023). A run that sees an issuance it already has reports `inserted: 0`. The raw payload is archived under `raw/nws-forecast/`, separately from the observation batch. The same run then fetches the 14 twelve-hour `/forecast` periods, replaces `forecast_periods` with them, and archives them under `raw/nws-forecast-periods/`. When only that second request fails, the run keeps the new vintage and the last good narrative, and reports `partial` with a `forecast periods: ...` error. Open-Meteo vintages are issued at the 3-hour slot. A model whose hours hash the same as its latest stored vintage is skipped, and its raw payloads go to `raw/open-meteo/`.
 - **Window:** NWS publishes reports up to about 2 hours late, so each run re-requests the last 3 hours. The store's upsert is idempotent, so the overlap only costs a comparison.
 
 ## One run
@@ -149,7 +149,7 @@ Every document is compact JSON with sorted keys. It carries:
 |---|---|
 | `now.json` | `primary` and `stations`, the latest observation per station, with the same fields as the API's observations. The primary station is the freshest of K0S9, KNUW and KPAE under 90 minutes old. When none of them is that fresh, it is the freshest station overall, which may be the CWOP station. `station_names` gives display names (`K0S9` Port Townsend, `KNUW` Whidbey NAS, `KPAE` Paine Field). `today` covers the primary station since local midnight in `HOME_TZ` (TASK-0017): `high_c`, `low_c`, `precip_mm` (the sum of reported `precip_last_hour_mm`, null when no hour reported it), `pressure_tendency_hpa` (sea-level pressure now minus the reading nearest 3 h earlier, within ±30 min) and `pressure_trend` (`rising`, `falling`, or `steady` within ±1 hPa) |
 | `hourly.json` | `station` (the primary), `observations` (its past 24 h), `forecast` (`source`, `model`, `issued_at` of the latest NWS vintage) and `hours` (the next 48 forecast hours) |
-| `daily.json` | `forecast` and `days`: the next 7 America/Los_Angeles days from the same vintage |
+| `daily.json` | `forecast` and `days`: the next 7 America/Los_Angeles days from the same vintage. Each day also has `day_period` and `night_period` (TASK-0019): the NWS 12-hour narrative whose start falls on that local date, as `name`, `short`, `detailed`, `icon` (one of `clear`, `partly`, `cloudy`, `rain`, `showers`, `snow`, `fog`, `wind`, `thunder`) and `pop`, or `null`. They are not `day` and `night`, because `day` is the date. `periods` lists all 14 periods (`number`, `name`, `start`, `end`, `is_daytime`, `temperature_c`, `pop`, `short`, `detailed`, `icon`) |
 
 A run that wrote nothing publishes nothing. The run summary's `published` lists the files written.
 

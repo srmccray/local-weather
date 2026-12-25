@@ -9,6 +9,10 @@ The dashboard at `/` reads only the published read models under `/data/` (TASK-0
 
 Both choices are remembered in this browser only.
 
+## Alerts
+
+When NWS has an active alert for the area, a banner above the hero shows the most significant one (warnings, then watches, then advisories), with "+2 more" when there are others. Select it to read every alert's full text and instructions; Escape or **Close** returns. New alerts are announced politely.
+
 ## Now
 
 The hero shows the primary station's latest observation. The chip under the heading (`12 min ago · Port Townsend`) turns to the warning style after 90 minutes and says "stale" after 3 hours. When a refresh fails, the hero keeps the last data and says so.
@@ -28,3 +32,7 @@ With reduced motion requested, the crosshair jumps to the hour instead of easing
 ## Sun and moon
 
 Sunrise, sunset, the daylight length with its change from yesterday, the morning and evening golden hours, and the moon's phase with the next new, quarter and full moons. All are computed at the town point (TASK-0022).
+
+## 7-day outlook
+
+Each row shows the day, an icon for the NWS wording, the chance of rain, and the low and high. The bars share one scale, from the week's lowest low to its highest high, so a warm day stands out at a glance. Open a row for the NWS day and night narrative. The link below the list opens the NWS Seattle forecast discussion.
