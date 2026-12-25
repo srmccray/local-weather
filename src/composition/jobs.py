@@ -14,6 +14,7 @@ from collections.abc import Callable, Coroutine, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
+from almanac.tide_store import TideStore
 from core.settings import Settings
 from forecasts.store import ForecastStore, PruneResult
 from ingestion.alert_poll import poll_alerts
@@ -60,21 +61,24 @@ def collect(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
 
 
 def prune(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
-    """Daily forecast compaction (TASK-0034): its own invocation, so one wake a day."""
+    """Daily compaction (TASK-0034, TASK-0014): its own invocation, so one wake a day."""
 
-    async def go() -> PruneResult:
+    async def go() -> tuple[PruneResult, int]:
         store = ObservationStore.from_url(settings.database_url)
+        now = datetime.now(UTC)
         try:
-            return await ForecastStore(store.engine).prune(datetime.now(UTC))
+            result = await ForecastStore(store.engine).prune(now)
+            return result, await TideStore(store.engine).thin(now)
         finally:
             await store.dispose()
 
-    result = run_on_container_loop(go())
+    result, levels_thinned = run_on_container_loop(go())
     return {
         "job": "prune",
         "status": "ok",
         "hours_deleted": result.hours_deleted,
         "vintages_deleted": result.vintages_deleted,
+        "water_levels_thinned": levels_thinned,
     }
 
 

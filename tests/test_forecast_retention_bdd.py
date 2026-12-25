@@ -140,6 +140,7 @@ def check_untouched(world: dict[str, Any]) -> None:
         "status": "ok",
         "hours_deleted": 0,
         "vintages_deleted": 0,
+        "water_levels_thinned": 0,
     }
 
 

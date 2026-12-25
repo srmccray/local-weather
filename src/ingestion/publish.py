@@ -15,10 +15,11 @@ from pathlib import Path
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
+from almanac.tide_store import TideStore
 from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
 from ingestion.freshness import source_freshness
-from ingestion.read_models import ReadModelInputs, render
+from ingestion.read_models import TIDE_DAYS, ReadModelInputs, render
 from observations.store import ObservationStore
 
 CACHE_CONTROL = "public, max-age=60, must-revalidate"
@@ -134,6 +135,7 @@ async def gather_inputs(
         vintage=await forecasts.latest("nws", "gridpoint"),
         sources=await source_freshness(db, forecasts, now),
         alerts=await AlertStore(db.engine).active(now),
+        tides=await TideStore(db.engine).snapshot(now, TIDE_DAYS),
     )
 
 

@@ -454,6 +454,35 @@
         "title": "HourlyForecast",
         "type": "object"
       },
+      "LevelOut": {
+        "properties": {
+          "observed_m": {
+            "title": "Observed M",
+            "type": "number"
+          },
+          "predicted_m": {
+            "title": "Predicted M",
+            "type": "number"
+          },
+          "surge_m": {
+            "title": "Surge M",
+            "type": "number"
+          },
+          "time": {
+            "format": "date-time",
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "observed_m",
+          "predicted_m",
+          "surge_m"
+        ],
+        "title": "LevelOut",
+        "type": "object"
+      },
       "Location": {
         "description": "The configured home point, for the signed-in owner only (ADR-0021, ADR-0026).",
         "properties": {
@@ -796,6 +825,55 @@
         "title": "TableStorage",
         "type": "object"
       },
+      "TideEventOut": {
+        "properties": {
+          "height_m": {
+            "title": "Height M",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "height_m",
+          "kind"
+        ],
+        "title": "TideEventOut",
+        "type": "object"
+      },
+      "TidesOut": {
+        "properties": {
+          "extremes": {
+            "items": {
+              "$ref": "#/components/schemas/TideEventOut"
+            },
+            "title": "Extremes",
+            "type": "array"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          },
+          "water_level": {
+            "$ref": "#/components/schemas/WaterLevelOut"
+          }
+        },
+        "required": [
+          "station",
+          "extremes",
+          "water_level"
+        ],
+        "title": "TidesOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -834,6 +912,38 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WaterLevelOut": {
+        "properties": {
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/LevelOut"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          }
+        },
+        "required": [
+          "station",
+          "latest",
+          "series"
+        ],
+        "title": "WaterLevelOut",
         "type": "object"
       }
     },
@@ -1432,6 +1542,57 @@
         "summary": "List Observations",
         "tags": [
           "observations"
+        ]
+      }
+    },
+    "/api/v1/tides": {
+      "get": {
+        "description": "Greenbank high and low tides, and the last 24 h of Port Townsend surge.",
+        "operationId": "tides_api_v1_tides_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 2,
+              "maximum": 30,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TidesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Tides",
+        "tags": [
+          "tides"
         ]
       }
     },

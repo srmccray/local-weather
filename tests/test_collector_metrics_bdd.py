@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 from pytest_bdd import given, scenarios, then, when
 
+from almanac.tides import join_levels, parse_extremes, parse_series
 from forecasts.open_meteo import split_models
 from forecasts.vintages import nws_vintage
 from ingestion.collector import STATIONS
@@ -31,6 +32,15 @@ ALERTS = len(
     ]
 )
 OPEN_METEO_FIXTURE = files("providers") / "fixtures" / "open_meteo" / "forecast.json"
+#: Every recorded Greenbank extreme, and every Port Townsend point with both an observation
+#: and a prediction, is new on the first run (TASK-0014).
+COOPS = files("providers") / "fixtures" / "coops"
+TIDES = len(parse_extremes(json.loads((COOPS / "hilo_9447883.json").read_text()))) + len(
+    join_levels(
+        parse_series(json.loads((COOPS / "water_level_9444900.json").read_text()), "data"),
+        parse_series(json.loads((COOPS / "predictions_9444900.json").read_text()), "predictions"),
+    )
+)
 NOW = datetime.now(UTC)
 #: Every hour of the fixtures' first NWS vintage and of the four Open-Meteo vintages.
 FORECAST_HOURS = len(nws_vintage(json.loads(FIXTURE.read_text())["properties"], NOW).hours) + sum(
@@ -68,7 +78,7 @@ def check_healthy(emf: dict[str, Any]) -> None:
     names = {m["Name"] for m in directive["Metrics"]}
     assert names == {"CollectorRunOk", "RowsWritten", "NewestObservationAgeSeconds"}
     # 30 new observations plus every hour of the fixtures' first forecast vintages.
-    assert emf["CollectorRunOk"] == 1 and emf["RowsWritten"] == 30 + FORECAST_HOURS + ALERTS
+    assert emf["CollectorRunOk"] == 1 and emf["RowsWritten"] == 30 + FORECAST_HOURS + ALERTS + TIDES
     assert emf["NewestObservationAgeSeconds"] >= 0 and emf["FunctionName"] == "local"
 
 
@@ -84,7 +94,10 @@ def check_failed(world: dict[str, Any]) -> None:
     )
     observed = [o for o in summary.outcomes if o.source == "nws-observations"]
     assert [o.status for o in observed] == ["failed"] and observed[0].inserted == 0
-    assert document["CollectorRunOk"] == 0 and document["RowsWritten"] == FORECAST_HOURS + ALERTS
+    assert (
+        document["CollectorRunOk"] == 0
+        and document["RowsWritten"] == FORECAST_HOURS + ALERTS + TIDES
+    )
     assert "NewestObservationAgeSeconds" not in document
     names = [m["Name"] for m in document["_aws"]["CloudWatchMetrics"][0]["Metrics"]]
     assert names == ["CollectorRunOk", "RowsWritten"]

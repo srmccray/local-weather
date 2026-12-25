@@ -82,6 +82,29 @@ export type Alert = {
   expires: string | null;
 };
 
+export type TideEvent = {
+  time: string;
+  height_m: number;
+  kind: "high" | "low";
+};
+
+export type WaterLevel = {
+  time: string;
+  observed_m: number;
+  predicted_m: number;
+  surge_m: number;
+};
+
+export type Tides = {
+  station: string | null;
+  extremes: TideEvent[];
+  water_level: {
+    station: string;
+    latest: WaterLevel | null;
+    series: WaterLevel[];
+  } | null;
+};
+
 export type ForecastIssue = {
   source: string;
   model: string;
@@ -102,6 +125,8 @@ export type ReadModels = {
   "daily.json": Envelope & { forecast: ForecastIssue; days: ForecastDay[] };
   /** The active alerts in banner order, and the digest the 15-minute poller compares (TASK-0013). */
   "alerts.json": Envelope & { digest: string; alerts: Alert[] };
+  /** Greenbank tides for 7 days and the last 24 h of Port Townsend surge (TASK-0014). */
+  "tides.json": Envelope & Tides;
 };
 
 export type ReadModelName = keyof ReadModels;

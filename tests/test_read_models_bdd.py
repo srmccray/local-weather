@@ -14,6 +14,7 @@ from core.settings import Settings
 from ingestion.archive import archive_from_url
 from ingestion.collector import CollectSummary, collect
 from ingestion.publish import CACHE_CONTROL, ReadModelSink, sink_from_url
+from ingestion.read_models import NAMES
 from observations.store import ObservationStore
 
 scenarios("read_models.feature")
@@ -107,7 +108,13 @@ def already_collected(database_url: str, tmp_path: Path) -> dict[str, Any]:
 @when("read models are rendered")
 def finish(world: dict[str, Any]) -> None:
     summary = run(world, RUN_AT)
-    assert summary.published == ("alerts.json", "daily.json", "hourly.json", "now.json")
+    assert summary.published == (
+        "alerts.json",
+        "daily.json",
+        "hourly.json",
+        "now.json",
+        "tides.json",
+    )
 
 
 @when("the collector runs")
@@ -146,7 +153,7 @@ def check_fresh(world: dict[str, Any]) -> None:
 
 @then("every document's location is 48.09, -122.58 and no precise coordinate appears in any file")
 def check_location(world: dict[str, Any]) -> None:
-    assert len(world["s3"].objects) == 4
+    assert len(world["s3"].objects) == len(NAMES)
     for put in world["s3"].objects.values():
         body = put["Body"].decode()
         location = json.loads(body)["location"]

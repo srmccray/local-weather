@@ -50,6 +50,18 @@ Normalized records (`providers.models`) follow ADR-0022:
 - **Model horizon:** an hour belongs to a model only when one of the model's own values is set. Open-Meteo fills `precipitation_probability` from ensemble data past a short-range model's end. On 2026-12-25 HRRR had 168 hours of it against 61 of temperature, so that field alone never extends a model. HRDPS reports no probability at all.
 - **Issued time:** Open-Meteo reports no model run, so `issued_at` is the 3-hour collection slot. The store skips a model whose hours hash the same as its latest vintage.
 
+## NOAA CO-OPS adapter (`providers.coops`)
+
+`CoopsAdapter` reads `https://api.tidesandcurrents.noaa.gov/api/prod/datagetter` (TASK-0014):
+
+- **`predictions(station, begin, hours, interval)`:** `interval=hilo` gives highs and lows, and `interval=6` gives 6-minute heights.
+- **`water_level(station, hours)`:** the observed 6-minute level over the last `hours`.
+- **Every request** carries `datum=MLLW&units=metric&time_zone=gmt&format=json&application=local-weather`. No key is needed. Only public station numbers are sent, never a location.
+- **Errors:** CO-OPS answers a bad station or an empty range with `200` and an `error` object. The adapter raises `ValueError`, so the run is ledgered as failed.
+- **Limits:** a year of 6-minute predictions is one 3.3 MB response, so the daily 30-day `hilo` fetch and the hourly 24 h fetches are far inside them.
+
+`almanac.tides` parses the strings, makes extremes alternate (a flat double tide keeps its more extreme reading), and joins observed with predicted points by timestamp for `surge_m`.
+
 ## Fixture mode
 
 With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses its own `FixtureTransport`. Open-Meteo's serves `src/providers/fixtures/open_meteo/forecast.json`, the 4-model response recorded at the town point on 2026-12-25, from `http://localhost/open-meteo`. The NWS adapter's It serves the recorded JSON in `src/providers/fixtures/nws/` from base URL `http://localhost/nws`. Any absolute non-loopback URL is refused by `core.outbound` before a request is built. Unknown stations return `404`; unrecorded alert zones return an empty collection.
@@ -63,5 +75,7 @@ With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses 
 | `gridpoints.json` | the raw SEW 121,92 grid, 2026-12-25, trimmed to its first 2 days |
 | `alerts_WAZ333.json` | `/alerts/active?zone=WAZ333` during a coastal flood advisory |
 | `alerts_active.json` | the multi-zone request `?zone=WAZ333,WAC029,PZZ133,PZZ134,WAZ653`, with the same recording: a Coastal Flood Advisory update (referencing the original), a Coastal Flood Watch and a Special Weather Statement |
+| `coops/hilo_9447883.json` | 30 days of Greenbank high/low predictions from 2026-12-25 (115 events) |
+| `coops/predictions_9444900.json`, `coops/water_level_9444900.json` | 24 h of 6-minute Port Townsend predictions and observations ending 2026-12-25 19:36Z |
 
 To re-record, fetch with the same `User-Agent` and `Accept` headers, then pretty-print with `indent=1`. Only ever use town-level coordinates.

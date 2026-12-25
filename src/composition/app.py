@@ -12,12 +12,14 @@ from fastapi import APIRouter, Depends, FastAPI, Query, Response
 from identity_client import JWTVerifier
 from pydantic import BaseModel
 
+from almanac.tide_store import TideStore
 from composition.admin_api import build_admin_router
 from composition.alerts_api import build_alerts_router
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
 from composition.forecast_api import build_forecast_router
 from composition.runtime_config import get_settings
 from composition.site_keys import KeyRingSource, key_ring_source
+from composition.tides_api import build_tides_router
 from core.location import PUBLIC_LABEL
 from core.problems import register_problem_handlers
 from core.settings import Settings
@@ -166,6 +168,7 @@ def create_app(
     owner_api.include_router(build_forecast_router(forecasts, clock, cfg.zone))
     owner_api.include_router(build_admin_router(forecasts, clock))
     owner_api.include_router(build_alerts_router(AlertStore(db.engine), clock))
+    owner_api.include_router(build_tides_router(TideStore(db.engine), clock))
     app.include_router(owner_api)
     return app
 
