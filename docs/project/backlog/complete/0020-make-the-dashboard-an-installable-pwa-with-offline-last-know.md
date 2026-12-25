@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0020'
 title: "Make the dashboard an installable PWA with offline last-known snapshot"
-status: Refined
+status: Complete
+prs: ["#56"]
 created: 2026-12-24
 target_bc: web
 target_release: M4
@@ -134,3 +135,22 @@ Scenario: The app is installable
 - **Cold start:** read models are static S3 files and are fast. Only `GET /api/v1/auth/session` touches the Lambda and the database, so the skeleton belongs in the gate's `checking` state.
 - **Build:** Vite 6.4.6 emits one JS and one CSS asset today. `shellAssets` reads them from `index.html` at install, so the worker needs no build manifest.
 - **Offline trust:** the cache fills only after a verified session, on the owner's own device. A refused session or a sign-out clears it, and the offline path needs both a network error and a remembered owner.
+
+## Completion Evidence (2026-12-25)
+
+Prod has the following:
+- `/sw.js` (text/javascript, 1.9 kB), `manifest.webmanifest` (application/manifest+json) and the five icons (192, 512, maskable 512, apple-touch 180, SVG favicon) are in the site bucket.
+- `index.html` (`max-age=300`) links the manifest with `crossorigin="use-credentials"`.
+- The ten read models in `data/` were kept by the deploy sync.
+- Unsigned requests still answer `302` for `/`, `/sw.js` and the manifest, and `401` for `/data/now.json`, so the gate is unchanged and nothing is public.
+
+Playwright covers the following:
+- an offline reload renders the cached hero under `Offline · showing data from HH:MM`
+- a 401 at the edge starts sign-in and leaves no `lw-*` cache or remembered owner
+- sign-out deletes the caches
+- the manifest's icons decode at their declared sizes
+- skeletons render before a 2-second session check, pass axe in both themes, and are replaced once the owner is confirmed
+
+Deviation: no Python mutation scope. `offline/strategy.ts` and `offline/snapshot.ts` are covered by exhaustive Vitest tables, and the icon generator by Hypothesis properties.
+
+Install from a phone: Safari **Share → Add to Home Screen**, or Chrome **Install app**. Deployed from #56 on 2026-12-25 (the deploy job succeeded at f451179). CI passed pytest, Vitest (273) and Playwright (54, including the new `pwa` project against `vite preview`) with axe.

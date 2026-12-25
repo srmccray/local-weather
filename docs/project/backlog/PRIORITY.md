@@ -27,7 +27,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0017 (Complete)**: [`0017-serve-the-now-read-model-and-render-the-current-conditions-h`](complete/0017-serve-the-now-read-model-and-render-the-current-conditions-h.md)
 - **TASK-0018 (Complete)**: [`0018-render-the-next-48-hours-chart-with-temperature-rain-and-win`](complete/0018-render-the-next-48-hours-chart-with-temperature-rain-and-win.md)
 - **TASK-0019 (Complete)**: [`0019-render-the-7-day-outlook-with-nws-narrative-and-an-alert-ban`](complete/0019-render-the-7-day-outlook-with-nws-narrative-and-an-alert-ban.md)
-- **TASK-0020 (Refined)**: [`0020-make-the-dashboard-an-installable-pwa-with-offline-last-know`](refined/0020-make-the-dashboard-an-installable-pwa-with-offline-last-know.md)
+- **TASK-0020 (Complete)**: [`0020-make-the-dashboard-an-installable-pwa-with-offline-last-know`](complete/0020-make-the-dashboard-an-installable-pwa-with-offline-last-know.md)
 - **TASK-0021 (Complete)**: [`0021-render-the-tide-curve-with-king-tide-and-coastal-flood-flags`](complete/0021-render-the-tide-curve-with-king-tide-and-coastal-flood-flags.md)
 - **TASK-0022 (Complete)**: [`0022-compute-sun-moon-daylight-and-golden-hour-locally`](complete/0022-compute-sun-moon-daylight-and-golden-hour-locally.md)
 - **TASK-0023 (Complete)**: [`0023-add-an-animated-radar-loop-centred-on-whidbey-island`](complete/0023-add-an-animated-radar-loop-centred-on-whidbey-island.md)
