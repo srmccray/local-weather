@@ -1,4 +1,5 @@
 import { Hero } from "./Hero";
+import { Next48 } from "./Next48";
 import { OwnerMenu } from "./OwnerMenu";
 import { SkyCard } from "./SkyCard";
 import { StatusChip } from "./StatusChip";
@@ -25,6 +26,7 @@ export function App() {
         </header>
         <main className="shell-main dashboard" id="main">
           <Hero />
+          <Next48 />
           <SkyCard />
         </main>
       </ThemeProvider>

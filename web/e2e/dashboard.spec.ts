@@ -54,6 +54,31 @@ export async function signedIn(page: Page, models: Record<string, unknown>) {
   });
 }
 
+function hourlyJson() {
+  const start = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+  return {
+    schema: 1,
+    generated_at: new Date().toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    station: "K0S9",
+    observations: [],
+    forecast: null,
+    hours: Array.from({ length: 48 }, (_, i) => ({
+      valid_at: new Date(start + i * 3_600_000).toISOString(),
+      temperature_c: 5 + (i % 6),
+      dewpoint_c: 3,
+      humidity_pct: 80,
+      wind_speed_ms: 5.4,
+      wind_gust_ms: 9,
+      wind_dir_deg: 180,
+      precip_probability_pct: i >= 8 && i < 12 ? 70 : 10,
+      precip_mm: i === 8 ? 3 : 0,
+      sky_cover_pct: 90,
+    })),
+  };
+}
+
 /** One almanac day whose civil dusk was ``minutesAgo`` minutes before now. */
 function almanacJson(duskMinutesAgo: number) {
   const now = Date.now();
@@ -118,10 +143,15 @@ test.describe("US-0017 hero", () => {
   ] as const) {
     test(`the dashboard passes WCAG AA checks (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
-      await signedIn(page, { "now.json": nowJson(185), "almanac.json": almanacJson(duskAgo) });
+      await signedIn(page, {
+        "now.json": nowJson(185),
+        "almanac.json": almanacJson(duskAgo),
+        "hourly.json": hourlyJson(),
+      });
       await page.goto("/");
       await expect(page.getByLabel("Temperature 47°F")).toBeVisible();
       await expect(page.getByText("Waxing Gibbous")).toBeVisible();
+      await expect(page.getByText(/^Rain likely after/)).toBeVisible();
       expect(await blocking(page)).toEqual([]);
     });
   }
@@ -141,5 +171,27 @@ test.describe("US-0022 sky and theme", () => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
     await expect(page.getByRole("heading", { name: "Sun and moon" })).toBeVisible();
+  });
+});
+
+test.describe("US-0018 next 48 hours", () => {
+  test("scrubs by keyboard and by pointer", async ({ page }) => {
+    await signedIn(page, {
+      "now.json": nowJson(5),
+      "almanac.json": almanacJson(-120),
+      "hourly.json": hourlyJson(),
+    });
+    await page.goto("/");
+    const chart = page.getByRole("slider", { name: "Hour of the next 48 hours" });
+    await chart.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(chart).toHaveAttribute("aria-valuenow", "1");
+    await page.keyboard.press("End");
+    await expect(chart).toHaveAttribute("aria-valuenow", "47");
+    const box = await chart.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    await page.mouse.click(box!.x + 2, box!.y + box!.height / 2);
+    await expect(chart).toHaveAttribute("aria-valuenow", "0");
+    await expect(page.locator(".next48-readout")).toContainText("rain 10%");
   });
 });

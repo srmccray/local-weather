@@ -15,8 +15,8 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
 
 - **Tokens only.** Components use the semantic custom properties in `web/src/styles/tokens.css` (`--surface-*`, `--text-*`, `--status-*`, `--space-*`, `--z-*`). `platform-ci invariants` fails on undefined `var(--token)` references.
 - **One stylesheet per domain** under `web/src/styles/`, each well under 300 lines.
-- **Day/night themes.** The night palette applies under `prefers-color-scheme: dark` unless `data-theme="day"` is set on `<html>`; `data-theme="night"` forces it. TASK-0022 switches it at the real local sunset.
-- **SI in, US units out.** API values are SI; convert only in `web/src/lib/format.ts` (ADR-0022). Missing values render as `—`, never `0`.
+- **Day/night themes.** The night palette applies under `prefers-color-scheme: dark` unless `data-theme="day"` is set on `<html>`; `data-theme="night"` forces it. Under the `System` choice, `ThemeProvider` sets `data-theme` from civil dusk and dawn in `almanac.json` (TASK-0022); `Day` and `Night` override it.
+- **SI in, the owner's units out.** API values are SI; convert only in `web/src/lib/units.ts` (ADR-0022), which follows the `US`/`Metric` toggle. Missing values render as `—`, never `0`.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.
@@ -39,3 +39,15 @@ The site is private (ADR-0026). In production CloudFront redirects unsigned page
 - **Navigation.** All full-page navigation goes through `navigation.assign` in `session.ts`, so tests can observe it.
 - **No weather before the gate opens.** Nothing outside `<SessionGate>` renders weather, the location label or the owner menu.
 - **PWA (TASK-0020).** The service worker must never cache a redirect or a `401`. An offline last-known snapshot is shown only to a device that already had a session.
+
+## Dashboard
+
+Cards read the static read models through `useReadModel(name)` (`web/src/useReadModel.ts`). It refreshes every 5 minutes and on `visibilitychange`, and keeps the last good document when a refresh fails. See [Use the dashboard](../how-to/use-the-dashboard.md).
+
+| Component | Reads | Task |
+| --- | --- | --- |
+| `Hero` (`FreshnessChip`, `WindCompass`) | `now.json` | TASK-0017 |
+| `Next48` (geometry in `lib/chart.ts`) | `hourly.json`, `almanac.json` | TASK-0018 |
+| `SkyCard` (`MoonIcon`) | `almanac.json`, shared with `ThemeProvider` | TASK-0022 |
+
+Preferences (`lw.units`, `lw.theme`) go through `lib/storage.ts`, which tolerates blocked storage.
