@@ -40,6 +40,6 @@ component: analytics
 ## Implementing Backlog Tasks
 
 - [`TASK-0016`: Backfill history from ERA5, ACIS Coupeville records and the Greenbank CoCoRaHS gauge](../../backlog/complete/0016-backfill-history-from-era5-acis-coupeville-records-and-the-g.md)
-- [`TASK-0025`: Roll up daily summaries and render a calendar heatmap](../../backlog/proposed/0025-roll-up-daily-summaries-and-render-a-calendar-heatmap.md)
-- [`TASK-0026`: Compare today with normals and records](../../backlog/proposed/0026-compare-today-with-normals-and-records.md)
-- [`TASK-0027`: Track water-year precipitation against normal](../../backlog/proposed/0027-track-water-year-precipitation-against-normal.md)
+- [`TASK-0025`: Roll up daily summaries and render a calendar heatmap](../../backlog/refined/0025-roll-up-daily-summaries-and-render-a-calendar-heatmap.md)
+- [`TASK-0026`: Compare today with normals and records](../../backlog/refined/0026-compare-today-with-normals-and-records.md)
+- [`TASK-0027`: Track water-year precipitation against normal](../../backlog/refined/0027-track-water-year-precipitation-against-normal.md)
