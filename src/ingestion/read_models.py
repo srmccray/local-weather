@@ -19,6 +19,7 @@ from forecasts.alerts import AlertRecord, digest
 from forecasts.vintages import VALUE_FIELDS as FORECAST_FIELDS
 from forecasts.vintages import Vintage, daily_summary, upcoming
 from ingestion.freshness import FreshnessEntry
+from ingestion.now_summary import STATION_NAMES, today
 from observations.aggregate import VALUE_FIELDS as OBSERVATION_FIELDS
 from observations.aggregate import StoredObservation
 from observations.aqi import AirReading, AirSummary, category
@@ -156,6 +157,10 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
             **common,
             "primary": primary,
             "stations": {station: observation_doc(s) for station, s in latest.items()},
+            "station_names": STATION_NAMES,
+            "today": vars(
+                today(inputs.history.get(primary, ()) if primary else (), generated_at, zone)
+            ),
         },
         "hourly.json": {
             **common,

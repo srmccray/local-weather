@@ -42,6 +42,14 @@ export type Observation = {
   revision: number;
 };
 
+export type TodaySummary = {
+  high_c: number | null;
+  low_c: number | null;
+  precip_mm: number | null;
+  pressure_tendency_hpa: number | null;
+  pressure_trend: "rising" | "falling" | "steady" | null;
+};
+
 export type ForecastHour = {
   valid_at: string;
   temperature_c: number | null;
@@ -140,6 +148,10 @@ export type ReadModels = {
   "now.json": Envelope & {
     primary: string | null;
     stations: Record<string, Observation>;
+    /** Display names by station id (TASK-0017). */
+    station_names: Record<string, string>;
+    /** The primary station since local midnight (TASK-0017). */
+    today: TodaySummary;
   };
   "hourly.json": Envelope & {
     station: string | null;
@@ -160,6 +172,7 @@ export type ReadModelName = keyof ReadModels;
 
 export function fetchReadModel<N extends ReadModelName>(
   name: N,
+  signal?: AbortSignal,
 ): Promise<ReadModels[N]> {
-  return apiFetch<ReadModels[N]>(`/data/${name}`);
+  return apiFetch<ReadModels[N]>(`/data/${name}`, signal ? { signal } : {});
 }

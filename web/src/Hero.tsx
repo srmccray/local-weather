@@ -1,0 +1,104 @@
+import { useEffect, useState } from "react";
+import { FreshnessChip } from "./FreshnessChip";
+import { useUnits } from "./UnitsContext";
+import { WindCompass } from "./WindCompass";
+import { feelsLikeC } from "./lib/feelsLike";
+import { percent, precipitation, pressure, temperature } from "./lib/units";
+import { useReadModel } from "./useReadModel";
+
+const TREND = { rising: "↑", falling: "↓", steady: "→" } as const;
+
+/** Current conditions from `now.json` (TASK-0017). */
+export function Hero() {
+  const { data, error, loading } = useReadModel("now.json");
+  const { units } = useUnits();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  if (loading && !data) {
+    return (
+      <section className="hero hero-skeleton" aria-labelledby="now-heading" aria-busy="true">
+        <h2 id="now-heading">Now</h2>
+        <div className="skeleton-block" />
+      </section>
+    );
+  }
+  const primary = data?.primary ? data.stations[data.primary] : undefined;
+  if (!data || !primary) {
+    return (
+      <section className="hero" aria-labelledby="now-heading">
+        <h2 id="now-heading">Now</h2>
+        <p>{error ? "Current conditions are unavailable right now." : "No observations yet."}</p>
+      </section>
+    );
+  }
+  const name = data.station_names[primary.station] ?? primary.station;
+  const feels = feelsLikeC(primary.temperature_c, primary.wind_speed_ms, primary.humidity_pct);
+  const today = data.today;
+  const trend = today.pressure_trend;
+  return (
+    <section className="hero" aria-labelledby="now-heading">
+      <div className="hero-top">
+        <h2 id="now-heading">Now</h2>
+        <FreshnessChip observedAt={primary.observed_at} station={name} now={now} failed={error} />
+      </div>
+      <div className="hero-main">
+        <p
+          className="hero-temp"
+          aria-label={`Temperature ${temperature(primary.temperature_c, units)}`}
+        >
+          {temperature(primary.temperature_c, units)}
+        </p>
+        <div className="hero-condition">
+          <p className="hero-description">{primary.description ?? "—"}</p>
+          {feels !== null &&
+            primary.temperature_c !== null &&
+            Math.round(feels) !== Math.round(primary.temperature_c) && (
+              <p>Feels like {temperature(feels, units)}</p>
+            )}
+        </div>
+        <WindCompass
+          dirDeg={primary.wind_dir_deg}
+          speedMs={primary.wind_speed_ms}
+          gustMs={primary.wind_gust_ms}
+          units={units}
+        />
+      </div>
+      <dl className="hero-facts">
+        <div>
+          <dt>Humidity</dt>
+          <dd>{percent(primary.humidity_pct)}</dd>
+        </div>
+        <div>
+          <dt>Dew point</dt>
+          <dd>{temperature(primary.dewpoint_c, units)}</dd>
+        </div>
+        <div>
+          <dt>Pressure</dt>
+          <dd>
+            {pressure(primary.sea_level_pressure_hpa ?? primary.pressure_hpa, units)}
+            {trend && (
+              <span className="pressure-trend" aria-label={`, ${trend}`}>
+                {" "}
+                {TREND[trend]}
+              </span>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Today</dt>
+          <dd>
+            {temperature(today.high_c, units)} / {temperature(today.low_c, units)}
+          </dd>
+        </div>
+        <div>
+          <dt>Rain today</dt>
+          <dd>{precipitation(today.precip_mm, units)}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
