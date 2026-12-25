@@ -23,7 +23,7 @@
   - `s3:ListBucket` on the archive, limited to that prefix
   - `s3:PutObject` on the site bucket's `data/*` (read models)
   - `cloudfront:CreateInvalidation` on this distribution
-- **Configuration:** the function gets `ENVIRONMENT=prod`, `SSM_PARAMETER_PREFIX=/local-weather/prod/`, `IDENTITY_ISSUER`, `PUBLIC_BASE_URL` and `ARCHIVE_URL=s3://<archive bucket>/raw`. Everything secret comes from SSM SecureStrings under the prefix ([owner sign-in](owner-sign-in.md#secrets-in-production)):
+- **Configuration:** the function gets `ENVIRONMENT=prod`, `SSM_PARAMETER_PREFIX=/local-weather/prod/`, `IDENTITY_ISSUER`, `PUBLIC_BASE_URL` and `ARCHIVE_URL=s3://<archive bucket>` (keys already start with `raw/`). Everything secret comes from SSM SecureStrings under the prefix ([owner sign-in](owner-sign-in.md#secrets-in-production)):
   - `DATABASE_URL` and `DATABASE_URL_UNPOOLED` (Neon project `local-weather`, `aws-us-east-1`)
   - `BFF_STATE_SIGNING_KEY`
   - `OWNER_EMAILS`
