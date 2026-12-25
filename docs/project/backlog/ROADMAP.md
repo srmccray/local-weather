@@ -16,7 +16,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **F: Collection foundation** | `feat/m3-collection` | TASK-0042 CI address check, TASK-0043 archive bucket + collector IAM/timeout, TASK-0045 slim image, TASK-0011 collector + freshness (turns the hourly schedule on), TASK-0044 run/staleness alarms | E | Confirm the SNS alert email |
 | **U3: platform-cdk site gate** *(upstream)* | in `srmccray/platform-cdk` | TASK-0036 `viewerGate` on `createEdgeRouting`, release 0.3.0 | — | Release review |
 | **U4: platform-ci gated smoke** *(upstream)* | in `srmccray/platform-ci` | TASK-0037 `--spa-expect-redirect` + workflow inputs | — | — |
-| **P: Private site** | `feat/m3-private-site` | TASK-0038 site cookie + silent resume (ADR-0025), TASK-0039 owner-only API, TASK-0040 SPA gate, TASK-0041 WeatherStack cutover | D, E, U3, U4 | Seed `SITE_SESSION_KEYS` |
+| **P: Private site** | `feat/m3-private-site` | TASK-0038 site cookie + silent resume (ADR-0026), TASK-0039 owner-only API, TASK-0040 SPA gate, TASK-0041 WeatherStack cutover | D, E, U3, U4 | Seed `SITE_SESSION_KEYS` |
 | **F2: Forecasts & read models** | `feat/m3-forecasts` | TASK-0012 forecast vintages, TASK-0031 static read models, TASK-0034 vintage pruning | F, P | — |
 | **G: Alerts** | `feat/m3-alerts` | TASK-0013 alerts + history, TASK-0033 15-minute alert poller | F2 | — |
 | **H: More sources & backfill** | `feat/m3-sources-backfill` | TASK-0014 tides, TASK-0015 air quality, TASK-0016 history backfill | F | Optional AirNow key |
