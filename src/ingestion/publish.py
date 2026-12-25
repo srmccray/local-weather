@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
-from almanac.climate_query import climate_today
+from almanac.climate_query import climate_today, water_year_today
 from almanac.history_days import days_doc
 from almanac.history_store import HistoryStore
 from almanac.rollups import local_day
@@ -163,9 +163,8 @@ async def gather_inputs(
         history_days=days,
         climate={
             **await climate_today(past, today),
-            "month": [
-                d for d in days if d["date"].month == today.month and d["date"].year == today.year
-            ],
+            "month": [d for d in days if d["date"].replace(day=1) == today.replace(day=1)],
+            "water_year": await water_year_today(past, today, days),
         },
     )
 

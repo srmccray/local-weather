@@ -59,5 +59,6 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `radar/RadarCard` (maths in `radar/frames.ts`; coastline in `radar/coast.json` from `scripts/build_coastline.py`) | RainViewer (browser, not a read model) | TASK-0023 |
 | `history/HistoryHeatmap` (layout and bins in `history/calendar.ts`) | `history.json` | TASK-0025 |
 | `climate/ClimateCard`, and the hero's `+6°F vs normal` chip (`temperatureDelta` in `lib/units.ts`) | `climate.json` | TASK-0026 |
+| `climate/WaterYearCard` (`rainTotal` in `lib/units.ts`) | `climate.json` `water_year` | TASK-0027 |
 
 Preferences (`lw.units`, `lw.theme`) go through `lib/storage.ts`, which tolerates blocked storage.

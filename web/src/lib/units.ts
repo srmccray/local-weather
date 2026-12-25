@@ -54,6 +54,16 @@ export function precipitation(mm: number | null | undefined, units: UnitSystem):
   return units === "US" ? `${round(mmToIn(mm), 2)} in` : `${round(mm, 1)} mm`;
 }
 
+/** Season totals: "14.2 in", "361 mm". */
+export function rainTotal(mm: number | null | undefined, units: UnitSystem): string {
+  if (!present(mm)) return MISSING;
+  return units === "US" ? `${round(mmToIn(mm), 1)} in` : `${round(mm)} mm`;
+}
+
+export function precipitationValue(mm: number, units: UnitSystem): number {
+  return units === "US" ? mmToIn(mm) : mm;
+}
+
 /** A temperature difference: "+6°F", "−2°C", "±0°F". Converted, then rounded. */
 export function temperatureDelta(c: number | null | undefined, units: UnitSystem): string {
   if (!present(c)) return MISSING;

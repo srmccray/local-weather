@@ -360,5 +360,29 @@ export function climateJson(observedHighF = 52, newRecord: "high" | "low" | null
     departure_low_c: fToC(38) - fToC(36),
     new_record: newRecord,
     month: days.filter((d) => d.date.slice(0, 7) === today.slice(0, 7)),
+    water_year: {
+      water_year: 2027,
+      start: "2026-10-01",
+      through: today,
+      series: Array.from({ length: 85 }, (_, i) => ({
+        date: `d${i}`,
+        cumulative_mm: 4.24 * (i + 1),
+        normal_mm: 3.53 * (i + 1),
+        source: "cocorahs-greenbank",
+      })),
+      total_mm: 360.68,
+      normal_to_date_mm: 300.05,
+      percent_of_normal: 120,
+      missing_days: 0,
+      sources: { "cocorahs-greenbank": 85 },
+      context: {
+        wettest: { water_year: 1997, total_mm: 1016 },
+        driest: { water_year: 1929, total_mm: 241 },
+        rank: 3,
+        of: 101,
+        first_year: 1896,
+        last_year: 2020,
+      },
+    },
   };
 }

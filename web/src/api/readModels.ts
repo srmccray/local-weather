@@ -262,6 +262,28 @@ export type Climate = {
   departure_low_c: number | null;
   new_record: "high" | "low" | null;
   month: HistoryDay[];
+  /** Rain since October 1 against normal (TASK-0027). */
+  water_year: WaterYear;
+};
+
+export type WaterYear = {
+  water_year: number;
+  start: string;
+  through: string;
+  series: { date: string; cumulative_mm: number; normal_mm: number; source: string | null }[];
+  total_mm: number;
+  normal_to_date_mm: number;
+  percent_of_normal: number | null;
+  missing_days: number;
+  sources: Record<string, number>;
+  context: {
+    wettest: { water_year: number; total_mm: number };
+    driest: { water_year: number; total_mm: number };
+    rank: number;
+    of: number;
+    first_year: number;
+    last_year: number;
+  } | null;
 };
 
 export type ReadModels = {

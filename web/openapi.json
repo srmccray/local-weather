@@ -1915,6 +1915,175 @@
         "title": "WaterLevelOut",
         "type": "object"
       },
+      "WaterYearContext": {
+        "properties": {
+          "driest": {
+            "$ref": "#/components/schemas/WaterYearTotal"
+          },
+          "first_year": {
+            "title": "First Year",
+            "type": "integer"
+          },
+          "last_year": {
+            "title": "Last Year",
+            "type": "integer"
+          },
+          "of": {
+            "title": "Of",
+            "type": "integer"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "wettest": {
+            "$ref": "#/components/schemas/WaterYearTotal"
+          }
+        },
+        "required": [
+          "wettest",
+          "driest",
+          "rank",
+          "of",
+          "first_year",
+          "last_year"
+        ],
+        "title": "WaterYearContext",
+        "type": "object"
+      },
+      "WaterYearOut": {
+        "properties": {
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WaterYearContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing_days": {
+            "title": "Missing Days",
+            "type": "integer"
+          },
+          "normal_to_date_mm": {
+            "title": "Normal To Date Mm",
+            "type": "number"
+          },
+          "percent_of_normal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent Of Normal"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/WaterYearPoint"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "sources": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Sources",
+            "type": "object"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "through": {
+            "format": "date",
+            "title": "Through",
+            "type": "string"
+          },
+          "total_mm": {
+            "title": "Total Mm",
+            "type": "number"
+          },
+          "water_year": {
+            "title": "Water Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "water_year",
+          "start",
+          "through",
+          "series",
+          "total_mm",
+          "normal_to_date_mm",
+          "percent_of_normal",
+          "missing_days",
+          "sources",
+          "context"
+        ],
+        "title": "WaterYearOut",
+        "type": "object"
+      },
+      "WaterYearPoint": {
+        "properties": {
+          "cumulative_mm": {
+            "title": "Cumulative Mm",
+            "type": "number"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "normal_mm": {
+            "title": "Normal Mm",
+            "type": "number"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "date",
+          "cumulative_mm",
+          "normal_mm",
+          "source"
+        ],
+        "title": "WaterYearPoint",
+        "type": "object"
+      },
+      "WaterYearTotal": {
+        "properties": {
+          "total_mm": {
+            "title": "Total Mm",
+            "type": "number"
+          },
+          "water_year": {
+            "title": "Water Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "water_year",
+          "total_mm"
+        ],
+        "title": "WaterYearTotal",
+        "type": "object"
+      },
       "WavesOut": {
         "properties": {
           "max_ft": {
@@ -2454,6 +2623,62 @@
           }
         ],
         "summary": "Today",
+        "tags": [
+          "climate"
+        ]
+      }
+    },
+    "/api/v1/climate/water-year": {
+      "get": {
+        "description": "Rain from October 1 to ``date`` (default: local today), each day from CoCoRaHS\nGreenbank, else our rollups, else ERA5, against the Coupeville normal and its\ncomplete water years.",
+        "operationId": "water_year_api_v1_climate_water_year_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterYearOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Water Year",
         "tags": [
           "climate"
         ]

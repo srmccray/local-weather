@@ -69,3 +69,7 @@ The chip beside today's high and low in **Now** shows how today's high so far co
 
 The **Normals and records** card gives the date's normal high and low, and the record high and low with their years. A record that several years share says "tied", with the most recent year. The records come from Coupeville's weather station, which observed from 1895 until 2020, and they are labelled with that period. When today's high beats the record in whole degrees, the card says **New record** with the old value and year. The chart shows this month's daily highs and lows against the normal range. Bars from our own observations are blue, and modelled (ERA5) days are grey.
 
+## The water year
+
+Rain here is counted by **water year**, which starts on October 1 and is named for the year it ends in. The **Water year** card shows the total since October 1 and its share of the normal to date, such as `14.2 in since Oct 1 · 120% of normal`. The solid line is this year and the dashed line is the 1991–2020 normal. When enough Coupeville years are complete, the card also ranks this year so far against them and names the wettest and driest. Each day's rain comes from the CoCoRaHS Greenbank gauge where it reported, else from our airport observations or ERA5, and the card lists how many days came from each. Days with no report add nothing and are counted.
+
