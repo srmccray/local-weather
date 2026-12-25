@@ -2,6 +2,7 @@
 
 uv run python scripts/dev.py doctor [--json]
 uv run python scripts/dev.py up [--db sqlite|postgres] [--offline] [--no-web] [--port 8100]
+uv run python scripts/dev.py collect [--db sqlite|postgres] [--offline]
 """
 
 from __future__ import annotations
@@ -18,6 +19,9 @@ from dev_checks import ROOT, overall_status, report_json, run_checks  # noqa: E4
 
 SQLITE_URL = "sqlite+aiosqlite:///./.local/weather.db"
 POSTGRES_URL = "postgresql+asyncpg://weather:weather@127.0.0.1:5433/weather"
+#: Vite serves web/public/ at /, so read models land at /data/<name>.json as in prod.
+#: The directory is git-ignored (TASK-0031).
+READ_MODEL_URL = "file://web/public/data"
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:
@@ -43,7 +47,24 @@ def api_env(args: argparse.Namespace) -> dict[str, str]:
         env["DATABASE_URL"] = configured if configured.startswith("sqlite") else SQLITE_URL
     else:
         env["DATABASE_URL"] = configured or POSTGRES_URL
+    env["READ_MODEL_URL"] = env.get("READ_MODEL_URL") or READ_MODEL_URL
     return env
+
+
+def cmd_collect(args: argparse.Namespace) -> int:
+    """Run the collect job once: due sources, then the read models the web app reads."""
+    (ROOT / ".local").mkdir(exist_ok=True)
+    env = api_env(args)
+    scripts = Path(__file__).resolve().parent
+    subprocess.run([sys.executable, str(scripts / "migrate.py")], cwd=ROOT, env=env, check=True)
+    job = (
+        "import json; from composition.jobs import run_job; from core.settings import Settings; "
+        "print(json.dumps(run_job(Settings(), {'job': 'collect'})))"
+    )
+    pythonpath = os.pathsep.join(filter(None, [str(ROOT / "src"), env.get("PYTHONPATH")]))
+    return subprocess.run(
+        [sys.executable, "-c", job], cwd=ROOT, env={**env, "PYTHONPATH": pythonpath}
+    ).returncode
 
 
 def cmd_up(args: argparse.Namespace) -> int:
@@ -97,6 +118,12 @@ def main(argv: list[str] | None = None) -> int:
     up.add_argument("--no-web", action="store_true", help="start only the API")
     up.add_argument("--port", type=int, default=8100)
     up.set_defaults(func=cmd_up)
+    collect = sub.add_parser("collect", help="run the collector once and publish read models")
+    collect.add_argument("--db", choices=["sqlite", "postgres"], default="sqlite")
+    collect.add_argument(
+        "--offline", action="store_true", help="fixture providers, no outbound network"
+    )
+    collect.set_defaults(func=cmd_collect)
     args = parser.parse_args(argv)
     return int(args.func(args))
 

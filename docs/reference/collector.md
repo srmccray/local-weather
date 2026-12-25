@@ -61,6 +61,32 @@ The age uses the newest observation across all stations, because single stations
 - `stale`: it is older
 - `never`: there is no data yet
 
+## Read models
+
+At the end of a run that wrote at least one row, the collector renders three documents and publishes them under `data/` in the site bucket (TASK-0031). The documents are rendered by `ingestion.read_models.render` and published through `ingestion.publish`. Page views read them from the edge, so they never wake the database (ADR-0018). Rendering reuses the run's own session.
+
+Every document is compact JSON with sorted keys. It carries:
+- `schema: 1`
+- `generated_at`: the run time
+- `location`: always the town point, `48.09, -122.58` (ADR-0026)
+- `sources`: the `/api/v1/freshness` entries
+
+| File | Contents |
+|---|---|
+| `now.json` | `primary` and `stations`, the latest observation per station, with the same fields as the API's observations. The primary station is the freshest of K0S9, KNUW and KPAE under 90 minutes old. When none of them is that fresh, it is the freshest station overall, which may be the CWOP station |
+| `hourly.json` | `station` (the primary), `observations` (its past 24 h), `forecast` (`source`, `model`, `issued_at` of the latest NWS vintage) and `hours` (the next 48 forecast hours) |
+| `daily.json` | `forecast` and `days`: the next 7 America/Los_Angeles days from the same vintage |
+
+A run that wrote nothing publishes nothing. The run summary's `published` lists the files written.
+
+| `READ_MODEL_URL` | Sink |
+|---|---|
+| `s3://<site bucket>/data` (prod, set by WeatherStack) | `S3Sink` puts each file with `Content-Type: application/json` and `Cache-Control: public, max-age=60, must-revalidate`, then creates one `/data/*` invalidation on `DISTRIBUTION_ID` |
+| `file://<dir>` | `FileSink` writes the files atomically. `dev.py collect` uses `web/public/data` |
+| empty (default) | nothing is published |
+
+Alerts move into a fourth document, `alerts.json`, with TASK-0013. The web app reads read models with `fetchReadModel(name)` from `web/src/api/readModels.ts`.
+
 ## Local runs
 
 With `PROVIDER_MODE=fixtures`, the collector replays the recorded payloads in `src/providers/fixtures/nws/observations_<station>.json`, so no request leaves the machine (ADR-0020).

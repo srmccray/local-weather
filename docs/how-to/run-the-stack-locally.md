@@ -24,6 +24,16 @@ Every `up` first applies the Alembic migrations (`scripts/migrate.py`). With `--
 
 `GET /healthz` reports `provider_mode` and `database`, so you can confirm the mode the API actually runs in.
 
+## Read models
+
+The dashboard reads static JSON from `/data/` (TASK-0031). To produce it locally, run the collector once:
+
+```bash
+uv run python scripts/dev.py collect --offline   # same --db flag as up
+```
+
+It migrates, runs every due source, and writes `now.json`, `hourly.json` and `daily.json` to `web/public/data/`. That directory is git-ignored, and Vite serves it at http://localhost:5173/data/. Set `READ_MODEL_URL` to write somewhere else.
+
 ## Doctor checks
 
 | Check | Fails or warns when | Fix |

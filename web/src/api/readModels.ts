@@ -1,0 +1,92 @@
+/**
+ * Static dashboard read models under /data/ (TASK-0031), published by the collector.
+ *
+ * Hand-written from `ingestion.read_models` (schema 1). They come from the edge, so a
+ * page view never reaches the API or wakes the database. They sit behind the sign-in
+ * gate: a 401 goes through apiFetch, which refreshes once (re-minting the site cookie)
+ * and otherwise triggers the session-lost redirect (TASK-0040).
+ */
+import { apiFetch } from "./session";
+
+export type SourceFreshness = {
+  source: string;
+  status: "fresh" | "stale" | "never";
+  last_success_at: string | null;
+  newest_observed_at: string | null;
+};
+
+type Envelope = {
+  schema: 1;
+  generated_at: string;
+  /** Always the town point, never the home (ADR-0026). */
+  location: { label: string; latitude: number; longitude: number };
+  sources: SourceFreshness[];
+};
+
+export type Observation = {
+  source: string;
+  station: string;
+  observed_at: string;
+  temperature_c: number | null;
+  dewpoint_c: number | null;
+  humidity_pct: number | null;
+  wind_speed_ms: number | null;
+  wind_gust_ms: number | null;
+  wind_dir_deg: number | null;
+  pressure_hpa: number | null;
+  sea_level_pressure_hpa: number | null;
+  visibility_m: number | null;
+  precip_last_hour_mm: number | null;
+  description: string | null;
+  qc: Record<string, string>;
+  revision: number;
+};
+
+export type ForecastHour = {
+  valid_at: string;
+  temperature_c: number | null;
+  dewpoint_c: number | null;
+  humidity_pct: number | null;
+  wind_speed_ms: number | null;
+  wind_gust_ms: number | null;
+  wind_dir_deg: number | null;
+  precip_probability_pct: number | null;
+  precip_mm: number | null;
+  sky_cover_pct: number | null;
+};
+
+export type ForecastDay = {
+  day: string;
+  temperature_min_c: number | null;
+  temperature_max_c: number | null;
+  precip_mm: number | null;
+  precip_probability_max_pct: number | null;
+};
+
+export type ForecastIssue = {
+  source: string;
+  model: string;
+  issued_at: string;
+} | null;
+
+export type ReadModels = {
+  "now.json": Envelope & {
+    primary: string | null;
+    stations: Record<string, Observation>;
+  };
+  "hourly.json": Envelope & {
+    station: string | null;
+    observations: Observation[];
+    forecast: ForecastIssue;
+    hours: ForecastHour[];
+  };
+  "daily.json": Envelope & { forecast: ForecastIssue; days: ForecastDay[] };
+};
+
+export type ReadModelName = keyof ReadModels;
+
+export function fetchReadModel<N extends ReadModelName>(
+  name: N,
+): Promise<ReadModels[N]> {
+  return apiFetch<ReadModels[N]>(`/data/${name}`);
+}

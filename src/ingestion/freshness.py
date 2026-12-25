@@ -1,0 +1,51 @@
+"""Per-source collection health (TASK-0011), shared by ``/api/v1/freshness`` and read models."""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import datetime
+
+from forecasts.store import ForecastStore
+from ingestion.scheduler_policy import SOURCES, Source, freshness
+from observations.store import ObservationStore
+
+
+@dataclass(frozen=True)
+class FreshnessEntry:
+    source: str
+    status: str
+    last_success_at: datetime | None
+    newest_observed_at: datetime | None
+
+
+def newest_lookups(
+    db: ObservationStore, forecasts: ForecastStore
+) -> dict[str, Callable[[], Awaitable[datetime | None]]]:
+    """Source name -> its newest record time: ``observed_at`` or a vintage's ``issued_at``."""
+    return {
+        "nws-observations": lambda: db.newest_observed_at("nws:"),
+        "nws-forecast": lambda: forecasts.newest_issued_at("nws"),
+        "open-meteo": lambda: forecasts.newest_issued_at("open-meteo"),
+    }
+
+
+async def source_freshness(
+    db: ObservationStore,
+    forecasts: ForecastStore,
+    now: datetime,
+    sources: tuple[Source, ...] = SOURCES,
+) -> list[FreshnessEntry]:
+    newest_of = newest_lookups(db, forecasts)
+    out = []
+    for source in sources:
+        newest = await newest_of[source.name]()
+        out.append(
+            FreshnessEntry(
+                source=source.name,
+                status=freshness(newest, now, source.fresh_for),
+                last_success_at=await db.last_success(source.name),
+                newest_observed_at=newest,
+            )
+        )
+    return out

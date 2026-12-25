@@ -1,0 +1,138 @@
+"""Dashboard read models (TASK-0031): pure rendering of the static JSON under ``/data/``.
+
+Page views read these from the edge, so they never wake the database (ADR-0018).
+Every document carries the town point, never the home (ADR-0026).
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from core.location import TOWN_POINT
+from forecasts.vintages import VALUE_FIELDS as FORECAST_FIELDS
+from forecasts.vintages import Vintage, daily_summary, upcoming
+from ingestion.freshness import FreshnessEntry
+from observations.aggregate import VALUE_FIELDS as OBSERVATION_FIELDS
+from observations.aggregate import StoredObservation
+
+SCHEMA = 1
+NAMES = ("now.json", "hourly.json", "daily.json")
+#: The airports; the 5-minute CWOP station is primary only when none of them is fresh.
+PRIMARY_CANDIDATES = ("K0S9", "KNUW", "KPAE")
+PRIMARY_MAX_AGE = timedelta(minutes=90)
+HISTORY = timedelta(hours=24)
+FORECAST_HOURS = 48
+FORECAST_DAYS = 7
+
+
+@dataclass(frozen=True)
+class ReadModelInputs:
+    #: Station -> its observations in the past 24 h, oldest first.
+    history: Mapping[str, Sequence[StoredObservation]]
+    vintage: Vintage | None
+    sources: Sequence[FreshnessEntry] = field(default_factory=tuple)
+
+
+def observation_doc(stored: StoredObservation) -> dict[str, Any]:
+    """The same fields as the API's ``ObservationOut``."""
+    record, values = stored.record, stored.record.values
+    return {
+        "source": record.key.source,
+        "station": record.key.station,
+        "observed_at": record.key.observed_at,
+        **{name: getattr(values, name) for name in OBSERVATION_FIELDS},
+        "description": values.description,
+        "qc": dict(values.qc),
+        "revision": stored.revision,
+    }
+
+
+def latest_by_station(
+    history: Mapping[str, Sequence[StoredObservation]],
+) -> dict[str, StoredObservation]:
+    return {
+        station: max(rows, key=lambda s: s.record.key.observed_at)
+        for station, rows in history.items()
+        if rows
+    }
+
+
+def primary_station(latest: Mapping[str, StoredObservation], now: datetime) -> str | None:
+    """The freshest airport under 90 minutes old, otherwise the freshest station of all."""
+
+    def observed(station: str) -> datetime:
+        return latest[station].record.key.observed_at
+
+    fresh = [s for s in PRIMARY_CANDIDATES if s in latest and now - observed(s) < PRIMARY_MAX_AGE]
+    pool = fresh or sorted(latest)
+    return max(pool, key=observed) if pool else None
+
+
+def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> dict[str, bytes]:
+    latest = latest_by_station(inputs.history)
+    primary = primary_station(latest, generated_at)
+    envelope = {
+        "schema": SCHEMA,
+        "generated_at": generated_at,
+        "location": {
+            "label": TOWN_POINT.label,
+            "latitude": TOWN_POINT.latitude,
+            "longitude": TOWN_POINT.longitude,
+        },
+        "sources": [vars(entry) for entry in inputs.sources],
+    }
+    since = generated_at - HISTORY
+    past = [
+        observation_doc(s)
+        for s in (inputs.history.get(primary, ()) if primary else ())
+        if s.record.key.observed_at >= since
+    ]
+    vintage = inputs.vintage
+    ahead = upcoming(vintage, generated_at, 24 * (FORECAST_DAYS + 1)) if vintage else ()
+    forecast_meta = (
+        {"source": vintage.source, "model": vintage.model, "issued_at": vintage.issued_at}
+        if vintage
+        else None
+    )
+    docs = {
+        "now.json": {
+            **envelope,
+            "primary": primary,
+            "stations": {station: observation_doc(s) for station, s in latest.items()},
+        },
+        "hourly.json": {
+            **envelope,
+            "station": primary,
+            "observations": past,
+            "forecast": forecast_meta,
+            "hours": [_hour(h) for h in ahead[:FORECAST_HOURS]],
+        },
+        "daily.json": {
+            **envelope,
+            "forecast": forecast_meta,
+            "days": [vars(d) for d in daily_summary(ahead, zone)[:FORECAST_DAYS]],
+        },
+    }
+    return {name: encode(doc) for name, doc in docs.items()}
+
+
+def encode(doc: Mapping[str, Any]) -> bytes:
+    """Compact, key-sorted JSON: the same inputs always give the same bytes."""
+    return json.dumps(doc, sort_keys=True, separators=(",", ":"), default=_default).encode()
+
+
+def _hour(hour: Any) -> dict[str, Any]:
+    return {"valid_at": hour.valid_at, **{name: getattr(hour, name) for name in FORECAST_FIELDS}}
+
+
+def _default(value: Any) -> str:
+    if isinstance(value, datetime):
+        return value.isoformat()
+    if hasattr(value, "isoformat"):
+        return str(value.isoformat())
+    raise TypeError(f"not JSON serializable: {type(value).__name__}")

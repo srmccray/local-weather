@@ -49,6 +49,10 @@ The site is private (ADR-0026). `createEdgeRouting` gets platform-cdk's opt-in `
 - **Cost.** One function invocation and one KeyValueStore read per request: $0.10 and $0.03 per million, with 2M function invocations a month in the CloudFront free tier. At household traffic, that is effectively $0.
 - **Tests.** `infra/tests/edge-gate.test.ts` runs the synthesized function against the cookie the Python minter produces (`tests/fixtures/site_cookie_golden.json`).
 
+## Read models
+
+The Lambda gets `READ_MODEL_URL=s3://<site bucket>/data` and `DISTRIBUTION_ID`. Both are set after the edge is created, because the distribution only exists then. Its role may `s3:PutObject` on `data/*` in the site bucket and `cloudfront:CreateInvalidation` on that one distribution (US-0043). Each file is served `public, max-age=60, must-revalidate` behind the sign-in gate, where an unsigned `/data/*` request answers `401`. Each publishing run creates one `/data/*` invalidation. A wildcard counts as a single path, so hourly runs make about 720 a month, under the 1,000 free paths. See [the collector reference](collector.md#read-models) for the documents.
+
 ## Schedule
 
 `createScheduledInvocation` creates the hourly `collect` schedule: `rate(1 hour)`, payload `{"job": "collect"}`, with two retries and an encrypted dead-letter queue. It targets the `live` alias.
@@ -72,7 +76,7 @@ aws lambda invoke --function-name local-weather-api:live --payload '{"job":"coll
 
 1. `cdk deploy LocalWeatherStack`.
 2. `alembic upgrade head` against `DATABASE_URL_UNPOOLED`.
-3. The SPA sync to S3, with two-tier caching.
+3. The SPA sync to S3, with two-tier caching. It runs with `--delete` and `static-exclude-args: --exclude "data/*"`, so it never removes the collector's read models.
 4. The image build, an offline container smoke test and a Trivy scan.
 5. The ECR push, a new version and the `live` alias move, then a CloudFront invalidation.
 6. The live smoke check.

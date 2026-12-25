@@ -20,9 +20,7 @@ from core.location import PUBLIC_LABEL
 from core.problems import register_problem_handlers
 from core.settings import Settings
 from forecasts.store import ForecastStore
-from ingestion.collector import OBSERVATIONS
-from ingestion.forecast_collection import NWS_FORECAST, OPEN_METEO
-from ingestion.scheduler_policy import SOURCES, freshness
+from ingestion import freshness
 from observations.aggregate import VALUE_FIELDS, StoredObservation
 from observations.store import ObservationStore
 
@@ -103,11 +101,6 @@ def create_app(
     cfg = settings or get_settings()
     db = store or ObservationStore.from_url(cfg.database_url)
     forecasts = ForecastStore(db.engine)
-    newest_of = {
-        OBSERVATIONS: lambda: db.newest_observed_at("nws:"),
-        NWS_FORECAST: lambda: forecasts.newest_issued_at("nws"),
-        OPEN_METEO: lambda: forecasts.newest_issued_at("open-meteo"),
-    }
     jwt = verifier or build_verifier(cfg, identity_transport)
     require_owner = owner_dependency(cfg, jwt)
 
@@ -164,19 +157,8 @@ def create_app(
     @owner_api.get("/freshness", response_model=list[SourceFreshness], tags=["observations"])
     async def source_freshness() -> list[SourceFreshness]:
         """Last successful run and newest record per source (TASK-0011)."""
-        now = clock()
-        out = []
-        for source in SOURCES:
-            newest = await newest_of[source.name]()
-            out.append(
-                SourceFreshness(
-                    source=source.name,
-                    status=freshness(newest, now, source.fresh_for),
-                    last_success_at=await db.last_success(source.name),
-                    newest_observed_at=newest,
-                )
-            )
-        return out
+        entries = await freshness.source_freshness(db, forecasts, clock())
+        return [SourceFreshness(**vars(entry)) for entry in entries]
 
     owner_api.include_router(build_forecast_router(forecasts, clock, cfg.zone))
     app.include_router(owner_api)

@@ -112,6 +112,11 @@ export class WeatherStack extends cdk.Stack {
       certificateArn: props.certificateArn,
     });
 
+    // Read models (TASK-0031): the collector writes data/* to the site bucket and invalidates
+    // /data/* once per publish. Set here because the distribution only exists after the edge.
+    fn.addEnvironment("READ_MODEL_URL", `s3://${siteBucket.bucketName}/${READ_MODEL_PREFIX}`);
+    fn.addEnvironment("DISTRIBUTION_ID", edge.distribution.distributionId);
+
     // Least privilege for the collector: archive put/get/list, read-model writes, one invalidation.
     fn.addToRolePolicy(
       new iam.PolicyStatement({
