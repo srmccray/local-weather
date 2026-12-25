@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0025'
 title: "Roll up daily summaries and render a calendar heatmap"
-status: Refined
+status: Complete
+prs: ["#52"]
 created: 2026-12-24
 target_bc: almanac
 target_release: M6
@@ -140,3 +141,7 @@ Scenario: Heatmap cells open the day
   - Our own observations start on 2026-12-25.
   - So, for now, almost every heatmap cell is ERA5 (modelled) or CoCoRaHS, and the labels must say so.
 - **Why 18 hours:** an airport METAR station reports hourly plus specials. Fewer than 18 hours in a day means an outage, so the next station is a better record of that day.
+
+## Completion Evidence (2026-12-25)
+
+The first prod collect after the deploy (23:3x UTC) published `history.json` with 366 days, 2025-12-25 to 2026-12-25. The last two local days come from `nws-observed` rollups at KPAE. Dec 25 so far is 8.0/4.0 C with 0.3 mm and an anomaly of +1.83 C. Of the year's days, 359 take temperature from ERA5 (`modelled`), and rain comes from ERA5 (244 days), CoCoRaHS Greenbank (119) and `nws-observed` (1). Five days have no temperature record and render hollow. Known limitation: a partial first day (observations started 2026-12-25 UTC) still wins over ERA5 under the source rule. A follow-up could prefer ERA5 when `hours` < 18. The heatmap is a `role=grid` calendar with a roving tabindex, a Temperature/Rain toggle and a day drawer that names each value's source. Mutation: `almanac.rollups` 90%, `almanac.history_days` 93%. Deployed from #52 on 2026-12-25 (the deploy job succeeded at 15af8b1, and prod `alembic_version` is `0010`). CI passed pytest, Vitest and Playwright with axe on Pixel 7 and desktop, light and dark.

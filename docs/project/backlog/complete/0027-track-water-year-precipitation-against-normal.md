@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0027'
 title: "Track water-year precipitation against normal"
-status: Refined
+status: Complete
+prs: ["#52"]
 created: 2026-12-24
 target_bc: almanac
 target_release: M6
@@ -105,3 +106,13 @@ Scenario: Percent of normal is reported
 
 - **CoCoRaHS** readings are 24-hour totals taken in the morning and filed under that date, which is how ACIS serves them; they are used as filed. Greenbank's gauge has rain on about half the days since 2011, so the fallback matters.
 - **Context years** come from Coupeville because its record is observed and long. Water years 1896 to 2020 that pass the 95% rule are the comparison set; the exact count comes from the data.
+
+## Completion Evidence (2026-12-25)
+
+Prod `climate.json` `water_year` for water year 2027, through 2026-12-25:
+- 270.1 mm against a normal to date of 184.58 mm, which is 146% (the card reads "10.6 in since Oct 1 · 146% of normal")
+- 2 missing days
+- days by source: CoCoRaHS Greenbank 45, ERA5 38, `nws-observed` 1
+- among Coupeville's 101 complete water years (1898-2019), this year so far ranks 5th wettest; the wettest year was 1997 (727.2 mm) and the driest 1958 (341.9 mm)
+
+The totals are aggregated in SQL. Mutation: `almanac.water_year` 92%. Deployed from #52 on 2026-12-25 (the deploy job succeeded at 15af8b1, and prod `alembic_version` is `0010`). CI passed pytest, Vitest and Playwright with axe on Pixel 7 and desktop, light and dark.

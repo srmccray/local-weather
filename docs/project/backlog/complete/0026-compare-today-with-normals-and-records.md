@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0026'
 title: "Compare today with normals and records"
-status: Refined
+status: Complete
+prs: ["#52"]
 created: 2026-12-24
 target_bc: almanac
 target_release: M6
@@ -106,3 +107,14 @@ Scenario: A broken record is celebrated
 
 - **Coupeville (USC00451783)** has observed days from 1895-11 to 2020-08 in prod: 37,696 with a high and 40,528 with precipitation. The station stopped reporting in 2020, so its records are a closed period of record and are labelled that way. The 366 normals are its 1991–2020 NCEI normals.
 - **Why not ERA5 records:** reanalysis smooths extremes, so records from it would be modelled values presented as records. ERA5 still fills temperatures in the month chart, labelled as modelled (TASK-0025).
+
+## Completion Evidence (2026-12-25)
+
+Prod `climate.json` for 2026-12-25 has:
+- the Coupeville 1991-2020 normal, 43/36 F (6.11/2.22 C)
+- the record high of 15.0 C, tied, most recently in 2005
+- the record low of -7.78 C in 1962, over 125 years labelled `1895–2019` (the station closed in 2020)
+- our KPAE rollup as observed, so `departure_high_c` is +1.89 and no new record
+- `month` with 25 days
+
+`GET /api/v1/climate/today` serves the same shape. The hero chip reads "+3°F vs normal", and the ClimateCard shows the normal, the records and this month's bars against the normal band. Mutation: `almanac.climate` 97%. Deployed from #52 on 2026-12-25 (the deploy job succeeded at 15af8b1, and prod `alembic_version` is `0010`). CI passed pytest, Vitest and Playwright with axe on Pixel 7 and desktop, light and dark.
