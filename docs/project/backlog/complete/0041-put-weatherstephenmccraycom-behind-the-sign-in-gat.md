@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0041'
 title: "Put weather.stephenmccray.com behind the sign-in gate"
-status: Refined
+status: Complete
+prs: ["#29"]
 created: 2026-12-25
 target_bc: infra
 target_release: M3
@@ -116,3 +117,20 @@ Scenario: Deploy and canary smoke checks pass against the gated site
 - estimated_lines: 160.
 - Touched source files stay strictly under 500 lines (ADR-0002).
 - Upstream-first (ADR-0017): consume `viewerGate` and `--spa-expect-redirect` only through the 40-character SHA pins, never by copying code.
+
+## Completion Evidence (2026-12-25)
+
+Merged in #29 (`feat(task-0041)`), deployed by run 51831875884. The live smoke check passed with `smoke-spa-expect-redirect: /api/v1/auth/resume`.
+
+Anonymous `curl` against https://weather.stephenmccray.com:
+
+| Path | Result |
+|---|---|
+| `/` | `302`, `location: /api/v1/auth/resume?return_to=%2F`, `cache-control: no-store` |
+| `/history` | `302` to `/api/v1/auth/resume?return_to=%2Fhistory` |
+| `/data/now.json` | `401`, `no-store` |
+| `/healthz` | `200` |
+
+With a valid `lw_site` cookie, after `sync` and a few seconds for the store to propagate, `/` answers `200 text/html` and a second load of `/history` reports `x-cache: Hit from cloudfront`. Until TASK-0031 publishes read models, `/data/now.json` answers `403` because the object is missing.
+
+Note for the runbook: KeyValueStore writes take a few seconds to reach the edge, so a cookie can be refused briefly right after `sync` or `rotate`.

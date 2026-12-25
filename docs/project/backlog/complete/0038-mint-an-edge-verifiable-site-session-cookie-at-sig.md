@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0038'
 title: "Mint an edge-verifiable site-session cookie at sign-in, refresh and sign-out"
-status: Refined
+status: Complete
+prs: ["#29"]
 created: 2026-12-25
 target_bc: composition
 target_release: M3
@@ -170,3 +171,12 @@ Scenario: Rotation keeps sessions valid and retire removes the old key
 - No identity-service change: the access token is still verified offline in the BFF.
 - The key value is never logged or printed. `site_session_keys` uses `repr=False`.
 - Ships in the one Group P PR with TASK-0039–0041. Before that PR merges, run `rotate_site_key.py init` against prod SSM so the prod settings validation passes on deploy.
+
+## Completion Evidence (2026-12-25)
+
+Merged in #29 (`feat(task-0038)`), deployed by run 51831875884.
+
+- **Prod key ring:** `SITE_SESSION_KEYS` was seeded in SSM with `rotate_site_key.py init` (SecureString v1, one kid) and mirrored to the edge with `sync`. `status` shows the same kid in SSM and at the edge.
+- **Resume:** `GET /api/v1/auth/resume?return_to=%2F` with no session answers `302` to `/api/v1/auth/login?return_to=%2F` in prod.
+- **Format:** a cookie minted by `composition.site_session.mint` from the prod ring passes the live CloudFront gate (`/` answers `200`). This matches the golden-vector cross-check in `infra/tests/edge-gate.test.ts`.
+- **Mutation:** mutmut on `site_session.py` killed 145 of 159 mutants (91%) before the follow-up assertions.
