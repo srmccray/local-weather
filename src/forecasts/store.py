@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from forecasts import retention
 from forecasts.open_meteo import content_hash
 from forecasts.tables import forecast_hours, forecast_vintages
 from forecasts.vintages import VALUE_FIELDS, ForecastHour, Vintage
@@ -18,6 +20,18 @@ def _aware(value: object) -> datetime | None:
         return None
     moment = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
     return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+
+
+@dataclass(frozen=True)
+class PruneResult:
+    hours_deleted: int
+    vintages_deleted: int
+
+
+@dataclass(frozen=True)
+class ForecastStorage:
+    hours_in_window: int
+    hours_outside_window: int
 
 
 class ForecastStore:
@@ -88,6 +102,28 @@ class ForecastStore:
             hours = tuple(_hour(r._mapping) for r in rows)
         return Vintage(head.source, head.model, head.issued_at, head.fetched_at, hours)
 
+    async def vintages(self, source: str, model: str) -> list[Vintage]:
+        """Every stored vintage of one model, oldest issuance first, with its hours."""
+        heads = (
+            sa.select(forecast_vintages)
+            .where(forecast_vintages.c.source == source, forecast_vintages.c.model == model)
+            .order_by(forecast_vintages.c.issued_at)
+        )
+        async with self.engine.connect() as conn:
+            vintages = list(await conn.execute(heads))
+            rows = await conn.execute(
+                sa.select(forecast_hours)
+                .where(forecast_hours.c.vintage_id.in_([v.id for v in vintages]))
+                .order_by(forecast_hours.c.vintage_id, forecast_hours.c.valid_at)
+            )
+            by_vintage: dict[int, list[ForecastHour]] = {}
+            for row in rows:
+                by_vintage.setdefault(row.vintage_id, []).append(_hour(row._mapping))
+        return [
+            Vintage(v.source, v.model, v.issued_at, v.fetched_at, tuple(by_vintage.get(v.id, ())))
+            for v in vintages
+        ]
+
     async def vintage_count(self, source: str, model: str) -> int:
         query = sa.select(sa.func.count()).where(
             forecast_vintages.c.source == source, forecast_vintages.c.model == model
@@ -101,6 +137,47 @@ class ForecastStore:
         )
         async with self.engine.connect() as conn:
             return _aware(await conn.scalar(query))
+
+    async def prune(self, now: datetime) -> PruneResult:
+        """Compact vintages older than the window to verification leads (TASK-0034)."""
+        old = retention.cutoff(now)
+        hours, vintages = forecast_hours.c, forecast_vintages.c
+        candidates = (
+            sa.select(hours.vintage_id, vintages.issued_at, hours.valid_at)
+            .join(forecast_vintages, vintages.id == hours.vintage_id)
+            .where(vintages.issued_at < old)
+        )
+        async with self.engine.begin() as conn:
+            rows = [(r[0], r[1], r[2]) for r in await conn.execute(candidates)]
+            doomed = retention.rows_to_prune(rows, now)
+            if doomed:
+                await conn.execute(
+                    forecast_hours.delete().where(
+                        hours.vintage_id == sa.bindparam("v"),
+                        hours.valid_at == sa.bindparam("t"),
+                    ),
+                    [{"v": vintage_id, "t": valid_at} for vintage_id, valid_at in doomed],
+                )
+            empty = await conn.execute(
+                forecast_vintages.delete().where(
+                    vintages.issued_at < old,
+                    ~sa.exists().where(hours.vintage_id == vintages.id),
+                )
+            )
+        return PruneResult(len(doomed), empty.rowcount or 0)
+
+    async def storage(self, now: datetime) -> ForecastStorage:
+        old = retention.cutoff(now)
+        count = (
+            sa.select(sa.func.count())
+            .select_from(forecast_hours.join(forecast_vintages))
+            .where(forecast_vintages.c.issued_at < old)
+        )
+        total = sa.select(sa.func.count()).select_from(forecast_hours)
+        async with self.engine.connect() as conn:
+            outside = int(await conn.scalar(count) or 0)
+            everything = int(await conn.scalar(total) or 0)
+        return ForecastStorage(everything - outside, outside)
 
 
 def _hour_row(vintage_id: int, hour: ForecastHour) -> dict[str, Any]:

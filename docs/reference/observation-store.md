@@ -2,7 +2,7 @@
 
 The `observations` bounded context holds station observations and the ingestion run ledger (ADR-0018, ADR-0022, TASK-0010).
 
-## Schema (Alembic `0001`, `0002`)
+## Schema (Alembic `0001` to `0003`)
 
 | Table | Key | Columns |
 |---|---|---|
@@ -29,3 +29,20 @@ uv run python scripts/seed.py --week        # 7 days of fixture-derived hourly r
 - **Missing values** stay `NULL`, never `0`.
 
 The SQL adapter is the only code that touches the database. SPIKE-0002 findings, or a DSQL fallback, change only `observations.store`.
+
+## Forecast retention
+
+The daily `prune` job (`ForecastStore.prune`, TASK-0034) keeps the forecast store small enough for Neon's free tier. The rules are pure, in `forecasts.retention`:
+
+- **Inside the window:** a vintage issued in the last 30 days keeps every hour.
+- **Outside the window:** an older vintage keeps only hours whose lead time is one forecast verification scores: 6, 12, 24, 48, 72, 120 or 168 h. The lead time is `valid_at - issued_at`, rounded to the hour with half-hours rounding up.
+- **Empty vintages:** a vintage left with no hours is deleted. Rows inside the window are never changed.
+
+Pruning is idempotent. A second run at the same time deletes nothing.
+
+```bash
+uv run python -c "from composition.jobs import run_job; from core.settings import Settings; print(run_job(Settings(), {'job': 'prune'}))"
+```
+
+The owner can check storage with `GET /api/v1/admin/storage`. It returns the rows per table, `pg_total_relation_size` per table on Postgres (`null` on SQLite), and the forecast hours inside and outside the window.
+

@@ -57,7 +57,9 @@ The Lambda gets `READ_MODEL_URL=s3://<site bucket>/data` and `DISTRIBUTION_ID`. 
 
 `createScheduledInvocation` creates the hourly `collect` schedule: `rate(1 hour)`, payload `{"job": "collect"}`, with two retries and an encrypted dead-letter queue. It targets the `live` alias.
 
-It is **enabled** since TASK-0011 registered the `collect` job ([collector](collector.md)). To run a collection by hand:
+It is **enabled** since TASK-0011 registered the `collect` job ([collector](collector.md)).
+
+A second schedule, `prune`, runs `cron(15 11 * * ? *)` in UTC, which is 03:15 Pacific standard time and 04:15 in summer. Its payload is `{"job": "prune"}`, and the same `collectScheduleEnabled` flag turns it on. It compacts forecast vintages older than 30 days in its own invocation, so the database wakes for it once a day ([retention](observation-store.md#forecast-retention)). To run a collection by hand:
 
 ```bash
 aws lambda invoke --function-name local-weather-api:live --payload '{"job":"collect"}' \

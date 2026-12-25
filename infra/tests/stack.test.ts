@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as cdk from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
-import { DEFAULT_DOMAIN, WeatherStack, type WeatherStackProps } from "../lib/weather-stack";
+import {
+  DEFAULT_DOMAIN,
+  WeatherStack,
+  type WeatherStackProps,
+} from "../lib/weather-stack";
 
 const STANDARD_OUTPUTS = [
   "SiteBucketName",
@@ -33,9 +37,10 @@ test("Stack synthesizes with standard outputs and the schedule (US-0006)", () =>
   template.hasResourceProperties("AWS::CloudFront::Distribution", {
     DistributionConfig: Match.objectLike({ Aliases: [DEFAULT_DOMAIN] }),
   });
-  template.resourceCountIs("AWS::Scheduler::Schedule", 1);
+  template.resourceCountIs("AWS::Scheduler::Schedule", 2);
   const outputs = Object.keys(template.toJSON().Outputs ?? {});
-  for (const key of STANDARD_OUTPUTS) assert.ok(outputs.includes(key), `missing output ${key}`);
+  for (const key of STANDARD_OUTPUTS)
+    assert.ok(outputs.includes(key), `missing output ${key}`);
   assert.equal(
     template.findOutputs("DomainUrl").DomainUrl.Value,
     `https://${DEFAULT_DOMAIN}`,
@@ -51,9 +56,31 @@ test("the hourly collect schedule targets the live alias and starts disabled", (
       Input: JSON.stringify({ job: "collect" }),
     }),
   });
-  synth({ collectScheduleEnabled: true }).hasResourceProperties("AWS::Scheduler::Schedule", {
-    State: "ENABLED",
+  synth({ collectScheduleEnabled: true }).hasResourceProperties(
+    "AWS::Scheduler::Schedule",
+    {
+      State: "ENABLED",
+    },
+  );
+});
+
+test("the daily prune schedule runs at 11:15 UTC with the collect flag (TASK-0034)", () => {
+  template.hasResourceProperties("AWS::Scheduler::Schedule", {
+    ScheduleExpression: "cron(15 11 * * ? *)",
+    ScheduleExpressionTimezone: "UTC",
+    State: "DISABLED",
+    Target: Match.objectLike({
+      Arn: Match.objectLike({ Ref: Match.stringLikeRegexp("LiveAlias") }),
+      Input: JSON.stringify({ job: "prune" }),
+    }),
   });
+  const enabled = synth({ collectScheduleEnabled: true }).findResources(
+    "AWS::Scheduler::Schedule",
+  );
+  assert.deepEqual(
+    Object.values(enabled).map((s) => s.Properties.State),
+    ["ENABLED", "ENABLED"],
+  );
 });
 
 test("the function runs in prod mode with only the SSM prefix as configuration", () => {
@@ -73,18 +100,31 @@ test("the function runs in prod mode with only the SSM prefix as configuration",
     },
   });
   const json = JSON.stringify(template.toJSON());
-  assert.ok(json.includes("parameter/local-weather/prod/*"), "SSM grant scoped to the prefix");
-  assert.ok(!/OWNER_EMAILS|DATABASE_URL|@gmail\.com/.test(json), "no secrets or owner address in the template");
-  template.hasResourceProperties("AWS::ECR::Repository", { RepositoryName: "local-weather-api" });
-  template.hasResourceProperties("AWS::Logs::LogGroup", { RetentionInDays: 14 });
+  assert.ok(
+    json.includes("parameter/local-weather/prod/*"),
+    "SSM grant scoped to the prefix",
+  );
+  assert.ok(
+    !/OWNER_EMAILS|DATABASE_URL|@gmail\.com/.test(json),
+    "no secrets or owner address in the template",
+  );
+  template.hasResourceProperties("AWS::ECR::Repository", {
+    RepositoryName: "local-weather-api",
+  });
+  template.hasResourceProperties("AWS::Logs::LogGroup", {
+    RetentionInDays: 14,
+  });
 });
 
 test("monitoring subscribes the alert email only when one is configured", () => {
   template.resourceCountIs("AWS::SNS::Subscription", 0);
-  synth({ alertEmail: "alerts@example.com" }).hasResourceProperties("AWS::SNS::Subscription", {
-    Protocol: "email",
-    Endpoint: "alerts@example.com",
-  });
+  synth({ alertEmail: "alerts@example.com" }).hasResourceProperties(
+    "AWS::SNS::Subscription",
+    {
+      Protocol: "email",
+      Endpoint: "alerts@example.com",
+    },
+  );
 });
 
 test("without a domain the stack still synthesizes on the CloudFront URL", () => {
@@ -92,15 +132,27 @@ test("without a domain the stack still synthesizes on the CloudFront URL", () =>
   bare.resourceCountIs("AWS::CertificateManager::Certificate", 0);
   bare.resourceCountIs("AWS::Route53::RecordSet", 0);
   bare.hasResourceProperties("AWS::Lambda::Function", {
-    Environment: { Variables: Match.objectLike({ PUBLIC_BASE_URL: `https://${DEFAULT_DOMAIN}` }) },
+    Environment: {
+      Variables: Match.objectLike({
+        PUBLIC_BASE_URL: `https://${DEFAULT_DOMAIN}`,
+      }),
+    },
   });
 });
 
 test("a non-prod stage suffixes names and keeps its own SSM prefix", () => {
-  const dev = synth({ stage: "dev", ssmParameterPrefix: "/local-weather/dev", domainName: undefined });
+  const dev = synth({
+    stage: "dev",
+    ssmParameterPrefix: "/local-weather/dev",
+    domainName: undefined,
+  });
   dev.hasResourceProperties("AWS::Lambda::Function", {
     FunctionName: "local-weather-api-dev",
-    Environment: { Variables: Match.objectLike({ SSM_PARAMETER_PREFIX: "/local-weather/dev/" }) },
+    Environment: {
+      Variables: Match.objectLike({
+        SSM_PARAMETER_PREFIX: "/local-weather/dev/",
+      }),
+    },
   });
 });
 
@@ -109,17 +161,24 @@ test("firstDeploy builds the image as an asset instead of pulling :latest", () =
   const fn = Object.values(first.findResources("AWS::Lambda::Function"))
     .map((r) => JSON.stringify(r))
     .find((r) => r.includes("local-weather-api"));
-  assert.ok(fn && !fn.includes(":latest"), "asset image, not the ECR :latest tag");
-  assert.ok(JSON.stringify(template.toJSON()).includes(":latest"), "default deploy pulls :latest");
+  assert.ok(
+    fn && !fn.includes(":latest"),
+    "asset image, not the ECR :latest tag",
+  );
+  assert.ok(
+    JSON.stringify(template.toJSON()).includes(":latest"),
+    "default deploy pulls :latest",
+  );
 });
 
 test("the archive bucket is private, TLS-only, retained and tiers raw/ to Glacier IR at 90 days (US-0043)", () => {
   const buckets = template.findResources("AWS::S3::Bucket", {
     Properties: { LifecycleConfiguration: Match.anyValue() },
   });
-  const [id, archive] = Object.entries(buckets).find(([, b]) =>
-    JSON.stringify(b).includes("raw-to-glacier-ir"),
-  ) ?? [];
+  const [id, archive] =
+    Object.entries(buckets).find(([, b]) =>
+      JSON.stringify(b).includes("raw-to-glacier-ir"),
+    ) ?? [];
   assert.ok(id && archive, "archive bucket not found");
   assert.equal(archive.DeletionPolicy, "Retain");
   assert.deepEqual(archive.Properties.PublicAccessBlockConfiguration, {
@@ -130,17 +189,24 @@ test("the archive bucket is private, TLS-only, retained and tiers raw/ to Glacie
   });
   const rule = archive.Properties.LifecycleConfiguration.Rules[0];
   assert.equal(rule.Prefix, "raw/");
-  assert.deepEqual(rule.Transitions, [{ StorageClass: "GLACIER_IR", TransitionInDays: 90 }]);
+  assert.deepEqual(rule.Transitions, [
+    { StorageClass: "GLACIER_IR", TransitionInDays: 90 },
+  ]);
   assert.equal(rule.ExpirationInDays, undefined, "the archive is permanent");
   template.hasResourceProperties("AWS::S3::BucketPolicy", {
     Bucket: { Ref: id },
     PolicyDocument: Match.objectLike({
       Statement: Match.arrayWith([
-        Match.objectLike({ Effect: "Deny", Condition: { Bool: { "aws:SecureTransport": "false" } } }),
+        Match.objectLike({
+          Effect: "Deny",
+          Condition: { Bool: { "aws:SecureTransport": "false" } },
+        }),
       ]),
     }),
   });
-  assert.ok(Object.keys(template.findOutputs("ArchiveBucketName")).length === 1);
+  assert.ok(
+    Object.keys(template.findOutputs("ArchiveBucketName")).length === 1,
+  );
 });
 
 test("the collector gets ARCHIVE_URL, 90 s and 1024 MB (US-0043)", () => {
@@ -150,7 +216,9 @@ test("the collector gets ARCHIVE_URL, 90 s and 1024 MB (US-0043)", () => {
     Environment: {
       Variables: Match.objectLike({
         ARCHIVE_URL: { "Fn::Join": ["", ["s3://", Match.anyValue()]] },
-        READ_MODEL_URL: { "Fn::Join": ["", ["s3://", Match.anyValue(), "/data"]] },
+        READ_MODEL_URL: {
+          "Fn::Join": ["", ["s3://", Match.anyValue(), "/data"]],
+        },
         DISTRIBUTION_ID: Match.objectLike({ Ref: Match.anyValue() }),
       }),
     },
@@ -159,19 +227,33 @@ test("the collector gets ARCHIVE_URL, 90 s and 1024 MB (US-0043)", () => {
 
 test("collector permissions are scoped: archive raw/*, site data/*, one distribution (US-0043)", () => {
   const policies = template.findResources("AWS::IAM::Policy");
-  const statements = Object.values(policies).flatMap((p) => p.Properties.PolicyDocument.Statement);
+  const statements = Object.values(policies).flatMap(
+    (p) => p.Properties.PolicyDocument.Statement,
+  );
   const text = (s: unknown) => JSON.stringify(s);
-  const s3Writes = statements.filter((s) => [s.Action].flat().includes("s3:PutObject"));
+  const s3Writes = statements.filter((s) =>
+    [s.Action].flat().includes("s3:PutObject"),
+  );
   assert.equal(s3Writes.length, 2, text(s3Writes));
   assert.ok(s3Writes.some((s) => text(s.Resource).includes("/raw/*")));
   assert.ok(s3Writes.some((s) => text(s.Resource).includes("/data/*")));
-  const invalidation = statements.find((s) => [s.Action].flat().includes("cloudfront:CreateInvalidation"));
-  assert.ok(invalidation && !text(invalidation.Resource).includes('"*"'), text(invalidation));
-  const listing = statements.find((s) => [s.Action].flat().includes("s3:ListBucket"));
-  assert.deepEqual(listing?.Condition, { StringLike: { "s3:prefix": ["raw/*"] } });
+  const invalidation = statements.find((s) =>
+    [s.Action].flat().includes("cloudfront:CreateInvalidation"),
+  );
+  assert.ok(
+    invalidation && !text(invalidation.Resource).includes('"*"'),
+    text(invalidation),
+  );
+  const listing = statements.find((s) =>
+    [s.Action].flat().includes("s3:ListBucket"),
+  );
+  assert.deepEqual(listing?.Condition, {
+    StringLike: { "s3:prefix": ["raw/*"] },
+  });
   for (const s of statements) {
     const actions = [s.Action].flat().join(",");
-    if (/^s3:|cloudfront:/.test(actions)) assert.notEqual(s.Resource, "*", `wildcard resource on ${actions}`);
+    if (/^s3:|cloudfront:/.test(actions))
+      assert.notEqual(s.Resource, "*", `wildcard resource on ${actions}`);
   }
 });
 
