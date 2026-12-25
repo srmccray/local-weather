@@ -59,7 +59,7 @@ component: ingestion
 - [`TASK-0011`: Run the scheduled collector for nearby station observations and surface data freshness](../../backlog/complete/0011-run-the-scheduled-collector-for-nearby-station-observations.md)
 - [`TASK-0012`: Append forecast vintages from NWS and Open-Meteo models](../../backlog/complete/0012-append-forecast-vintages-from-nws-and-open-meteo-models.md)
 - [`TASK-0013`: Ingest NWS alerts for Island County and Admiralty Inlet with history](../../backlog/complete/0013-ingest-nws-alerts-for-island-county-and-admiralty-inlet-with.md)
-- [`TASK-0015`: Ingest air quality and wildfire smoke indicators](../../backlog/refined/0015-ingest-air-quality-and-wildfire-smoke-indicators.md)
+- [`TASK-0015`: Ingest air quality and wildfire smoke indicators](../../backlog/complete/0015-ingest-air-quality-and-wildfire-smoke-indicators.md)
 - [`TASK-0031`: Publish dashboard read models as static JSON to S3 behind CloudFront after each collection](../../backlog/complete/0031-publish-dashboard-read-models-as-static-json-to-s3-behind-cl.md)
 - [`TASK-0032`: Archive raw provider payloads to S3 and replay them to rebuild the database](../../backlog/complete/0032-archive-raw-provider-payloads-to-s3-and-replay-them-to-rebui.md)
 - [`TASK-0033`: Poll NWS alerts every 15 minutes without waking the database](../../backlog/complete/0033-poll-nws-alerts-every-15-minutes-without-waking-the-database.md)
