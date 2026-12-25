@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0015'
 title: "Ingest air quality and wildfire smoke indicators"
-status: Refined
+status: Complete
+prs: ["#41"]
 created: 2026-12-24
 target_bc: observations
 target_release: M3
@@ -131,3 +132,7 @@ Scenario: The AirNow key never leaves the request
   - PM10 at Everett
 
   All three read `Good`. The response does not echo the key.
+
+## Completion Evidence (2026-12-25)
+
+Merged and deployed in #41 (migration `0006`). Open-Meteo air quality wrote 216 hourly rows at the town point; AirNow wrote 3 readings. AirNow moved to `/aq/observation/current/ziplatlong/` during refinement. The key lives only in SSM `/local-weather/prod/AIRNOW_API_KEY` and is redacted in archived URLs (`API_KEY=<redacted>`, checked in the prod archive) and in error reasons. httpx/httpcore loggers stay at WARNING so request lines never log it. `air.json` showed AQI 31 Good (observed, OZONE at Anacortes). Fixed during the build: future-stamped AirNow rows no longer hide recent ones. The planned `quality` column was dropped: AirNow's QC is the reporting area and the category, already stored. Mutation: `observations.aqi` 97%.

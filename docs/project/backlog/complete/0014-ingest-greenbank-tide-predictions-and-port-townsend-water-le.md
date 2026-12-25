@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0014'
 title: "Ingest Greenbank tide predictions and Port Townsend water levels"
-status: Refined
+status: Complete
+prs: ["#41"]
 created: 2026-12-24
 target_bc: almanac
 target_release: M3
@@ -122,3 +123,7 @@ Scenario: tides.json is published with the other read models
 - **CO-OPS limits** (verified 2026-12-25): `hilo` for 30 days (`range=720`) returned 115 events. `interval=6` for 31 days returned 7,441 points (283 kB), and even a year worked (3.3 MB), so the daily 30-day `hilo` fetch and the hourly 24 h fetches are far below any limit.
 - **Water level:** `water_level` for Port Townsend returns 6-minute `t`/`v`/`s`/`f`/`q` with `q=p` (preliminary). The latest point lags real time by about 6 to 12 minutes.
 - **Datum:** heights are metres relative to MLLW; Greenbank ranges from about −1.3 m to 4.2 m in late December.
+
+## Completion Evidence (2026-12-25)
+
+Merged and deployed in #41; migration `0005` ran in the deploy's migrations step. The first prod collect wrote 115 Greenbank (9447883) high/low extremes and 239 Port Townsend (9444900) water levels. `tides.json` published 27 upcoming extremes; the latest observed-minus-predicted surge was +0.274 m. CO-OPS is called only by public station id, with `application=local-weather`. Water levels older than the retention window are thinned by the prune job (`water_levels_thinned`). Mutation: `almanac.tides` 98%.

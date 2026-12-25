@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0016'
 title: "Backfill history from ERA5, ACIS Coupeville records and the Greenbank CoCoRaHS gauge"
-status: Refined
+status: Complete
+prs: ["#41", "#43"]
 created: 2026-12-24
 target_bc: ingestion
 target_release: M3
@@ -130,3 +131,7 @@ Scenario: Hourly ERA5 stays out of the database
 - **Payload size:** 10 years of ERA5 daily is about 117 kB (3,653 days); 10 years of ACIS daily is about 139 kB.
 - **ACIS** returns °F and inches as strings with flags. `normal: "91"` gives the 1991–2020 daily normals for Coupeville, for example Jan 1: 43 °F / 36 °F / 0.08 in.
 - **CoCoRaHS:** `US1WAIS0022` reports a valid range of 2011-07-01 to 2026-12-24.
+
+## Completion Evidence (2026-12-25)
+
+Merged in #41 (migration `0007`; the daily `local-weather-history` schedule is ENABLED). The Lambda run uses a 60 s budget inside the 90 s shared timeout, not the planned unbounded run. A budget-limited source ends `partial` and resumes next run; the long initial load runs from the CLI (`scripts/backfill.py`). Prod: ACIS Coupeville 45,595 days (1895-11-01 to 2020-08-31, complete); the Greenbank CoCoRaHS gauge 5,656 days through 2026-12-24; ERA5 1940-01-01 to 2026-12-18 (14,610 + 17,154 days). The first CLI run hit an Open-Meteo `429` at the 1980 hourly year. #43 makes a `429` a resumable `partial` and paces hourly ERA5 requests (`--pace`, default 6 s); the paced rerun finished with no rate limit. Mutation: `almanac.history` 93%, `ingestion.backfill_plan` 100%.
