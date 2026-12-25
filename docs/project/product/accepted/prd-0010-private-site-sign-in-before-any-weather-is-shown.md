@@ -45,7 +45,7 @@ component: composition
 
 ## Proposed decision
 
-To be recorded as ADR-0025 by TASK-0038:
+To be recorded as ADR-0026 by TASK-0038 (ADR-0025 went to tagged releases):
 - Gate the whole site with option A.
 - Supersede ADR-0015 §3 (anonymous public read models).
 - Amend ADR-0018 §1: "public page views" becomes "page views".
@@ -89,10 +89,10 @@ Ideally this lands before TASK-0031, so the read models are never public. Existi
 
 - [`TASK-0036`: Upstream platform-cdk: add an opt-in site-session gate to createEdgeRouting](../../backlog/complete/0036-upstream-platform-cdk-add-an-opt-in-site-session-g.md)
 - [`TASK-0037`: Upstream platform-ci: smoke-check and canary support for sign-in-gated sites](../../backlog/complete/0037-upstream-platform-ci-smoke-check-and-canary-suppor.md)
-- [`TASK-0038`: Mint an edge-verifiable site-session cookie at sign-in, refresh and sign-out](../../backlog/proposed/0038-mint-an-edge-verifiable-site-session-cookie-at-sig.md)
-- [`TASK-0039`: Require a signed-in owner on every API route except sign-in and health](../../backlog/proposed/0039-require-a-signed-in-owner-on-every-api-route-excep.md)
-- [`TASK-0040`: Gate the web app on the session instead of rendering anonymously](../../backlog/proposed/0040-gate-the-web-app-on-the-session-instead-of-renderi.md)
-- [`TASK-0041`: Put weather.stephenmccray.com behind the sign-in gate](../../backlog/proposed/0041-put-weatherstephenmccraycom-behind-the-sign-in-gat.md)
+- [`TASK-0038`: Mint an edge-verifiable site-session cookie at sign-in, refresh and sign-out](../../backlog/refined/0038-mint-an-edge-verifiable-site-session-cookie-at-sig.md)
+- [`TASK-0039`: Require a signed-in owner on every API route except sign-in and health](../../backlog/refined/0039-require-a-signed-in-owner-on-every-api-route-excep.md)
+- [`TASK-0040`: Gate the web app on the session instead of rendering anonymously](../../backlog/refined/0040-gate-the-web-app-on-the-session-instead-of-renderi.md)
+- [`TASK-0041`: Put weather.stephenmccray.com behind the sign-in gate](../../backlog/refined/0041-put-weatherstephenmccraycom-behind-the-sign-in-gat.md)
 
 ## Sources
 
