@@ -13,6 +13,7 @@ import "./styles/coast.css";
 import "./styles/radar.css";
 import "./styles/history.css";
 import "./styles/climate.css";
+import "./styles/offline.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");
@@ -23,3 +24,10 @@ createRoot(root).render(
     </SessionGate>
   </StrictMode>,
 );
+
+// The offline shell (TASK-0020): production builds only, so the dev server is never cached.
+if (__SERVICE_WORKER__ && "serviceWorker" in navigator && window.isSecureContext) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  });
+}

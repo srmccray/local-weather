@@ -49,6 +49,13 @@ The site is private (ADR-0026). `createEdgeRouting` gets platform-cdk's opt-in `
 - **Cost.** One function invocation and one KeyValueStore read per request: $0.10 and $0.03 per million, with 2M function invocations a month in the CloudFront free tier. At household traffic, that is effectively $0.
 - **Tests.** `infra/tests/edge-gate.test.ts` runs the synthesized function against the cookie the Python minter produces (`tests/fixtures/site_cookie_golden.json`).
 
+### The PWA behind the gate (TASK-0020)
+
+- **Manifest.** Browsers fetch a web app manifest without cookies unless the link says otherwise. Behind the gate, that fetch would get the `302`, so `index.html` links it with `crossorigin="use-credentials"`. The icons are fetched by the page, so they carry `lw_site`.
+- **Worker.** `/sw.js` is uploaded with the other static files (`public, max-age=31536000, immutable`). This is safe because a browser's update check for a worker script skips its HTTP cache by default, and every deploy invalidates `/*` at the edge.
+- **Renaming.** The manifest and icons are not hashed, so a changed icon needs a new file name.
+- **No platform-cdk change.** The gate's behaviour is unchanged.
+
 ## Read models
 
 The Lambda gets `READ_MODEL_URL=s3://<site bucket>/data` and `DISTRIBUTION_ID`. Both are set after the edge is created, because the distribution only exists then. Its role may `s3:PutObject` on `data/*` in the site bucket and `cloudfront:CreateInvalidation` on that one distribution (US-0043). Each file is served `public, max-age=60, must-revalidate` behind the sign-in gate, where an unsigned `/data/*` request answers `401`. Each publishing run creates one `/data/*` invalidation. A wildcard counts as a single path, so hourly runs make about 720 a month, under the 1,000 free paths. See [the collector reference](collector.md#read-models) for the documents.

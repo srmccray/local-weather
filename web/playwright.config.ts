@@ -6,8 +6,18 @@ export default defineConfig({
   retries: 0,
   use: { baseURL: "http://localhost:5173", trace: "on-first-retry" },
   projects: [
-    { name: "chromium-mobile", use: { ...devices["Pixel 7"] } },
-    { name: "chromium-desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium-mobile", use: { ...devices["Pixel 7"] }, testIgnore: /pwa\.spec\.ts/ },
+    {
+      name: "chromium-desktop",
+      use: { ...devices["Desktop Chrome"] },
+      testIgnore: /pwa\.spec\.ts/,
+    },
+    // The service worker only exists in a production build (TASK-0020).
+    {
+      name: "pwa",
+      use: { ...devices["Pixel 7"], baseURL: "http://localhost:4173" },
+      testMatch: /pwa\.spec\.ts/,
+    },
   ],
   webServer: [
     {
@@ -23,6 +33,12 @@ export default defineConfig({
       url: "http://localhost:5173",
       reuseExistingServer: false,
       timeout: 30_000,
+    },
+    {
+      command: "npm run build --silent && npx vite preview --port 4173 --strictPort",
+      url: "http://localhost:4173",
+      reuseExistingServer: false,
+      timeout: 120_000,
     },
   ],
 });
