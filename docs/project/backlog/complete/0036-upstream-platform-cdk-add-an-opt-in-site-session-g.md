@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0036'
 title: "Upstream platform-cdk: add an opt-in site-session gate to createEdgeRouting"
-status: Proposed
+status: Complete
+prs: ["platform-cdk#15", "platform-cdk#17"]
 created: 2026-12-25
 target_bc: infra
 target_release: M3
@@ -89,3 +90,18 @@ Scenario: API and health paths are never gated
 - Upstream-first (ADR-0017): changed in platform-cdk, released as 0.3.0, consumed by a 40-character SHA pin in TASK-0041.
 - The function code stays under the 10 KB CloudFront Functions limit and is unit-tested by `cloudfront-js-2.0`-compatible tests in platform-cdk.
 - It also needs a short update to `bootstrap-project.md`: seeding the first KVS key.
+
+## Completion Evidence (2026-12-25)
+
+Shipped upstream as platform-cdk TASK-0023 and released as **v0.3.0** (`b3900b491948b3d6d7b0faae8d7cea85842a218b`). local-weather pins it via #26.
+
+How it differs from the plan above:
+- **Cookie name:** the default is the generic `site_session`. TASK-0041 passes `cookieName: "lw_site"`.
+- **Sign-in path check:** `signInPath` must fall under an ungated behaviour (`/api/*`), or synth throws.
+- **Cached API behaviours:** they get a gate-only function without the rewrite.
+
+**Key format for TASK-0038:**
+- The KeyValueStore maps `kid` to an HMAC secret, used as a UTF-8 string.
+- The cookie is `base64url(header).base64url(payload).base64url(HMAC-SHA256(secret, header.payload))`, unpadded, with header `{"alg":"HS256","kid":...}` and a numeric `exp` in seconds.
+
+Seeding is documented in platform-cdk `docs/how-to/bootstrap-project.md#seed-viewer-gate-keys`.
