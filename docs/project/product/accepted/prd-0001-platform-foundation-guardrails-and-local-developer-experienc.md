@@ -46,3 +46,4 @@ component: core
 - [`TASK-0003`: Scaffold React, TypeScript and Vite web shell with tokens, generated API types and Playwright axe harness](../../backlog/complete/0003-scaffold-react-typescript-and-vite-web-shell-with-tokens-gen.md)
 - [`TASK-0004`: Deliver dev.py up and doctor with offline recorded-fixture provider mode](../../backlog/complete/0004-deliver-dev-py-up-and-doctor-with-offline-recorded-fixture-p.md)
 - [`TASK-0046`: Adopt tagged first-party releases and auto-merged pin bumps](../../backlog/complete/0046-adopt-tagged-first-party-releases-and-auto-merged-p.md)
+- [`TASK-0047`: Document release-driving commit messages and automated pin bumps for agents](../../backlog/refined/0047-document-release-driving-commit-messages-and-automa.md)
