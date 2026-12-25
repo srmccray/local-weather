@@ -54,6 +54,42 @@ export async function signedIn(page: Page, models: Record<string, unknown>) {
   });
 }
 
+/** One almanac day whose civil dusk was ``minutesAgo`` minutes before now. */
+function almanacJson(duskMinutesAgo: number) {
+  const now = Date.now();
+  const dusk = now - duskMinutesAgo * 60_000;
+  const at = (offsetMin: number) => new Date(dusk + offsetMin * 60_000).toISOString();
+  return {
+    schema: 1,
+    generated_at: new Date(now).toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    days: [
+      {
+        date: "2026-12-25",
+        sun: {
+          civil_dawn: at(-576),
+          sunrise: at(-538),
+          solar_noon: at(-287),
+          sunset: at(-36),
+          civil_dusk: at(0),
+          golden_morning: { start: at(-561), end: at(-485) },
+          golden_evening: { start: at(-90), end: at(-14) },
+          day_length_s: 30120,
+          day_length_change_s: 21,
+        },
+        moon: { name: "Waxing Gibbous", illumination: 0.92, age_days: 12.1 },
+      },
+    ],
+    next_phases: {
+      new: at(60 * 24 * 13),
+      first_quarter: at(60 * 24 * 21),
+      full: at(60 * 24 * 2),
+      last_quarter: at(60 * 24 * 6),
+    },
+  };
+}
+
 async function blocking(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   return results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
@@ -76,13 +112,34 @@ test.describe("US-0017 hero", () => {
     await expect(page.getByLabel("Temperature 8°C")).toBeVisible();
   });
 
-  for (const scheme of ["light", "dark"] as const) {
+  for (const [scheme, duskAgo] of [
+    ["light", -120],
+    ["dark", 10],
+  ] as const) {
     test(`the dashboard passes WCAG AA checks (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
-      await signedIn(page, { "now.json": nowJson(185) });
+      await signedIn(page, { "now.json": nowJson(185), "almanac.json": almanacJson(duskAgo) });
       await page.goto("/");
       await expect(page.getByLabel("Temperature 47°F")).toBeVisible();
+      await expect(page.getByText("Waxing Gibbous")).toBeVisible();
       expect(await blocking(page)).toEqual([]);
     });
   }
+});
+
+test.describe("US-0022 sky and theme", () => {
+  test("the theme follows the real sunset", async ({ page }) => {
+    await signedIn(page, { "now.json": nowJson(5), "almanac.json": almanacJson(10) });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+    await page.getByRole("button", { name: "Day" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
+  });
+
+  test("daylight uses the day theme under System", async ({ page }) => {
+    await signedIn(page, { "now.json": nowJson(5), "almanac.json": almanacJson(-120) });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
+    await expect(page.getByRole("heading", { name: "Sun and moon" })).toBeVisible();
+  });
 });

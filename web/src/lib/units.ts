@@ -1,37 +1,18 @@
 /** Unit system preference and SI conversions (TASK-0017). Values arrive in SI (ADR-0022). */
 
+import { readPref, writePref } from "./storage";
+
 export type UnitSystem = "US" | "Metric";
 
 const KEY = "lw.units";
 const MISSING = "—";
 
-/** The browser's storage, or ``null`` where it is missing or blocked (private modes). */
-function browserStorage(): Storage | null {
-  try {
-    const s = globalThis.localStorage;
-    return s && typeof s.getItem === "function" ? s : null;
-  } catch {
-    return null;
-  }
+export function loadUnits(storage?: Pick<Storage, "getItem">): UnitSystem {
+  return readPref(KEY, storage as Storage | undefined) === "Metric" ? "Metric" : "US";
 }
 
-export function loadUnits(storage: Pick<Storage, "getItem"> | null = browserStorage()): UnitSystem {
-  try {
-    return storage?.getItem(KEY) === "Metric" ? "Metric" : "US";
-  } catch {
-    return "US";
-  }
-}
-
-export function saveUnits(
-  units: UnitSystem,
-  storage: Pick<Storage, "setItem"> | null = browserStorage(),
-) {
-  try {
-    storage?.setItem(KEY, units);
-  } catch {
-    // Not remembered on this device; the choice still applies until reload.
-  }
+export function saveUnits(units: UnitSystem, storage?: Pick<Storage, "setItem">): void {
+  writePref(KEY, units, storage as Storage | undefined);
 }
 
 const present = (v: number | null | undefined): v is number =>

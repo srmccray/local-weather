@@ -171,3 +171,54 @@
     opacity: 0.5;
   }
 }
+
+.sky-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.sky-facts dt {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.sky-facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sky-change {
+  color: var(--text-secondary);
+}
+
+.sky-moon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sky-moon p {
+  margin: 0;
+}
+
+.moon-dark {
+  fill: var(--surface-raised);
+  stroke: var(--border-subtle);
+}
+
+.moon-lit {
+  fill: var(--text-primary);
+}
+
+.sky-phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}

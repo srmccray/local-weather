@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from almanac.sky import next_moon_phases, sky_days
 from almanac.tides import TideSnapshot, WaterLevel
 from core.location import TOWN_POINT
 from forecasts.alerts import AlertRecord, digest
@@ -25,7 +26,16 @@ from observations.aggregate import StoredObservation
 from observations.aqi import AirReading, AirSummary, category
 
 SCHEMA = 1
-NAMES = ("now.json", "hourly.json", "daily.json", "alerts.json", "tides.json", "air.json")
+NAMES = (
+    "now.json",
+    "hourly.json",
+    "daily.json",
+    "alerts.json",
+    "tides.json",
+    "air.json",
+    "almanac.json",
+)
+ALMANAC_DAYS = 8  # today and the next 7
 TIDE_DAYS = 7
 #: The airports; the 5-minute CWOP station is primary only when none of them is fresh.
 PRIMARY_CANDIDATES = ("K0S9", "KNUW", "KPAE")
@@ -179,6 +189,14 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
     files["alerts.json"] = alerts_document(inputs.alerts, generated_at, inputs.sources)
     files["tides.json"] = encode({**common, **tides_doc(inputs.tides)})
     files["air.json"] = encode({**common, **air_doc(inputs.air)})
+    local_today = generated_at.astimezone(zone).date()
+    files["almanac.json"] = encode(
+        {
+            **common,
+            "days": sky_days(local_today, ALMANAC_DAYS, zone),
+            "next_phases": next_moon_phases(generated_at),
+        }
+    )
     return files
 
 

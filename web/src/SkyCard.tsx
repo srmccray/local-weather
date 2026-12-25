@@ -1,0 +1,75 @@
+import { MoonIcon } from "./MoonIcon";
+import { useTheme } from "./ThemeContext";
+import { change, clockTime, duration, shortDate } from "./lib/time";
+
+const HALF_CYCLE_DAYS = 29.530588853 / 2;
+const PHASE_LABEL = {
+  new: "New",
+  first_quarter: "First quarter",
+  full: "Full",
+  last_quarter: "Last quarter",
+} as const;
+
+/** Sun and moon for today from `almanac.json` (TASK-0022). */
+export function SkyCard() {
+  const { data, loading } = useTheme().almanac;
+  const today = data?.days[0];
+  if (!today) {
+    return (
+      <section className="card" aria-labelledby="sky-heading" aria-busy={loading}>
+        <h2 id="sky-heading">Sun and moon</h2>
+        {!loading && <p>The almanac is unavailable right now.</p>}
+      </section>
+    );
+  }
+  const { sun, moon } = today;
+  const span = (s: { start: string; end: string } | null) =>
+    s ? `${clockTime(s.start)}–${clockTime(s.end)}` : "—";
+  const upcoming = Object.entries(data.next_phases).sort(([, a], [, b]) => a.localeCompare(b));
+  return (
+    <section className="card sky-card" aria-labelledby="sky-heading">
+      <h2 id="sky-heading">Sun and moon</h2>
+      <dl className="sky-facts">
+        <div>
+          <dt>Sunrise</dt>
+          <dd>{clockTime(sun.sunrise)}</dd>
+        </div>
+        <div>
+          <dt>Sunset</dt>
+          <dd>{clockTime(sun.sunset)}</dd>
+        </div>
+        <div>
+          <dt>Daylight</dt>
+          <dd>
+            {duration(sun.day_length_s)}{" "}
+            <span
+              className="sky-change"
+              aria-label={`${change(sun.day_length_change_s)} from yesterday`}
+            >
+              ({change(sun.day_length_change_s)})
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Golden hour</dt>
+          <dd>
+            {span(sun.golden_morning)}, {span(sun.golden_evening)}
+          </dd>
+        </div>
+      </dl>
+      <div className="sky-moon">
+        <MoonIcon illumination={moon.illumination} waxing={moon.age_days < HALF_CYCLE_DAYS} />
+        <p>
+          <strong>{moon.name}</strong>, {Math.round(moon.illumination * 100)}% lit
+        </p>
+      </div>
+      <ul className="sky-phases" aria-label="Next moon phases">
+        {upcoming.map(([name, at]) => (
+          <li key={name}>
+            {PHASE_LABEL[name as keyof typeof PHASE_LABEL]} {shortDate(at)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

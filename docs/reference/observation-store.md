@@ -28,6 +28,8 @@ uv run python scripts/seed.py --week        # 7 days of fixture-derived hourly r
 
 `dev.py up` always migrates first. `--seed-week` also runs the seed.
 
+The almanac (sun, moon and day length, TASK-0022) has no table: it is computed on request and when the read models are published.
+
 ## Ingest semantics (`ObservationStore.record_observations`)
 
 - **One transaction per call:** reads the existing rows for the batch's keys, applies the plan from `observations.aggregate.plan_ingest`, and appends one `ingestion_runs` row. A failure rolls back and records a `failed` run with the error.
