@@ -25,3 +25,4 @@
 | ADR-0022 | Canonical Units, Time and Provenance | Accepted | 2026-12-24 |
 | ADR-0023 | Append-Only Raw Payloads and Forecast Vintages | Accepted | 2026-12-24 |
 | ADR-0024 | Composite Storage: Static Read Models, S3 Raw Archive and Neon Postgres (measured) | Accepted | 2026-12-24 |
+| ADR-0025 | Adopt Tagged First-Party Releases and Auto-Merged Pin Bumps | Accepted | 2026-12-24 |
