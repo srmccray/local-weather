@@ -45,4 +45,4 @@ component: core
 - [`TASK-0001`: Bootstrap uv workspace, FastAPI health frontdoor and SHA-pinned platform-ci](../../backlog/complete/0001-bootstrap-uv-workspace-fastapi-health-frontdoor-and-sha-pinn.md)
 - [`TASK-0003`: Scaffold React, TypeScript and Vite web shell with tokens, generated API types and Playwright axe harness](../../backlog/complete/0003-scaffold-react-typescript-and-vite-web-shell-with-tokens-gen.md)
 - [`TASK-0004`: Deliver dev.py up and doctor with offline recorded-fixture provider mode](../../backlog/complete/0004-deliver-dev-py-up-and-doctor-with-offline-recorded-fixture-p.md)
-- [`TASK-0046`: Adopt tagged first-party releases and auto-merged pin bumps](../../backlog/refined/0046-adopt-tagged-first-party-releases-and-auto-merged-p.md)
+- [`TASK-0046`: Adopt tagged first-party releases and auto-merged pin bumps](../../backlog/complete/0046-adopt-tagged-first-party-releases-and-auto-merged-p.md)
