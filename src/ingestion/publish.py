@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 from almanac.tide_store import TideStore
 from forecasts.alert_store import AlertStore
+from forecasts.period_store import PeriodStore
 from forecasts.store import ForecastStore
 from ingestion.freshness import source_freshness
 from ingestion.read_models import TIDE_DAYS, ReadModelInputs, render
@@ -142,6 +143,7 @@ async def gather_inputs(
         alerts=await AlertStore(db.engine).active(now),
         tides=await TideStore(db.engine).snapshot(now, TIDE_DAYS),
         air=await AirStore(db.engine).summary(now),
+        periods=await PeriodStore(db.engine).latest(),
     )
 
 

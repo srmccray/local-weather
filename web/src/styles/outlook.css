@@ -1,0 +1,161 @@
+/* The 7-day outlook and the alert banner (TASK-0019). */
+.outlook-days {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outlook-days li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.outlook-days summary {
+  display: grid;
+  grid-template-columns: 3.5rem 2rem 2.5rem 2.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.outlook-days summary::-webkit-details-marker {
+  display: none;
+}
+
+.outlook-days summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.outlook-pop {
+  font-size: var(--text-sm);
+  color: var(--accent);
+}
+
+.outlook-low {
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+.outlook-track {
+  position: relative;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--surface-raised);
+}
+
+.outlook-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--status-warn));
+}
+
+.outlook-part h4 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.outlook-part p {
+  margin: 0 0 var(--space-2);
+  color: var(--text-secondary);
+}
+
+.outlook-afd {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+}
+
+.outlook-afd a,
+.alert-dialog a {
+  color: var(--accent);
+}
+
+.weather-icon {
+  width: 2rem;
+  height: 2rem;
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.weather-icon .icon-sun {
+  stroke: var(--status-warn);
+}
+
+.weather-icon .icon-drop,
+.weather-icon .icon-bolt {
+  stroke: var(--accent);
+}
+
+.alert-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--status-warn);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.alert-banner[data-significance="warning"] {
+  border-color: var(--status-error);
+}
+
+.alert-banner[data-significance="statement"] {
+  border-color: var(--border-subtle);
+}
+
+.alert-more {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.alert-dialog {
+  max-width: min(40rem, 92vw);
+  padding: var(--space-6);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.alert-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.alert-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.alert-dialog-head button {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.alert-text {
+  white-space: pre-line;
+  color: var(--text-secondary);
+}

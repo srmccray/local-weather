@@ -84,12 +84,39 @@ export type ForecastHour = {
   sky_cover_pct: number | null;
 };
 
+/** An NWS 12-hour narrative attached to a day (TASK-0019). */
+export type DayPart = {
+  name: string;
+  short: string;
+  detailed: string;
+  icon: WeatherIconName;
+  pop: number | null;
+};
+
+export type WeatherIconName =
+  "clear" | "partly" | "cloudy" | "rain" | "showers" | "snow" | "fog" | "wind" | "thunder";
+
 export type ForecastDay = {
   day: string;
   temperature_min_c: number | null;
   temperature_max_c: number | null;
   precip_mm: number | null;
   precip_probability_max_pct: number | null;
+  day_period: DayPart | null;
+  night_period: DayPart | null;
+};
+
+export type NarrativePeriod = {
+  number: number;
+  name: string;
+  start: string;
+  end: string;
+  is_daytime: boolean;
+  temperature_c: number | null;
+  pop: number | null;
+  short: string;
+  detailed: string;
+  icon: WeatherIconName;
 };
 
 export type Alert = {
@@ -180,7 +207,11 @@ export type ReadModels = {
     forecast: ForecastIssue;
     hours: ForecastHour[];
   };
-  "daily.json": Envelope & { forecast: ForecastIssue; days: ForecastDay[] };
+  "daily.json": Envelope & {
+    forecast: ForecastIssue;
+    days: ForecastDay[];
+    periods: NarrativePeriod[];
+  };
   /** The active alerts in banner order, and the digest the 15-minute poller compares (TASK-0013). */
   "alerts.json": Envelope & { digest: string; alerts: Alert[] };
   /** Greenbank tides for 7 days and the last 24 h of Port Townsend surge (TASK-0014). */

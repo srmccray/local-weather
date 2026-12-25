@@ -115,6 +115,78 @@ function almanacJson(duskMinutesAgo: number) {
   };
 }
 
+function dailyJson() {
+  const fToC = (f: number) => ((f - 32) * 5) / 9;
+  const today = new Date().toISOString().slice(0, 10);
+  const lows = [34, 36, 41, 38, 35, 37, 39];
+  const highs = [44, 46, 52, 49, 45, 47, 48];
+  const part = (name: string, detailed: string) => ({
+    name,
+    short: "Light Rain",
+    detailed,
+    icon: "rain",
+    pop: 70,
+  });
+  return {
+    schema: 1,
+    generated_at: new Date().toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    forecast: null,
+    periods: [],
+    days: lows.map((low, i) => {
+      const day = new Date(Date.parse(`${today}T12:00:00Z`) + i * 86_400_000);
+      return {
+        day: day.toISOString().slice(0, 10),
+        temperature_min_c: fToC(low),
+        temperature_max_c: fToC(highs[i]),
+        precip_mm: 2,
+        precip_probability_max_pct: 70,
+        day_period: part("Today", "Rain, mainly after 10am. High near 44."),
+        night_period: part("Tonight", "Rain likely. Low around 36."),
+      };
+    }),
+  };
+}
+
+function alertsJson() {
+  return {
+    schema: 1,
+    generated_at: new Date().toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    digest: "d",
+    alerts: [
+      {
+        id: "urn:oid:1",
+        event: "Coastal Flood Advisory",
+        severity: "Minor",
+        urgency: "Expected",
+        certainty: "Likely",
+        message_type: "Alert",
+        headline: "Coastal Flood Advisory issued December 25 until December 26",
+        description: "* WHAT...Minor coastal flooding.",
+        instruction: "Avoid driving through flooded roads.",
+        area: "Admiralty Inlet",
+        zones: ["WAZ558"],
+        references: [],
+        sent: new Date().toISOString(),
+        onset: null,
+        ends: null,
+        expires: null,
+      },
+    ],
+  };
+}
+
+const everything = (duskAgo: number) => ({
+  "now.json": nowJson(185),
+  "almanac.json": almanacJson(duskAgo),
+  "hourly.json": hourlyJson(),
+  "daily.json": dailyJson(),
+  "alerts.json": alertsJson(),
+});
+
 async function blocking(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   return results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
@@ -143,15 +215,16 @@ test.describe("US-0017 hero", () => {
   ] as const) {
     test(`the dashboard passes WCAG AA checks (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
-      await signedIn(page, {
-        "now.json": nowJson(185),
-        "almanac.json": almanacJson(duskAgo),
-        "hourly.json": hourlyJson(),
-      });
+      await signedIn(page, everything(duskAgo));
       await page.goto("/");
       await expect(page.getByLabel("Temperature 47°F")).toBeVisible();
       await expect(page.getByText("Waxing Gibbous")).toBeVisible();
       await expect(page.getByText(/^Rain likely after/)).toBeVisible();
+      await expect(page.getByRole("heading", { name: "7-day outlook" })).toBeVisible();
+      await page.locator(".outlook-days summary").first().click();
+      expect(await blocking(page)).toEqual([]);
+      await page.getByRole("button", { name: /Coastal Flood Advisory/ }).click();
+      await expect(page.getByRole("dialog", { name: "Active alerts" })).toBeVisible();
       expect(await blocking(page)).toEqual([]);
     });
   }
@@ -193,5 +266,23 @@ test.describe("US-0018 next 48 hours", () => {
     await page.mouse.click(box!.x + 2, box!.y + box!.height / 2);
     await expect(chart).toHaveAttribute("aria-valuenow", "0");
     await expect(page.locator(".next48-readout")).toContainText("rain 10%");
+  });
+});
+
+test.describe("US-0019 outlook and alerts", () => {
+  test("the alert banner leads the page and opens the full text", async ({ page }) => {
+    await signedIn(page, everything(-120));
+    await page.goto("/");
+    const banner = page.getByRole("button", { name: /Coastal Flood Advisory/ });
+    await expect(banner).toContainText("Coastal Flood Advisory issued December 25");
+    const hero = page.getByRole("heading", { name: "Now" });
+    const [b, h] = [await banner.boundingBox(), await hero.boundingBox()];
+    expect(b!.y + b!.height).toBeLessThanOrEqual(h!.y);
+    await banner.click();
+    const dialog = page.getByRole("dialog", { name: "Active alerts" });
+    await expect(dialog).toContainText("Avoid driving through flooded roads.");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(page.locator(".outlook-days")).toHaveAttribute("data-scale", "34-52");
   });
 });

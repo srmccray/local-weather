@@ -68,3 +68,21 @@ alert_feed = sa.Table(
     sa.Column("id", sa.Integer, primary_key=True),
     sa.Column("last_fetch_at", UtcDateTime(), nullable=False),
 )
+
+#: The latest NWS 12-hour narrative (TASK-0019, migration 0008), replaced on each fetch.
+forecast_periods = sa.Table(
+    "forecast_periods",
+    metadata,
+    sa.Column("number", sa.Integer, primary_key=True),
+    sa.Column("name", sa.String(64), nullable=False),
+    sa.Column("start", UtcDateTime(), nullable=False),
+    sa.Column("end", UtcDateTime(), nullable=False),
+    sa.Column("is_daytime", sa.Boolean, nullable=False),
+    sa.Column("temperature_c", sa.Float, nullable=True),
+    sa.Column("precip_probability_pct", sa.Float, nullable=True),
+    sa.Column("wind_speed_ms", sa.Float, nullable=True),
+    sa.Column("wind_dir_deg", sa.Float, nullable=True),
+    sa.Column("short_forecast", sa.String(200), nullable=False),
+    sa.Column("detailed_forecast", sa.Text, nullable=False),
+    sa.Column("issued_at", UtcDateTime(), nullable=True),
+)

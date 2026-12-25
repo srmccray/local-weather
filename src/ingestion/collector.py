@@ -19,6 +19,7 @@ import httpx
 from almanac.tide_store import TideStore
 from core.settings import Settings
 from forecasts.alert_store import AlertStore
+from forecasts.period_store import PeriodStore
 from forecasts.store import ForecastStore
 from ingestion.air_collection import (
     AIRNOW,
@@ -156,7 +157,9 @@ async def run_observations(ctx: RunContext) -> SourceOutcome:
 
 async def run_nws_forecast(ctx: RunContext) -> SourceOutcome:
     async with build_nws_adapter(ctx.settings, ctx.transport("nws")) as nws:
-        return await collect_nws_forecast(ctx.db, ForecastStore(ctx.db.engine), nws, ctx.raw)
+        return await collect_nws_forecast(
+            ctx.db, ForecastStore(ctx.db.engine), nws, ctx.raw, PeriodStore(ctx.db.engine)
+        )
 
 
 async def run_alerts(ctx: RunContext) -> SourceOutcome:

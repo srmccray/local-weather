@@ -1,5 +1,7 @@
+import { AlertBanner } from "./AlertBanner";
 import { Hero } from "./Hero";
 import { Next48 } from "./Next48";
+import { Outlook } from "./Outlook";
 import { OwnerMenu } from "./OwnerMenu";
 import { SkyCard } from "./SkyCard";
 import { StatusChip } from "./StatusChip";
@@ -25,8 +27,10 @@ export function App() {
           </div>
         </header>
         <main className="shell-main dashboard" id="main">
+          <AlertBanner />
           <Hero />
           <Next48 />
+          <Outlook />
           <SkyCard />
         </main>
       </ThemeProvider>
