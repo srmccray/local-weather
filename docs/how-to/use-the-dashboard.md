@@ -36,3 +36,11 @@ Sunrise, sunset, the daylight length with its change from yesterday, the morning
 ## 7-day outlook
 
 Each row shows the day, an icon for the NWS wording, the chance of rain, and the low and high. The bars share one scale, from the week's lowest low to its highest high, so a warm day stands out at a glance. Open a row for the NWS day and night narrative. The link below the list opens the NWS Seattle forecast discussion.
+
+## Tides
+
+The curve shows Greenbank's predicted tide from 6 hours ago to 42 hours ahead, with each high and low time. Night is shaded. The marker and the line above the chart give the height now and whether it is rising or falling. The curve between a high and a low is the standard cosine approximation, within a few centimetres of NOAA's 6-minute predictions.
+
+- **King tide** marks a high in the top 2% of the coming year's predicted highs.
+- **Coastal Flood** appears while NWS has a Coastal Flood alert out. Select it for the full text.
+- The line under the chart gives the latest Port Townsend surge (observed minus predicted). Greenbank has no tide gauge. When the surge is at least 0.1 m, a dashed line adds it to the prediction as an estimate.

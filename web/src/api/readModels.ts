@@ -142,6 +142,8 @@ export type TideEvent = {
   time: string;
   height_m: number;
   kind: "high" | "low";
+  /** A high at or above `king_threshold_m` (TASK-0021). */
+  king: boolean;
 };
 
 export type WaterLevel = {
@@ -154,6 +156,8 @@ export type WaterLevel = {
 export type Tides = {
   station: string | null;
   extremes: TideEvent[];
+  /** The 98th percentile of the coming year's predicted highs, m above MLLW. */
+  king_threshold_m: number | null;
   water_level: {
     station: string;
     latest: WaterLevel | null;

@@ -6,6 +6,7 @@ and heights as strings in metres relative to MLLW.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -103,6 +104,22 @@ def upcoming(events: Sequence[TideEvent], now: datetime, days: int) -> list[Tide
 
 
 SERIES = timedelta(hours=24)
+#: The king-tide threshold looks this far ahead, so it never jumps on January 1.
+KING_YEAR = timedelta(days=365)
+KING_PERCENTILE = 0.98
+KING_MIN_HIGHS = 50
+
+
+def king_threshold(highs: Sequence[float]) -> float | None:
+    """The nearest-rank 98th percentile of the highs, or ``None`` with too few of them."""
+    if len(highs) < KING_MIN_HIGHS:
+        return None
+    ranked = sorted(highs)
+    return ranked[math.ceil(KING_PERCENTILE * len(ranked)) - 1]
+
+
+def is_king(event: TideEvent, threshold: float | None) -> bool:
+    return event.kind == "high" and threshold is not None and event.height_m >= threshold
 
 
 @dataclass(frozen=True)
@@ -114,6 +131,8 @@ class TideSnapshot:
     level_station: str
     latest: WaterLevel | None
     series: tuple[WaterLevel, ...]
+    #: The 98th percentile of the coming year's predicted highs (TASK-0021).
+    king_threshold_m: float | None = None
 
 
 def snapshot(
@@ -124,11 +143,14 @@ def snapshot(
     now: datetime,
     days: int,
 ) -> TideSnapshot:
+    """``events`` should reach a year ahead: the king-tide threshold uses all of them."""
     recent = tuple(w for w in levels if now - SERIES <= w.time <= now)
+    year = [e.height_m for e in events if e.kind == "high" and now <= e.time < now + KING_YEAR]
     return TideSnapshot(
         station,
         tuple(upcoming(events, now, days)),
         level_station,
         recent[-1] if recent else None,
         recent,
+        king_threshold(year),
     )

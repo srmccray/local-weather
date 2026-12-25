@@ -16,7 +16,11 @@ async function interceptSignIn(page: Page, hops: string[]) {
       url = new URL(response.headers()["location"], url).toString();
       hops.push(url);
     }
-    await route.fulfill({ status: 200, contentType: "text/html", body: "<title>issuer</title><h1>Sign in</h1>" });
+    await route.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<title>issuer</title><h1>Sign in</h1>",
+    });
   });
 }
 
@@ -49,7 +53,9 @@ test.describe("US-0040 session gate", () => {
     const authorize = new URL(hops[2]);
     expect(authorize.origin + authorize.pathname).toBe(`${ISSUER}/oauth/authorize`);
     expect(authorize.searchParams.get("client_id")).toBe("local-weather-web");
-    expect(authorize.searchParams.get("redirect_uri")).toBe("http://localhost:5173/api/v1/auth/callback");
+    expect(authorize.searchParams.get("redirect_uri")).toBe(
+      "http://localhost:5173/api/v1/auth/callback",
+    );
     await page.goto("/healthz");
     expect(await page.evaluate(() => localStorage.getItem("painted-weather"))).toBeNull();
   });

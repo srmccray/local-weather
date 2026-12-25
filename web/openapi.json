@@ -1164,6 +1164,10 @@
             "title": "Kind",
             "type": "string"
           },
+          "king": {
+            "title": "King",
+            "type": "boolean"
+          },
           "time": {
             "format": "date-time",
             "title": "Time",
@@ -1173,7 +1177,8 @@
         "required": [
           "time",
           "height_m",
-          "kind"
+          "kind",
+          "king"
         ],
         "title": "TideEventOut",
         "type": "object"
@@ -1187,6 +1192,17 @@
             "title": "Extremes",
             "type": "array"
           },
+          "king_threshold_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "King Threshold M"
+          },
           "station": {
             "title": "Station",
             "type": "string"
@@ -1198,6 +1214,7 @@
         "required": [
           "station",
           "extremes",
+          "king_threshold_m",
           "water_level"
         ],
         "title": "TidesOut",

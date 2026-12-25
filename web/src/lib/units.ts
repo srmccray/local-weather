@@ -54,6 +54,16 @@ export function precipitation(mm: number | null | undefined, units: UnitSystem):
   return units === "US" ? `${round(mmToIn(mm), 2)} in` : `${round(mm, 1)} mm`;
 }
 
+/** Tide and water heights: feet (one decimal) or metres (two). */
+export function height(m: number | null | undefined, units: UnitSystem): string {
+  if (!present(m)) return MISSING;
+  return units === "US" ? `${round(m * 3.28084, 1)} ft` : `${round(m, 2)} m`;
+}
+
+export function heightValue(m: number, units: UnitSystem): number {
+  return units === "US" ? m * 3.28084 : m;
+}
+
 export function percent(value: number | null | undefined): string {
   return present(value) ? `${round(value)}%` : MISSING;
 }
