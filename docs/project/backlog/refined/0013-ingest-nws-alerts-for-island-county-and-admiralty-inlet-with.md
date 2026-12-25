@@ -48,8 +48,9 @@ Each collector run fetches the active alerts for Greenbank's zones in one reques
 
 **Domain** (`src/forecasts/alerts.py`, pure)
 - `StoredAlert` is the provider `Alert` plus `first_seen_at` and `last_seen_at`.
+- `significance_rank`, from the event name's NWS significance: Warning, then Watch, then Advisory, then anything else (Statements). CAP severity alone would misorder a banner. In the recorded feed a Special Weather Statement is `Moderate` while the Coastal Flood Advisory is `Minor`.
 - `severity_rank`: Extreme, Severe, Moderate, Minor, then Unknown.
-- `ordered(alerts)`: by severity, then `onset` (null last), then `sent` descending, then `id`. That is a total order.
+- `ordered(alerts)`: by significance, then severity, then `onset` (null last), then `sent` descending, then `id`. That is a total order.
 - `active(alerts, latest_fetch, now)`. NWS's active feed is the source of truth, so an alert is active when all of these hold:
   - it was seen in the latest successful fetch (`last_seen_at == latest_fetch`)
   - its `message_type` is not `Cancel`
@@ -95,10 +96,10 @@ A Coastal Flood Advisory was active while this backlog was written.
 ## Acceptance Criteria
 
 ```gherkin
-Scenario: Active alerts are served in severity order
-  Given the recorded feed with a Coastal Flood Advisory and a Special Weather Statement
+Scenario: Active alerts are served in significance order
+  Given the recorded feed with a Coastal Flood Watch, a Coastal Flood Advisory and a Special Weather Statement
   When the alerts source is collected and the owner calls `GET /api/v1/alerts?active=true`
-  Then the advisory is listed first with its headline, onset and ends times
+  Then the watch is listed first and the advisory comes before the statement, each with its headline, onset and ends times
 ```
 
 ```gherkin
@@ -126,7 +127,7 @@ Scenario: alerts.json is published with the other read models
 - Target module: `src/forecasts/alerts.py`, at >=80% under Mutmut (ADR-0009).
 
 ## Hypothesis Invariant Properties
-- Severity ordering is a total order that gives the same result for any permutation of the alerts.
+- Ordering is a total order that gives the same result for any permutation of the alerts, and a Warning always comes before a Watch, an Advisory or a Statement.
 - The digest depends only on the active set: it ignores order, and it changes when an alert is added or removed.
 - An alert referenced by another alert in the same fetch is never active.
 
