@@ -14,6 +14,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from core.location import TOWN_POINT
+from forecasts.alerts import AlertRecord, digest
 from forecasts.vintages import VALUE_FIELDS as FORECAST_FIELDS
 from forecasts.vintages import Vintage, daily_summary, upcoming
 from ingestion.freshness import FreshnessEntry
@@ -21,11 +22,30 @@ from observations.aggregate import VALUE_FIELDS as OBSERVATION_FIELDS
 from observations.aggregate import StoredObservation
 
 SCHEMA = 1
-NAMES = ("now.json", "hourly.json", "daily.json")
+NAMES = ("now.json", "hourly.json", "daily.json", "alerts.json")
 #: The airports; the 5-minute CWOP station is primary only when none of them is fresh.
 PRIMARY_CANDIDATES = ("K0S9", "KNUW", "KPAE")
 PRIMARY_MAX_AGE = timedelta(minutes=90)
 HISTORY = timedelta(hours=24)
+#: The alert fields the dashboard uses; ``first_seen_at``/``last_seen_at`` stay private.
+ALERT_FIELDS = (
+    "id",
+    "event",
+    "severity",
+    "urgency",
+    "certainty",
+    "message_type",
+    "headline",
+    "description",
+    "instruction",
+    "area",
+    "zones",
+    "references",
+    "sent",
+    "onset",
+    "ends",
+    "expires",
+)
 FORECAST_HOURS = 48
 FORECAST_DAYS = 7
 
@@ -36,6 +56,8 @@ class ReadModelInputs:
     history: Mapping[str, Sequence[StoredObservation]]
     vintage: Vintage | None
     sources: Sequence[FreshnessEntry] = field(default_factory=tuple)
+    #: The active alerts in display order (TASK-0013).
+    alerts: Sequence[AlertRecord] = field(default_factory=tuple)
 
 
 def observation_doc(stored: StoredObservation) -> dict[str, Any]:
@@ -73,10 +95,8 @@ def primary_station(latest: Mapping[str, StoredObservation], now: datetime) -> s
     return max(pool, key=observed) if pool else None
 
 
-def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> dict[str, bytes]:
-    latest = latest_by_station(inputs.history)
-    primary = primary_station(latest, generated_at)
-    envelope = {
+def envelope(generated_at: datetime, sources: Sequence[FreshnessEntry]) -> dict[str, Any]:
+    return {
         "schema": SCHEMA,
         "generated_at": generated_at,
         "location": {
@@ -84,8 +104,33 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
             "latitude": TOWN_POINT.latitude,
             "longitude": TOWN_POINT.longitude,
         },
-        "sources": [vars(entry) for entry in inputs.sources],
+        "sources": [vars(entry) for entry in sources],
     }
+
+
+def alert_doc(alert: AlertRecord) -> dict[str, Any]:
+    doc = {name: getattr(alert, name) for name in ALERT_FIELDS}
+    doc["zones"], doc["references"] = list(alert.zones), list(alert.references)
+    return doc
+
+
+def alerts_document(
+    alerts: Sequence[AlertRecord], generated_at: datetime, sources: Sequence[FreshnessEntry]
+) -> bytes:
+    """``alerts.json``: the active set in display order, and its digest (TASK-0033)."""
+    return encode(
+        {
+            **envelope(generated_at, sources),
+            "digest": digest(alerts),
+            "alerts": [alert_doc(a) for a in alerts],
+        }
+    )
+
+
+def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> dict[str, bytes]:
+    latest = latest_by_station(inputs.history)
+    primary = primary_station(latest, generated_at)
+    common = envelope(generated_at, inputs.sources)
     since = generated_at - HISTORY
     past = [
         observation_doc(s)
@@ -101,24 +146,26 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
     )
     docs = {
         "now.json": {
-            **envelope,
+            **common,
             "primary": primary,
             "stations": {station: observation_doc(s) for station, s in latest.items()},
         },
         "hourly.json": {
-            **envelope,
+            **common,
             "station": primary,
             "observations": past,
             "forecast": forecast_meta,
             "hours": [_hour(h) for h in ahead[:FORECAST_HOURS]],
         },
         "daily.json": {
-            **envelope,
+            **common,
             "forecast": forecast_meta,
             "days": [vars(d) for d in daily_summary(ahead, zone)[:FORECAST_DAYS]],
         },
     }
-    return {name: encode(doc) for name, doc in docs.items()}
+    files = {name: encode(doc) for name, doc in docs.items()}
+    files["alerts.json"] = alerts_document(inputs.alerts, generated_at, inputs.sources)
+    return files
 
 
 def encode(doc: Mapping[str, Any]) -> bytes:

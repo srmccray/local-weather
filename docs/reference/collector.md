@@ -8,6 +8,7 @@ The `collect` job (TASK-0011) runs once an hour from the `local-weather-collect`
 |---|---|---|---|
 | `nws-observations` | 1 h | `K0S9` (Port Townsend airport), `KNUW` (NAS Whidbey), `KPAE` (Everett), `C1035` (CWOP Port Townsend, 5-minute) | trailing 3 h |
 | `nws-forecast` | 1 h | the raw gridpoint `/gridpoints/SEW/121,92` (TASK-0012) | the current issuance |
+| `nws-alerts` | 1 h | one `/alerts/active` request for `WAZ333` (Island County land), `WAC029` (the county), `PZZ133` (Saratoga Passage and Holmes Harbor), `PZZ134` (Admiralty Inlet) and `WAZ653` (fire weather) (TASK-0013) | the current feed |
 | `open-meteo` | 3 h | one multi-model call at the town point: `best_match`, `gfs_hrrr`, `ecmwf_ifs025`, `gem_hrdps_continental` (TASK-0049) | 7 days |
 
 - **Cadence:** a source is due when it has never succeeded, or when at least its cadence, less 10 minutes of scheduler jitter, has passed since its last successful run (`ingestion.scheduler_policy.due`). Cadence is data, so adding a source needs no infrastructure change.
@@ -61,6 +62,26 @@ The age uses the newest observation across all stations, because single stations
 - `stale`: it is older
 - `never`: there is no data yet
 
+## Alerts
+
+Each alert is stored once by its CAP `id`. A later fetch only moves its `last_seen_at`, and `alert_feed` records every fetch, even an empty one. History is kept forever.
+
+An alert is **active** when all of these hold:
+- it was in the latest fetch
+- its status is `Actual`
+- it is not a `Cancel`
+- no other alert in that fetch lists it in `references` (an update supersedes it)
+- its `ends`, or `expires` when `ends` is null, is still in the future
+
+The active list is ordered for a banner:
+1. NWS significance from the event name: Warning, then Watch, then Advisory, then everything else, such as Statements
+2. CAP severity
+3. onset, with no onset last
+4. newest `sent`
+5. `id`
+
+An alert that leaves the active set counts as an `updated` row. That way the run republishes `alerts.json` even though nothing was inserted. Freshness for `nws-alerts` uses the latest fetch, so an empty feed still reads as `fresh`.
+
 ## Read models
 
 At the end of a run that wrote at least one row, the collector renders three documents and publishes them under `data/` in the site bucket (TASK-0031). The documents are rendered by `ingestion.read_models.render` and published through `ingestion.publish`. Page views read them from the edge, so they never wake the database (ADR-0018). Rendering reuses the run's own session.
@@ -85,7 +106,7 @@ A run that wrote nothing publishes nothing. The run summary's `published` lists 
 | `file://<dir>` | `FileSink` writes the files atomically. `dev.py collect` uses `web/public/data` |
 | empty (default) | nothing is published |
 
-Alerts move into a fourth document, `alerts.json`, with TASK-0013. The web app reads read models with `fetchReadModel(name)` from `web/src/api/readModels.ts`.
+A fourth document, `alerts.json` (TASK-0013), holds `digest` and `alerts`: the active set in display order. The digest is a SHA-256 over the sorted `(id, sent, message_type)`, which TASK-0033's poller compares. The web app reads read models with `fetchReadModel(name)` from `web/src/api/readModels.ts`.
 
 ## Local runs
 

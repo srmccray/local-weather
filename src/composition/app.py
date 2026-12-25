@@ -13,6 +13,7 @@ from identity_client import JWTVerifier
 from pydantic import BaseModel
 
 from composition.admin_api import build_admin_router
+from composition.alerts_api import build_alerts_router
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
 from composition.forecast_api import build_forecast_router
 from composition.runtime_config import get_settings
@@ -20,6 +21,7 @@ from composition.site_keys import KeyRingSource, key_ring_source
 from core.location import PUBLIC_LABEL
 from core.problems import register_problem_handlers
 from core.settings import Settings
+from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
 from ingestion import freshness
 from observations.aggregate import VALUE_FIELDS, StoredObservation
@@ -163,6 +165,7 @@ def create_app(
 
     owner_api.include_router(build_forecast_router(forecasts, clock, cfg.zone))
     owner_api.include_router(build_admin_router(forecasts, clock))
+    owner_api.include_router(build_alerts_router(AlertStore(db.engine), clock))
     app.include_router(owner_api)
     return app
 

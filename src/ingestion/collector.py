@@ -17,7 +17,9 @@ from typing import Any
 import httpx
 
 from core.settings import Settings
+from forecasts.alert_store import AlertStore
 from forecasts.store import ForecastStore
+from ingestion.alert_collection import NWS_ALERTS, collect_alerts
 from ingestion.archive import PayloadArchive, archive_from_url, archiving
 from ingestion.forecast_collection import (
     NWS_FORECAST,
@@ -41,7 +43,7 @@ STATION_TIMEOUT_S = 20.0
 OBSERVATIONS = "nws-observations"
 ARCHIVE_PROVIDER = "nws"
 #: Sources this collector knows how to fetch; ``SOURCES`` decides which are due.
-COLLECTORS = frozenset({OBSERVATIONS, NWS_FORECAST, OPEN_METEO})
+COLLECTORS = frozenset({OBSERVATIONS, NWS_FORECAST, OPEN_METEO, NWS_ALERTS})
 
 
 @dataclass(frozen=True)
@@ -155,6 +157,8 @@ async def collect(
             async with build_nws_adapter(settings, transport) as nws:
                 if source.name == OBSERVATIONS:
                     outcomes.append(await collect_observations(db, nws, raw, now))
+                elif source.name == NWS_ALERTS:
+                    outcomes.append(await collect_alerts(db, AlertStore(db.engine), nws, raw))
                 else:
                     outcomes.append(await collect_nws_forecast(db, forecasts, nws, raw))
         newest = await db.newest_observed_at("nws:")

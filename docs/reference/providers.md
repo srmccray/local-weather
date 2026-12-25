@@ -62,5 +62,6 @@ With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses 
 | `forecast.json`, `forecast_hourly.json` | SEW 121,92 (hourly trimmed to 48 periods) |
 | `gridpoints.json` | the raw SEW 121,92 grid, 2026-12-25, trimmed to its first 2 days |
 | `alerts_WAZ333.json` | `/alerts/active?zone=WAZ333` during a coastal flood advisory |
+| `alerts_active.json` | the multi-zone request `?zone=WAZ333,WAC029,PZZ133,PZZ134,WAZ653`, with the same recording: a Coastal Flood Advisory update (referencing the original), a Coastal Flood Watch and a Special Weather Statement |
 
 To re-record, fetch with the same `User-Agent` and `Accept` headers, then pretty-print with `indent=1`. Only ever use town-level coordinates.

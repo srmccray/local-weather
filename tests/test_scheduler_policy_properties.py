@@ -62,6 +62,7 @@ def test_hourly_observations_and_forecast_are_registered() -> None:
         ("nws-observations", timedelta(hours=1), timedelta(hours=3)),
         ("nws-forecast", timedelta(hours=1), timedelta(hours=6)),
         ("open-meteo", timedelta(hours=3), timedelta(hours=9)),
+        ("nws-alerts", timedelta(hours=1), timedelta(hours=3)),
     ]
 
 

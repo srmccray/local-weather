@@ -63,6 +63,25 @@ export type ForecastDay = {
   precip_probability_max_pct: number | null;
 };
 
+export type Alert = {
+  id: string;
+  event: string;
+  severity: string;
+  urgency: string;
+  certainty: string;
+  message_type: string;
+  headline: string | null;
+  description: string | null;
+  instruction: string | null;
+  area: string;
+  zones: string[];
+  references: string[];
+  sent: string | null;
+  onset: string | null;
+  ends: string | null;
+  expires: string | null;
+};
+
 export type ForecastIssue = {
   source: string;
   model: string;
@@ -81,6 +100,8 @@ export type ReadModels = {
     hours: ForecastHour[];
   };
   "daily.json": Envelope & { forecast: ForecastIssue; days: ForecastDay[] };
+  /** The active alerts in banner order, and the digest the 15-minute poller compares (TASK-0013). */
+  "alerts.json": Envelope & { digest: string; alerts: Alert[] };
 };
 
 export type ReadModelName = keyof ReadModels;
