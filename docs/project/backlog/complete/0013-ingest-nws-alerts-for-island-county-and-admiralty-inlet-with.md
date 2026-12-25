@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0013'
 title: "Ingest NWS alerts for Island County and Admiralty Inlet with history"
-status: Refined
+status: Complete
+prs: ["#37"]
 created: 2026-12-24
 target_bc: forecasts
 target_release: M3
@@ -135,3 +136,14 @@ Scenario: alerts.json is published with the other read models
 - Target bounded context: `forecasts`, with the adapter change in `providers` and the source in `ingestion`.
 - estimated_lines: 340.
 - Touched source files stay strictly under 500 lines (ADR-0002). `providers/nws.py` gets only the zones parameter.
+
+## Completion Evidence (2026-12-25)
+
+Shipped in #37, with `deploy.yml` passing `migrations-dir` (platform-ci v0.4.0, #35). The deploy's "Run Alembic migrations via SSM" step ran migration 0004 without a manual dispatch, the first deploy to do so.
+
+- **Prod:** the first poll stored and published the live Greenbank feed: a Coastal Flood Warning (Severe), two Gale Warnings, a Coastal Flood Advisory and a Special Weather Statement. `alerts.json` lists them in exactly that banner order (significance first, then severity).
+- **Tests:** 4 BDD scenarios (significance order, supersession, an alert dropping out of an empty feed, `alerts.json`), plus properties for permutation-stable ordering and an order-independent digest.
+- **Mutation:** `forecasts/alerts.py` killed 42 of 46 mutants (91%).
+- **Changes from the refinement:**
+  - An `alert_feed` row records every fetch, even an empty one, so an alert that drops out of an empty feed is no longer active. The planned `max(last_seen_at)` could not see an empty fetch.
+  - An alert leaving the active set counts as `updated`, so `alerts.json` is republished even though nothing was inserted.
