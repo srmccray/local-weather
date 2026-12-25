@@ -91,6 +91,11 @@ class Settings(BaseSettings):
     database_url: str = DEFAULT_DATABASE_URL
     # Raw payload archive (ADR-0023): file://<path> locally, s3://<bucket>/<prefix> in prod.
     archive_url: str = "file://.local/archive"
+    # Dashboard read models (TASK-0031): s3://<site bucket>/data in prod, set by WeatherStack;
+    # file://.local/site/data for dev.py. Empty publishes nothing. DISTRIBUTION_ID gets the
+    # one /data/* invalidation per publish.
+    read_model_url: str = ""
+    distribution_id: str = ""
     # Precise home location (ADR-0021): SSM in prod, git-ignored .env locally. repr=False
     # keeps it out of logs and tracebacks; only the signed-in owner sees it (ADR-0026).
     home_lat: float = Field(default=TOWN_LAT, repr=False)

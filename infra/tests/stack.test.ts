@@ -150,6 +150,8 @@ test("the collector gets ARCHIVE_URL, 90 s and 1024 MB (US-0043)", () => {
     Environment: {
       Variables: Match.objectLike({
         ARCHIVE_URL: { "Fn::Join": ["", ["s3://", Match.anyValue()]] },
+        READ_MODEL_URL: { "Fn::Join": ["", ["s3://", Match.anyValue(), "/data"]] },
+        DISTRIBUTION_ID: Match.objectLike({ Ref: Match.anyValue() }),
       }),
     },
   });

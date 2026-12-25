@@ -44,6 +44,8 @@ jobs:
       enable-smoke-check: ${{ vars.ENABLE_SMOKE_CHECK || 'false' }}
       # Private site (ADR-0026): `/` must redirect to sign-in, so a vanished gate fails.
       smoke-spa-expect-redirect: "/api/v1/auth/resume"
+      # The SPA sync runs with --delete; keep the collector's read models (TASK-0031).
+      static-exclude-args: '--exclude "data/*"'
       domain-name: ${{ vars.DOMAIN_NAME }}
       hosted-zone-id: ${{ vars.HOSTED_ZONE_ID }}
       acm-certificate-arn: ${{ vars.ACM_CERTIFICATE_ARN }}

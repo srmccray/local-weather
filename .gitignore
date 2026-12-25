@@ -26,6 +26,8 @@ web/playwright-report/
 
 # Local dev data (dev.py up)
 .local/
+# Read models from dev.py collect (TASK-0031)
+web/public/data/
 
 # CDK synth output
 infra/cdk.out/

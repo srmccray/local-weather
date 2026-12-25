@@ -1,0 +1,118 @@
+"""Publish read models (TASK-0031) behind a ``ReadModelSink`` port.
+
+``S3Sink`` writes ``data/<name>`` to the site bucket and invalidates ``/data/*`` once
+per publish: the first 1,000 invalidation paths a month are free, and a wildcard counts
+as one. ``FileSink`` writes a local directory for ``dev.py up``.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import uuid
+from collections.abc import Mapping
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Protocol
+from zoneinfo import ZoneInfo
+
+from forecasts.store import ForecastStore
+from ingestion.freshness import source_freshness
+from ingestion.read_models import ReadModelInputs, render
+from observations.store import ObservationStore
+
+CACHE_CONTROL = "public, max-age=60, must-revalidate"
+HISTORY_ROWS = 2000
+
+
+class ReadModelSink(Protocol):
+    async def publish(self, files: Mapping[str, bytes]) -> None: ...
+
+
+class FileSink:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+
+    async def publish(self, files: Mapping[str, bytes]) -> None:
+        self.root.mkdir(parents=True, exist_ok=True)
+        for name, body in files.items():
+            temp = self.root / f".{name}.tmp"
+            temp.write_bytes(body)
+            temp.replace(self.root / name)
+
+
+class S3Sink:
+    def __init__(
+        self, s3: Any, bucket: str, prefix: str, cloudfront: Any, distribution_id: str
+    ) -> None:
+        self.s3, self.bucket, self.prefix = s3, bucket, prefix.strip("/")
+        self.cloudfront, self.distribution_id = cloudfront, distribution_id
+        self.invalidation_path = f"/{self.prefix}/*" if self.prefix else "/*"
+
+    async def publish(self, files: Mapping[str, bytes]) -> None:
+        for name, body in files.items():
+            await asyncio.to_thread(
+                self.s3.put_object,
+                Bucket=self.bucket,
+                Key=f"{self.prefix}/{name}" if self.prefix else name,
+                Body=body,
+                ContentType="application/json",
+                CacheControl=CACHE_CONTROL,
+            )
+        if self.distribution_id:
+            await asyncio.to_thread(
+                self.cloudfront.create_invalidation,
+                DistributionId=self.distribution_id,
+                InvalidationBatch={
+                    "Paths": {
+                        "Quantity": 1,
+                        "Items": [self.invalidation_path],
+                    },
+                    "CallerReference": f"read-models-{uuid.uuid4()}",
+                },
+            )
+
+
+def sink_from_url(
+    url: str, distribution_id: str = "", s3: Any = None, cloudfront: Any = None
+) -> ReadModelSink | None:
+    """``None`` when ``READ_MODEL_URL`` is unset: nothing is published."""
+    if not url:
+        return None
+    if url.startswith("file://"):
+        return FileSink(Path(url.removeprefix("file://")))
+    if url.startswith("s3://"):
+        bucket, _, prefix = url.removeprefix("s3://").partition("/")
+        if not bucket:
+            raise ValueError("READ_MODEL_URL needs a bucket: s3://<bucket>/<prefix>")
+        if s3 is None or cloudfront is None:
+            import boto3
+
+            s3 = s3 or boto3.client("s3")
+            cloudfront = cloudfront or boto3.client("cloudfront")
+        return S3Sink(s3, bucket, prefix, cloudfront, distribution_id)
+    raise ValueError(f"READ_MODEL_URL must be file:// or s3://, got {url!r}")
+
+
+async def gather_inputs(
+    db: ObservationStore, stations: tuple[str, ...], now: datetime
+) -> ReadModelInputs:
+    since = now - timedelta(hours=24)
+    forecasts = ForecastStore(db.engine)
+    history = {s: await db.observations_since(s, since, HISTORY_ROWS) for s in stations}
+    return ReadModelInputs(
+        history=history,
+        vintage=await forecasts.latest("nws", "gridpoint"),
+        sources=await source_freshness(db, forecasts, now),
+    )
+
+
+async def publish_read_models(
+    db: ObservationStore,
+    sink: ReadModelSink,
+    stations: tuple[str, ...],
+    now: datetime,
+    zone: ZoneInfo,
+) -> tuple[str, ...]:
+    files = render(await gather_inputs(db, stations, now), now, zone)
+    await sink.publish(files)
+    return tuple(sorted(files))

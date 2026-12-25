@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -27,6 +27,7 @@ from ingestion.forecast_collection import (
 )
 from ingestion.observation_mapping import to_record
 from ingestion.outcomes import SourceOutcome
+from ingestion.publish import ReadModelSink, publish_read_models, sink_from_url
 from ingestion.scheduler_policy import SOURCES, Source, due
 from observations.aggregate import ObservationRecord
 from observations.store import ObservationStore
@@ -48,6 +49,8 @@ class CollectSummary:
     started_at: datetime
     outcomes: tuple[SourceOutcome, ...] = field(default_factory=tuple)
     newest_observed_at: datetime | None = None
+    #: Read models written at the end of the run (TASK-0031); empty when nothing was.
+    published: tuple[str, ...] = ()
 
     @property
     def ok(self) -> bool:
@@ -73,6 +76,7 @@ class CollectSummary:
                 }
                 for o in self.outcomes
             ],
+            "published": list(self.published),
         }
 
 
@@ -123,6 +127,7 @@ async def collect(
     clock: Callable[[], datetime] = utc_now,
     sources: tuple[Source, ...] = SOURCES,
     open_meteo_transport: httpx.AsyncBaseTransport | None = None,
+    read_models: ReadModelSink | None = None,
 ) -> CollectSummary:
     """Run every due source once.
 
@@ -153,7 +158,13 @@ async def collect(
                 else:
                     outcomes.append(await collect_nws_forecast(db, forecasts, nws, raw))
         newest = await db.newest_observed_at("nws:")
+        summary = CollectSummary(now, tuple(outcomes), newest)
+        sink = read_models or sink_from_url(settings.read_model_url, settings.distribution_id)
+        # Same session as the collection: page views never wake the database (ADR-0018).
+        if sink is not None and summary.rows_written > 0:
+            published = await publish_read_models(db, sink, STATIONS, now, settings.zone)
+            summary = replace(summary, published=published)
     finally:
         if owned:
             await db.dispose()
-    return CollectSummary(now, tuple(outcomes), newest)
+    return summary
