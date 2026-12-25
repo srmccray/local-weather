@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from importlib.resources import files
 from typing import Any, Self
 
@@ -42,6 +43,8 @@ class FixtureTransport(httpx.AsyncBaseTransport):
                 return "points.json"
             case ["stations", station, "observations", "latest"]:
                 return f"observation_{station}.json"
+            case ["stations", station, "observations"]:
+                return f"observations_{station}.json"
             case ["gridpoints", _, _, "forecast"]:
                 return "forecast.json"
             case ["gridpoints", _, _, "forecast", "hourly"]:
@@ -112,6 +115,18 @@ class NwsAdapter:
     async def latest_observation(self, station: str) -> Observation:
         payload = await self.get_json(f"/stations/{station}/observations/latest")
         return normalize.parse_observation(payload, station)
+
+    async def observations(self, station: str, start: datetime) -> list[Observation]:
+        """Every report since ``start`` (NWS publishes late, so callers re-request a window)."""
+        payload = await self.get_json(
+            f"/stations/{station}/observations",
+            {"start": start.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")},
+        )
+        return [
+            normalize.parse_observation(feature, station)
+            for feature in payload.get("features", [])
+            if (feature.get("properties") or {}).get("timestamp")
+        ]
 
     async def hourly_forecast(self) -> list[ForecastPeriod]:
         payload = await self.get_json(f"{self.grid_path}/forecast/hourly")

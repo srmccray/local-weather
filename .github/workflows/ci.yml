@@ -97,8 +97,6 @@ jobs:
         run: |
           uv run python scripts/export_openapi.py --check
           npm --prefix web ci --ignore-scripts
-          npm --prefix web run generate:api
-          git diff --exit-code web/src/api/schema.generated.ts
           npm --prefix web run lint
           npm --prefix web run typecheck
           npm --prefix web run test

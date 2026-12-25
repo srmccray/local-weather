@@ -22,6 +22,7 @@ new WeatherStack(app, isProd ? STACK_ID : `${STACK_ID}-${stage}`, {
   certificateArn: context("certificateArn", "ACM_CERTIFICATE_ARN") || undefined,
   alertEmail: context("alertEmail", "ALERT_EMAIL") || undefined,
   firstDeploy: context("firstDeploy", "FIRST_DEPLOY") === "true",
+  collectScheduleEnabled: true,
 });
 
 if (isProd) {

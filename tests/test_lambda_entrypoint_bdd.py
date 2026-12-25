@@ -37,6 +37,10 @@ def http_event(path: str, query: str = "") -> dict[str, Any]:
 
 def load_handler(monkeypatch: pytest.MonkeyPatch, database_url: str) -> ModuleType:
     monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.setenv("PROVIDER_MODE", "fixtures")
+    monkeypatch.setenv(
+        "ARCHIVE_URL", f"file://{database_url.rsplit('/', 1)[0].split(':///')[-1]}/archive"
+    )
     monkeypatch.setenv("ENVIRONMENT", "test")
     monkeypatch.delenv("SSM_PARAMETER_PREFIX", raising=False)
     from composition.runtime_config import get_settings
@@ -86,16 +90,29 @@ def check_unhealthy(probe: tuple[int, dict[str, Any]]) -> None:
     assert status == 503 and body["db"] == "error" and body["status"] == "degraded"
 
 
-@when('the scheduler invokes {"job": "heartbeat"} and {"job": "collect"}', target_fixture="jobs")
+@when('the scheduler invokes {"job": "heartbeat"} and {"job": "nope"}', target_fixture="jobs")
 def scheduled(module: ModuleType) -> dict[str, Any]:
     outcome: dict[str, Any] = {"heartbeat": module.handler({"job": "heartbeat"}, None)}
-    with pytest.raises(LookupError, match="unknown job 'collect'") as excinfo:
-        module.handler({"job": "collect"}, None)
-    outcome["collect"] = str(excinfo.value)
+    with pytest.raises(LookupError, match="unknown job 'nope'") as excinfo:
+        module.handler({"job": "nope"}, None)
+    outcome["nope"] = str(excinfo.value)
     return outcome
 
 
 @then("heartbeat answers ok and the unregistered job fails loudly")
 def check_jobs(jobs: dict[str, Any]) -> None:
     assert jobs["heartbeat"] == {"job": "heartbeat", "status": "ok", "version": "0.1.0"}
-    assert "registered: ['heartbeat']" in jobs["collect"]
+    assert "registered: ['collect', 'heartbeat']" in jobs["nope"]
+
+
+@when('the scheduler invokes {"job": "collect"}', target_fixture="collected")
+def collect_job(module: ModuleType) -> dict[str, Any]:
+    return dict(module.handler({"job": "collect"}, None))
+
+
+@then("the job reports every source ok with rows inserted")
+def check_collect(collected: dict[str, Any]) -> None:
+    assert collected["job"] == "collect" and collected["status"] == "ok", collected
+    [observations] = collected["sources"]
+    assert observations["source"] == "nws-observations" and observations["status"] == "ok"
+    assert observations["inserted"] > 0 and observations["failed_stations"] == []

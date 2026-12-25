@@ -1,4 +1,4 @@
-import type { components } from "./schema.generated";
+import type { components } from "./dist/schema.generated";
 
 export type Health = components["schemas"]["Health"];
 

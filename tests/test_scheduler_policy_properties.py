@@ -1,0 +1,75 @@
+"""Hypothesis invariants for the collection policy (TASK-0011, ADR-0009)."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from ingestion.scheduler_policy import FRESH_FOR, JITTER, SOURCES, due, freshness
+
+moments = st.datetimes(
+    min_value=datetime(2000, 1, 1), max_value=datetime(2100, 1, 1), timezones=st.just(UTC)
+)
+gaps = st.timedeltas(min_value=timedelta(0), max_value=timedelta(days=30))
+cadences = st.timedeltas(min_value=timedelta(minutes=15), max_value=timedelta(days=2))
+
+
+@given(moments, gaps, cadences)
+def test_due_iff_cadence_minus_jitter_elapsed(
+    last: datetime, gap: timedelta, cadence: timedelta
+) -> None:
+    assert due(last, last + gap, cadence) is (gap >= cadence - JITTER)
+
+
+@given(moments, cadences)
+def test_never_run_is_always_due(now: datetime, cadence: timedelta) -> None:
+    assert due(None, now, cadence)
+
+
+@given(moments, gaps)
+def test_freshness_boundary(newest: datetime, gap: timedelta) -> None:
+    assert freshness(newest, newest + gap) == ("fresh" if gap < FRESH_FOR else "stale")
+
+
+@given(moments)
+def test_no_data_is_never(now: datetime) -> None:
+    assert freshness(None, now) == "never"
+
+
+@given(moments, cadences)
+def test_due_is_unaffected_by_the_caller_timezone(last: datetime, cadence: timedelta) -> None:
+    pacific = last.astimezone(ZoneInfo("America/Los_Angeles"))
+    assert due(pacific, last + cadence, cadence) and due(last, pacific + cadence, cadence)
+
+
+def test_naive_times_are_rejected() -> None:
+    naive = datetime(2026, 12, 25, 5, 0)
+    with pytest.raises(ValueError, match="timezone-aware"):
+        due(naive, naive.replace(tzinfo=UTC), timedelta(hours=1))
+    with pytest.raises(ValueError, match="timezone-aware"):
+        freshness(naive, naive.replace(tzinfo=UTC))
+
+
+def test_hourly_observations_are_registered() -> None:
+    assert [(s.name, s.cadence) for s in SOURCES] == [("nws-observations", timedelta(hours=1))]
+
+
+def test_naive_now_is_rejected_too() -> None:
+    aware = datetime(2026, 12, 25, 5, 0, tzinfo=UTC)
+    with pytest.raises(ValueError, match="timezone-aware"):
+        due(aware, aware.replace(tzinfo=None), timedelta(hours=1))
+    with pytest.raises(ValueError, match="timezone-aware"):
+        freshness(aware, aware.replace(tzinfo=None))
+
+
+def test_exact_boundaries() -> None:
+    last = datetime(2026, 12, 25, 5, 0, tzinfo=UTC)
+    hour = timedelta(hours=1)
+    assert due(last, last + hour - JITTER, hour)
+    assert not due(last, last + hour - JITTER - timedelta(microseconds=1), hour)
+    assert freshness(last, last + FRESH_FOR) == "stale"
+    assert freshness(last, last + FRESH_FOR - timedelta(microseconds=1)) == "fresh"

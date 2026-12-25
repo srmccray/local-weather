@@ -33,6 +33,7 @@ Explore our living project dependency graph in real time:
 - [Observation Store](reference/observation-store.md)
 - [Owner Sign-In](reference/owner-sign-in.md)
 - [Raw Payload Archive](reference/payload-archive.md)
+- [Hourly Collector](reference/collector.md)
 - [Hosting (WeatherStack)](reference/hosting.md)
 - [CLI Reference](reference/cli.md)
 

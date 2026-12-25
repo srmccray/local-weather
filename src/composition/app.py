@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
@@ -17,6 +17,8 @@ from composition.runtime_config import get_settings
 from core.location import PUBLIC_LABEL, public_projection
 from core.problems import register_problem_handlers
 from core.settings import Settings
+from ingestion.collector import OBSERVATIONS
+from ingestion.scheduler_policy import SOURCES, freshness
 from observations.aggregate import VALUE_FIELDS, StoredObservation
 from observations.store import ObservationStore
 
@@ -41,6 +43,19 @@ class Health(BaseModel):
     database: str
     # Present only for ?check_db=true: "ok" or "error" (platform-ci smoke contract).
     db: str | None = None
+
+
+class SourceFreshness(BaseModel):
+    """Collection health for one source: ``fresh``, ``stale`` or ``never``."""
+
+    source: str
+    status: str
+    last_success_at: datetime | None
+    newest_observed_at: datetime | None
+
+
+#: Source name -> observation ``source`` prefix used to find its newest stored record.
+SOURCE_PREFIXES = {OBSERVATIONS: "nws:"}
 
 
 class ObservationOut(BaseModel):
@@ -82,6 +97,7 @@ def create_app(
     store: ObservationStore | None = None,
     verifier: JWTVerifier | None = None,
     identity_transport: httpx.AsyncBaseTransport | None = None,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> FastAPI:
     cfg = settings or get_settings()
     db = store or ObservationStore.from_url(cfg.database_url)
@@ -140,6 +156,23 @@ def create_app(
         start = since or datetime.now(UTC) - DEFAULT_WINDOW
         start = start if start.tzinfo else start.replace(tzinfo=UTC)
         return [ObservationOut.of(s) for s in await db.observations_since(station, start, limit)]
+
+    @app.get("/api/v1/freshness", response_model=list[SourceFreshness], tags=["observations"])
+    async def source_freshness() -> list[SourceFreshness]:
+        """Last successful run and newest record per source (TASK-0011)."""
+        now = clock()
+        out = []
+        for source in SOURCES:
+            newest = await db.newest_observed_at(SOURCE_PREFIXES[source.name])
+            out.append(
+                SourceFreshness(
+                    source=source.name,
+                    status=freshness(newest, now),
+                    last_success_at=await db.last_success(source.name),
+                    newest_observed_at=newest,
+                )
+            )
+        return out
 
     return app
 

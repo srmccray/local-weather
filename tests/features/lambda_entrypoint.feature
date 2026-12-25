@@ -12,5 +12,10 @@ Feature: Lambda entrypoint for the hosted stack (US-0006, TASK-0006)
 
   Scenario: Scheduled job events dispatch by name
     Given the Lambda handler loaded with a migrated database
-    When the scheduler invokes {"job": "heartbeat"} and {"job": "collect"}
+    When the scheduler invokes {"job": "heartbeat"} and {"job": "nope"}
     Then heartbeat answers ok and the unregistered job fails loudly
+
+  Scenario: The hourly collect job runs the collector through the entrypoint
+    Given the Lambda handler loaded with a migrated database
+    When the scheduler invokes {"job": "collect"}
+    Then the job reports every source ok with rows inserted

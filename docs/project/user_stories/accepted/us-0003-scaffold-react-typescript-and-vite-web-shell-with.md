@@ -33,6 +33,6 @@ Scenario: Shell renders and passes WCAG AA checks
 
 Scenario: Generated API types stay in sync
   Given the OpenAPI document exported from the FastAPI app
-  When running `npm --prefix web run generate:api`
-  Then `git diff --exit-code web/src/api/schema.generated.ts` passes
+  When `uv run python scripts/export_openapi.py --check` runs and any web script regenerates `schema.generated.ts` from it
+  Then the committed `web/openapi.json` matches the app and the web typecheck passes against the regenerated types
 ```

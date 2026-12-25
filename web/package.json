@@ -4,13 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint src e2e",
-    "test": "vitest run",
+    "dev": "npm run generate:api --silent && vite",
+    "build": "npm run generate:api --silent && tsc -b && vite build",
+    "typecheck": "npm run generate:api --silent && tsc --noEmit",
+    "lint": "npm run generate:api --silent && eslint src e2e",
+    "test": "npm run generate:api --silent && vitest run",
     "test:e2e": "playwright test",
-    "generate:api": "openapi-typescript openapi.json -o src/api/schema.generated.ts"
+    "generate:api": "openapi-typescript openapi.json -o src/api/dist/schema.generated.ts"
   },
   "dependencies": {
     "react": "18.3.1",

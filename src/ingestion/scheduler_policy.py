@@ -1,0 +1,50 @@
+"""Pure collection policy (TASK-0011): which sources are due, and how fresh their data is.
+
+One hourly schedule drives every source; cadence lives here as data, so changing it
+needs no infrastructure change. All times are timezone-aware UTC, so DST never shifts
+a cadence.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+#: EventBridge Scheduler fires within a minute or so of the hour; a run that lands a
+#: little early must not skip a whole cadence.
+JITTER = timedelta(minutes=10)
+
+#: Observations older than this mark a source stale (NWS publishes up to ~2 h late).
+FRESH_FOR = timedelta(hours=3)
+
+
+@dataclass(frozen=True)
+class Source:
+    name: str
+    cadence: timedelta
+
+
+#: Later tasks append forecast, air-quality and tide sources here.
+SOURCES: tuple[Source, ...] = (Source("nws-observations", timedelta(hours=1)),)
+
+
+def _require_aware(*moments: datetime | None) -> None:
+    for moment in moments:
+        if moment is not None and moment.tzinfo is None:
+            raise ValueError("collection times must be timezone-aware")
+
+
+def due(last_success: datetime | None, now: datetime, cadence: timedelta) -> bool:
+    """Due when never run, or when at least ``cadence - JITTER`` has passed."""
+    _require_aware(last_success, now)
+    if last_success is None:
+        return True
+    return now - last_success >= cadence - JITTER
+
+
+def freshness(newest: datetime | None, now: datetime, fresh_for: timedelta = FRESH_FOR) -> str:
+    """``never`` without data, ``fresh`` while the newest record is younger than ``fresh_for``."""
+    _require_aware(newest, now)
+    if newest is None:
+        return "never"
+    return "fresh" if now - newest < fresh_for else "stale"

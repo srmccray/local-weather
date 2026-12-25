@@ -1,16 +1,18 @@
 """Scheduled jobs invoked by EventBridge Scheduler with ``{"job": "<name>"}`` (TASK-0006).
 
-The hourly ``collect`` schedule is deployed disabled; TASK-0011 registers ``collect``
-here and enables it. ``heartbeat`` lets an operator exercise the scheduled path with
-``aws lambda invoke`` without touching (or waking) the database.
+``collect`` (TASK-0011) is the hourly collector. ``heartbeat`` lets an operator
+exercise the scheduled path with ``aws lambda invoke`` without touching (or waking)
+the database.
 """
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable, Mapping
 from typing import Any
 
 from core.settings import Settings
+from ingestion.collector import collect as run_collector
 
 Job = Callable[[Settings, Mapping[str, Any]], Mapping[str, Any]]
 
@@ -23,7 +25,11 @@ def heartbeat(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any
     return {"job": "heartbeat", "status": "ok", "version": settings.app_version}
 
 
-JOBS: dict[str, Job] = {"heartbeat": heartbeat}
+def collect(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
+    return asyncio.run(run_collector(settings)).as_dict()
+
+
+JOBS: dict[str, Job] = {"heartbeat": heartbeat, "collect": collect}
 
 
 def is_job_event(event: object) -> bool:

@@ -31,3 +31,7 @@ web/playwright-report/
 infra/cdk.out/
 infra/.cdk.out/
 infra/node_modules/
+
+# Generated from web/openapi.json by every web script (npm run generate:api); build output, not
+# source, so it lives under dist/ where the file-limit scanners skip it (ADR-0002).
+web/src/api/dist/

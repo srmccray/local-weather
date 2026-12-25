@@ -45,6 +45,14 @@ class RunEntry:
     error: str | None
 
 
+def _aware(value: object) -> datetime | None:
+    """Aggregates bypass the column type, so SQLite hands back naive or string UTC."""
+    if value is None:
+        return None
+    moment = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
+    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+
+
 def utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -167,6 +175,29 @@ class ObservationStore:
         if key is None:
             raise RuntimeError("ingestion_runs insert returned no primary key")
         return int(key[0])
+
+    async def record_failed_run(self, provider: str, error: str) -> int:
+        """Ledger a run that wrote nothing (every fetch failed), so freshness can show it."""
+        started = self.clock()
+        async with self.engine.begin() as conn:
+            return await self._ledger(conn, provider, started, 0, 0, error)
+
+    async def last_success(self, provider: str) -> datetime | None:
+        query = sa.select(sa.func.max(ingestion_runs.c.started_at)).where(
+            ingestion_runs.c.provider == provider, ingestion_runs.c.status == "succeeded"
+        )
+        async with self.engine.connect() as conn:
+            value = await conn.scalar(query)
+        return _aware(value)
+
+    async def newest_observed_at(self, source_prefix: str) -> datetime | None:
+        """Newest ``observed_at`` across every station whose source starts with the prefix."""
+        query = sa.select(sa.func.max(observations.c.observed_at)).where(
+            observations.c.source.startswith(source_prefix, autoescape=True)
+        )
+        async with self.engine.connect() as conn:
+            value = await conn.scalar(query)
+        return _aware(value)
 
     async def observations_since(
         self, station: str, since: datetime, limit: int = 500

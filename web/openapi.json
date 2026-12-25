@@ -297,6 +297,51 @@
         "title": "ObservationOut",
         "type": "object"
       },
+      "SourceFreshness": {
+        "description": "Collection health for one source: ``fresh``, ``stale`` or ``never``.",
+        "properties": {
+          "last_success_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success At"
+          },
+          "newest_observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newest Observed At"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "status",
+          "last_success_at",
+          "newest_observed_at"
+        ],
+        "title": "SourceFreshness",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -481,6 +526,32 @@
         "summary": "Refresh",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/freshness": {
+      "get": {
+        "description": "Last successful run and newest record per source (TASK-0011).",
+        "operationId": "source_freshness_api_v1_freshness_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SourceFreshness"
+                  },
+                  "title": "Response Source Freshness Api V1 Freshness Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Source Freshness",
+        "tags": [
+          "observations"
         ]
       }
     },

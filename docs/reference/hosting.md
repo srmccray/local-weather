@@ -34,7 +34,12 @@
 
 `createScheduledInvocation` creates the hourly `collect` schedule: `rate(1 hour)`, payload `{"job": "collect"}`, with two retries and an encrypted dead-letter queue. It targets the `live` alias.
 
-It is deployed **disabled**. TASK-0011 registers the `collect` job and sets `collectScheduleEnabled`, so nothing runs on a schedule before the collector exists.
+It is **enabled** since TASK-0011 registered the `collect` job ([collector](collector.md)). To run a collection by hand:
+
+```bash
+aws lambda invoke --function-name local-weather-api:live --payload '{"job":"collect"}' \
+  --cli-binary-format raw-in-base64-out /dev/stdout
+```
 
 ## Health and canary
 

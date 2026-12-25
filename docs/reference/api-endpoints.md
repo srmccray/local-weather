@@ -13,6 +13,7 @@ All routes are served by the FastAPI composition root (`src/composition/app.py`)
 | `POST` | `/api/v1/auth/refresh` | refresh cookie + CSRF | Rotates the session (`204`); a rejected refresh clears every session cookie (`401`) | TASK-0007 |
 | `POST` | `/api/v1/auth/logout` | CSRF | Clears the session cookies (`204`) | TASK-0007 |
 | `GET` | `/api/v1/auth/me` | owner | `{"sub": "...", "email": "..."}` for the signed-in owner | TASK-0007 |
+| `GET` | `/api/v1/freshness` | none | One entry per collected source: `source`, `status` (`fresh` while its newest record is under 3 h old, `stale`, or `never`), `last_success_at` and `newest_observed_at` | TASK-0011 |
 | `GET` | `/api/v1/observations?station=K0S9&since=<ISO-8601>&limit=500` | none | Observations for one station since `since` (default: last 24 h; naive times read as UTC), oldest first, SI units, UTC, `null` for missing, with `qc` and `revision`. `station` must match `^[A-Z0-9]{3,8}$`; `limit` is 1–2000 | TASK-0010 |
 
 Errors are RFC 7807 Problem Details (`application/problem+json`) with `type`, `title`, `status`, `detail` and `instance`. See [Owner Sign-In](owner-sign-in.md) for the cookie and CSRF contract.
