@@ -61,6 +61,8 @@ class Settings(BaseSettings):
     home_tz: str = DEFAULT_TZ
     provider_mode: str = "live"
     database_url: str = DEFAULT_DATABASE_URL
+    # Raw payload archive (ADR-0023): file://<path> locally, s3://<bucket>/<prefix> in prod.
+    archive_url: str = "file://.local/archive"
     # Precise home location (ADR-0021): SSM in prod, git-ignored .env locally. repr=False
     # keeps it out of logs and tracebacks; anonymous callers only see public_projection().
     home_lat: float = Field(default=TOWN_LAT, repr=False)
