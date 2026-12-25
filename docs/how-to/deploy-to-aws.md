@@ -57,3 +57,37 @@ Watch the run through to the live smoke check, then confirm the SNS subscription
 ```bash
 uv run platform-ci smoke-check --base-url https://weather.stephenmccray.com --check-db
 ```
+
+## 6. Private-site cutover (ADR-0026, once)
+
+The site is gated at the edge by the `lw_site` cookie. Its signing keys live in SSM and in a CloudFront KeyValueStore that the gated deploy creates, so the cutover goes in this order:
+
+1. **Before merging the gate**, create the key ring in SSM. The new API refuses to start in prod without it:
+
+   ```bash
+   uv run python scripts/rotate_site_key.py init
+   ```
+
+2. **Merge.** `deploy.yml` creates the KeyValueStore and the gate, then rolls out the API. The live smoke check expects `/` to redirect to `/api/v1/auth/resume`.
+3. **Copy the keys to the edge** right after the deploy:
+
+   ```bash
+   uv run python scripts/rotate_site_key.py sync
+   uv run python scripts/rotate_site_key.py status
+   ```
+
+   Until `sync` runs, the edge rejects every cookie, so even a signed-in owner loops between `/api/v1/auth/resume` and the gate. Nobody else can sign in, so only the owner is affected.
+
+4. **Check the gate anonymously:**
+
+   ```bash
+   curl -sI https://weather.stephenmccray.com/history | grep -iE '^(HTTP|location|cache-control)'
+   # HTTP/2 302, location: /api/v1/auth/resume?return_to=%2Fhistory, cache-control: no-store
+   curl -sI https://weather.stephenmccray.com/data/now.json | head -1
+   # HTTP/2 401
+   ```
+
+5. **Sign in** in a browser and load `/` twice. The second load should show `x-cache: Hit from cloudfront` on `index.html`.
+
+After that, rotate the key with [rotate the site-session key](rotate-the-site-session-key.md).
+

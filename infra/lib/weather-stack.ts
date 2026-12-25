@@ -22,6 +22,10 @@ export const DEFAULT_DOMAIN = "weather.stephenmccray.com";
 export const ARCHIVE_PREFIX = "raw";
 /** Static read models the collector publishes into the site bucket (TASK-0031). */
 export const READ_MODEL_PREFIX = "data";
+/** Edge-verified site cookie the API mints at sign-in (ADR-0026, TASK-0038). */
+export const SITE_COOKIE = "lw_site";
+/** Where the gate sends unsigned page requests: refreshes silently or starts sign-in. */
+export const SIGN_IN_PATH = "/api/v1/auth/resume";
 
 export interface WeatherStackProps extends cdk.StackProps {
   readonly stage?: string;
@@ -98,6 +102,13 @@ export class WeatherStack extends cdk.Stack {
       domainName,
       hostedZoneName: props.hostedZoneName,
       hostedZoneId: props.hostedZoneId,
+      // Private site (ADR-0026): every non-API behaviour checks lw_site at the edge. Only the
+      // owner's rotate_site_key.py writes the store; the Lambda gets no access to it.
+      viewerGate: {
+        signInPath: SIGN_IN_PATH,
+        cookieName: SITE_COOKIE,
+        jsonPathPatterns: [`/${READ_MODEL_PREFIX}/*`],
+      },
       certificateArn: props.certificateArn,
     });
 
@@ -184,5 +195,11 @@ export class WeatherStack extends cdk.Stack {
       domainName,
     });
     new cdk.CfnOutput(this, "ArchiveBucketName", { value: archiveBucket.bucketName });
+    if (edge.viewerGate) {
+      new cdk.CfnOutput(this, "SiteKeyValueStoreArn", {
+        description: "lw_site signing keys; scripts/rotate_site_key.py sync writes them.",
+        value: edge.viewerGate.keyValueStore.keyValueStoreArn,
+      });
+    }
   }
 }
