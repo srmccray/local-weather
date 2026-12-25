@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
+from importlib.resources import files
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -10,6 +12,7 @@ from typing import Any
 import pytest
 from pytest_bdd import given, scenarios, then, when
 
+from forecasts.vintages import nws_vintage
 from ingestion.collector import STATIONS
 from ingestion.run_metrics import NAMESPACE, emf_document
 from tests.test_collector_bdd import run
@@ -17,6 +20,11 @@ from tests.test_collector_bdd import world as make_world
 from tests.test_lambda_entrypoint_bdd import load_handler
 
 scenarios("collector_metrics.feature")
+
+FIXTURE = files("providers") / "fixtures" / "nws" / "gridpoints.json"
+FORECAST_HOURS = len(
+    nws_vintage(json.loads(FIXTURE.read_text())["properties"], datetime.now(UTC)).hours
+)
 
 
 @given("the Lambda handler loaded with a migrated database", target_fixture="module")
@@ -48,7 +56,8 @@ def check_healthy(emf: dict[str, Any]) -> None:
     assert directive["Namespace"] == NAMESPACE and directive["Dimensions"] == [["FunctionName"]]
     names = {m["Name"] for m in directive["Metrics"]}
     assert names == {"CollectorRunOk", "RowsWritten", "NewestObservationAgeSeconds"}
-    assert emf["CollectorRunOk"] == 1 and emf["RowsWritten"] == 30
+    # 30 new observations plus every hour of the fixture's first forecast vintage.
+    assert emf["CollectorRunOk"] == 1 and emf["RowsWritten"] == 30 + FORECAST_HOURS
     assert emf["NewestObservationAgeSeconds"] >= 0 and emf["FunctionName"] == "local"
 
 
@@ -62,7 +71,9 @@ def check_failed(world: dict[str, Any]) -> None:
         newest_observed_at=summary.newest_observed_at,
         now=summary.started_at,
     )
-    assert document["CollectorRunOk"] == 0 and document["RowsWritten"] == 0
+    observed = [o for o in summary.outcomes if o.source == "nws-observations"]
+    assert [o.status for o in observed] == ["failed"] and observed[0].inserted == 0
+    assert document["CollectorRunOk"] == 0 and document["RowsWritten"] == FORECAST_HOURS
     assert "NewestObservationAgeSeconds" not in document
     names = [m["Name"] for m in document["_aws"]["CloudWatchMetrics"][0]["Metrics"]]
     assert names == ["CollectorRunOk", "RowsWritten"]

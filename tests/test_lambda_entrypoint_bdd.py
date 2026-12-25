@@ -113,7 +113,9 @@ def collect_job(module: ModuleType) -> dict[str, Any]:
 @then("the job reports every source ok with rows inserted")
 def check_collect(collected: dict[str, Any]) -> None:
     assert collected["job"] == "collect" and collected["status"] == "ok", collected
-    [observations] = collected["sources"]
+    by_source = {s["source"]: s for s in collected["sources"]}
+    observations = by_source["nws-observations"]
+    assert by_source["nws-forecast"]["status"] == "ok" and by_source["nws-forecast"]["inserted"] > 0
     assert observations["source"] == "nws-observations" and observations["status"] == "ok"
     assert observations["inserted"] > 0 and observations["failed_stations"] == []
 

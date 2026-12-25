@@ -57,8 +57,11 @@ def test_naive_times_are_rejected() -> None:
         freshness(naive, naive.replace(tzinfo=UTC))
 
 
-def test_hourly_observations_are_registered() -> None:
-    assert [(s.name, s.cadence) for s in SOURCES] == [("nws-observations", timedelta(hours=1))]
+def test_hourly_observations_and_forecast_are_registered() -> None:
+    assert [(s.name, s.cadence, s.fresh_for) for s in SOURCES] == [
+        ("nws-observations", timedelta(hours=1), timedelta(hours=3)),
+        ("nws-forecast", timedelta(hours=1), timedelta(hours=6)),
+    ]
 
 
 def test_naive_now_is_rejected_too() -> None:

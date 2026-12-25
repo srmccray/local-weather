@@ -93,8 +93,9 @@ def test_wind_speed_missing() -> None:
     assert parse_wind_speed("7.5 mph") == pytest.approx(7.5 * 0.44704)
 
 
-offsets = st.builds(
-    timezone, st.timedeltas(min_value=timedelta(hours=-14), max_value=timedelta(hours=14))
+# Real ISO-8601 offsets are whole minutes; sub-minute offsets do not round-trip.
+offsets = st.integers(min_value=-14 * 60, max_value=14 * 60).map(
+    lambda minutes: timezone(timedelta(minutes=minutes))
 )
 
 

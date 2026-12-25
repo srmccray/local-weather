@@ -2,11 +2,13 @@
 
 The `observations` bounded context holds station observations and the ingestion run ledger (ADR-0018, ADR-0022, TASK-0010).
 
-## Schema (Alembic `0001`)
+## Schema (Alembic `0001`, `0002`)
 
 | Table | Key | Columns |
 |---|---|---|
 | `observations` | `(source, station, observed_at)` | SI values (`temperature_c`, `dewpoint_c`, `humidity_pct`, `wind_speed_ms`, `wind_gust_ms`, `wind_dir_deg`, `pressure_hpa`, `sea_level_pressure_hpa`, `visibility_m`, `precip_last_hour_mm`), `description`, `qc` (JSON field → NWS QC code), `kind`, `fetched_at`, `revision` |
+| `forecast_vintages` | `id`, unique `(source, model, issued_at)` | `fetched_at`. One row per forecast issuance; append-only (ADR-0023, TASK-0012) |
+| `forecast_hours` | `(vintage_id, valid_at)` | `temperature_c`, `dewpoint_c`, `humidity_pct`, `wind_speed_ms`, `wind_gust_ms`, `wind_dir_deg`, `precip_probability_pct`, `precip_mm` (this hour's share of the interval total), `sky_cover_pct`. One wide row per valid hour, about 10× smaller than one row per variable |
 | `ingestion_runs` | `id` | `provider`, `started_at`, `finished_at`, `rows_inserted`, `rows_updated`, `status` (`succeeded` / `failed`), `error` |
 
 Timestamps are stored as UTC `timestamptz` on Postgres and as naive UTC on SQLite, and always read back timezone-aware. Migrations ship inside the package (`observations:migrations`).

@@ -82,6 +82,33 @@ def from_row(row: sa.Row[Any]) -> StoredObservation:
     return StoredObservation(ObservationRecord(key, values, m["fetched_at"]), m["revision"])
 
 
+async def write_ledger(
+    conn: AsyncConnection,
+    provider: str,
+    started: datetime,
+    finished: datetime,
+    inserted: int,
+    updated: int,
+    error: str | None,
+) -> int:
+    """One ``ingestion_runs`` row; shared by every store that feeds freshness."""
+    result = await conn.execute(
+        ingestion_runs.insert().values(
+            provider=provider,
+            started_at=started,
+            finished_at=finished,
+            rows_inserted=inserted,
+            rows_updated=updated,
+            status="failed" if error else "succeeded",
+            error=error,
+        )
+    )
+    key = result.inserted_primary_key
+    if key is None:
+        raise RuntimeError("ingestion_runs insert returned no primary key")
+    return int(key[0])
+
+
 class ObservationStore:
     def __init__(self, engine: AsyncEngine, clock: Callable[[], datetime] = utc_now) -> None:
         self.engine = engine
@@ -160,21 +187,12 @@ class ObservationStore:
         updated: int,
         error: str | None,
     ) -> int:
-        result = await conn.execute(
-            ingestion_runs.insert().values(
-                provider=provider,
-                started_at=started,
-                finished_at=self.clock(),
-                rows_inserted=inserted,
-                rows_updated=updated,
-                status="failed" if error else "succeeded",
-                error=error,
-            )
-        )
-        key = result.inserted_primary_key
-        if key is None:
-            raise RuntimeError("ingestion_runs insert returned no primary key")
-        return int(key[0])
+        return await write_ledger(conn, provider, started, self.clock(), inserted, updated, error)
+
+    async def record_succeeded_run(self, provider: str, started: datetime, inserted: int) -> int:
+        """Ledger a successful run of a source this store does not hold rows for."""
+        async with self.engine.begin() as conn:
+            return await self._ledger(conn, provider, started, inserted, 0, None)
 
     async def record_failed_run(self, provider: str, error: str) -> int:
         """Ledger a run that wrote nothing (every fetch failed), so freshness can show it."""
