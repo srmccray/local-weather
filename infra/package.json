@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "typecheck": "npx tsc --noEmit",
-    "test:cdk": "npx ts-node --transpile-only tests/stack.test.ts",
+    "test:cdk": "npx ts-node --transpile-only tests/stack.test.ts && npx ts-node --transpile-only tests/edge-gate.test.ts",
     "test": "npm run typecheck && npm run test:cdk",
     "synth": "npx cdk synth"
   },

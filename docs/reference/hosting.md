@@ -1,6 +1,6 @@
 # Reference: Hosting (WeatherStack)
 
-`infra/` is a CDK v2 TypeScript app composed only from platform-cdk factories, pinned by 40-character SHA (ADR-0017). The pin is v0.2.0, `7f2192fc450d33fcb33156b9bb7074d35a28441f`, and the stack uses platform-cdk defaults with no `ids` overrides.
+`infra/` is a CDK v2 TypeScript app composed only from platform-cdk factories, pinned by 40-character SHA (ADR-0017). The pin is v0.3.0, `b3900b491948b3d6d7b0faae8d7cea85842a218b`, and the stack uses platform-cdk defaults with no `ids` overrides.
 
 | Stack | Deployed by | Contents |
 |---|---|---|
@@ -27,8 +27,27 @@
   - `DATABASE_URL` and `DATABASE_URL_UNPOOLED` (Neon project `local-weather`, `aws-us-east-1`)
   - `BFF_STATE_SIGNING_KEY`
   - `OWNER_EMAILS`
+  - `SITE_SESSION_KEYS` ([rotate the site-session key](../how-to/rotate-the-site-session-key.md))
   - optionally the precise `HOME_*` values ([home location](../how-to/configure-the-home-location.md))
 - **Database URLs:** Neon's libpq URL (`postgresql://…?sslmode=require&channel_binding=require`) is translated by `core.database_url.to_async_url` into `postgresql+asyncpg://…?ssl=require`. The store, migrations and scripts all share that rule.
+
+## Sign-in gate
+
+The site is private (ADR-0026). `createEdgeRouting` gets platform-cdk's opt-in `viewerGate`:
+
+| Setting | Value |
+|---|---|
+| Cookie | `lw_site`, the 12 h HS256 cookie the API mints at sign-in ([owner sign-in](owner-sign-in.md#cookies)) |
+| Unsigned page request | `302` to `/api/v1/auth/resume?return_to=<path and query>`, `Cache-Control: no-store` |
+| Unsigned `/data/*` read model | `401`, `Cache-Control: no-store` |
+| Ungated behaviours | `/api/*` and `/healthz` (the API checks the owner itself) |
+| Signing keys | the `ViewerGateKeys` CloudFront KeyValueStore, output `SiteKeyValueStoreArn`, written only by `scripts/rotate_site_key.py`. The Lambda role has no access to it |
+
+- **Before the cache.** The gate runs on viewer-request, so cached objects reach only verified viewers, and page views still never touch the database (ADR-0018).
+- **Single function.** On the default behaviour, the gate and the SPA rewrite are one composed CloudFront Function, because a behaviour allows only one viewer-request function.
+- **No bypass.** The site bucket is reachable only through OAC.
+- **Cost.** One function invocation and one KeyValueStore read per request: $0.10 and $0.03 per million, with 2M function invocations a month in the CloudFront free tier. At household traffic, that is effectively $0.
+- **Tests.** `infra/tests/edge-gate.test.ts` runs the synthesized function against the cookie the Python minter produces (`tests/fixtures/site_cookie_golden.json`).
 
 ## Schedule
 
@@ -44,8 +63,8 @@ aws lambda invoke --function-name local-weather-api:live --payload '{"job":"coll
 ## Health and canary
 
 - `GET /healthz` never touches the database. `GET /healthz?check_db=true` runs `SELECT 1` and adds `"db": "ok"`, or answers `503` with `"db": "error"`.
-- After each release, `deploy.yml` runs the live smoke check with `--check-db`. The live alias rolls back if it fails.
-- `canary.yml` probes every hour at :23, but checks the database only at 15:00 UTC (`check-db-mode: daily-hour`), so hourly probes never wake Neon.
+- After each release, `deploy.yml` runs the live smoke check with `--check-db` and `smoke-spa-expect-redirect: /api/v1/auth/resume`, so `/` must redirect to sign-in. The smoke check fails if the gate ever disappears. The live alias rolls back if it fails.
+- `canary.yml` makes the same redirect check. It probes every hour at :23, but checks the database only at 15:00 UTC (`check-db-mode: daily-hour`), so hourly probes never wake Neon.
 
 ## Deploy pipeline
 

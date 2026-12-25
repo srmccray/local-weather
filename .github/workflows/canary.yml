@@ -16,6 +16,8 @@ jobs:
     with:
       base-url: "https://weather.stephenmccray.com"
       enable-smoke-check: ${{ vars.ENABLE_SMOKE_CHECK || 'false' }}
+      # Private site (ADR-0026): `/` must redirect to sign-in, so a vanished gate fails.
+      smoke-spa-expect-redirect: "/api/v1/auth/resume"
       check-db-mode: "daily-hour"
       check-db-hour-utc: "15"
       dispatch-check-db: true

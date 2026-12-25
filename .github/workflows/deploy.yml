@@ -42,6 +42,8 @@ jobs:
       run-migrations: true
       enable-cdk-deploy: ${{ vars.ENABLE_CDK_DEPLOY || 'false' }}
       enable-smoke-check: ${{ vars.ENABLE_SMOKE_CHECK || 'false' }}
+      # Private site (ADR-0026): `/` must redirect to sign-in, so a vanished gate fails.
+      smoke-spa-expect-redirect: "/api/v1/auth/resume"
       domain-name: ${{ vars.DOMAIN_NAME }}
       hosted-zone-id: ${{ vars.HOSTED_ZONE_ID }}
       acm-certificate-arn: ${{ vars.ACM_CERTIFICATE_ARN }}
