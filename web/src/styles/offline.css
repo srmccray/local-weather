@@ -1,0 +1,16 @@
+/* The offline notice and the cold-wake skeleton (TASK-0020). Tokens only (ADR-0016). */
+.offline-notice {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border-bottom: 2px solid var(--status-warn);
+}
+
+.dashboard-skeleton .card,
+.dashboard-skeleton .hero {
+  min-height: 9rem;
+}

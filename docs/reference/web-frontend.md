@@ -32,16 +32,33 @@ The site is private (ADR-0026). In production CloudFront redirects unsigned page
 
 | `GET /api/v1/auth/me` | The gate renders |
 |---|---|
+| pending | `DashboardSkeleton`: placeholders with `aria-busy`, no data (a cold Lambda can take seconds) |
 | `200` | the app, with the owner available through `useOwner()` |
 | `401` (after the single refresh attempt) | only "Signing you in…", then `location.assign(resumeUrl())`, which goes to `/api/v1/auth/resume?return_to=<path + query>` |
 | `403` | only "This site is private", with **Sign out** |
-| network error / `5xx` | "Service unavailable", with **Retry** |
+| network error, with a remembered owner | the app from the cached read models, under `Offline · showing data from 07:40` (the cached `now.json` time); the `online` event rechecks |
+| network error without one, or `5xx` | "Service unavailable", with **Retry** |
 
 - **Session lost.** When any `apiFetch` call is still `401` after the refresh attempt, `onSessionLost` fires. While the app is open, the gate's handler swaps in the signing-in screen and goes to resume for the same page.
-- **Sign out.** `POST /api/v1/auth/logout`, then resume for `/`. With the refresh cookie gone, that goes straight to sign-in.
+- **Sign out.** First delete every `lw-*` cache and `lw-owner`. Then `POST /api/v1/auth/logout` and resume for `/`. With the refresh cookie gone, that goes straight to sign-in. A `401` or `403` session check clears them too.
 - **Navigation.** All full-page navigation goes through `navigation.assign` in `session.ts`, so tests can observe it.
 - **No weather before the gate opens.** Nothing outside `<SessionGate>` renders weather, the location label or the owner menu.
-- **PWA (TASK-0020).** The service worker must never cache a redirect or a `401`. An offline last-known snapshot is shown only to a device that already had a session.
+- **PWA (TASK-0020).** A verified session stores `lw-owner` (the `sub` only) in `localStorage`. The offline path needs both a network error and that remembered owner.
+
+## Offline and install (TASK-0020)
+
+`src/offline/sw.ts` is built to `/sw.js` by a second Rollup input in `vite.config.ts`. It is registered after `load` in production builds only, so the dev server is never cached. Its policy is in `offline/strategy.ts`, which is pure and tested in `offline.test.ts`:
+
+| Request (same origin, `GET`) | Strategy |
+|---|---|
+| navigations, `/data/<name>.json` | network-first. A network *error* falls back to the cache (navigations to the cached `/`); a `401`, `302` or `5xx` passes through |
+| `/assets/*` (hashed), the manifest and icons | cache-first |
+| `/api/*`, `/healthz`, `/sw.js`, anything else, any other method or origin | bypass (not handled) |
+
+- **What is stored.** Only `200` same-origin responses that were not redirected (`cacheable`). So the gate's `302` and `401` always reach the app.
+- **Install.** The worker caches `/`, the `/assets/*` files its HTML names, the manifest and the icons into `lw-shell-<build>`. On activate, it deletes older `lw-*` caches.
+- **Manifest.** `public/manifest.webmanifest`, linked with `crossorigin="use-credentials"` because the page paths are gated. Icons come from `scripts/build_icons.py`, and `tests/test_icons_properties.py` checks that the committed files match it.
+- **e2e.** `e2e/pwa.spec.ts` runs in the `pwa` Playwright project against `vite preview` (port 4173), with routes on the context so the worker's own fetches are stubbed.
 
 ## Dashboard
 
@@ -60,5 +77,6 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `history/HistoryHeatmap` (layout and bins in `history/calendar.ts`) | `history.json` | TASK-0025 |
 | `climate/ClimateCard`, and the hero's `+6°F vs normal` chip (`temperatureDelta` in `lib/units.ts`) | `climate.json` | TASK-0026 |
 | `climate/WaterYearCard` (`rainTotal` in `lib/units.ts`) | `climate.json` `water_year` | TASK-0027 |
+| `offline/OfflineNotice` (`offline/snapshot.ts`) | the cached `now.json` | TASK-0020 |
 
 Preferences (`lw.units`, `lw.theme`) go through `lib/storage.ts`, which tolerates blocked storage.

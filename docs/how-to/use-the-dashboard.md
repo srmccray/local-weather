@@ -73,3 +73,9 @@ The **Normals and records** card gives the date's normal high and low, and the r
 
 Rain here is counted by **water year**, which starts on October 1 and is named for the year it ends in. The **Water year** card shows the total since October 1 and its share of the normal to date, such as `14.2 in since Oct 1 · 120% of normal`. The solid line is this year and the dashed line is the 1991–2020 normal. When enough Coupeville years are complete, the card also ranks this year so far against them and names the wettest and driest. Each day's rain comes from the CoCoRaHS Greenbank gauge where it reported, else from our airport observations or ERA5, and the card lists how many days came from each. Days with no report add nothing and are counted.
 
+## Install and offline
+
+On an iPhone, open the site in Safari, tap **Share**, then **Add to Home Screen**. On Android, open it in Chrome and choose **Install app** (or **Add to Home screen**) from the menu. It then opens full screen, like an app.
+
+Once you have opened the dashboard online, it also opens with no connection. It shows the last data it saw, under a notice such as `Offline · showing data from 07:40`, and refreshes itself when the connection returns. While the server wakes from idle, grey placeholders show instead of a blank page. **Sign out** removes the saved data from the device.
+

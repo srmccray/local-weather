@@ -4,7 +4,7 @@ import recordedIndex from "../src/radar/weather-maps.fixture.json" with { type: 
 
 // Read models for the signed-in dashboard against stubbed data: no live identity-service,
 // database or providers (ADR-0020). They are served the way the edge serves them.
-const owner = { sub: "usr_owner", email: "owner@example.com" };
+export const owner = { sub: "usr_owner", email: "owner@example.com" };
 
 export function nowJson(minutesOld: number) {
   const now = Date.now();

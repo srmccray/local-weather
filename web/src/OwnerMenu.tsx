@@ -1,10 +1,12 @@
 import { logout, navigation, resumeUrl } from "./api/session";
 import { useOwner } from "./SessionGate";
+import { forgetEverything } from "./offline/snapshot";
 
 /** The signed-in owner and Sign out; the gate means there is no anonymous state (ADR-0026). */
 export function OwnerMenu() {
   const owner = useOwner();
   const signOut = () => {
+    void forgetEverything();
     logout()
       .catch(() => undefined)
       .finally(() => navigation.assign(resumeUrl("/")));
