@@ -34,6 +34,33 @@ Use platform-cdk defaults (no `ids` overrides; those exist only for the two migr
 - Governing story: [`US-0006`](../../user_stories/accepted/us-0006-compose-weatherstack-from-sha-pinned-platform-cdk.md)
 - Persona: Wren
 
+## Refinement (2026-12-24, Group E)
+Facts checked on 2026-12-24:
+- The account is CDK-bootstrapped (`CDKToolkit`), the GitHub OIDC provider exists, and the public `stephenmccray.com` zone has no `weather.*` records.
+- platform-cdk v0.2.0 (`7f2192fc450d33fcb33156b9bb7074d35a28441f`) ships `createScheduledInvocation`.
+- `reusable-deploy-serverless.yml` at the pinned platform-ci SHA (`fe40954…`) behaves as follows:
+  - It runs `uv run alembic upgrade head` from the repo root, with `DATABASE_URL_UNPOOLED` or `DATABASE_URL` from SSM.
+  - It smoke-tests the built image offline: `lambda_handler:handler` gets `/healthz`, with `DATABASE_URL` set to in-memory SQLite.
+  - The live smoke check calls `/healthz?check_db=true` and requires `db == "ok"`.
+
+The slice therefore also delivers:
+1. **`/healthz?check_db=true`** runs `SELECT 1` through the observation store and reports `db: "ok"`, or answers `503` with `db: "error"`. A plain `/healthz` never touches the database, so frequent canary probes do not wake Neon.
+2. **Neon URL normalization:** a pure `core.database_url.to_async_url` turns `postgres(ql)://…?sslmode=require&channel_binding=require` into `postgresql+asyncpg://…?ssl=require`. It is used by the store, the migrations and `scripts/`.
+3. **Root `alembic.ini`** pointing at `observations:migrations`. `env.py` falls back to `DATABASE_URL` from the environment.
+4. **`lambda_handler.py`:** Mangum for HTTP events. A scheduled event `{"job": "<name>"}` dispatches to `composition.jobs`, and an unknown job fails loudly.
+   - The schedule (`createScheduledInvocation`, hourly, payload `{"job": "collect"}`) is created **disabled**.
+   - TASK-0011 registers `collect` and enables it, so nothing runs on a schedule before the collector exists.
+5. **`Dockerfile`** (Lambda Python 3.13 base pinned by digest, deps via `uv export --require-hashes`, identity-client by SHA) and `.dockerignore`, copied from movie-ranking-v2's pattern.
+6. **Runtime config:** the Lambda gets `ENVIRONMENT=prod` and `SSM_PARAMETER_PREFIX=/local-weather/prod`.
+   - SSM holds `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (a new Neon project `local-weather` in `aws-us-east-1`), `BFF_STATE_SIGNING_KEY`, `OWNER_EMAILS` and `IDENTITY_ISSUER`/`PUBLIC_BASE_URL`.
+   - Precise `HOME_*` values stay owner-supplied (ADR-0021). Until they are set, the town-level defaults apply.
+7. **Bootstrap (owner-authorized on 2026-12-24):**
+   - Deploy `LocalWeatherStackOidcRoles` and set the GitHub secrets and variables (`DOMAIN_NAME`, `HOSTED_ZONE_ID`, `ALERT_EMAIL`, `ENABLE_*`).
+   - Do the first deploy with `-c firstDeploy=true` and push `:latest`, then hand over to CI on merge.
+   - Report any gap in platform-cdk `bootstrap-project.md` upstream.
+
+The payload-archive bucket and the static read-model publishing stay with TASK-0011 and TASK-0031. The infra mutation scope is replaced by CDK template assertions; mutmut covers the new pure Python (`core/database_url.py`).
+
 ## Definition of Done (Blackbox Frontdoor TDD)
 1. Observable outcomes verified strictly through public HTTP routes, CLI commands or the browser (ADR-0003).
 2. All unit, BDD (`pytest-bdd` / Playwright) and property tests pass.
