@@ -1,0 +1,8 @@
+{
+  "description": "Test-only lw_site vector shared by the Python minter and the infra edge-gate test (TASK-0038/0041). Not a real key.",
+  "kid": "202612251800-abc123",
+  "secret": "golden-secret-for-tests-only",
+  "iat": 1798221600,
+  "exp": 1798264800,
+  "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6IjIwMjYxMjI1MTgwMC1hYmMxMjMifQ.eyJ2IjoxLCJpYXQiOjE3OTgyMjE2MDAsImV4cCI6MTc5ODI2NDgwMH0.KsDGDBvHot8hcHZaJGiQKAleIuRbQZjNL06h-MRcGPo"
+}

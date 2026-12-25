@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
 from composition.runtime_config import get_settings
+from composition.site_keys import KeyRingSource, key_ring_source
 from core.location import PUBLIC_LABEL, public_projection
 from core.problems import register_problem_handlers
 from core.settings import Settings
@@ -98,6 +99,7 @@ def create_app(
     verifier: JWTVerifier | None = None,
     identity_transport: httpx.AsyncBaseTransport | None = None,
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    site_keys: KeyRingSource | None = None,
 ) -> FastAPI:
     cfg = settings or get_settings()
     db = store or ObservationStore.from_url(cfg.database_url)
@@ -111,7 +113,8 @@ def create_app(
 
     app = FastAPI(title="local-weather", version=cfg.app_version, lifespan=lifespan)
     register_problem_handlers(app)
-    app.include_router(build_auth_router(cfg, jwt, require_owner, identity_transport))
+    keys = site_keys or key_ring_source(cfg)
+    app.include_router(build_auth_router(cfg, jwt, require_owner, keys, identity_transport, clock))
 
     @app.get("/healthz", response_model=Health, response_model_exclude_none=True, tags=["ops"])
     async def healthz(response: Response, check_db: bool = False) -> Health:

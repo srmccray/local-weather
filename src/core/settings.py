@@ -25,7 +25,12 @@ def parse_owner_emails(raw: str) -> frozenset[str]:
 
 
 def validate_runtime_secrets(
-    environment: str, signing_key: str, owner_emails: str, ssm_prefix: str, on_lambda: bool
+    environment: str,
+    signing_key: str,
+    owner_emails: str,
+    ssm_prefix: str,
+    on_lambda: bool,
+    site_session_keys: str = "",
 ) -> None:
     """Fail closed: prod needs real secrets, and local mode never runs on AWS."""
     if environment == "local" and (on_lambda or ssm_prefix.strip()):
@@ -35,6 +40,8 @@ def validate_runtime_secrets(
             raise ValueError("BFF_STATE_SIGNING_KEY is required in prod")
         if not parse_owner_emails(owner_emails):
             raise ValueError("OWNER_EMAILS is required in prod")
+        if not site_session_keys.strip():
+            raise ValueError("SITE_SESSION_KEYS is required in prod")
 
 
 def validate_timezone(value: str) -> str:
@@ -102,6 +109,8 @@ class Settings(BaseSettings):
     bff_state_signing_key: str = Field(default="", repr=False)
     # The only accounts allowed a session (comma-separated). Never committed (ADR-0021).
     owner_emails: str = Field(default="", repr=False)
+    # Edge site-cookie key ring JSON (ADR-0026): SSM SecureString in prod; ephemeral locally.
+    site_session_keys: str = Field(default="", repr=False)
 
     @field_validator("home_tz")
     @classmethod
@@ -126,6 +135,7 @@ class Settings(BaseSettings):
             self.owner_emails,
             self.ssm_parameter_prefix,
             bool(os.environ.get("AWS_LAMBDA_FUNCTION_NAME")),
+            self.site_session_keys,
         )
         return self
 

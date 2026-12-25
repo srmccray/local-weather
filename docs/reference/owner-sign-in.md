@@ -1,21 +1,22 @@
 # Reference: Owner Sign-In
 
-local-weather is private to its owner. Reading weather is public; precise location and owner panels need a session. The design is movie-ranking-v2's Stateless Cookie BFF (ADR-0015) over identity-service, with an owner allowlist on top.
+local-weather is private to its owner: nothing about the weather is shown until the owner has signed in (ADR-0026). CloudFront checks the `lw_site` cookie on every page and read-model request, and the API checks the owner's access token itself. The design is movie-ranking-v2's Stateless Cookie BFF (ADR-0015) over identity-service, with an owner allowlist on top.
 
 ## Flow
 
-1. The browser follows **Owner sign in** to `GET /api/v1/auth/login?return_to=<path>`.
+1. An unsigned request is sent to `GET /api/v1/auth/resume?return_to=<path>`. If a valid refresh cookie is present, resume re-checks `OWNER_EMAILS`, re-mints the session and redirects straight back. Otherwise it continues to `GET /api/v1/auth/login?return_to=<path>`.
 2. The API redirects to identity-service `/oauth/authorize` as client `local-weather-web`, with PKCE S256, `idp_hint=google` and scopes `openid profile email offline_access`. The state and code verifier travel in the HMAC-signed `lw_oidc_state` cookie, which lasts 5 minutes and is scoped to `/api/v1/auth`.
 3. identity-service sends the browser back to `/api/v1/auth/callback`. The API checks the state, exchanges the code at `/oauth/token`, and verifies the access token offline against the issuer's JWKS (`identity-client`).
 4. The token's verified email must be in `OWNER_EMAILS`. If it is not, the callback answers `403` Problem Details and clears any session cookies.
-5. Otherwise the browser is redirected to the sanitized `return_to` (relative paths only; anything else becomes `/`) with the session cookies set.
+5. Otherwise the browser is redirected to the sanitized `return_to` (relative paths only; anything else becomes `/`) with the session cookies set, including `lw_site`.
 
 ## Cookies
 
 | Cookie | HttpOnly | Path | Holds |
 |---|---|---|---|
 | `lw_access_token` | yes | `/api` | identity-service access token (EdDSA JWT) |
-| `lw_refresh_token` | yes | `/api/v1/auth/refresh` | refresh token, rotated on each refresh |
+| `lw_refresh_token` | yes | `/api/v1/auth` | refresh token, rotated on each refresh. Widened from `/api/v1/auth/refresh` so `resume` can read it; sign-out clears both paths |
+| `lw_site` | yes | `/` | 12 h HS256 site cookie for the edge gate: `{v, iat, exp}` only, no email or subject, `kid` in the header. Re-minted on callback, refresh and resume |
 | `csrf_token` | no | `/` | random double-submit value |
 | `lw_oidc_state` | yes | `/api/v1/auth` | signed PKCE state during login only |
 
@@ -39,6 +40,7 @@ All cookies are `SameSite=Lax`. They are `Secure` when `COOKIE_SECURE=true`, and
 | `COOKIE_SECURE` | `false` | forced on in `prod` |
 | `BFF_STATE_SIGNING_KEY` | random per process | **required in `prod`** |
 | `OWNER_EMAILS` | empty | comma-separated, case-insensitive; empty admits nobody; **required in `prod`** |
+| `SITE_SESSION_KEYS` | random per process | `{"active": kid, "keys": {kid: secret}}`; **required in `prod`**; re-read from SSM at most every 5 minutes. Manage it with [`rotate_site_key.py`](../how-to/rotate-the-site-session-key.md) |
 
 `OWNER_EMAILS` is never committed: the repository and docs site are public (ADR-0021). Set it in your git-ignored `.env` locally. Tests use `owner@example.com`. identity-service's service-wide `ALLOWED_EMAILS` is not used for this, so other identity clients are unaffected.
 
@@ -49,7 +51,7 @@ Production follows movie-ranking-v2 and identity-service:
 - The Lambda receives only `SSM_PARAMETER_PREFIX=/local-weather/prod`.
 - At startup, `build_settings()` reads every parameter under that prefix with decryption (`get_parameters_by_path`). It matches names case-insensitively to settings, so `/local-weather/prod/OWNER_EMAILS` becomes `OWNER_EMAILS`.
 - Explicit overrides win over SSM, and SSM wins over the environment.
-- Settings refuse to start when `ENVIRONMENT=prod` lacks `BFF_STATE_SIGNING_KEY` or `OWNER_EMAILS`, or when `ENVIRONMENT=local` runs inside Lambda or with an SSM prefix.
+- Settings refuse to start when `ENVIRONMENT=prod` lacks `BFF_STATE_SIGNING_KEY`, `OWNER_EMAILS` or `SITE_SESSION_KEYS`, or when `ENVIRONMENT=local` runs inside Lambda or with an SSM prefix.
 - GitHub holds only the AWS deploy and preflight role ARNs. platform-cdk's container function scopes the SSM read grant to `parameter/local-weather/prod/*`.
 
 Create the parameters once, as the owner. Generate the signing key as an unbroken 64-character hex string so it is also safe in a shell `.env` file:
@@ -57,6 +59,7 @@ Create the parameters once, as the owner. Generate the signing key as an unbroke
 ```bash
 aws ssm put-parameter --type SecureString --name /local-weather/prod/BFF_STATE_SIGNING_KEY --value "$(openssl rand -hex 32)"
 aws ssm put-parameter --type SecureString --name /local-weather/prod/OWNER_EMAILS --value "<your Google address>"
+uv run python scripts/rotate_site_key.py init
 ```
 
 ## Sign in locally

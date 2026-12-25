@@ -161,7 +161,9 @@ def test_empty_allowlist_admits_nobody(email: str) -> None:
 
 
 def test_runtime_secret_guards() -> None:
-    validate_runtime_secrets("prod", "key", "owner@example.com", "/local-weather/prod", True)
+    validate_runtime_secrets("prod", "key", "owner@example.com", "/local-weather/prod", True, "{}")
+    with pytest.raises(ValueError, match="SITE_SESSION_KEYS"):
+        validate_runtime_secrets("prod", "key", "owner@example.com", "", True, "  ")
     validate_runtime_secrets("local", "", "", "", False)
     validate_runtime_secrets("test", "", "", "", True)
     with pytest.raises(ValueError, match="BFF_STATE_SIGNING_KEY"):
@@ -184,6 +186,7 @@ def test_settings_secret_properties_and_repr() -> None:
         environment="prod",
         bff_state_signing_key="s3cret-key",
         owner_emails="Owner@Example.com",
+        site_session_keys='{"active":"k","keys":{"k":"s3cret-site"}}',
     )
     assert prod.secure_cookies and prod.state_signing_key == "s3cret-key"
     assert prod.owners == frozenset({"owner@example.com"})
@@ -252,6 +255,7 @@ def test_build_settings_overlays_ssm_beneath_explicit_overrides(
                 {"Name": "/local-weather/prod/BFF_STATE_SIGNING_KEY", "Value": "from-ssm"},
                 {"Name": "/local-weather/prod/OWNER_EMAILS", "Value": "Owner@Example.com"},
                 {"Name": "/local-weather/prod/HOME_TZ", "Value": "UTC"},
+                {"Name": "/local-weather/prod/SITE_SESSION_KEYS", "Value": "{}"},
             ]
         ]
     )
