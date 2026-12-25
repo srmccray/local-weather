@@ -46,4 +46,4 @@ component: web
 - [`TASK-0017`: Serve the Now read model and render the current-conditions hero](../../backlog/complete/0017-serve-the-now-read-model-and-render-the-current-conditions-h.md)
 - [`TASK-0018`: Render the next-48-hours chart with temperature, rain and wind](../../backlog/complete/0018-render-the-next-48-hours-chart-with-temperature-rain-and-win.md)
 - [`TASK-0019`: Render the 7-day outlook with NWS narrative and an alert banner](../../backlog/complete/0019-render-the-7-day-outlook-with-nws-narrative-and-an-alert-ban.md)
-- [`TASK-0020`: Make the dashboard an installable PWA with offline last-known snapshot](../../backlog/refined/0020-make-the-dashboard-an-installable-pwa-with-offline-last-know.md)
+- [`TASK-0020`: Make the dashboard an installable PWA with offline last-known snapshot](../../backlog/complete/0020-make-the-dashboard-an-installable-pwa-with-offline-last-know.md)
