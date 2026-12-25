@@ -54,16 +54,20 @@ These security and supply-chain guardrails are non-negotiable across all autonom
    - This repository and its GitHub Pages docs are public. Never commit, log, or return from a public endpoint the owner's street address or precise home coordinates.
    - Use `Greenbank, WA 98253` and town-level coordinates (about `48.09, -122.58`; NWS grid `SEW 121,92`) in specs, docs, fixtures and tests. Precise values live only in SSM `/local-weather/prod/HOME_*` and git-ignored `.env` files.
 5. **Upstream-First Platform Changes (ADR-0017)**:
-   - Never copy `platform-ci` scripts/workflows or `platform-cdk` construct code into this repo. Land missing flags, workflow inputs or constructs in `srmccray/platform-ci` / `srmccray/platform-cdk` first, then bump the 40-char SHA pin here in a dedicated PR.
+   - Never copy `platform-ci` scripts/workflows or `platform-cdk` construct code into this repo. Land missing flags, workflow inputs or constructs in `srmccray/platform-ci` / `srmccray/platform-cdk` first; their tagged release then arrives here as an automated `platform-pins/<provider>` PR (ADR-0025, below).
    - Identity changes (OIDC client registration, auth methods) land in `srmccray/identity-service` through its own SpecOps flow.
 6. **Providers Behind Ports, No Live Network in Tests (ADR-0020)**:
    - Tests and `dev.py up --offline` use recorded-fixture fakes. Adapters send a descriptive `User-Agent`, honour cache headers and back off on 429/5xx.
 7. **Locked Versions & Immutable Digests**:
-   - Pin Python (`uv.lock`), Node (`package-lock.json`, exact versions, `.npmrc` `ignore-scripts=true`), GitHub Actions (40-char SHAs) and Docker images (`@sha256:` digests); keep dependency-bump bot PRs disabled.
+   - Pin Python (`uv.lock`), Node (`package-lock.json`, exact versions, `.npmrc` `ignore-scripts=true`), GitHub Actions (40-char SHAs) and Docker images (`@sha256:` digests); keep third-party dependency-bump bot PRs disabled (first-party `srmccray/*` pins are bumped automatically, ADR-0025).
 8. **Small-PR & Isolated Infra Cutover Discipline**:
    - Keep PRs to one vertical slice. Isolate infrastructure changes that could replace live resources into standalone infra PRs with `cdk diff` evidence (`platform-ci aws-preflight --fail-on-replacement`).
 9. **Single-Commit Candidate Backlog Batching**:
    - Submit candidate backlog additions (`backlog/proposed/`, matching `user_stories/`, `PRIORITY.md`, `ROADMAP.md`, PRD links) as one atomic `docs/` commit and PR.
+10. **Automated First-Party Pin Bumps (ADR-0025, platform-ci ADR-0016)**:
+   - `platform-pins/<provider>` PRs from `srmccray-platform-pins[bot]` move `srmccray/*` SHA pins (with `# <tag>` comments) and lockfiles, and pass `specops-guard --verify-pr` without a `SpecOps-Task` trailer (`first_party_owners`). Non-major bumps auto-merge once every required check passes, including `pr-aws-preflight`; a major bump waits for review. Read the provider's release notes and the `cdk diff` before merging it.
+   - Don't hand-edit first-party SHAs or add a task just to bump one. To pin a specific release, run the **Bump first-party pins** workflow (`workflow_dispatch`), or locally `uv run platform-ci bump-pins --repo srmccray/<name> --sha <sha> --tag <tag>` followed by `uv lock` and `npm --prefix <dir> install --package-lock-only --ignore-scripts`.
+   - Third-party dependencies are unchanged: `open-pull-requests-limit: 0`, a `>= 7 day` cooldown, human-reviewed updates.
 <!-- END CUSTOM INVARIANTS -->
 
 ---
