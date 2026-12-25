@@ -16,14 +16,13 @@ on:
       - '.github/workflows/deploy.yml'
   pull_request:
     branches: [main]
-    paths:
-      - 'infra/**'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 concurrency:
-  group: deploy-local-weather
-  cancel-in-progress: false
+  # PR preflights get one group per PR, so a queued prod deploy can't cancel a
+  # required check; pushes and dispatches stay serialized in 'deploy-local-weather'.
+  group: ${{ github.event_name == 'pull_request' && format('deploy-local-weather-pr-{0}', github.event.pull_request.number) || 'deploy-local-weather' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   id-token: write
