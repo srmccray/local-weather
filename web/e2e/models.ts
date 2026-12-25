@@ -186,6 +186,7 @@ export const everything = (duskAgo: number) => ({
   "daily.json": dailyJson(),
   "alerts.json": alertsJson(),
   "tides.json": tidesJson(),
+  "marine.json": marineJson(),
 });
 
 export function tidesJson() {
@@ -219,4 +220,47 @@ export function tidesJson() {
 export async function blocking(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   return results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+}
+
+export function marineJson(alerts: unknown[] = []) {
+  const now = Date.now();
+  const hour = Math.floor(now / 3_600_000) * 3_600_000;
+  const wind = { min_ms: 5.14, max_ms: 7.72, gust_ms: null };
+  const zone = (id: string, name: string, text: string, w: object, v: object) => ({
+    zone: id,
+    name,
+    issued_at: new Date(now - 30 * 60_000).toISOString(),
+    periods: [{ number: 1, name: "Tonight", text, wind: { ...wind, ...w }, waves: v }],
+  });
+  return {
+    schema: 1,
+    generated_at: new Date(now).toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    zones: [
+      zone(
+        "PZZ133",
+        "Northern Inland Waters (Saratoga Passage)",
+        "SE wind 10 to 15 kt. Waves around 2 ft or less.",
+        { direction: "SE", min_kt: 10, max_kt: 15, gust_kt: null },
+        { min_ft: 0, max_ft: 2, min_m: 0, max_m: 0.61 },
+      ),
+      zone(
+        "PZZ134",
+        "Admiralty Inlet",
+        "S wind 25 to 35 kt with gusts up to 45 kt. Waves 3 to 4 ft.",
+        { direction: "S", min_kt: 25, max_kt: 35, gust_kt: 45 },
+        { min_ft: 3, max_ft: 4, min_m: 0.91, max_m: 1.22 },
+      ),
+    ],
+    hours: Array.from({ length: 24 }, (_, i) => ({
+      time: new Date(hour + i * 3_600_000).toISOString(),
+      wave_height_m: 0.3 + i / 50,
+      wave_period_s: 3,
+      wave_dir_deg: 150,
+      sst_c: 9,
+      kind: "model",
+    })),
+    alerts,
+  };
 }

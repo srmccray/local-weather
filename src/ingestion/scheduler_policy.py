@@ -37,12 +37,15 @@ SOURCES: tuple[Source, ...] = (
     Source("open-meteo", timedelta(hours=3), fresh_for=timedelta(hours=9)),
     # Freshness by the latest fetch, so an empty feed is still "fresh" (TASK-0013).
     Source("nws-alerts", timedelta(hours=1), fresh_for=timedelta(hours=3)),
-    # Tide predictions are deterministic: one 30-day fetch a day (TASK-0014).
+    # Tide predictions are deterministic: one year-long fetch a day (TASK-0014, TASK-0021).
     Source("coops-tides", timedelta(hours=24), fresh_for=timedelta(hours=36)),
     Source("coops-water-level", timedelta(hours=1), fresh_for=timedelta(hours=3)),
     Source("open-meteo-air", timedelta(hours=1), fresh_for=timedelta(hours=3)),
     # Only with AIRNOW_API_KEY (TASK-0015); without it the source does not exist at all.
     Source("airnow", timedelta(hours=1), fresh_for=timedelta(hours=3)),
+    # NWS issues the coastal waters forecast about four times a day (TASK-0024).
+    Source("nws-marine", timedelta(hours=3), fresh_for=timedelta(hours=9)),
+    Source("open-meteo-marine", timedelta(hours=3), fresh_for=timedelta(hours=9)),
 )
 
 

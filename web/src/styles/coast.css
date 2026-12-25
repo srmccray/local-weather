@@ -93,3 +93,68 @@
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
+
+/* Marine (TASK-0024). */
+.marine-alert {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--status-warn);
+  background: var(--surface-raised);
+}
+
+.marine-zones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+}
+
+.marine-zone h3 {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-md);
+}
+
+.marine-zone-id,
+.marine-caveat {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.marine-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.marine-facts dt {
+  font-weight: 600;
+}
+
+.marine-facts dd {
+  margin: 0;
+}
+
+.marine-zone details summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.marine-spark {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  height: auto;
+}
+
+.marine-spark-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.marine-caveat {
+  margin: var(--space-1) 0 0;
+}

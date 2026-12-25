@@ -17,6 +17,7 @@ from almanac.sky import next_moon_phases, sky_days
 from almanac.tides import TideSnapshot, WaterLevel, is_king
 from core.location import TOWN_POINT
 from forecasts.alerts import AlertRecord, digest
+from forecasts.marine import MarineHour, MarinePeriod, marine_doc
 from forecasts.periods import NarrativePeriod, outlook, period_doc
 from forecasts.vintages import VALUE_FIELDS as FORECAST_FIELDS
 from forecasts.vintages import Vintage, daily_summary, upcoming
@@ -35,6 +36,7 @@ NAMES = (
     "tides.json",
     "air.json",
     "almanac.json",
+    "marine.json",
 )
 ALMANAC_DAYS = 8  # today and the next 7
 TIDE_DAYS = 7
@@ -79,6 +81,9 @@ class ReadModelInputs:
     air: AirSummary | None = None
     #: The latest NWS 12-hour narrative (TASK-0019).
     periods: Sequence[NarrativePeriod] = field(default_factory=tuple)
+    #: Marine zone text by zone and model wave hours (TASK-0024).
+    marine_zones: Mapping[str, Sequence[MarinePeriod]] = field(default_factory=dict)
+    marine_hours: Sequence[MarineHour] = field(default_factory=tuple)
 
 
 def observation_doc(stored: StoredObservation) -> dict[str, Any]:
@@ -193,6 +198,13 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
     files["alerts.json"] = alerts_document(inputs.alerts, generated_at, inputs.sources)
     files["tides.json"] = encode({**common, **tides_doc(inputs.tides)})
     files["air.json"] = encode({**common, **air_doc(inputs.air)})
+    marine = marine_doc(
+        inputs.marine_zones,
+        inputs.marine_hours,
+        [alert_doc(a) for a in inputs.alerts],
+        generated_at,
+    )
+    files["marine.json"] = encode({**common, **marine})
     local_today = generated_at.astimezone(zone).date()
     files["almanac.json"] = encode(
         {

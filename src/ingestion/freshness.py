@@ -8,6 +8,7 @@ from datetime import datetime
 
 from almanac.tide_store import PORT_TOWNSEND, TideStore
 from forecasts.alert_store import AlertStore
+from forecasts.marine_store import MarineStore
 from forecasts.store import ForecastStore
 from ingestion.scheduler_policy import SOURCES, Source, freshness
 from observations.air_store import AirStore
@@ -31,12 +32,15 @@ def newest_lookups(
         "nws-forecast": lambda: forecasts.newest_issued_at("nws"),
         "open-meteo": lambda: forecasts.newest_issued_at("open-meteo"),
         "nws-alerts": AlertStore(db.engine).latest_fetch,
-        # Predictions run 30 days ahead, so their freshness is the last successful fetch.
+        # Predictions run a year ahead, so their freshness is the last successful fetch.
         "coops-tides": lambda: db.last_success("coops-tides"),
         "coops-water-level": lambda: TideStore(db.engine).newest_level_at(PORT_TOWNSEND),
         # CAMS runs two days ahead, so its freshness is the last successful fetch too.
         "open-meteo-air": lambda: db.last_success("open-meteo-air"),
         "airnow": lambda: AirStore(db.engine).newest("airnow"),
+        # Zone text by its issue time; model waves run two days ahead (TASK-0024).
+        "nws-marine": MarineStore(db.engine).newest_issued_at,
+        "open-meteo-marine": lambda: db.last_success("open-meteo-marine"),
     }
 
 

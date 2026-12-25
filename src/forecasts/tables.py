@@ -86,3 +86,25 @@ forecast_periods = sa.Table(
     sa.Column("detailed_forecast", sa.Text, nullable=False),
     sa.Column("issued_at", UtcDateTime(), nullable=True),
 )
+
+#: Marine zone text (TASK-0024, migration 0009): each zone's rows replaced per fetch.
+marine_periods = sa.Table(
+    "marine_periods",
+    metadata,
+    sa.Column("zone", sa.String(8), primary_key=True),
+    sa.Column("number", sa.Integer, primary_key=True),
+    sa.Column("name", sa.String(64), nullable=False),
+    sa.Column("text", sa.Text, nullable=False),
+    sa.Column("issued_at", UtcDateTime(), nullable=True),
+)
+
+#: Open-Meteo Marine model hours at the town point's sea cell; a run overwrites its hours.
+marine_hours = sa.Table(
+    "marine_hours",
+    metadata,
+    sa.Column("time", UtcDateTime(), primary_key=True),
+    sa.Column("wave_height_m", sa.Float, nullable=True),
+    sa.Column("wave_period_s", sa.Float, nullable=True),
+    sa.Column("wave_dir_deg", sa.Float, nullable=True),
+    sa.Column("sst_c", sa.Float, nullable=True),
+)

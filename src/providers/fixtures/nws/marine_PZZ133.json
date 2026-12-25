@@ -1,0 +1,65 @@
+{
+  "@context": {
+    "@version": "1.1"
+  },
+  "zone": "https://api.weather.gov/zones/forecast/PZZ133",
+  "geometry": null,
+  "updated": "2026-12-25T12:48:00-08:00",
+  "periods": [
+    {
+      "number": 1,
+      "name": "Tonight",
+      "detailedForecast": "SE wind 10 to 15 kt, becoming E 15 to 25 kt after midnight. Waves around 2 ft or less. A slight chance of rain late."
+    },
+    {
+      "number": 2,
+      "name": "Sat",
+      "detailedForecast": "SE wind 25 to 35 kt, veering to S 20 to 25 kt in the afternoon. Waves around 3 ft. A chance of rain in the morning, then rain likely in the afternoon."
+    },
+    {
+      "number": 3,
+      "name": "Sat Night",
+      "detailedForecast": "S wind 15 to 25 kt. Waves around 2 ft or less. Rain in the evening."
+    },
+    {
+      "number": 4,
+      "name": "Sun",
+      "detailedForecast": "SE wind 15 to 20 kt. Waves around 2 ft or less."
+    },
+    {
+      "number": 5,
+      "name": "Sun Night",
+      "detailedForecast": "E wind 10 to 15 kt. Waves around 2 ft or less."
+    },
+    {
+      "number": 6,
+      "name": "Mon",
+      "detailedForecast": "SE wind 15 to 20 kt. Waves around 2 ft or less. A chance of rain."
+    },
+    {
+      "number": 7,
+      "name": "Mon Night",
+      "detailedForecast": "SE wind 15 to 20 kt. Waves around 2 ft or less. A chance of rain."
+    },
+    {
+      "number": 8,
+      "name": "Tue",
+      "detailedForecast": "SE wind 15 to 20 kt. Waves around 2 ft or less. A chance of rain."
+    },
+    {
+      "number": 9,
+      "name": "Tue Night",
+      "detailedForecast": "SE wind 15 to 20 kt. Waves around 2 ft or less. A chance of rain."
+    },
+    {
+      "number": 10,
+      "name": "Wed",
+      "detailedForecast": "SE wind 10 to 15 kt. Waves around 2 ft or less. A chance of rain."
+    },
+    {
+      "number": 11,
+      "name": "Wed Night",
+      "detailedForecast": "SE wind 10 to 15 kt. Waves around 2 ft or less. A chance of rain."
+    }
+  ]
+}

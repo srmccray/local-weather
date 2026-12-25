@@ -19,6 +19,7 @@ import httpx
 from almanac.tide_store import TideStore
 from core.settings import Settings
 from forecasts.alert_store import AlertStore
+from forecasts.marine_store import MarineStore
 from forecasts.period_store import PeriodStore
 from forecasts.store import ForecastStore
 from ingestion.air_collection import (
@@ -35,6 +36,12 @@ from ingestion.forecast_collection import (
     collect_nws_forecast,
     collect_open_meteo,
 )
+from ingestion.marine_collection import (
+    NWS_MARINE,
+    OPEN_METEO_MARINE,
+    collect_marine_text,
+    collect_open_meteo_marine,
+)
 from ingestion.observation_mapping import to_record
 from ingestion.outcomes import SourceOutcome
 from ingestion.publish import ReadModelSink, publish_read_models, sink_from_url
@@ -50,6 +57,7 @@ from observations.air_store import AirStore
 from observations.store import ObservationStore
 from providers.air_quality import build_airnow_adapter, build_open_meteo_air_adapter
 from providers.coops import build_coops_adapter
+from providers.marine import build_open_meteo_marine_adapter
 from providers.nws import NwsAdapter, build_nws_adapter
 from providers.open_meteo import build_open_meteo_adapter
 
@@ -194,6 +202,17 @@ async def run_airnow(ctx: RunContext) -> SourceOutcome:
         return await collect_airnow(ctx.db, AirStore(ctx.db.engine), airnow, ctx.raw)
 
 
+async def run_marine_text(ctx: RunContext) -> SourceOutcome:
+    async with build_nws_adapter(ctx.settings, ctx.transport("nws")) as nws:
+        return await collect_marine_text(ctx.db, MarineStore(ctx.db.engine), nws, ctx.raw)
+
+
+async def run_open_meteo_marine(ctx: RunContext) -> SourceOutcome:
+    transport = ctx.transport("marine")
+    async with build_open_meteo_marine_adapter(ctx.settings, transport) as om:
+        return await collect_open_meteo_marine(ctx.db, MarineStore(ctx.db.engine), om, ctx.raw)
+
+
 #: Every source this collector knows how to fetch; ``SOURCES`` decides which are due.
 COLLECTORS: Mapping[str, Callable[[RunContext], Awaitable[SourceOutcome]]] = {
     OBSERVATIONS: run_observations,
@@ -204,6 +223,8 @@ COLLECTORS: Mapping[str, Callable[[RunContext], Awaitable[SourceOutcome]]] = {
     COOPS_WATER_LEVEL: run_water_levels,
     OPEN_METEO_AIR: run_open_meteo_air,
     AIRNOW: run_airnow,
+    NWS_MARINE: run_marine_text,
+    OPEN_METEO_MARINE: run_open_meteo_marine,
 }
 
 

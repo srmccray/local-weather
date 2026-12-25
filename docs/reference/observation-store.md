@@ -2,7 +2,7 @@
 
 The `observations` bounded context holds station observations and the ingestion run ledger (ADR-0018, ADR-0022, TASK-0010).
 
-## Schema (Alembic `0001` to `0008`)
+## Schema (Alembic `0001` to `0009`)
 
 | Table | Key | Columns |
 |---|---|---|
@@ -12,6 +12,8 @@ The `observations` bounded context holds station observations and the ingestion 
 | `alerts` | `id` (CAP id) | `event`, `status`, `message_type`, `severity`, `urgency`, `certainty`, `headline`, `description`, `instruction`, `area`, `zones` and `references` (JSON), `sent`, `effective`, `onset`, `expires`, `ends`, `first_seen_at`, `last_seen_at` (indexed). Content never changes per id (TASK-0013) |
 | `alert_feed` | `id` (always 1) | `last_fetch_at`: the latest alert fetch, even an empty one |
 | `forecast_periods` | `number` (1 to 14, in start order) | `name`, `start`, `end`, `is_daytime`, `temperature_c`, `precip_probability_pct`, `wind_speed_ms`, `wind_dir_deg`, `short_forecast`, `detailed_forecast`, `issued_at`. Only the latest NWS 12-hour narrative: each fetch replaces every row in one transaction (TASK-0019) |
+| `marine_periods` | `zone`, `number` | `name`, `text`, `issued_at`. Each `nws-marine` fetch replaces one zone's rows in one transaction (TASK-0024) |
+| `marine_hours` | `time` | `wave_height_m`, `wave_period_s`, `wave_dir_deg`, `sst_c`. Open-Meteo Marine; each run overwrites the hours it covers (TASK-0024) |
 | `air_quality` | `source`, `time`, `parameter` | `aqi`, `concentration` (µg/m³, CAMS only), `site` (AirNow monitor). `parameter` is `overall`, `PM2.5`, `PM10` or `OZONE`. A later CAMS run overwrites its hours; kept forever, about 170 rows a day (TASK-0015) |
 | `daily_history` | `source`, `day` (local date) | `station` (the ERA5 cell, or the ACIS id), `kind` (`modelled` or `observed`), `tmax_c`, `tmin_c`, `precip_mm`, `snow_mm`, `wind_max_ms`, `flags` (comma-separated). Indexed by `day` (TASK-0016) |
 | `daily_normals` | `station`, `month`, `day` | the 1991–2020 `tmax_c`, `tmin_c` and `precip_mm`, including Feb 29 (TASK-0016) |

@@ -44,3 +44,10 @@ The curve shows Greenbank's predicted tide from 6 hours ago to 42 hours ahead, w
 - **King tide** marks a high in the top 2% of the coming year's predicted highs.
 - **Coastal Flood** appears while NWS has a Coastal Flood alert out. Select it for the full text.
 - The line under the chart gives the latest Port Townsend surge (observed minus predicted). Greenbank has no tide gauge. When the surge is at least 0.1 m, a dashed line adds it to the prediction as an estimate.
+
+## Marine
+
+The marine card covers the two waters beside Greenbank: Saratoga Passage and Holmes Harbor to the east (NWS zone PZZ133) and Admiralty Inlet to the west (PZZ134). For each it shows the next NWS period's wind in knots and waves in feet, as NWS writes them. Open **Full forecast** for every period's text.
+
+Below that are the model's wave height now, a sparkline of the next 24 hours and the sea-surface temperature. These come from Open-Meteo Marine, whose coastal accuracy is limited: they are a model, not for navigation. Any active Small Craft Advisory or Gale Warning for either zone is shown at the top of the card.
+

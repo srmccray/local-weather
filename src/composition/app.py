@@ -21,6 +21,7 @@ from composition.almanac_api import build_almanac_router
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
 from composition.forecast_api import build_forecast_router
 from composition.history_api import build_history_router
+from composition.marine_api import build_marine_router
 from composition.runtime_config import get_settings
 from composition.site_keys import KeyRingSource, key_ring_source
 from composition.tides_api import build_tides_router
@@ -28,6 +29,7 @@ from core.location import PUBLIC_LABEL
 from core.problems import register_problem_handlers
 from core.settings import Settings
 from forecasts.alert_store import AlertStore
+from forecasts.marine_store import MarineStore
 from forecasts.store import ForecastStore
 from ingestion import freshness
 from ingestion.scheduler_policy import sources_for
@@ -175,6 +177,9 @@ def create_app(
     owner_api.include_router(build_admin_router(forecasts, clock))
     owner_api.include_router(build_alerts_router(AlertStore(db.engine), clock))
     owner_api.include_router(build_tides_router(TideStore(db.engine), clock))
+    owner_api.include_router(
+        build_marine_router(MarineStore(db.engine), AlertStore(db.engine), clock)
+    )
     owner_api.include_router(build_air_router(AirStore(db.engine), clock))
     owner_api.include_router(build_history_router(HistoryStore(db.engine)))
     owner_api.include_router(build_almanac_router(clock, cfg.zone))
