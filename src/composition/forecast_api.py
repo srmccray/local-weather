@@ -12,12 +12,14 @@ from pydantic import BaseModel
 
 from forecasts.store import ForecastStore
 from forecasts.vintages import VALUE_FIELDS, ForecastHour, Vintage, daily_summary, upcoming
+from providers.open_meteo import MODELS
 
 #: Public source name -> (stored source, default model, allowed models).
 SOURCES: dict[str, tuple[str, str, frozenset[str]]] = {
     "nws": ("nws", "gridpoint", frozenset({"gridpoint"})),
+    "open-meteo": ("open-meteo", "best_match", frozenset(MODELS)),
 }
-SourceName = Literal["nws"]
+SourceName = Literal["nws", "open-meteo"]
 
 
 class ForecastHourOut(BaseModel):

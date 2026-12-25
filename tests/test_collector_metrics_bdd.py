@@ -12,9 +12,11 @@ from typing import Any
 import pytest
 from pytest_bdd import given, scenarios, then, when
 
+from forecasts.open_meteo import split_models
 from forecasts.vintages import nws_vintage
 from ingestion.collector import STATIONS
 from ingestion.run_metrics import NAMESPACE, emf_document
+from providers.open_meteo import MODELS
 from tests.test_collector_bdd import run
 from tests.test_collector_bdd import world as make_world
 from tests.test_lambda_entrypoint_bdd import load_handler
@@ -22,8 +24,11 @@ from tests.test_lambda_entrypoint_bdd import load_handler
 scenarios("collector_metrics.feature")
 
 FIXTURE = files("providers") / "fixtures" / "nws" / "gridpoints.json"
-FORECAST_HOURS = len(
-    nws_vintage(json.loads(FIXTURE.read_text())["properties"], datetime.now(UTC)).hours
+OPEN_METEO_FIXTURE = files("providers") / "fixtures" / "open_meteo" / "forecast.json"
+NOW = datetime.now(UTC)
+#: Every hour of the fixtures' first NWS vintage and of the four Open-Meteo vintages.
+FORECAST_HOURS = len(nws_vintage(json.loads(FIXTURE.read_text())["properties"], NOW).hours) + sum(
+    len(v.hours) for v in split_models(json.loads(OPEN_METEO_FIXTURE.read_text()), MODELS, NOW, NOW)
 )
 
 
@@ -56,7 +61,7 @@ def check_healthy(emf: dict[str, Any]) -> None:
     assert directive["Namespace"] == NAMESPACE and directive["Dimensions"] == [["FunctionName"]]
     names = {m["Name"] for m in directive["Metrics"]}
     assert names == {"CollectorRunOk", "RowsWritten", "NewestObservationAgeSeconds"}
-    # 30 new observations plus every hour of the fixture's first forecast vintage.
+    # 30 new observations plus every hour of the fixtures' first forecast vintages.
     assert emf["CollectorRunOk"] == 1 and emf["RowsWritten"] == 30 + FORECAST_HOURS
     assert emf["NewestObservationAgeSeconds"] >= 0 and emf["FunctionName"] == "local"
 

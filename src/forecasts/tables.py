@@ -15,6 +15,8 @@ forecast_vintages = sa.Table(
     sa.Column("model", sa.String(48), nullable=False),
     sa.Column("issued_at", UtcDateTime(), nullable=False),
     sa.Column("fetched_at", UtcDateTime(), nullable=False),
+    # SHA-256 of the hours (forecasts.open_meteo.content_hash); migration 0003.
+    sa.Column("content_hash", sa.String(64), nullable=True),
     sa.UniqueConstraint("source", "model", "issued_at", name="uq_forecast_vintage"),
 )
 

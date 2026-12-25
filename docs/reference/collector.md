@@ -8,9 +8,10 @@ The `collect` job (TASK-0011) runs once an hour from the `local-weather-collect`
 |---|---|---|---|
 | `nws-observations` | 1 h | `K0S9` (Port Townsend airport), `KNUW` (NAS Whidbey), `KPAE` (Everett), `C1035` (CWOP Port Townsend, 5-minute) | trailing 3 h |
 | `nws-forecast` | 1 h | the raw gridpoint `/gridpoints/SEW/121,92` (TASK-0012) | the current issuance |
+| `open-meteo` | 3 h | one multi-model call at the town point: `best_match`, `gfs_hrrr`, `ecmwf_ifs025`, `gem_hrdps_continental` (TASK-0049) | 7 days |
 
 - **Cadence:** a source is due when it has never succeeded, or when at least its cadence, less 10 minutes of scheduler jitter, has passed since its last successful run (`ingestion.scheduler_policy.due`). Cadence is data, so adding a source needs no infrastructure change.
-- **Forecast vintages:** each run fetches the raw gridpoint, expands its interval layers into hourly SI values, and appends one vintage per NWS `updateTime` (ADR-0023). A run that sees an issuance it already has reports `inserted: 0`. The raw payload is archived under `raw/nws-forecast/`, separately from the observation batch.
+- **Forecast vintages:** each run fetches the raw gridpoint, expands its interval layers into hourly SI values, and appends one vintage per NWS `updateTime` (ADR-0023). A run that sees an issuance it already has reports `inserted: 0`. The raw payload is archived under `raw/nws-forecast/`, separately from the observation batch. Open-Meteo vintages are issued at the 3-hour slot. A model whose hours hash the same as its latest stored vintage is skipped, and its raw payloads go to `raw/open-meteo/`.
 - **Window:** NWS publishes reports up to about 2 hours late, so each run re-requests the last 3 hours. The store's upsert is idempotent, so the overlap only costs a comparison.
 
 ## One run
@@ -56,7 +57,7 @@ The age uses the newest observation across all stations, because single stations
 ## Freshness
 
 `GET /api/v1/freshness` reports each source's `last_success_at`, `newest_observed_at` and `status`:
-- `fresh`: the newest record is younger than the source's window: 3 hours for observations (by `observed_at`) and 6 hours for the forecast (by `issued_at`, since NWS can skip a few hourly reissues)
+- `fresh`: the newest record is younger than the source's window: 3 hours for observations (by `observed_at`) 6 hours for the NWS forecast (by `issued_at`, since NWS can skip a few hourly reissues), and 9 hours for Open-Meteo (three slots)
 - `stale`: it is older
 - `never`: there is no data yet
 
