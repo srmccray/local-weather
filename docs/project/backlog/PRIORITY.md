@@ -3,11 +3,11 @@
 Strict sequential order of execution for engineering tasks.
 
 - **TASK-0001 (Complete)**: [`0001-bootstrap-uv-workspace-fastapi-health-frontdoor-and-sha-pinn`](complete/0001-bootstrap-uv-workspace-fastapi-health-frontdoor-and-sha-pinn.md)
-- **SPIKE-0002 (Refined)**: [`0002-spike-validate-composite-storage-static-read-models-s3-archive-neo`](refined/0002-spike-validate-composite-storage-static-read-models-s3-archive-neo.md) · sequence `TASK-0002`
+- **SPIKE-0002 (Graduated)**: [`0002-spike-validate-composite-storage-static-read-models-s3-archive-neo`](complete/0002-spike-validate-composite-storage-static-read-models-s3-archive-neo.md) · sequence `TASK-0002`
 - **TASK-0003 (Complete)**: [`0003-scaffold-react-typescript-and-vite-web-shell-with-tokens-gen`](complete/0003-scaffold-react-typescript-and-vite-web-shell-with-tokens-gen.md)
 - **TASK-0004 (Complete)**: [`0004-deliver-dev-py-up-and-doctor-with-offline-recorded-fixture-p`](complete/0004-deliver-dev-py-up-and-doctor-with-offline-recorded-fixture-p.md)
 - **TASK-0005 (Complete)**: [`0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f`](complete/0005-upstream-platform-cdk-add-a-scheduled-invocation-construct-f.md)
-- **TASK-0006 (Refined)**: [`0006-compose-weatherstack-from-sha-pinned-platform-cdk-at-weather`](refined/0006-compose-weatherstack-from-sha-pinned-platform-cdk-at-weather.md)
+- **TASK-0006 (Complete)**: [`0006-compose-weatherstack-from-sha-pinned-platform-cdk-at-weather`](complete/0006-compose-weatherstack-from-sha-pinned-platform-cdk-at-weather.md)
 - **TASK-0035 (Complete)**: [`0035-register-the-local-weather-web-oidc-client-in-identity-servi`](complete/0035-register-the-local-weather-web-oidc-client-in-identity-servi.md)
 - **TASK-0007 (Complete)**: [`0007-add-stateless-cookie-bff-sign-in-routes-using-identity-clien`](complete/0007-add-stateless-cookie-bff-sign-in-routes-using-identity-clien.md)
 - **TASK-0008 (Complete)**: [`0008-hold-home-location-in-ssm-and-expose-only-a-coarse-public-lo`](complete/0008-hold-home-location-in-ssm-and-expose-only-a-coarse-public-lo.md)

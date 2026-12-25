@@ -27,4 +27,4 @@ The collector writes on a schedule, and a scale-to-zero database is billed for e
 - Projected year 1: about 16-20 CU-hours and under 0.3 GB on Neon (free plan), plus a few cents of S3.
 - The public dashboard stays fast and available even when Lambda or Neon is cold or down.
 - Two stores to keep consistent; the read models and the database are both derived from the archive.
-- SPIKE-0002 amends this ADR with measured numbers.
+- **Measured by SPIKE-0002 (see [ADR-0024](adr-0024-composite-storage-static-read-models-s3-raw-archive-and-neon-postgres-measured.md)):** ≈17 CU-h a month, ≈0.1 GB in year 1 and $0. The in-region cold wake is p50 0.86 s (max 1.76 s). The decision stands, and DSQL stays a fallback.

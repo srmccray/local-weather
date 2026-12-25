@@ -14,6 +14,7 @@ dependencies:
 governing_adrs:
   - ADR-0019
   - ADR-0018
+- ADR-0024
   - ADR-0020
 governing_prds:
   - PRD-0004

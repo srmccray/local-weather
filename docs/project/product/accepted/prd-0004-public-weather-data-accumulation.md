@@ -51,7 +51,7 @@ component: ingestion
 
 ## Implementing Backlog Tasks
 
-- [`SPIKE-0002`: Validate composite storage (static read models, S3 archive, Neon) with a DSQL fallback](../../backlog/refined/0002-spike-validate-composite-storage-static-read-models-s3-archive-neo.md)
+- [`SPIKE-0002`: Validate composite storage (static read models, S3 archive, Neon) with a DSQL fallback](../../backlog/complete/0002-spike-validate-composite-storage-static-read-models-s3-archive-neo.md)
 - [`TASK-0009`: Add the NWS provider adapter behind WeatherSourcePort with recorded fixtures](../../backlog/complete/0009-add-the-nws-provider-adapter-behind-weathersourceport-with-r.md)
 - [`TASK-0010`: Create the observation time-series store with idempotent ingest and a run ledger](../../backlog/complete/0010-create-the-observation-time-series-store-with-idempotent-ing.md)
 - [`TASK-0011`: Run the scheduled collector for nearby station observations and surface data freshness](../../backlog/proposed/0011-run-the-scheduled-collector-for-nearby-station-observations.md)

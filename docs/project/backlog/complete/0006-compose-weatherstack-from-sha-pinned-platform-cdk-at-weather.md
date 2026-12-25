@@ -1,7 +1,7 @@
 ---
 id: 'TASK-0006'
 title: "Compose WeatherStack from SHA-pinned platform-cdk at weather.stephenmccray.com"
-status: Refined
+status: Complete
 created: 2026-12-24
 target_bc: infra
 target_release: M2
@@ -20,6 +20,9 @@ governing_stories:
   - US-0006
 mutation_scope:
   - infra/lib/weather-stack.ts
+prs:
+- srmccray/local-weather#8
+- srmccray/platform-cdk#4
 ---
 
 # TASK-0006: Compose WeatherStack from SHA-pinned platform-cdk at weather.stephenmccray.com
@@ -93,3 +96,14 @@ Scenario: Live smoke check passes after first deploy
 - Estimated Implementation Diff: <400 lines
 - estimated_lines: 350
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence
+- PR #8 was merged at `905efe7`. `LocalWeatherStack` and `LocalWeatherStackOidcRoles` are deployed to `<account>` us-east-1 from platform-cdk v0.2.0 (`7f2192f`).
+- The first deploy ran with `-c firstDeploy=true` (`CREATE_COMPLETE`, about 7 minutes), and `:latest` was then seeded into ECR.
+- The first CI release (`deploy.yml` on `main`) passed every step: CDK deploy, Alembic migrations through SSM on Neon, the static sync, the image smoke test and Trivy, alias promotion, the CloudFront invalidation, and the live smoke check.
+- `platform-ci smoke-check --base-url https://weather.stephenmccray.com --check-db` passes: `healthz` with `db: ok`, and the SPA's `<title>Greenbank Weather</title>`.
+- `/api/v1/location` is town-level, and `?precision=exact` answers 401.
+- The `local-weather-collect` schedule is deployed DISABLED until TASK-0011 registers the job.
+- Two pitfalls were found and fixed here: the `*.md` asset exclude broke the README `COPY`, and zsh read `$REPO:latest` as a modifier. They went upstream as platform-cdk#4 (`bootstrap-project.md`).
+- The first cold Lambda start (967 MB image) took 14.5 s; it does not affect public pages, which CloudFront serves.
+
