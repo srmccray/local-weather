@@ -18,7 +18,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **U4: platform-ci gated smoke** *(upstream)* | in `srmccray/platform-ci` | TASK-0037 `--spa-expect-redirect` + workflow inputs | — | — |
 | **P: Private site** | `feat/m3-private-site` | TASK-0038 site cookie + silent resume (ADR-0026), TASK-0039 owner-only API, TASK-0040 SPA gate, TASK-0041 WeatherStack cutover | D, E, U3, U4 | Seed `SITE_SESSION_KEYS` |
 | **F2: Forecasts & read models** | `feat/m3-forecasts` | TASK-0012 NWS forecast vintages, TASK-0049 Open-Meteo models, TASK-0031 static read models, TASK-0034 vintage pruning | F, P | Complete (#32) |
-| **G: Alerts** | `feat/m3-alerts` | TASK-0013 alerts + history + `alerts.json`, TASK-0033 15-minute digest poller | F2 | Refined |
+| **G: Alerts** | `feat/m3-alerts` | TASK-0013 alerts + history + `alerts.json`, TASK-0033 15-minute digest poller | F2 | Complete (#37, #38) |
 | **H: More sources & backfill** | `feat/m3-sources-backfill` | TASK-0014 tides, TASK-0015 air quality, TASK-0016 history backfill | F | Refined (AirNow moved to `ziplatlong`) |
 | **I: Now & Next UI** | `feat/m4-now-and-next` | TASK-0017 hero, TASK-0018 48-hour chart, TASK-0019 7-day + alerts banner, TASK-0020 PWA | F2, G | — |
 | **J: Coast & Sky** | `feat/m5-coast-and-sky` | TASK-0022 sun/moon, TASK-0021 tide curve, TASK-0024 marine, TASK-0023 radar (needs ADR-0016 amendment) | H, I | — |

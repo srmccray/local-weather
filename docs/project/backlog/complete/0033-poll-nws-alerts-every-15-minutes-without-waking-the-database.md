@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0033'
 title: "Poll NWS alerts every 15 minutes without waking the database"
-status: Refined
+status: Complete
+prs: ["#37", "#38"]
 created: 2026-12-24
 target_bc: forecasts
 target_release: M3
@@ -109,3 +110,15 @@ Scenario: The poll schedule exists
 - Target bounded context: `forecasts`, plus the job, the sink `read`, and the WeatherStack schedule and grant.
 - estimated_lines: 240.
 - Touched source files stay strictly under 500 lines (ADR-0002).
+
+## Completion Evidence (2026-12-25)
+
+Shipped in #37, with the IAM fix #38.
+
+- **Prod:** `local-weather-alerts` is `ENABLED` at `rate(15 minutes)`.
+  - After #38, the first invocation returned `published` with 5 added ids.
+  - The next returned `unchanged`, with no database connection and nothing published.
+- **Incident (fixed in #38):** after #37, every poll failed. `alerts.json` did not exist yet, and without `s3:ListBucket` S3 reports a missing key as `AccessDenied`, not `NoSuchKey`. #38 grants `ListBucket` on the site bucket, with a CDK assertion. A prefix condition is impossible, because GetObject carries no `s3:prefix` key.
+- **Tests:** 4 BDD scenarios through `poll_alerts`. The unchanged warm and cold cases run against an unreachable database URL, and the others cover a new advisory (only `/data/alerts.json` invalidated) and an expired advisory. There are also diff symmetry properties.
+- **Mutation:** `forecasts/alert_diff.py` killed 14 of 14 mutants (100%).
+- **Changes from the refinement:** `nws-alerts` stays an hourly collector source. A quiet poll writes nothing, so without the hourly write alert freshness would go stale.
