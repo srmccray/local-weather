@@ -1,7 +1,7 @@
 ---
 id: 'TASK-0045'
 title: "Slim the Lambda image so cold starts fit the collector and sign-in budgets"
-status: Proposed
+status: Refined
 created: 2026-12-25
 target_bc: infra
 target_release: M3
@@ -71,3 +71,13 @@ Scenario: The image carries no build tooling or duplicate SDKs
 - estimated_lines: 80
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
 - Dockerfile and build only, with no application behaviour change. Keep the digest pins and `--require-hashes` installs.
+
+## Refinement (2026-12-25, Group F)
+- **Baseline:** 967 MB image and a 14.5 s first-request cold start at 512 MB (2026-12-25). Measure `Init Duration` from the CloudWatch `REPORT` line, both before and after TASK-0043's move to 1024 MB.
+- **Inspect first:** `docker run --entrypoint du` over `/var/lang/lib/python3.13/site-packages`, to find the largest packages. Keep only changes that measurably help:
+  - dropping duplicate `boto3`/`botocore` (the Lambda base ships them)
+  - stripping `__pycache__` and tests
+  - `UV_COMPILE_BYTECODE=1`
+  - lazy imports on the HTTP path
+- **Constraints:** keep the digest pins and `--require-hashes`. platform-ci's container `lambda_smoke` (`--default-test-env`) must still pass, along with the live smoke check.
+- **Record the numbers** in `docs/reference/hosting.md`. If the image is already lean apart from unavoidable dependencies (numpy-free stack), say so and close with the measurement.

@@ -70,3 +70,4 @@ Scenario: AirNow is optional
 ## Research Notes (verified 2026-12-25)
 - **Open-Meteo air quality** (CAMS) returns `us_aqi`, `pm2_5` and `pm10` hourly for the town point with no key, under the same non-commercial limits as forecasts.
 - **AirNow:** AirNow observations update hourly. AirNow asks callers to cache and not loop over areas. A key exhausted within an hour returns nothing until the next hour; one client library reports 500 requests an hour per key. One call an hour is well inside that.
+- **Owner decision (2026-12-25): include AirNow.** It is free; the key is registered by the owner at docs.airnowapi.org (agreeing to the EPA AirNow Data Use Guidelines) and stored as SSM SecureString `/local-weather/prod/AIRNOW_API_KEY`. Without the key the task still ships with Open-Meteo alone.

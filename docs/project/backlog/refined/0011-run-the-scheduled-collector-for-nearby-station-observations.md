@@ -1,7 +1,7 @@
 ---
 id: 'TASK-0011'
 title: "Run the scheduled collector for nearby station observations and surface data freshness"
-status: Proposed
+status: Refined
 created: 2026-12-24
 target_bc: ingestion
 target_release: M3
@@ -91,3 +91,25 @@ Scenario: One failing provider does not stop the run
 - **Run order:** fetch every due source concurrently, each with its own timeout. Archive each raw payload as it arrives (TASK-0032 `ArchiveRecorder`). Then write everything to Neon in **one transaction** and record the run in the ledger: one wake an hour (ADR-0018, ADR-0024).
 - **Turning it on:** this task registers `collect` in `composition.jobs.JOBS` and sets `collectScheduleEnabled: true` in `infra/bin/app.ts`. The `local-weather-collect` schedule is deployed DISABLED today.
 - **Time budget:** the run must finish well inside the function timeout (90 s after TASK-0043), cold start included.
+
+## Refinement (2026-12-25, Group F)
+Facts checked:
+- `NwsAdapter` exposes only `latest_observation(station)`. Live data for the NWS station list (SEW/121,92) shows K0S9 lagging about 2 h, KNUW hourly, KPAE every 5 min, and CWOP `C1035` every 5 min.
+- `ObservationStore.record_observations(provider, records)` is already idempotent and writes one ledger row per call. `archiving(adapter, archive, "nws")` captures every 200 response as one batch.
+
+Slice:
+1. **NWS adapter:** `NwsAdapter.observations(station, start)` calls `/stations/{id}/observations?start=<iso>`, returns a list, and skips features without a timestamp.
+   - Record live fixtures `observations_{K0S9,KNUW,KPAE,C1035}.json` (public station data, trimmed to about 6 h). `FixtureTransport` maps them by station.
+2. **Scheduler policy:** `ingestion/scheduler_policy.py` (pure) holds `Source(name, cadence)` and `due(last_success, now, cadence) -> bool`.
+   - The registry starts with `nws-observations` (cadence 1 h). Later tasks append forecast, air-quality and tides sources without touching infra.
+3. **Collector:** `ingestion/collector.py` `collect(settings, clock)`:
+   - Build the adapter and archive from settings, and read the last successful run per provider from the ledger.
+   - For each due source, fetch every station's trailing 3 h window concurrently (`asyncio.gather`, a per-station timeout, and one station failing does not stop the others) inside `archiving(...)`.
+   - Map with `observation_mapping.to_record`, then make **one** `record_observations("nws", …)` call, which is one transaction and one Neon wake.
+   - Return a summary: per-source status `ok`, `partial`, `failed` or `skipped`, rows inserted and updated, and failed stations.
+4. **Job:** register `collect` in `composition.jobs.JOBS` (`asyncio.run(collect(...))`), and set `collectScheduleEnabled: true` in `infra/bin/app.ts`, which updates the CDK test.
+5. **Freshness:** `GET /api/v1/freshness` returns, per source, `last_success_at`, `newest_observed_at` and `status` (`fresh` while the newest observation is under 3 h old, otherwise `stale`), read from the ledger and the store.
+   - It is anonymous for now, like `/observations`; PRD-0010's TASK-0039 puts it behind the owner.
+6. **Docs:** a `docs/reference/collector.md` page, the endpoint table, and a runbook line for `aws lambda invoke --payload '{"job":"collect"}'`.
+
+Tests: BDD through `lambda_handler.handler({"job": "collect"})` with fixture mode and SQLite, plus `/api/v1/freshness` through the app. Hypothesis covers due-ness. mutmut covers `scheduler_policy.py`. Expected diff is about 350 lines, plus fixtures.

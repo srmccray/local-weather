@@ -1,7 +1,7 @@
 ---
 id: 'TASK-0043'
 title: "Provision the raw archive bucket and the collector's AWS permissions"
-status: Proposed
+status: Refined
 created: 2026-12-25
 target_bc: infra
 target_release: M3
@@ -90,3 +90,24 @@ Scenario: Collector can publish read models but nothing else in the site bucket
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
 - Land this first in the collection group: TASK-0011, TASK-0031 and TASK-0032's live path depend on it.
 - The bucket name and ARN come from stack outputs and are never committed.
+
+## Refinement (2026-12-25, Group F)
+Facts checked:
+- `WeatherStack` has only the site bucket and ECR. The function runs with a 30 s timeout and 512 MB (`get-function-configuration`), and `ARCHIVE_URL` is unset, so it defaults to `file://.local/archive`.
+- `ingestion.archive.archive_from_url` already supports `s3://bucket/prefix` through `boto3==1.45.2` (a runtime dependency).
+- platform-cdk `createContainerFunction` accepts `memorySize` and `timeout`, and `ApiMonitoring` exposes `topic`. No upstream change is needed (ADR-0017).
+
+Slice:
+1. **Archive bucket:** `s3.Bucket` `ArchiveBucket` in `weather-stack.ts`:
+   - `BlockPublicAccess.BLOCK_ALL`, `S3_MANAGED` encryption, `enforceSSL`, `RemovalPolicy.RETAIN`.
+   - A lifecycle rule on prefix `raw/` that transitions to `GLACIER_INSTANT_RETRIEVAL` at 90 days and never expires.
+   - A cdk-nag suppression for S1 (server access logs), with the same cost reason as the site bucket.
+2. **Function environment:** add `ARCHIVE_URL=s3://<bucket>/raw`.
+3. **Grants:**
+   - archive: `grantReadWrite`, scoped to `raw/*`, plus `s3:ListBucket`
+   - site bucket: `s3:PutObject` on `data/*` only
+   - CloudFront: `cloudfront:CreateInvalidation` on the distribution ARN
+4. **Size:** `timeout: 90s`, `memorySize: 1024`. API Gateway still cuts HTTP requests at 30 s.
+5. **Output:** emit `ArchiveBucketName` as a stack output. Update `docs/reference/hosting.md`.
+
+Tests are CDK template assertions in `infra/tests/stack.test.ts`, which replace mutmut for infra. No new Python.

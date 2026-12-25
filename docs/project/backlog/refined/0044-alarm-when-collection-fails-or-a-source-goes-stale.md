@@ -1,7 +1,7 @@
 ---
 id: 'TASK-0044'
 title: "Alarm when collection fails or a source goes stale"
-status: Proposed
+status: Refined
 created: 2026-12-25
 target_bc: infra
 target_release: M3
@@ -83,3 +83,19 @@ Scenario: A healthy hour raises nothing
 - estimated_lines: 180
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
 - The owner must have confirmed the SNS email subscription (pending since TASK-0006).
+
+## Refinement (2026-12-25, Group F)
+- **Metrics module:** `ingestion/run_metrics.py` (pure) builds one CloudWatch Embedded Metric Format document per run, in namespace `LocalWeather`:
+  - `CollectorRunOk` (1 or 0)
+  - `RowsWritten`
+  - `NewestObservationAgeSeconds`, the age of the newest stored observation across all stations, with dimension `Source=nws`
+  
+  `collect` prints it as one log line. EMF ingestion is part of normal log cost.
+- **Alarms** in `WeatherStack`, through `SnsAction(monitoring.topic)`:
+  1. `CollectorRunOk` Sum < 1 over 3 h, `TreatMissingData: BREACHING`.
+  2. `NewestObservationAgeSeconds` Minimum > 10800 for 2 hourly periods.
+  
+  That is two standard alarms, about $0.20 a month. Per-source alarms for forecasts, tides and air quality join when those tasks land.
+- **Lag:** the per-station lag (K0S9 about 2 h) is why the age uses the newest observation across stations rather than per station.
+- **Tests:** a Hypothesis property that the EMF document is valid with `_aws.CloudWatchMetrics` for any inputs; a BDD scenario that a collector run with a failing fake emits `CollectorRunOk: 0`; and CDK assertions for both alarms and their SNS action.
+- **Owner action:** confirm the SNS subscription email. The owner said on 2026-12-25 they will.

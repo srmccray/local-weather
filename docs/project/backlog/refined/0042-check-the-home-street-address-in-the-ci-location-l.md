@@ -1,7 +1,7 @@
 ---
 id: 'TASK-0042'
 title: "Check the home street address in the CI location-leak step"
-status: Proposed
+status: Refined
 created: 2026-12-25
 target_bc: core
 target_release: M2
@@ -58,3 +58,9 @@ Scenario: CI fails when a tracked file contains the home street address
 - estimated_lines: 20
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
 - Workflow-only change; no source module.
+
+## Refinement (2026-12-25, Group F)
+- `ci.yml`'s "Check precise home location is absent" step sets only `HOME_LAT`/`HOME_LON`. Add `HOME_ADDRESS: ${{ secrets.HOME_ADDRESS }}`; the secret was created on 2026-12-25.
+- `scripts/check_location_leak.py` already reads `HOME_ADDRESS` and matches it case-insensitively. No script change.
+- Docs: add the secret to the CI row of `docs/how-to/configure-the-home-location.md`.
+- Verification is the CI run itself, which keeps passing with the real secret. Do not add a test containing the address.
