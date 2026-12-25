@@ -80,6 +80,14 @@ test("the alert poller runs every 15 minutes and may read back data/* (TASK-0033
   const reads = statements.filter((s) =>
     [s.Action].flat().includes("s3:GetObject"),
   );
+  // A missing alerts.json must read as NoSuchKey, which S3 only reports with ListBucket.
+  const lists = statements.filter((s) =>
+    [s.Action].flat().includes("s3:ListBucket"),
+  );
+  assert.ok(
+    lists.some((s) => JSON.stringify(s.Resource).includes("SiteBucket")),
+    JSON.stringify(lists),
+  );
   assert.ok(
     reads.some((s) => JSON.stringify(s.Resource).includes("/data/*")),
     JSON.stringify(reads),

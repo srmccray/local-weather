@@ -147,6 +147,15 @@ export class WeatherStack extends cdk.Stack {
         resources: [siteBucket.arnForObjects(`${READ_MODEL_PREFIX}/*`)],
       }),
     );
+    // Without ListBucket S3 answers a missing alerts.json with AccessDenied, not NoSuchKey, so
+    // the poller could never tell "not published yet" from a real denial. An s3:prefix condition
+    // is not possible: GetObject requests carry no s3:prefix key.
+    fn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["s3:ListBucket"],
+        resources: [siteBucket.bucketArn],
+      }),
+    );
     fn.addToRolePolicy(
       new iam.PolicyStatement({
         actions: ["cloudfront:CreateInvalidation"],
