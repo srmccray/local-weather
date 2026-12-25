@@ -37,8 +37,10 @@ DOMAIN_NAME=weather.stephenmccray.com HOSTED_ZONE_ID='<zone>' ALERT_EMAIL='<your
 REPO=$(aws cloudformation describe-stacks --stack-name LocalWeatherStack \
   --query "Stacks[0].Outputs[?OutputKey=='EcrRepositoryUri'].OutputValue" --output text)
 aws ecr get-login-password | docker login --username AWS --password-stdin "${REPO%%/*}"
-docker build --platform linux/arm64 --provenance=false -t "$REPO:latest" .. && docker push "$REPO:latest"
+docker build --platform linux/arm64 --provenance=false -t "${REPO}:latest" .. && docker push "${REPO}:latest"
 ```
+
+Keep the braces in `${REPO}:latest`: in zsh, the macOS default, `$REPO:latest` applies the `:l` (lowercase) modifier and pushes to a repository named `…apiatest`. The Dockerfile must not `COPY` any `*.md` file, because platform-cdk's default asset excludes drop them from the first-deploy build context.
 
 Never pass `firstDeploy` again. The next CI deploy switches the function back to `:latest` in place.
 
