@@ -104,7 +104,10 @@ def owner(database_url: str) -> dict[str, Any]:
 @when("the prune job runs")
 @when("it runs again at the same time")
 def run_prune(world: dict[str, Any]) -> None:
+    # The job uses the real clock; bracket it so the window edge is known exactly.
+    world["before_run"] = datetime.now(UTC)
     world["result"] = run_job(world["settings"], {"job": "prune"})
+    world["after_run"] = datetime.now(UTC)
 
 
 @when("GET /api/v1/admin/storage is called")
@@ -118,8 +121,9 @@ def get_storage(world: dict[str, Any]) -> None:
 @then("vintages older than 30 days keep only rows at the 7 verification lead times")
 def check_compacted(world: dict[str, Any]) -> None:
     rows = stored_rows(world["settings"])
-    old = {at: v for at, v in rows.items() if at < NOW - timedelta(days=30)}
-    recent = {at: v for at, v in rows.items() if at >= NOW - timedelta(days=30)}
+    old = {at: v for at, v in rows.items() if at < world["before_run"] - timedelta(days=30)}
+    recent = {at: v for at, v in rows.items() if at >= world["after_run"] - timedelta(days=30)}
+    assert len(old) + len(recent) == len(rows), "a vintage was issued during the run's edge"
     assert old and recent
     for issued_at, valid in old.items():
         assert sorted(lead_hours(issued_at, v) for v in valid) == sorted(VERIFICATION_LEADS)
