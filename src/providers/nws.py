@@ -51,6 +51,8 @@ class FixtureTransport(httpx.AsyncBaseTransport):
                 return "forecast.json"
             case ["gridpoints", _, _, "forecast", "hourly"]:
                 return "forecast_hourly.json"
+            case ["zones", "forecast", zone, "forecast"]:
+                return f"marine_{zone}.json"
             case ["alerts", "active"]:
                 zone = request.url.params.get("zone", "")
                 # The collector asks for every Greenbank zone at once (TASK-0013).
@@ -89,8 +91,12 @@ class NwsAdapter:
     async def __aexit__(self, *_: object) -> None:
         await self.client.aclose()
 
-    async def get_json(self, path: str, params: dict[str, str] | None = None) -> Any:
+    async def get_json(
+        self, path: str, params: dict[str, str] | None = None, accept: str | None = None
+    ) -> Any:
         request = self.client.build_request("GET", path, params=params)
+        if accept:
+            request.headers["Accept"] = accept
         assert_outbound_allowed(self.provider_mode, str(request.url))
         key = str(request.url)
         if key in self.cache:
@@ -144,6 +150,13 @@ class NwsAdapter:
     async def daily_forecast(self) -> list[ForecastPeriod]:
         payload = await self.get_json(f"{self.grid_path}/forecast")
         return normalize.parse_forecast(payload, f"{self.grid_source}:daily")
+
+    async def marine_forecast(self, zone: str) -> dict[str, Any]:
+        """A marine zone's text forecast (TASK-0024). JSON-LD, about a fifth of the GeoJSON
+        size: the zone polygon comes as WKT instead of coordinate pairs."""
+        return dict(
+            await self.get_json(f"/zones/forecast/{zone}/forecast", accept="application/ld+json")
+        )
 
     async def active_alerts(self, zone: str | tuple[str, ...]) -> list[Alert]:
         """Active alerts for one zone, or the union for several in one request."""

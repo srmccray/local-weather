@@ -1,4 +1,5 @@
 import { AlertBanner } from "./AlertBanner";
+import { MarineCard } from "./coast/MarineCard";
 import { TideCard } from "./coast/TideCard";
 import { Hero } from "./Hero";
 import { Next48 } from "./Next48";
@@ -33,6 +34,7 @@ export function App() {
           <Next48 />
           <Outlook />
           <TideCard />
+          <MarineCard />
           <SkyCard />
         </main>
       </ThemeProvider>

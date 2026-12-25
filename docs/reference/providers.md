@@ -62,6 +62,11 @@ Normalized records (`providers.models`) follow ADR-0022:
 
 `almanac.tides` parses the strings, makes extremes alternate (a flat double tide keeps its more extreme reading), and joins observed with predicted points by timestamp for `surge_m`.
 
+## Marine adapters (`providers.marine`, `NwsAdapter.marine_forecast`)
+
+- **`NwsAdapter.marine_forecast(zone)`:** `/zones/forecast/{zone}/forecast` for `PZZ133` (Saratoga Passage and Holmes Harbor) and `PZZ134` (Admiralty Inlet). It asks for `application/ld+json`: the same `updated` and `periods` (`number`, `name`, `detailedForecast`) as GeoJSON, but with the zone polygon as WKT, about 270 KB instead of 1.2 MB.
+- **`OpenMeteoMarineAdapter.hourly()`:** `https://marine-api.open-meteo.com/v1/marine` at the town point with `hourly=wave_height,wave_period,wave_direction,sea_surface_temperature&forecast_days=2`. The API snaps the point to the 48.125 N 122.542 W sea cell in Saratoga Passage. Open-Meteo warns that coastal accuracy is limited and that it is not for navigation.
+
 ## Air quality adapters (`providers.air_quality`)
 
 Both adapters ask about the town point only (TASK-0015):
@@ -112,7 +117,9 @@ With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses 
 | `acis/coupeville_1895.json`, `acis/coupeville_normals.json`, `acis/greenbank_cocorahs_2026-12.json` | Coupeville daily data for 1895-11 to 1897-10 (with `M` and `T` flags), its 1991–2020 normals, and December 2026 of the Greenbank gauge |
 | `open_meteo/air_quality.json` | 72 hours of CAMS air quality at the town point from 2026-12-24 |
 | `airnow/current.json` | the 2026-12-25 11:00 PST AirNow reading: PM2.5 13 (Port Townsend), OZONE 31 (Anacortes), PM10 2 (Everett) |
-| `coops/hilo_9447883.json` | 30 days of Greenbank high/low predictions from 2026-12-25 (115 events) |
+| `coops/hilo_9447883.json` | a year of Greenbank high/low predictions from 2026-12-25 (1,414 events; TASK-0021) |
+| `nws/marine_PZZ133.json`, `nws/marine_PZZ134.json` | the 2026-12-25 12:48 PST zone forecasts (11 periods each), JSON-LD with the WKT polygon dropped |
+| `open_meteo/marine.json` | 48 hours of Open-Meteo Marine waves and SST at the town point from 2026-12-25 |
 | `coops/predictions_9444900.json`, `coops/water_level_9444900.json` | 24 h of 6-minute Port Townsend predictions and observations ending 2026-12-25 19:36Z |
 
 To re-record, fetch with the same `User-Agent` and `Accept` headers, then pretty-print with `indent=1`. Only ever use town-level coordinates.

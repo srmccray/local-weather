@@ -1,0 +1,65 @@
+{
+  "@context": {
+    "@version": "1.1"
+  },
+  "zone": "https://api.weather.gov/zones/forecast/PZZ134",
+  "geometry": null,
+  "updated": "2026-12-25T12:48:00-08:00",
+  "periods": [
+    {
+      "number": 1,
+      "name": "Tonight",
+      "detailedForecast": "SE wind 15 to 20 kt, becoming E 10 to 15 kt after midnight, then becoming SE 20 to 30 kt late. Waves around 2 ft or less. Rain likely late."
+    },
+    {
+      "number": 2,
+      "name": "Sat",
+      "detailedForecast": "S wind 25 to 35 kt with gusts up to 45 kt. Waves 3 to 4 ft. Rain."
+    },
+    {
+      "number": 3,
+      "name": "Sat Night",
+      "detailedForecast": "S wind 20 to 25 kt, easing to 15 to 20 kt after midnight. Waves around 3 ft. Rain in the evening."
+    },
+    {
+      "number": 4,
+      "name": "Sun",
+      "detailedForecast": "SE wind 15 to 20 kt, rising to 20 to 25 kt in the afternoon. Waves around 2 ft or less."
+    },
+    {
+      "number": 5,
+      "name": "Sun Night",
+      "detailedForecast": "SE wind 10 to 15 kt. Waves around 2 ft or less. A chance of rain after midnight."
+    },
+    {
+      "number": 6,
+      "name": "Mon",
+      "detailedForecast": "SE wind 20 to 25 kt. Waves around 2 ft or less, then around 3 ft in the afternoon. Rain likely."
+    },
+    {
+      "number": 7,
+      "name": "Mon Night",
+      "detailedForecast": "SE wind 20 to 25 kt, easing to 15 to 20 kt after midnight. Waves around 3 ft in the evening, then around 2 ft or less. Rain likely, mainly in the evening."
+    },
+    {
+      "number": 8,
+      "name": "Tue",
+      "detailedForecast": "SE wind 15 to 20 kt. Waves around 3 ft in the morning, then around 2 ft or less. A chance of rain in the morning, then rain in the afternoon."
+    },
+    {
+      "number": 9,
+      "name": "Tue Night",
+      "detailedForecast": "SE wind 15 to 20 kt. Waves around 3 ft in the evening, then around 2 ft or less. Rain."
+    },
+    {
+      "number": 10,
+      "name": "Wed",
+      "detailedForecast": "SE wind 15 to 20 kt. Waves around 2 ft or less. Rain likely."
+    },
+    {
+      "number": 11,
+      "name": "Wed Night",
+      "detailedForecast": "SE wind 15 to 20 kt. Waves around 2 ft or less. Rain likely, mainly in the evening."
+    }
+  ]
+}

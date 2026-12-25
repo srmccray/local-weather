@@ -67,6 +67,8 @@ def test_hourly_observations_and_forecast_are_registered() -> None:
         ("coops-water-level", timedelta(hours=1), timedelta(hours=3)),
         ("open-meteo-air", timedelta(hours=1), timedelta(hours=3)),
         ("airnow", timedelta(hours=1), timedelta(hours=3)),
+        ("nws-marine", timedelta(hours=3), timedelta(hours=9)),
+        ("open-meteo-marine", timedelta(hours=3), timedelta(hours=9)),
     ]
 
 

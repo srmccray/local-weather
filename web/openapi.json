@@ -746,6 +746,190 @@
         "title": "Location",
         "type": "object"
       },
+      "MarineHourOut": {
+        "properties": {
+          "kind": {
+            "const": "model",
+            "title": "Kind",
+            "type": "string"
+          },
+          "sst_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sst C"
+          },
+          "time": {
+            "format": "date-time",
+            "title": "Time",
+            "type": "string"
+          },
+          "wave_dir_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wave Dir Deg"
+          },
+          "wave_height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wave Height M"
+          },
+          "wave_period_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wave Period S"
+          }
+        },
+        "required": [
+          "time",
+          "wave_height_m",
+          "wave_period_s",
+          "wave_dir_deg",
+          "sst_c",
+          "kind"
+        ],
+        "title": "MarineHourOut",
+        "type": "object"
+      },
+      "MarineOut": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/AlertOut"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/MarineHourOut"
+            },
+            "title": "Hours",
+            "type": "array"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/MarineZoneOut"
+            },
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones",
+          "hours",
+          "alerts"
+        ],
+        "title": "MarineOut",
+        "type": "object"
+      },
+      "MarinePeriodOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "waves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WavesOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WindOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "number",
+          "name",
+          "text",
+          "wind",
+          "waves"
+        ],
+        "title": "MarinePeriodOut",
+        "type": "object"
+      },
+      "MarineZoneOut": {
+        "properties": {
+          "issued_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/MarinePeriodOut"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "zone": {
+            "title": "Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone",
+          "name",
+          "issued_at",
+          "periods"
+        ],
+        "title": "MarineZoneOut",
+        "type": "object"
+      },
       "Me": {
         "properties": {
           "email": {
@@ -1290,6 +1474,98 @@
           "series"
         ],
         "title": "WaterLevelOut",
+        "type": "object"
+      },
+      "WavesOut": {
+        "properties": {
+          "max_ft": {
+            "title": "Max Ft",
+            "type": "integer"
+          },
+          "max_m": {
+            "title": "Max M",
+            "type": "number"
+          },
+          "min_ft": {
+            "title": "Min Ft",
+            "type": "integer"
+          },
+          "min_m": {
+            "title": "Min M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min_ft",
+          "max_ft",
+          "min_m",
+          "max_m"
+        ],
+        "title": "WavesOut",
+        "type": "object"
+      },
+      "WindOut": {
+        "properties": {
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "gust_kt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gust Kt"
+          },
+          "gust_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gust Ms"
+          },
+          "max_kt": {
+            "title": "Max Kt",
+            "type": "integer"
+          },
+          "max_ms": {
+            "title": "Max Ms",
+            "type": "number"
+          },
+          "min_kt": {
+            "title": "Min Kt",
+            "type": "integer"
+          },
+          "min_ms": {
+            "title": "Min Ms",
+            "type": "number"
+          }
+        },
+        "required": [
+          "direction",
+          "min_kt",
+          "max_kt",
+          "gust_kt",
+          "min_ms",
+          "max_ms",
+          "gust_ms"
+        ],
+        "title": "WindOut",
         "type": "object"
       }
     },
@@ -1941,6 +2217,33 @@
         "summary": "Location",
         "tags": [
           "location"
+        ]
+      }
+    },
+    "/api/v1/marine": {
+      "get": {
+        "description": "Both zones' text forecast, the next 24 model hours and the marine alerts.",
+        "operationId": "marine_api_v1_marine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Marine",
+        "tags": [
+          "marine"
         ]
       }
     },

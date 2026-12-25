@@ -196,6 +196,42 @@ export type ForecastIssue = {
   issued_at: string;
 } | null;
 
+export type MarineWind = {
+  direction: string | null;
+  min_kt: number;
+  max_kt: number;
+  gust_kt: number | null;
+  min_ms: number;
+  max_ms: number;
+  gust_ms: number | null;
+};
+
+export type MarineWaves = { min_ft: number; max_ft: number; min_m: number; max_m: number };
+
+export type MarineZone = {
+  zone: string;
+  name: string;
+  issued_at: string | null;
+  periods: {
+    number: number;
+    name: string;
+    text: string;
+    wind: MarineWind | null;
+    waves: MarineWaves | null;
+  }[];
+};
+
+export type MarineHour = {
+  time: string;
+  wave_height_m: number | null;
+  wave_period_s: number | null;
+  wave_dir_deg: number | null;
+  sst_c: number | null;
+  kind: "model";
+};
+
+export type Marine = { zones: MarineZone[]; hours: MarineHour[]; alerts: Alert[] };
+
 export type ReadModels = {
   "now.json": Envelope & {
     primary: string | null;
@@ -223,6 +259,8 @@ export type ReadModels = {
   /** US AQI now (AirNow when recent, else CAMS) and the next 24 hours (TASK-0015). */
   "air.json": Envelope & AirQuality;
   "almanac.json": Envelope & { days: SkyDay[]; next_phases: MoonPhases };
+  /** PZZ133/PZZ134 zone text, model waves and marine alerts (TASK-0024). */
+  "marine.json": Envelope & Marine;
 };
 
 export type ReadModelName = keyof ReadModels;

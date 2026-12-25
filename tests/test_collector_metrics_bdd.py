@@ -13,6 +13,7 @@ import pytest
 from pytest_bdd import given, scenarios, then, when
 
 from almanac.tides import join_levels, parse_extremes, parse_series
+from forecasts import marine
 from forecasts.open_meteo import split_models
 from forecasts.vintages import nws_vintage
 from ingestion.collector import STATIONS
@@ -48,6 +49,21 @@ AIR = len(
         json.loads(
             (files("providers") / "fixtures" / "open_meteo" / "air_quality.json").read_text()
         )
+    )
+)
+NWS_FIXTURES = files("providers") / "fixtures" / "nws"
+#: Both marine zones' periods and every recorded Open-Meteo Marine hour (TASK-0024).
+MARINE = sum(
+    len(
+        marine.parse_zone(
+            z,
+            json.loads((files("providers") / "fixtures" / "nws" / f"marine_{z}.json").read_text()),
+        )
+    )
+    for z in marine.ZONES
+) + len(
+    marine.parse_open_meteo(
+        json.loads((files("providers") / "fixtures" / "open_meteo" / "marine.json").read_text())
     )
 )
 NOW = datetime.now(UTC)
@@ -89,7 +105,7 @@ def check_healthy(emf: dict[str, Any]) -> None:
     # 30 new observations plus every hour of the fixtures' first forecast vintages.
     assert (
         emf["CollectorRunOk"] == 1
-        and emf["RowsWritten"] == 30 + FORECAST_HOURS + ALERTS + TIDES + AIR
+        and emf["RowsWritten"] == 30 + FORECAST_HOURS + ALERTS + TIDES + AIR + MARINE
     )
     assert emf["NewestObservationAgeSeconds"] >= 0 and emf["FunctionName"] == "local"
 
@@ -108,7 +124,7 @@ def check_failed(world: dict[str, Any]) -> None:
     assert [o.status for o in observed] == ["failed"] and observed[0].inserted == 0
     assert (
         document["CollectorRunOk"] == 0
-        and document["RowsWritten"] == FORECAST_HOURS + ALERTS + TIDES + AIR
+        and document["RowsWritten"] == FORECAST_HOURS + ALERTS + TIDES + AIR + MARINE
     )
     assert "NewestObservationAgeSeconds" not in document
     names = [m["Name"] for m in document["_aws"]["CloudWatchMetrics"][0]["Metrics"]]
