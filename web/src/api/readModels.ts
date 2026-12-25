@@ -50,6 +50,27 @@ export type TodaySummary = {
   pressure_trend: "rising" | "falling" | "steady" | null;
 };
 
+export type SkySpan = { start: string; end: string };
+
+/** One day of `almanac.json` (TASK-0022): computed at the town point; times are UTC. */
+export type SkyDay = {
+  date: string;
+  sun: {
+    civil_dawn: string | null;
+    sunrise: string | null;
+    solar_noon: string;
+    sunset: string | null;
+    civil_dusk: string | null;
+    golden_morning: SkySpan | null;
+    golden_evening: SkySpan | null;
+    day_length_s: number | null;
+    day_length_change_s: number | null;
+  };
+  moon: { name: string; illumination: number; age_days: number };
+};
+
+export type MoonPhases = { new: string; first_quarter: string; full: string; last_quarter: string };
+
 export type ForecastHour = {
   valid_at: string;
   temperature_c: number | null;
@@ -166,6 +187,7 @@ export type ReadModels = {
   "tides.json": Envelope & Tides;
   /** US AQI now (AirNow when recent, else CAMS) and the next 24 hours (TASK-0015). */
   "air.json": Envelope & AirQuality;
+  "almanac.json": Envelope & { days: SkyDay[]; next_phases: MoonPhases };
 };
 
 export type ReadModelName = keyof ReadModels;

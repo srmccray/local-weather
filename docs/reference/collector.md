@@ -159,7 +159,7 @@ A run that wrote nothing publishes nothing. The run summary's `published` lists 
 | `file://<dir>` | `FileSink` writes the files atomically. `dev.py collect` uses `web/public/data` |
 | empty (default) | nothing is published |
 
-A fourth document, `alerts.json` (TASK-0013), holds `digest` and `alerts`: the active set in display order. The digest is a SHA-256 over the sorted `(id, sent, message_type)`, which TASK-0033's poller compares. A fifth document, `tides.json` (TASK-0014), has the `GET /api/v1/tides` shape for the next 7 days: `station`, `extremes` and `water_level` (`station`, `latest`, `series`). A sixth document, `air.json` (TASK-0015), has the `GET /api/v1/air-quality` shape: `current`, `pollutants` and `hourly`. The web app reads read models with `fetchReadModel(name)` from `web/src/api/readModels.ts`.
+A fourth document, `alerts.json` (TASK-0013), holds `digest` and `alerts`: the active set in display order. The digest is a SHA-256 over the sorted `(id, sent, message_type)`, which TASK-0033's poller compares. A fifth document, `tides.json` (TASK-0014), has the `GET /api/v1/tides` shape for the next 7 days: `station`, `extremes` and `water_level` (`station`, `latest`, `series`). A sixth document, `air.json` (TASK-0015), has the `GET /api/v1/air-quality` shape: `current`, `pollutants` and `hourly`. A seventh, `almanac.json` (TASK-0022), holds `days` (today in `HOME_TZ` and the next 7, each with the `GET /api/v1/almanac` `sun` and `moon`) and `next_phases`. It is computed (NOAA solar equations, Meeus moon phases), so it needs no provider and is never stale. The web app sets the night theme from its civil dusk and dawn. The web app reads read models with `fetchReadModel(name)` from `web/src/api/readModels.ts`.
 
 ## Local runs
 
