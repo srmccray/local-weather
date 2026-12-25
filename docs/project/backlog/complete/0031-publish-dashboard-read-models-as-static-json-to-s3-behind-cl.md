@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0031'
 title: "Publish dashboard read models as static JSON to S3 behind CloudFront after each collection"
-status: Refined
+status: Complete
+prs: ["#32"]
 created: 2026-12-24
 target_bc: ingestion
 target_release: M3
@@ -115,3 +116,13 @@ Scenario: The dashboard loads without the API
 - Target bounded context: `ingestion`, plus the one-line `deploy.yml` input, the WeatherStack environment, and the web fetch helper.
 - estimated_lines: 330.
 - Touched source files stay strictly under 500 lines (ADR-0002). `collector.py` is 149 lines, and publishing stays in `publish.py`.
+
+## Completion Evidence (2026-12-25)
+
+Shipped in #32 (deploy run 51836515398), plus the clock fix #34. The deploy skipped Alembic, because platform-ci only watched `alembic/**` and this repo's migrations live in `src/observations/migrations`. A manual `workflow_dispatch` (run 51837286399) applied 0002 and 0003, and platform-ci v0.4.0 (TASK-0034) adds the `migrations-dir` input that prevents a repeat.
+
+- **Prod:** `s3://<site bucket>/data/{now,hourly,daily}.json` were written at 19:36 UTC with `application/json` and `public, max-age=60, must-revalidate`. `hourly.json` has primary `KPAE`, 48 forecast hours and location `48.09, -122.58`.
+- **Edge:** `/data/now.json` with a valid `lw_site` cookie returns `200 application/json`; anonymously it returns `401`.
+- **Tests:** 3 BDD scenarios (publish with one `/data/*` invalidation, the town point only, nothing published when nothing was written), deterministic-render and primary-station properties, 3 Vitest cases for `fetchReadModel`, and CDK assertions for `READ_MODEL_URL` and `DISTRIBUTION_ID`.
+- **Mutation:** `ingestion/read_models.py` killed 83 of 92 mutants (90%).
+- **Local dev:** `dev.py collect` writes to the git-ignored `web/public/data`, which Vite serves, instead of a custom Vite plugin. That avoided adding `@types/node`.
