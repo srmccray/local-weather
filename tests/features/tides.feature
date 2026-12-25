@@ -19,3 +19,8 @@ Feature: Greenbank tides and Port Townsend surge (US-0014, TASK-0014)
     Given the recorded CO-OPS fixtures
     When a collector run writes rows
     Then tides.json carries the next 7 days of extremes and the latest surge
+
+  Scenario: King tide is flagged
+    Given the recorded year of Greenbank high/low predictions
+    When a collector run writes rows
+    Then tides.json has the 98th-percentile king threshold and marks the highs at or above it

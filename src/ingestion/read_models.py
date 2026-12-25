@@ -14,7 +14,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from almanac.sky import next_moon_phases, sky_days
-from almanac.tides import TideSnapshot, WaterLevel
+from almanac.tides import TideSnapshot, WaterLevel, is_king
 from core.location import TOWN_POINT
 from forecasts.alerts import AlertRecord, digest
 from forecasts.periods import NarrativePeriod, outlook, period_doc
@@ -240,10 +240,11 @@ def _level(level: WaterLevel) -> dict[str, Any]:
 def tides_doc(snap: TideSnapshot | None) -> dict[str, Any]:
     """The ``GET /api/v1/tides`` shape; empty lists until the first tide fetch."""
     if snap is None:
-        return {"station": None, "extremes": [], "water_level": None}
+        return {"station": None, "extremes": [], "king_threshold_m": None, "water_level": None}
     return {
         "station": snap.station,
-        "extremes": [vars(e) for e in snap.extremes],
+        "extremes": [{**vars(e), "king": is_king(e, snap.king_threshold_m)} for e in snap.extremes],
+        "king_threshold_m": snap.king_threshold_m,
         "water_level": {
             "station": snap.level_station,
             "latest": _level(snap.latest) if snap.latest else None,

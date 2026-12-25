@@ -10,13 +10,15 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
 from almanac.tide_store import TideStore
-from almanac.tides import TideSnapshot, WaterLevel
+from almanac.tides import TideSnapshot, WaterLevel, is_king
 
 
 class TideEventOut(BaseModel):
     time: datetime
     height_m: float
     kind: str
+    #: A high at or above ``king_threshold_m`` (TASK-0021).
+    king: bool
 
 
 class LevelOut(BaseModel):
@@ -44,6 +46,8 @@ class WaterLevelOut(BaseModel):
 class TidesOut(BaseModel):
     station: str
     extremes: list[TideEventOut]
+    #: The 98th percentile of the coming year's predicted highs, in metres above MLLW.
+    king_threshold_m: float | None
     water_level: WaterLevelOut
 
     @classmethod
@@ -51,8 +55,15 @@ class TidesOut(BaseModel):
         return cls(
             station=snap.station,
             extremes=[
-                TideEventOut(time=e.time, height_m=e.height_m, kind=e.kind) for e in snap.extremes
+                TideEventOut(
+                    time=e.time,
+                    height_m=e.height_m,
+                    kind=e.kind,
+                    king=is_king(e, snap.king_threshold_m),
+                )
+                for e in snap.extremes
             ],
+            king_threshold_m=snap.king_threshold_m,
             water_level=WaterLevelOut(
                 station=snap.level_station,
                 latest=LevelOut.of(snap.latest) if snap.latest else None,

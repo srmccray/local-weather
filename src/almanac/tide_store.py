@@ -9,7 +9,7 @@ import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from almanac.tables import tide_extremes, water_levels
-from almanac.tides import SERIES, TideEvent, TideSnapshot, WaterLevel, snapshot
+from almanac.tides import KING_YEAR, SERIES, TideEvent, TideSnapshot, WaterLevel, snapshot
 
 #: Greenbank, Whidbey Island: harmonic predictions about 2 km from the town point.
 GREENBANK = "9447883"
@@ -75,7 +75,8 @@ class TideStore:
         return newest
 
     async def snapshot(self, now: datetime, days: int) -> TideSnapshot:
-        events = await self.extremes(GREENBANK, now, now + timedelta(days=days))
+        # A year ahead, for the king-tide threshold; ``snapshot`` keeps ``days`` of them.
+        events = await self.extremes(GREENBANK, now, now + max(timedelta(days=days), KING_YEAR))
         levels = await self.levels(PORT_TOWNSEND, now - SERIES)
         return snapshot(GREENBANK, events, PORT_TOWNSEND, levels, now, days)
 

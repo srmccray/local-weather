@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import UTC, datetime, timedelta
 
 from hypothesis import given
@@ -10,7 +11,9 @@ from hypothesis import strategies as st
 from almanac.tides import (
     TideEvent,
     alternating,
+    is_king,
     join_levels,
+    king_threshold,
     parse_extremes,
     parse_series,
     snapshot,
@@ -133,3 +136,45 @@ def test_ties_boundaries_and_duplicates() -> None:
     assert upcoming([edge], BASE, 1) == [] and upcoming([edge], BASE, 2) == [edge]
     snap = snapshot("9447883", [edge], "9444900", [], BASE, 2)
     assert (snap.station, snap.extremes, snap.level_station) == ("9447883", (edge,), "9444900")
+
+
+heights = st.floats(-2.0, 5.0, allow_nan=False)
+
+
+@given(st.lists(heights, min_size=50, max_size=800), heights)
+def test_king_threshold_is_the_98th_percentile(highs: list[float], extra: float) -> None:
+    threshold = king_threshold(highs)
+    assert threshold is not None and threshold in highs
+    above = sum(1 for h in highs if h > threshold)
+    assert above <= 0.02 * len(highs)
+    # At least 2% of the highs are at or above it (nearest rank).
+    assert sum(1 for h in highs if h >= threshold) >= 0.02 * len(highs)
+    # Adding a higher high never lowers it.
+    bigger = king_threshold([*highs, max(*highs, extra) + 0.1])
+    assert bigger is not None and bigger >= threshold
+
+
+@given(st.lists(heights, max_size=49))
+def test_king_threshold_needs_enough_highs(highs: list[float]) -> None:
+    assert king_threshold(highs) is None
+
+
+def test_king_flags_only_highs_at_or_above() -> None:
+    at = datetime(2026, 12, 26, 15, 25, tzinfo=UTC)
+    assert is_king(TideEvent(at, 3.964, "high"), 3.964)
+    assert not is_king(TideEvent(at, 3.963, "high"), 3.964)
+    assert not is_king(TideEvent(at, 4.5, "low"), 3.964)
+    assert not is_king(TideEvent(at, 4.5, "high"), None)
+    assert king_threshold([float(i) for i in range(100)]) == 97.0
+    assert king_threshold([float(i) for i in range(50)]) == 48.0
+
+
+def test_snapshot_threshold_uses_the_coming_year_only() -> None:
+    now = datetime(2026, 12, 25, tzinfo=UTC)
+    events = [TideEvent(now + timedelta(hours=12 * i), 1.0 + i / 1000, "high") for i in range(800)]
+    past = [TideEvent(now - timedelta(days=1), 9.0, "high")]
+    late = [TideEvent(now + timedelta(days=366), 9.0, "high")]
+    snap = snapshot("9447883", past + events + late, "9444900", [], now, 7)
+    in_year = sorted(e.height_m for e in events if e.time < now + timedelta(days=365))
+    assert snap.king_threshold_m == in_year[math.ceil(0.98 * len(in_year)) - 1]
+    assert all(e.time < now + timedelta(days=7) for e in snap.extremes)

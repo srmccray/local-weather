@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 from datetime import UTC, datetime, timedelta
 from importlib.resources import files
 from pathlib import Path
@@ -95,6 +96,7 @@ def tides(world: dict[str, Any], days: int, at: datetime = RUN_AT) -> dict[str, 
 @given("the recorded `9447883` prediction fixture", target_fixture="world")
 @given("the recorded CO-OPS fixtures", target_fixture="world")
 @given("the tide predictions were collected", target_fixture="world")
+@given("the recorded year of Greenbank high/low predictions", target_fixture="world")
 def recorded_world(database_url: str, tmp_path: Path) -> dict[str, Any]:
     return new_world(database_url, tmp_path)
 
@@ -173,3 +175,33 @@ def check_read_model(world: dict[str, Any]) -> None:
     assert times and all(RUN_AT <= t < end for t in times)
     assert max(times) > RUN_AT + timedelta(days=6)
     assert doc["water_level"]["latest"]["surge_m"] is not None
+
+
+@then("tides.json has the 98th-percentile king threshold and marks the highs at or above it")
+def check_king(world: dict[str, Any]) -> None:
+    doc = json.loads((world["site"] / "tides.json").read_text())
+    year = [
+        float(p["v"])
+        for p in recorded("hilo_9447883.json")["predictions"]
+        if p["type"] == "H"
+        and RUN_AT
+        <= datetime.fromisoformat(p["t"]).replace(tzinfo=UTC)
+        < RUN_AT + timedelta(days=365)
+    ]
+    assert len(year) > 700  # the fetch reaches a year ahead
+    ranked = sorted(year)
+    assert doc["king_threshold_m"] == ranked[math.ceil(0.98 * len(ranked)) - 1] == 3.964
+    kings = [e["time"] for e in doc["extremes"] if e["king"]]
+    # The late-December king tides at Greenbank.
+    assert kings == [
+        "2026-12-26T15:25:00+00:00",
+        "2026-12-27T16:06:00+00:00",
+        "2026-12-28T16:46:00+00:00",
+    ]
+    assert all(e["kind"] == "high" for e in doc["extremes"] if e["king"])
+    api = tides(world, 7)
+    assert api["king_threshold_m"] == 3.964
+    # The API serialises UTC as `Z`.
+    assert [e["time"] for e in api["extremes"] if e["king"]] == [
+        k.replace("+00:00", "Z") for k in kings
+    ]

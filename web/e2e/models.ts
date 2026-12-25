@@ -1,0 +1,222 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+
+// Read models for the signed-in dashboard against stubbed data: no live identity-service,
+// database or providers (ADR-0020). They are served the way the edge serves them.
+const owner = { sub: "usr_owner", email: "owner@example.com" };
+
+export function nowJson(minutesOld: number) {
+  const now = Date.now();
+  return {
+    schema: 1,
+    generated_at: new Date(now).toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    primary: "K0S9",
+    station_names: { K0S9: "Port Townsend" },
+    stations: {
+      K0S9: {
+        source: "nws:K0S9",
+        station: "K0S9",
+        observed_at: new Date(now - minutesOld * 60_000).toISOString(),
+        temperature_c: 8.3,
+        dewpoint_c: 5,
+        humidity_pct: 80,
+        wind_speed_ms: 4,
+        wind_gust_ms: 9,
+        wind_dir_deg: 200,
+        pressure_hpa: 1005,
+        sea_level_pressure_hpa: 1006,
+        visibility_m: 16000,
+        precip_last_hour_mm: null,
+        description: "Light Rain",
+        qc: {},
+        revision: 1,
+      },
+    },
+    today: {
+      high_c: 9,
+      low_c: 4,
+      precip_mm: null,
+      pressure_tendency_hpa: 0.4,
+      pressure_trend: "steady",
+    },
+  };
+}
+
+export async function signedIn(page: Page, models: Record<string, unknown>) {
+  await page.route("**/api/v1/auth/me", (route) => route.fulfill({ json: owner }));
+  await page.route("**/data/*.json", (route) => {
+    const name = new URL(route.request().url()).pathname.split("/").pop() ?? "";
+    return name in models
+      ? route.fulfill({ json: models[name] })
+      : route.fulfill({ status: 404, body: "" });
+  });
+}
+
+export function hourlyJson() {
+  const start = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+  return {
+    schema: 1,
+    generated_at: new Date().toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    station: "K0S9",
+    observations: [],
+    forecast: null,
+    hours: Array.from({ length: 48 }, (_, i) => ({
+      valid_at: new Date(start + i * 3_600_000).toISOString(),
+      temperature_c: 5 + (i % 6),
+      dewpoint_c: 3,
+      humidity_pct: 80,
+      wind_speed_ms: 5.4,
+      wind_gust_ms: 9,
+      wind_dir_deg: 180,
+      precip_probability_pct: i >= 8 && i < 12 ? 70 : 10,
+      precip_mm: i === 8 ? 3 : 0,
+      sky_cover_pct: 90,
+    })),
+  };
+}
+
+/** One almanac day whose civil dusk was ``minutesAgo`` minutes before now. */
+export function almanacJson(duskMinutesAgo: number) {
+  const now = Date.now();
+  const dusk = now - duskMinutesAgo * 60_000;
+  const at = (offsetMin: number) => new Date(dusk + offsetMin * 60_000).toISOString();
+  return {
+    schema: 1,
+    generated_at: new Date(now).toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    days: [
+      {
+        date: "2026-12-25",
+        sun: {
+          civil_dawn: at(-576),
+          sunrise: at(-538),
+          solar_noon: at(-287),
+          sunset: at(-36),
+          civil_dusk: at(0),
+          golden_morning: { start: at(-561), end: at(-485) },
+          golden_evening: { start: at(-90), end: at(-14) },
+          day_length_s: 30120,
+          day_length_change_s: 21,
+        },
+        moon: { name: "Waxing Gibbous", illumination: 0.92, age_days: 12.1 },
+      },
+    ],
+    next_phases: {
+      new: at(60 * 24 * 13),
+      first_quarter: at(60 * 24 * 21),
+      full: at(60 * 24 * 2),
+      last_quarter: at(60 * 24 * 6),
+    },
+  };
+}
+
+export function dailyJson() {
+  const fToC = (f: number) => ((f - 32) * 5) / 9;
+  const today = new Date().toISOString().slice(0, 10);
+  const lows = [34, 36, 41, 38, 35, 37, 39];
+  const highs = [44, 46, 52, 49, 45, 47, 48];
+  const part = (name: string, detailed: string) => ({
+    name,
+    short: "Light Rain",
+    detailed,
+    icon: "rain",
+    pop: 70,
+  });
+  return {
+    schema: 1,
+    generated_at: new Date().toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    forecast: null,
+    periods: [],
+    days: lows.map((low, i) => {
+      const day = new Date(Date.parse(`${today}T12:00:00Z`) + i * 86_400_000);
+      return {
+        day: day.toISOString().slice(0, 10),
+        temperature_min_c: fToC(low),
+        temperature_max_c: fToC(highs[i]),
+        precip_mm: 2,
+        precip_probability_max_pct: 70,
+        day_period: part("Today", "Rain, mainly after 10am. High near 44."),
+        night_period: part("Tonight", "Rain likely. Low around 36."),
+      };
+    }),
+  };
+}
+
+export function alertsJson() {
+  return {
+    schema: 1,
+    generated_at: new Date().toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    digest: "d",
+    alerts: [
+      {
+        id: "urn:oid:1",
+        event: "Coastal Flood Advisory",
+        severity: "Minor",
+        urgency: "Expected",
+        certainty: "Likely",
+        message_type: "Alert",
+        headline: "Coastal Flood Advisory issued December 25 until December 26",
+        description: "* WHAT...Minor coastal flooding.",
+        instruction: "Avoid driving through flooded roads.",
+        area: "Admiralty Inlet",
+        zones: ["WAZ558"],
+        references: [],
+        sent: new Date().toISOString(),
+        onset: null,
+        ends: null,
+        expires: null,
+      },
+    ],
+  };
+}
+
+export const everything = (duskAgo: number) => ({
+  "now.json": nowJson(185),
+  "almanac.json": almanacJson(duskAgo),
+  "hourly.json": hourlyJson(),
+  "daily.json": dailyJson(),
+  "alerts.json": alertsJson(),
+  "tides.json": tidesJson(),
+});
+
+export function tidesJson() {
+  const now = Date.now();
+  const at = (h: number) => new Date(now + h * 3_600_000).toISOString();
+  return {
+    schema: 1,
+    generated_at: new Date(now).toISOString(),
+    location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
+    sources: [],
+    station: "9447883",
+    king_threshold_m: 3.964,
+    extremes: [
+      { time: at(-4), height_m: 1.0, kind: "low", king: false },
+      { time: at(3.4), height_m: 4.154, kind: "high", king: true },
+      { time: at(12.5), height_m: -0.5, kind: "low", king: false },
+      { time: at(19), height_m: 3.1, kind: "high", king: false },
+      { time: at(25), height_m: 0.4, kind: "low", king: false },
+      { time: at(28), height_m: 4.09, kind: "high", king: true },
+      { time: at(37), height_m: -0.4, kind: "low", king: false },
+      { time: at(43), height_m: 3.0, kind: "high", king: false },
+    ],
+    water_level: {
+      station: "9444900",
+      latest: { time: at(-0.2), observed_m: 2.27, predicted_m: 2.0, surge_m: 0.27 },
+      series: [],
+    },
+  };
+}
+
+export async function blocking(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  return results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+}

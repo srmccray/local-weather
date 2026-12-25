@@ -1,0 +1,145 @@
+import { useEffect, useState } from "react";
+import { AlertDialog, useDialog } from "../AlertDialog";
+import { useTheme } from "../ThemeContext";
+import { useUnits } from "../UnitsContext";
+import { linePath, linearScale, niceDomain, nightIntervals } from "../lib/chart";
+import { ageMinutes, ageText } from "../lib/freshness";
+import { clockTime, shortDate } from "../lib/time";
+import { height, heightValue } from "../lib/units";
+import { useReadModel } from "../useReadModel";
+import { SURGE_CURVE_M, coastalFlood, direction, heightAt, samples, toExtremes } from "./tideCurve";
+
+const W = 720;
+const H = 200;
+const LEFT = 40;
+const RIGHT = W - 12;
+const TOP = 26;
+const BOTTOM = H - 22;
+const HOUR = 3_600_000;
+const BACK = 6 * HOUR;
+const AHEAD = 42 * HOUR;
+const STEP = 10 * 60_000;
+
+/** Greenbank's tide curve with king-tide and coastal-flood flags (TASK-0021). */
+export function TideCard() {
+  const { data, loading } = useReadModel("tides.json");
+  const alerts = useReadModel("alerts.json").data?.alerts ?? [];
+  const { almanac } = useTheme();
+  const { units } = useUnits();
+  const dialog = useDialog();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const xs = toExtremes(data?.extremes ?? []);
+  const flood = coastalFlood(alerts);
+  if (!data || xs.length < 2) {
+    return (
+      <section className="card" aria-labelledby="tide-heading" aria-busy={loading}>
+        <h2 id="tide-heading">Tides</h2>
+        {!loading && <p>The tide predictions are unavailable right now.</p>}
+      </section>
+    );
+  }
+
+  const start = now - BACK;
+  const end = now + AHEAD;
+  const curve = samples(xs, start, end, STEP);
+  const latest = data.water_level?.latest ?? null;
+  const surge = latest?.surge_m ?? null;
+  const withSurge = surge !== null && Math.abs(surge) >= SURGE_CURVE_M;
+  const shown = (v: number | null) => (v === null ? null : heightValue(v, units));
+  const values = curve.map((s) => shown(s.h));
+  const surged = withSurge ? curve.map((s) => shown(s.h === null ? null : s.h + surge)) : [];
+  const yDomain = niceDomain([...values, ...surged], 0.3, 1);
+  const y = linearScale(yDomain, [BOTTOM, TOP]);
+  const x = linearScale([start, end], [LEFT, RIGHT]);
+  const xi = (i: number) => x(curve[i].t);
+  const nowH = heightAt(now, xs);
+  const dir = direction(now, xs);
+  const inWindow = xs.filter((e) => e.t >= start && e.t <= end);
+  const nights = nightIntervals(almanac.data?.days ?? [], start, end);
+  const upcoming = xs.filter((e) => e.t >= now).slice(0, 4);
+  const nowText = nowH === null ? "—" : `${height(nowH, units)} and ${dir ?? "steady"}`;
+
+  return (
+    <section className="card tide-card" aria-labelledby="tide-heading">
+      <div className="tide-head">
+        <h2 id="tide-heading">Tides</h2>
+        {flood && (
+          <button type="button" className="tide-flood" aria-haspopup="dialog" onClick={dialog.open}>
+            Coastal Flood
+          </button>
+        )}
+      </div>
+      <p className="tide-now">
+        Now <strong>{nowText}</strong> at Greenbank
+      </p>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="tide-chart"
+        role="img"
+        aria-label={`Tide curve for the next 42 hours. Now ${nowText}.`}
+      >
+        {nights.map((n) => (
+          <rect
+            key={n.start}
+            className="chart-night"
+            x={x(n.start)}
+            width={x(n.end) - x(n.start)}
+            y={0}
+            height={H}
+          />
+        ))}
+        {[yDomain[0], yDomain[1]].map((v) => (
+          <text key={v} x={LEFT - 6} y={y(v) + 4} className="chart-axis">
+            {v}
+          </text>
+        ))}
+        {withSurge && <path d={linePath(surged, xi, y)} className="tide-surge" />}
+        <path d={linePath(values, xi, y)} className="tide-line" />
+        {inWindow.map((e) => (
+          <g key={e.t} className="tide-extreme" data-king={e.king || undefined}>
+            <circle cx={x(e.t)} cy={y(heightValue(e.h, units))} r={3} />
+            <text
+              x={x(e.t)}
+              y={
+                e.kind === "high" ? y(heightValue(e.h, units)) - 8 : y(heightValue(e.h, units)) + 16
+              }
+              className={e.king ? "tide-label tide-king" : "tide-label"}
+            >
+              {e.king ? "King tide " : ""}
+              {clockTime(new Date(e.t).toISOString())}
+            </text>
+          </g>
+        ))}
+        {nowH !== null && (
+          <g className="tide-now-marker">
+            <line x1={x(now)} x2={x(now)} y1={TOP - 8} y2={BOTTOM} />
+            <circle cx={x(now)} cy={y(heightValue(nowH, units))} r={5} />
+          </g>
+        )}
+      </svg>
+      <ul className="tide-list" aria-label="Next tides">
+        {upcoming.map((e) => (
+          <li key={e.t} data-king={e.king || undefined}>
+            <span className="tide-kind">{e.kind === "high" ? "High" : "Low"}</span>{" "}
+            {shortDate(new Date(e.t).toISOString())} {clockTime(new Date(e.t).toISOString())},{" "}
+            {height(e.h, units)}
+            {e.king && <strong className="tide-king"> King tide</strong>}
+          </li>
+        ))}
+      </ul>
+      {latest && surge !== null && data.water_level && (
+        <p className="tide-surge-text">
+          Running {height(Math.abs(surge), units)} {surge >= 0 ? "above" : "below"} predicted at
+          Port Townsend, {ageText(ageMinutes(latest.time, new Date(now)))}
+          {withSurge && <span className="tide-estimate"> (dashed: estimate with surge)</span>}
+        </p>
+      )}
+      {flood && <AlertDialog alerts={[flood]} title="Coastal flood alert" dialog={dialog} />}
+    </section>
+  );
+}

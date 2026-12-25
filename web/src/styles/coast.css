@@ -1,0 +1,95 @@
+/* The coast cards: tides (TASK-0021). Tokens only (ADR-0016). */
+.tide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tide-flood {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--status-warn);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tide-now {
+  margin: var(--space-2) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tide-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tide-line,
+.tide-surge {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.tide-line {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.tide-surge {
+  stroke: var(--status-warn);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.tide-extreme circle {
+  fill: var(--accent);
+}
+
+.tide-label {
+  font-size: 10px;
+  text-anchor: middle;
+  fill: var(--text-secondary);
+}
+
+.tide-king {
+  fill: var(--status-warn);
+  color: var(--status-warn);
+  font-weight: 600;
+}
+
+.tide-now-marker line {
+  stroke: var(--text-primary);
+  stroke-dasharray: 2 3;
+}
+
+.tide-now-marker circle {
+  fill: var(--surface-card);
+  stroke: var(--text-primary);
+  stroke-width: 2;
+}
+
+.tide-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.tide-kind {
+  font-weight: 600;
+}
+
+.tide-surge-text {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}

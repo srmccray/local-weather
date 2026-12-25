@@ -17,7 +17,9 @@ from providers.coops import CoopsAdapter
 COOPS_TIDES = "coops-tides"
 COOPS_WATER_LEVEL = "coops-water-level"
 ARCHIVE_PROVIDER = "coops"
-EXTREMES_DAYS = 30
+#: A year ahead in one request (CO-OPS allows a year of high/low predictions), so the
+#: king-tide threshold has the coming year's highs (TASK-0021).
+EXTREMES_DAYS = 366
 LEVEL_HOURS = 24
 FETCH_TIMEOUT_S = 20.0
 ERRORS = (httpx.HTTPError, TimeoutError, ValueError, KeyError, TypeError)
@@ -26,7 +28,7 @@ ERRORS = (httpx.HTTPError, TimeoutError, ValueError, KeyError, TypeError)
 async def collect_tides(
     db: ObservationStore, store: TideStore, coops: CoopsAdapter, raw: PayloadArchive, now: datetime
 ) -> SourceOutcome:
-    """The next 30 days of Greenbank high and low tides, rewritten in place each day."""
+    """The next 366 days of Greenbank high and low tides, rewritten in place each day."""
     started = db.clock()
     begin = now.replace(hour=0, minute=0, second=0, microsecond=0)
     try:

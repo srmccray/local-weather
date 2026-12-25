@@ -51,5 +51,6 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `SkyCard` (`MoonIcon`) | `almanac.json`, shared with `ThemeProvider` | TASK-0022 |
 | `AlertBanner` (a `<dialog>` with every alert) | `alerts.json` | TASK-0019 |
 | `Outlook` (`icons/WeatherIcon`, scale in `lib/outlook.ts`) | `daily.json` | TASK-0019 |
+| `coast/TideCard` (maths in `coast/tideCurve.ts`; reuses `AlertDialog`) | `tides.json`, `alerts.json`, `almanac.json` | TASK-0021 |
 
 Preferences (`lw.units`, `lw.theme`) go through `lib/storage.ts`, which tolerates blocked storage.
