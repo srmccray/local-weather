@@ -1,7 +1,8 @@
 ---
 id: '0047'
 title: "Document release-driving commit messages and automated pin bumps for agents"
-status: Refined
+status: Complete
+prs: ["#16"]
 created: 2026-12-24
 target_bc: infra
 dependencies:

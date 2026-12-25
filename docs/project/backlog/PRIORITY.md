@@ -45,4 +45,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0044 (Refined)**: [`0044-alarm-when-collection-fails-or-a-source-goes-stale`](refined/0044-alarm-when-collection-fails-or-a-source-goes-stale.md)
 - **TASK-0045 (Refined)**: [`0045-slim-the-lambda-image-so-cold-starts-fit-the-colle`](refined/0045-slim-the-lambda-image-so-cold-starts-fit-the-colle.md)
 - **TASK-0046 (Complete)**: [`0046-adopt-tagged-first-party-releases-and-auto-merged-p`](complete/0046-adopt-tagged-first-party-releases-and-auto-merged-p.md)
-- **TASK-0047 (Refined)**: [`0047-document-release-driving-commit-messages-and-automa`](refined/0047-document-release-driving-commit-messages-and-automa.md)
+- **TASK-0047 (Complete)**: [`0047-document-release-driving-commit-messages-and-automa`](complete/0047-document-release-driving-commit-messages-and-automa.md)
