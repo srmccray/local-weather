@@ -45,6 +45,8 @@ class FixtureTransport(httpx.AsyncBaseTransport):
                 return f"observation_{station}.json"
             case ["stations", station, "observations"]:
                 return f"observations_{station}.json"
+            case ["gridpoints", _, _]:
+                return "gridpoints.json"
             case ["gridpoints", _, _, "forecast"]:
                 return "forecast.json"
             case ["gridpoints", _, _, "forecast", "hourly"]:
@@ -127,6 +129,11 @@ class NwsAdapter:
             for feature in payload.get("features", [])
             if (feature.get("properties") or {}).get("timestamp")
         ]
+
+    async def gridpoint(self) -> dict[str, Any]:
+        """The raw gridpoint (every forecast layer plus ``updateTime``) for forecast vintages."""
+        payload = await self.get_json(self.grid_path)
+        return dict(payload.get("properties") or {})
 
     async def hourly_forecast(self) -> list[ForecastPeriod]:
         payload = await self.get_json(f"{self.grid_path}/forecast/hourly")

@@ -22,10 +22,16 @@ FRESH_FOR = timedelta(hours=3)
 class Source:
     name: str
     cadence: timedelta
+    #: How old its newest record may get before freshness reports ``stale``.
+    fresh_for: timedelta = FRESH_FOR
 
 
-#: Later tasks append forecast, air-quality and tide sources here.
-SOURCES: tuple[Source, ...] = (Source("nws-observations", timedelta(hours=1)),)
+#: Later tasks append air-quality and tide sources here. NWS reissues the grid every
+#: hour or so, but can go a few hours without a new ``updateTime``.
+SOURCES: tuple[Source, ...] = (
+    Source("nws-observations", timedelta(hours=1)),
+    Source("nws-forecast", timedelta(hours=1), fresh_for=timedelta(hours=6)),
+)
 
 
 def _require_aware(*moments: datetime | None) -> None:

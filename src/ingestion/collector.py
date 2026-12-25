@@ -17,8 +17,11 @@ from typing import Any
 import httpx
 
 from core.settings import Settings
+from forecasts.store import ForecastStore
 from ingestion.archive import PayloadArchive, archive_from_url, archiving
+from ingestion.forecast_collection import NWS_FORECAST, collect_nws_forecast
 from ingestion.observation_mapping import to_record
+from ingestion.outcomes import SourceOutcome
 from ingestion.scheduler_policy import SOURCES, Source, due
 from observations.aggregate import ObservationRecord
 from observations.store import ObservationStore
@@ -30,16 +33,8 @@ WINDOW = timedelta(hours=3)
 STATION_TIMEOUT_S = 20.0
 OBSERVATIONS = "nws-observations"
 ARCHIVE_PROVIDER = "nws"
-
-
-@dataclass(frozen=True)
-class SourceOutcome:
-    source: str
-    status: str  # ok | partial | failed | skipped
-    inserted: int = 0
-    updated: int = 0
-    failed_stations: tuple[str, ...] = ()
-    error: str | None = None
+#: Sources this collector knows how to fetch; ``SOURCES`` decides which are due.
+COLLECTORS = frozenset({OBSERVATIONS, NWS_FORECAST})
 
 
 @dataclass(frozen=True)
@@ -138,10 +133,14 @@ async def collect(
             if not due(await db.last_success(source.name), now, source.cadence):
                 outcomes.append(SourceOutcome(source.name, "skipped"))
                 continue
-            if source.name != OBSERVATIONS:
+            if source.name not in COLLECTORS:
                 raise ValueError(f"no collector registered for source {source.name!r}")
             async with build_nws_adapter(settings, transport) as nws:
-                outcomes.append(await collect_observations(db, nws, raw, now))
+                if source.name == OBSERVATIONS:
+                    outcomes.append(await collect_observations(db, nws, raw, now))
+                else:
+                    forecasts = ForecastStore(db.engine)
+                    outcomes.append(await collect_nws_forecast(db, forecasts, nws, raw))
         newest = await db.newest_observed_at("nws:")
     finally:
         if owned:

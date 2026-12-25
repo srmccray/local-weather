@@ -13,12 +13,15 @@ from identity_client import JWTVerifier
 from pydantic import BaseModel
 
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
+from composition.forecast_api import build_forecast_router
 from composition.runtime_config import get_settings
 from composition.site_keys import KeyRingSource, key_ring_source
 from core.location import PUBLIC_LABEL
 from core.problems import register_problem_handlers
 from core.settings import Settings
+from forecasts.store import ForecastStore
 from ingestion.collector import OBSERVATIONS
+from ingestion.forecast_collection import NWS_FORECAST
 from ingestion.scheduler_policy import SOURCES, freshness
 from observations.aggregate import VALUE_FIELDS, StoredObservation
 from observations.store import ObservationStore
@@ -53,10 +56,6 @@ class SourceFreshness(BaseModel):
     status: str
     last_success_at: datetime | None
     newest_observed_at: datetime | None
-
-
-#: Source name -> observation ``source`` prefix used to find its newest stored record.
-SOURCE_PREFIXES = {OBSERVATIONS: "nws:"}
 
 
 class ObservationOut(BaseModel):
@@ -103,6 +102,11 @@ def create_app(
 ) -> FastAPI:
     cfg = settings or get_settings()
     db = store or ObservationStore.from_url(cfg.database_url)
+    forecasts = ForecastStore(db.engine)
+    newest_of = {
+        OBSERVATIONS: lambda: db.newest_observed_at("nws:"),
+        NWS_FORECAST: lambda: forecasts.newest_issued_at("nws"),
+    }
     jwt = verifier or build_verifier(cfg, identity_transport)
     require_owner = owner_dependency(cfg, jwt)
 
@@ -162,17 +166,18 @@ def create_app(
         now = clock()
         out = []
         for source in SOURCES:
-            newest = await db.newest_observed_at(SOURCE_PREFIXES[source.name])
+            newest = await newest_of[source.name]()
             out.append(
                 SourceFreshness(
                     source=source.name,
-                    status=freshness(newest, now),
+                    status=freshness(newest, now, source.fresh_for),
                     last_success_at=await db.last_success(source.name),
                     newest_observed_at=newest,
                 )
             )
         return out
 
+    owner_api.include_router(build_forecast_router(forecasts, clock, cfg.zone))
     app.include_router(owner_api)
     return app
 

@@ -12,7 +12,7 @@ from pytest_bdd import given, scenarios, then, when
 
 from core.settings import Settings
 from ingestion.archive import archive_from_url
-from ingestion.collector import STATIONS, CollectSummary, collect
+from ingestion.collector import STATIONS, CollectSummary, SourceOutcome, collect
 from observations.store import ObservationStore
 from providers.nws import FixtureTransport
 from tests.identity_sandbox import signed_in_client
@@ -92,7 +92,12 @@ def freshness_at(world: dict[str, Any], hhmm: str) -> list[dict[str, Any]]:
     with signed_in_client(world["settings"], clock=lambda: at(hhmm)) as client:
         response = client.get("/api/v1/freshness")
     assert response.status_code == 200
-    return list(response.json())
+    return [e for e in response.json() if e["source"] == "nws-observations"]
+
+
+def observations_outcome(summary: CollectSummary) -> SourceOutcome:
+    [outcome] = [o for o in summary.outcomes if o.source == "nws-observations"]
+    return outcome
 
 
 @when("the collector runs at 05:00 UTC")
@@ -119,7 +124,7 @@ def run_with_all_down(world: dict[str, Any]) -> None:
 @then("all four stations' observations are stored and one nws archive batch exists")
 def check_stored(world: dict[str, Any]) -> None:
     [summary] = world["runs"]
-    [outcome] = summary.outcomes
+    outcome = observations_outcome(summary)
     assert summary.ok and outcome.status == "ok" and outcome.inserted == 30, outcome
     assert stored_stations(world) == set(STATIONS)
     keys = asyncio.run(archive_from_url(world["archive_url"]).list("raw/nws/"))
@@ -136,7 +141,7 @@ def check_cadence(world: dict[str, Any]) -> None:
 
 @then("the run is partial, names KNUW, and the other stations are stored")
 def check_partial(world: dict[str, Any]) -> None:
-    [outcome] = world["runs"][0].outcomes
+    outcome = observations_outcome(world["runs"][0])
     assert outcome.status == "partial" and outcome.failed_stations == ("KNUW",)
     assert outcome.inserted == 24
     assert stored_stations(world) == {"K0S9", "KPAE", "C1035"}
@@ -145,7 +150,7 @@ def check_partial(world: dict[str, Any]) -> None:
 
 @then("the run is failed and freshness reports never")
 def check_failed(world: dict[str, Any]) -> None:
-    [outcome] = world["runs"][0].outcomes
+    outcome = observations_outcome(world["runs"][0])
     assert outcome.status == "failed" and outcome.failed_stations == STATIONS
     assert "ReadTimeout" in (outcome.error or "")
     [entry] = freshness_at(world, "05:30")
