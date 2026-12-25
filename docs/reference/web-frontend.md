@@ -21,4 +21,21 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.
   - It stopped being committed when it outgrew the 500-line limit (ADR-0002), which every new endpoint would otherwise hit. It lives under `dist/`, which the platform-ci and spec-ops file-limit scanners skip as build output.
-- **Authenticated calls.** Use `apiFetch` from `src/api/session.ts`. It sends cookies, adds `X-CSRF-Token` on unsafe methods, and coalesces concurrent `401`s into one refresh. See [Owner Sign-In](owner-sign-in.md).
+- **Authenticated calls.** Use `apiFetch` from `src/api/session.ts` for every API and `/data/*.json` read. It sends cookies, adds `X-CSRF-Token` on unsafe methods, and coalesces concurrent `401`s into one refresh. See [Owner Sign-In](owner-sign-in.md).
+
+## Session gate
+
+The site is private (ADR-0026). In production CloudFront redirects unsigned page loads before the SPA is even served, so `src/SessionGate.tsx` (wrapping `<App/>` in `main.tsx`) is the second line of defence. It covers a cached tab with an expired `lw_site`, a session revoked while the page is open, and local dev, where there is no edge.
+
+| `GET /api/v1/auth/me` | The gate renders |
+|---|---|
+| `200` | the app, with the owner available through `useOwner()` |
+| `401` (after the single refresh attempt) | only "Signing you in…", then `location.assign(resumeUrl())`, which goes to `/api/v1/auth/resume?return_to=<path + query>` |
+| `403` | only "This site is private", with **Sign out** |
+| network error / `5xx` | "Service unavailable", with **Retry** |
+
+- **Session lost.** When any `apiFetch` call is still `401` after the refresh attempt, `onSessionLost` fires. While the app is open, the gate's handler swaps in the signing-in screen and goes to resume for the same page.
+- **Sign out.** `POST /api/v1/auth/logout`, then resume for `/`. With the refresh cookie gone, that goes straight to sign-in.
+- **Navigation.** All full-page navigation goes through `navigation.assign` in `session.ts`, so tests can observe it.
+- **No weather before the gate opens.** Nothing outside `<SessionGate>` renders weather, the location label or the owner menu.
+- **PWA (TASK-0020).** The service worker must never cache a redirect or a `401`. An offline last-known snapshot is shown only to a device that already had a session.

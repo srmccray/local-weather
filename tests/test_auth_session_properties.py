@@ -273,3 +273,24 @@ def test_build_settings_overlays_ssm_beneath_explicit_overrides(
     with pytest.raises(ValueError, match="ENVIRONMENT=local"):
         build_settings(ssm_client=fake, _env_file=None, ssm_parameter_prefix="/other/stage")
     assert fake.calls[-1]["Path"] == "/other/stage/"
+
+
+segments = st.text(
+    alphabet=st.characters(min_codepoint=33, max_codepoint=0x2FFF, exclude_characters="/\\?#%"),
+    min_size=1,
+    max_size=12,
+)
+queries = st.dictionaries(segments, segments, max_size=3)
+
+
+@given(st.lists(segments, max_size=4), queries)
+def test_spa_resume_return_to_survives_sanitizing(parts: list[str], query: dict[str, str]) -> None:
+    """The SPA's resumeUrl (TASK-0040) sends location.pathname + search as return_to."""
+    from urllib.parse import parse_qs, quote, urlencode, urlsplit
+
+    path = "/" + "/".join(quote(p) for p in parts)
+    current = path + (f"?{urlencode(query)}" if query else "")
+    sent = f"/api/v1/auth/resume?{urlencode({'return_to': current})}"
+    [received] = parse_qs(urlsplit(sent).query)["return_to"]
+    assert received == current
+    assert sanitize_return_to(received) == current

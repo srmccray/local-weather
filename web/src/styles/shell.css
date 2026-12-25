@@ -100,7 +100,8 @@ body {
   color: var(--text-secondary);
 }
 
-.owner-menu button {
+.owner-menu button,
+.gate-card button {
   min-height: 2.75rem;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-subtle);
@@ -111,6 +112,12 @@ body {
   cursor: pointer;
 }
 
-a.owner-menu {
-  min-height: 2.75rem;
+.gate-main {
+  max-width: 32rem;
+  padding-top: var(--space-6);
+}
+
+.gate-card h1 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
 }
