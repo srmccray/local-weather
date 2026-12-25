@@ -82,6 +82,23 @@ The active list is ordered for a banner:
 
 An alert that leaves the active set counts as an `updated` row. That way the run republishes `alerts.json` even though nothing was inserted. Freshness for `nws-alerts` uses the latest fetch, so an empty feed still reads as `fresh`.
 
+## Alert poller
+
+A separate `alerts` job runs every 15 minutes (TASK-0033), so a new warning reaches the site within one poll, not one hour. NWS ignores `If-None-Match` on `/alerts/active`, which always answers `200`, so the poller detects change locally:
+
+1. It fetches the feed and computes the digest of its active set, without the database.
+2. It compares that digest with the published `alerts.json`. A warm container keeps the last digest in memory; a cold one reads `alerts.json` back through the sink.
+3. If the digests are equal, the poll ends with status `unchanged`: no database connection, no archive object, no publish.
+4. Otherwise it stores the alerts, ledgers `nws-alerts`, archives the raw payload, publishes `alerts.json` alone, and invalidates only `/data/alerts.json`.
+
+The summary returned by the `alerts` job is:
+
+```json
+{"job": "alerts", "status": "published", "started_at": "…", "added": ["urn:oid:…"], "removed": []}
+```
+
+The hourly collector still records `nws-alerts` too. Its write keeps alert freshness and history truthful while the feed is quiet, since a quiet poll writes nothing.
+
 ## Read models
 
 At the end of a run that wrote at least one row, the collector renders three documents and publishes them under `data/` in the site bucket (TASK-0031). The documents are rendered by `ingestion.read_models.render` and published through `ingestion.publish`. Page views read them from the edge, so they never wake the database (ADR-0018). Rendering reuses the run's own session.

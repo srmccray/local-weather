@@ -16,6 +16,7 @@ from typing import Any
 
 from core.settings import Settings
 from forecasts.store import ForecastStore, PruneResult
+from ingestion.alert_poll import poll_alerts
 from ingestion.collector import collect as run_collector
 from ingestion.run_metrics import emf_document
 from observations.store import ObservationStore
@@ -77,7 +78,17 @@ def prune(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
     }
 
 
-JOBS: dict[str, Job] = {"heartbeat": heartbeat, "collect": collect, "prune": prune}
+def alerts(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The 15-minute alert poller (TASK-0033): no database work unless alerts changed."""
+    return run_on_container_loop(poll_alerts(settings)).as_dict()
+
+
+JOBS: dict[str, Job] = {
+    "heartbeat": heartbeat,
+    "collect": collect,
+    "prune": prune,
+    "alerts": alerts,
+}
 
 
 def is_job_event(event: object) -> bool:

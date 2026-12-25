@@ -66,12 +66,18 @@ export class WeatherStack extends cdk.Stack {
           id: "raw-to-glacier-ir",
           prefix: `${ARCHIVE_PREFIX}/`,
           transitions: [
-            { storageClass: s3.StorageClass.GLACIER_INSTANT_RETRIEVAL, transitionAfter: cdk.Duration.days(90) },
+            {
+              storageClass: s3.StorageClass.GLACIER_INSTANT_RETRIEVAL,
+              transitionAfter: cdk.Duration.days(90),
+            },
           ],
         },
       ],
     });
-    const repository = createApiRepository(this, { serviceName: SERVICE_NAME, stage });
+    const repository = createApiRepository(this, {
+      serviceName: SERVICE_NAME,
+      stage,
+    });
     const { fn, liveAlias } = createContainerFunction(this, {
       serviceName: SERVICE_NAME,
       stage,
@@ -114,7 +120,10 @@ export class WeatherStack extends cdk.Stack {
 
     // Read models (TASK-0031): the collector writes data/* to the site bucket and invalidates
     // /data/* once per publish. Set here because the distribution only exists after the edge.
-    fn.addEnvironment("READ_MODEL_URL", `s3://${siteBucket.bucketName}/${READ_MODEL_PREFIX}`);
+    fn.addEnvironment(
+      "READ_MODEL_URL",
+      `s3://${siteBucket.bucketName}/${READ_MODEL_PREFIX}`,
+    );
     fn.addEnvironment("DISTRIBUTION_ID", edge.distribution.distributionId);
 
     // Least privilege for the collector: archive put/get/list, read-model writes, one invalidation.
@@ -131,9 +140,10 @@ export class WeatherStack extends cdk.Stack {
         conditions: { StringLike: { "s3:prefix": [`${ARCHIVE_PREFIX}/*`] } },
       }),
     );
+    // GetObject: the alert poller reads back the published alerts.json digest (TASK-0033).
     fn.addToRolePolicy(
       new iam.PolicyStatement({
-        actions: ["s3:PutObject"],
+        actions: ["s3:PutObject", "s3:GetObject"],
         resources: [siteBucket.arnForObjects(`${READ_MODEL_PREFIX}/*`)],
       }),
     );
@@ -151,6 +161,17 @@ export class WeatherStack extends cdk.Stack {
       target: liveAlias,
       expression: "rate(1 hour)",
       payload: { job: "collect" },
+      enabled: props.collectScheduleEnabled ?? false,
+    });
+
+    // Alert poller (TASK-0033): a cheap NWS fetch every 15 minutes, no database unless changed.
+    createScheduledInvocation(this, {
+      serviceName: SERVICE_NAME,
+      stage,
+      name: "alerts",
+      target: liveAlias,
+      expression: "rate(15 minutes)",
+      payload: { job: "alerts" },
       enabled: props.collectScheduleEnabled ?? false,
     });
 
@@ -175,7 +196,11 @@ export class WeatherStack extends cdk.Stack {
 
     // Collector health from the job's EMF line (TASK-0044): a broken schedule keeps every
     // HTTP health check green, so alarm on the data itself.
-    const collectorMetric = (metricName: string, statistic: string, period: cdk.Duration) =>
+    const collectorMetric = (
+      metricName: string,
+      statistic: string,
+      period: cdk.Duration,
+    ) =>
       new cloudwatch.Metric({
         namespace: "LocalWeather",
         metricName,
@@ -185,7 +210,8 @@ export class WeatherStack extends cdk.Stack {
       });
     const alert = new cwActions.SnsAction(monitoring.topic);
     new cloudwatch.Alarm(this, "CollectorNotRunningAlarm", {
-      alarmDescription: "No successful hourly collection for 3 hours (TASK-0044).",
+      alarmDescription:
+        "No successful hourly collection for 3 hours (TASK-0044).",
       metric: collectorMetric("CollectorRunOk", "Sum", cdk.Duration.hours(3)),
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       threshold: 1,
@@ -193,8 +219,13 @@ export class WeatherStack extends cdk.Stack {
       treatMissingData: cloudwatch.TreatMissingData.BREACHING,
     }).addAlarmAction(alert);
     new cloudwatch.Alarm(this, "ObservationsStaleAlarm", {
-      alarmDescription: "Newest stored observation older than 3 hours for 2 hours (TASK-0044).",
-      metric: collectorMetric("NewestObservationAgeSeconds", "Minimum", cdk.Duration.hours(1)),
+      alarmDescription:
+        "Newest stored observation older than 3 hours for 2 hours (TASK-0044).",
+      metric: collectorMetric(
+        "NewestObservationAgeSeconds",
+        "Minimum",
+        cdk.Duration.hours(1),
+      ),
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       threshold: 3 * 60 * 60,
       evaluationPeriods: 2,
@@ -210,10 +241,13 @@ export class WeatherStack extends cdk.Stack {
       httpApi: edge.httpApi,
       domainName,
     });
-    new cdk.CfnOutput(this, "ArchiveBucketName", { value: archiveBucket.bucketName });
+    new cdk.CfnOutput(this, "ArchiveBucketName", {
+      value: archiveBucket.bucketName,
+    });
     if (edge.viewerGate) {
       new cdk.CfnOutput(this, "SiteKeyValueStoreArn", {
-        description: "lw_site signing keys; scripts/rotate_site_key.py sync writes them.",
+        description:
+          "lw_site signing keys; scripts/rotate_site_key.py sync writes them.",
         value: edge.viewerGate.keyValueStore.keyValueStoreArn,
       });
     }

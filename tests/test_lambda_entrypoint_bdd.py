@@ -102,7 +102,7 @@ def scheduled(module: ModuleType) -> dict[str, Any]:
 @then("heartbeat answers ok and the unregistered job fails loudly")
 def check_jobs(jobs: dict[str, Any]) -> None:
     assert jobs["heartbeat"] == {"job": "heartbeat", "status": "ok", "version": "0.1.0"}
-    assert "registered: ['collect', 'heartbeat', 'prune']" in jobs["nope"]
+    assert "registered: ['alerts', 'collect', 'heartbeat', 'prune']" in jobs["nope"]
 
 
 @when('the scheduler invokes {"job": "collect"}', target_fixture="collected")
