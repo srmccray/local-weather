@@ -7,6 +7,7 @@ requires-python = ">=3.13"
 license = { text = "MIT" }
 dependencies = [
     "fastapi==0.168.3",
+    "httpx==0.29.0",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "uvicorn==0.58.0",
@@ -14,7 +15,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "httpx==0.29.0",
     "hypothesis==6.177.1",
     "mutmut==3.10.0",
     "mypy==2.5.0",
@@ -70,6 +70,7 @@ only_mutate = [
     "src/core/settings.py",
     "src/core/outbound.py",
     "src/core/location.py",
+    "src/providers/nws_normalize.py",
     "scripts/dev_checks.py",
 ]
 disable_mutation_types = ["string.lower", "string.upper", "string.wrap"]
@@ -78,6 +79,7 @@ pytest_add_cli_args_test_selection = [
     "tests/test_outbound_properties.py",
     "tests/test_dev_checks_properties.py",
     "tests/test_location_properties.py",
+    "tests/test_nws_normalize_properties.py",
 ]
 
 [tool.platform_ci.invariants]

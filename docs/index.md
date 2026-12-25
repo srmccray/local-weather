@@ -28,6 +28,7 @@ Explore our living project dependency graph in real time:
 
 - [API Endpoints](reference/api-endpoints.md)
 - [Web Frontend](reference/web-frontend.md)
+- [Weather Providers](reference/providers.md)
 - [CLI Reference](reference/cli.md)
 
 ## Explanation

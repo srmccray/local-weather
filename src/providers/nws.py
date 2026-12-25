@@ -1,0 +1,139 @@
+"""httpx NWS adapter (ADR-0020) implementing the provider ports.
+
+Live mode calls https://api.weather.gov with a descriptive User-Agent and
+If-Modified-Since revalidation. Fixture mode replays recorded payloads from
+``providers/fixtures/nws`` through :class:`FixtureTransport` on a loopback base URL,
+so ``core.outbound`` also proves no request can leave the machine.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from importlib.resources import files
+from typing import Any, Self
+
+import httpx
+
+from core.location import GREENBANK_NWS, NwsArea
+from core.outbound import assert_outbound_allowed
+from core.settings import Settings
+from providers import nws_normalize as normalize
+from providers.models import Alert, ForecastPeriod, GridPoint, Observation
+
+LIVE_BASE_URL = "https://api.weather.gov"
+FIXTURE_BASE_URL = "http://localhost/nws"
+USER_AGENT = "local-weather/0.1 (+https://github.com/srmccray/local-weather)"
+FIXTURE_LAST_MODIFIED = "Thu, 24 Dec 2026 23:15:00 GMT"
+EMPTY_ALERTS: dict[str, Any] = {"type": "FeatureCollection", "features": []}
+
+
+class FixtureTransport(httpx.AsyncBaseTransport):
+    """Serve recorded NWS JSON by path. ``log`` records ``(path, status)`` per request."""
+
+    def __init__(self) -> None:
+        self.root = files("providers") / "fixtures" / "nws"
+        self.log: list[tuple[str, int]] = []
+
+    def fixture_name(self, request: httpx.Request) -> str | None:
+        parts = request.url.path.removeprefix("/nws/").split("/")
+        match parts:
+            case ["points", _]:
+                return "points.json"
+            case ["stations", station, "observations", "latest"]:
+                return f"observation_{station}.json"
+            case ["gridpoints", _, _, "forecast"]:
+                return "forecast.json"
+            case ["gridpoints", _, _, "forecast", "hourly"]:
+                return "forecast_hourly.json"
+            case ["alerts", "active"]:
+                return f"alerts_{request.url.params.get('zone', '')}.json"
+        return None
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        name = self.fixture_name(request)
+        resource = self.root / name if name else None
+        if resource is not None and resource.is_file():
+            status = (
+                304 if request.headers.get("If-Modified-Since") == FIXTURE_LAST_MODIFIED else 200
+            )
+            body = b"" if status == 304 else resource.read_bytes()
+        elif name and name.startswith("alerts_"):
+            status, body = 200, json.dumps(EMPTY_ALERTS).encode()
+        else:
+            status, body = 404, b'{"title": "Not Found"}'
+        self.log.append((request.url.path, status))
+        headers = {"Content-Type": "application/geo+json", "Last-Modified": FIXTURE_LAST_MODIFIED}
+        return httpx.Response(status, headers=headers, content=body, request=request)
+
+
+@dataclass
+class NwsAdapter:
+    """ObservationSource, ForecastSource and AlertSource over the NWS API."""
+
+    client: httpx.AsyncClient
+    provider_mode: str
+    area: NwsArea = GREENBANK_NWS
+    cache: dict[str, tuple[str, Any]] = field(default_factory=dict)
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(self, *_: object) -> None:
+        await self.client.aclose()
+
+    async def get_json(self, path: str, params: dict[str, str] | None = None) -> Any:
+        request = self.client.build_request("GET", path, params=params)
+        assert_outbound_allowed(self.provider_mode, str(request.url))
+        key = str(request.url)
+        if key in self.cache:
+            request.headers["If-Modified-Since"] = self.cache[key][0]
+        response = await self.client.send(request)
+        if response.status_code == 304 and key in self.cache:
+            return self.cache[key][1]
+        response.raise_for_status()
+        payload = response.json()
+        if last_modified := response.headers.get("Last-Modified"):
+            self.cache[key] = (last_modified, payload)
+        return payload
+
+    @property
+    def grid_path(self) -> str:
+        return f"/gridpoints/{self.area.office}/{self.area.grid_x},{self.area.grid_y}"
+
+    @property
+    def grid_source(self) -> str:
+        return f"nws:{self.area.office}/{self.area.grid_x},{self.area.grid_y}"
+
+    async def point(self, latitude: float, longitude: float) -> GridPoint:
+        """Resolve the grid for a coordinate; callers pass the coarse public location."""
+        return normalize.parse_point(await self.get_json(f"/points/{latitude},{longitude}"))
+
+    async def latest_observation(self, station: str) -> Observation:
+        payload = await self.get_json(f"/stations/{station}/observations/latest")
+        return normalize.parse_observation(payload, station)
+
+    async def hourly_forecast(self) -> list[ForecastPeriod]:
+        payload = await self.get_json(f"{self.grid_path}/forecast/hourly")
+        return normalize.parse_forecast(payload, f"{self.grid_source}:hourly")
+
+    async def daily_forecast(self) -> list[ForecastPeriod]:
+        payload = await self.get_json(f"{self.grid_path}/forecast")
+        return normalize.parse_forecast(payload, f"{self.grid_source}:daily")
+
+    async def active_alerts(self, zone: str) -> list[Alert]:
+        return normalize.parse_alerts(await self.get_json("/alerts/active", {"zone": zone}))
+
+
+def build_nws_adapter(
+    settings: Settings, transport: httpx.AsyncBaseTransport | None = None
+) -> NwsAdapter:
+    """Composition entry point: fixture replay in ``fixtures`` mode, live HTTPS otherwise."""
+    fixtures = settings.provider_mode == "fixtures"
+    client = httpx.AsyncClient(
+        base_url=FIXTURE_BASE_URL if fixtures else LIVE_BASE_URL,
+        transport=transport or (FixtureTransport() if fixtures else None),
+        headers={"User-Agent": USER_AGENT, "Accept": "application/geo+json"},
+        timeout=httpx.Timeout(10.0, connect=5.0),
+    )
+    return NwsAdapter(client=client, provider_mode=settings.provider_mode)

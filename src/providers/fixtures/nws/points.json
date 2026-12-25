@@ -1,0 +1,112 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "s": "https://schema.org/",
+   "geo": "http://www.opengis.net/ont/geosparql#",
+   "unit": "http://codes.wmo.int/common/unit/",
+   "@vocab": "https://api.weather.gov/ontology#",
+   "geometry": {
+    "@id": "s:GeoCoordinates",
+    "@type": "geo:wktLiteral"
+   },
+   "city": "s:addressLocality",
+   "state": "s:addressRegion",
+   "distance": {
+    "@id": "s:Distance",
+    "@type": "s:QuantitativeValue"
+   },
+   "bearing": {
+    "@type": "s:QuantitativeValue"
+   },
+   "value": {
+    "@id": "s:value"
+   },
+   "unitCode": {
+    "@id": "s:unitCode",
+    "@type": "@id"
+   },
+   "forecastOffice": {
+    "@type": "@id"
+   },
+   "forecastGridData": {
+    "@type": "@id"
+   },
+   "publicZone": {
+    "@type": "@id"
+   },
+   "county": {
+    "@type": "@id"
+   }
+  }
+ ],
+ "id": "https://api.weather.gov/points/48.09,-122.58",
+ "type": "Feature",
+ "geometry": {
+  "type": "Point",
+  "coordinates": [
+   -122.58,
+   48.09
+  ]
+ },
+ "properties": {
+  "@id": "https://api.weather.gov/points/48.09,-122.58",
+  "@type": "wx:Point",
+  "cwa": "SEW",
+  "type": "land",
+  "forecastOffice": "https://api.weather.gov/offices/SEW",
+  "gridId": "SEW",
+  "gridX": 121,
+  "gridY": 92,
+  "forecast": "https://api.weather.gov/gridpoints/SEW/121,92/forecast",
+  "forecastHourly": "https://api.weather.gov/gridpoints/SEW/121,92/forecast/hourly",
+  "forecastGridData": "https://api.weather.gov/gridpoints/SEW/121,92",
+  "observationStations": "https://api.weather.gov/gridpoints/SEW/121,92/stations",
+  "relativeLocation": {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.462132,
+     48.152467
+    ]
+   },
+   "properties": {
+    "city": "Camano",
+    "state": "WA",
+    "distance": {
+     "unitCode": "wmoUnit:m",
+     "value": 5701.2300923995
+    },
+    "bearing": {
+     "unitCode": "wmoUnit:degree_(angle)",
+     "value": 231
+    }
+   }
+  },
+  "forecastZone": "https://api.weather.gov/zones/forecast/WAZ333",
+  "county": "https://api.weather.gov/zones/county/WAC029",
+  "fireWeatherZone": "https://api.weather.gov/zones/fire/WAZ653",
+  "timeZone": "America/Los_Angeles",
+  "radarStation": "KATX",
+  "astronomicalData": {
+   "sunrise": "2026-12-24T07:59:02-08:00",
+   "sunset": "2026-12-24T16:21:03-08:00",
+   "transit": "2026-12-24T12:10:02-08:00",
+   "civilTwilightBegin": "2026-12-24T07:22:40-08:00",
+   "civilTwilightEnd": "2026-12-24T16:57:24-08:00",
+   "nauticalTwilightBegin": "2026-12-24T06:42:55-08:00",
+   "nauticalTwilightEnd": "2026-12-24T17:37:09-08:00",
+   "astronomicalTwilightBegin": "2026-12-24T06:05:01-08:00",
+   "astronomicalTwilightEnd": "2026-12-24T18:15:04-08:00"
+  },
+  "nwr": {
+   "transmitter": "WWG24",
+   "sameCode": "053029",
+   "areaBroadcast": "https://api.weather.gov/radio/WWG24/broadcast",
+   "pointBroadcast": "https://api.weather.gov/points/48.09,-122.58/radio"
+  }
+ }
+}
