@@ -136,9 +136,8 @@
 }
 
 .marine-zone details summary {
-  min-height: 2.75rem;
-  display: flex;
-  align-items: center;
+  /* A list-item keeps the disclosure marker; the line height gives a 44 px target. */
+  line-height: 2.75rem;
   cursor: pointer;
 }
 

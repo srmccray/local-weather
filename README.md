@@ -52,6 +52,10 @@ Execution order and PR groups: [roadmap](docs/project/backlog/ROADMAP.md).
 
 This repository and its docs site are public. The precise home location is held in SSM and git-ignored `.env` files only ([ADR-0021](docs/project/adrs/accepted/adr-0021-home-location-privacy.md)).
 
+## Data credits
+
+Weather data from the National Weather Service, NOAA CO-OPS, [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), ACIS/CoCoRaHS and AirNow. Radar: [Weather data by RainViewer](https://www.rainviewer.com/), used for this personal dashboard under RainViewer's personal-use terms. The coastline is [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+
 ## Documentation
 
 - [Data sources, features and structure research](docs/explanation/weather-data-sources-and-feature-research.md)
