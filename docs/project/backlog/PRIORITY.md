@@ -44,3 +44,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0043 (Refined)**: [`0043-provision-the-raw-archive-bucket-and-the-collector`](refined/0043-provision-the-raw-archive-bucket-and-the-collector.md)
 - **TASK-0044 (Refined)**: [`0044-alarm-when-collection-fails-or-a-source-goes-stale`](refined/0044-alarm-when-collection-fails-or-a-source-goes-stale.md)
 - **TASK-0045 (Refined)**: [`0045-slim-the-lambda-image-so-cold-starts-fit-the-colle`](refined/0045-slim-the-lambda-image-so-cold-starts-fit-the-colle.md)
+- **TASK-0046 (Refined)**: [`0046-adopt-tagged-first-party-releases-and-auto-merged-p`](refined/0046-adopt-tagged-first-party-releases-and-auto-merged-p.md)
