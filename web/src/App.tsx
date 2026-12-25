@@ -3,6 +3,7 @@ import { MarineCard } from "./coast/MarineCard";
 import { RadarCard } from "./radar/RadarCard";
 import { HistoryHeatmap } from "./history/HistoryHeatmap";
 import { ClimateCard } from "./climate/ClimateCard";
+import { WaterYearCard } from "./climate/WaterYearCard";
 import { TideCard } from "./coast/TideCard";
 import { Hero } from "./Hero";
 import { Next48 } from "./Next48";
@@ -41,6 +42,7 @@ export function App() {
           <MarineCard />
           <SkyCard />
           <ClimateCard />
+          <WaterYearCard />
           <HistoryHeatmap />
         </main>
       </ThemeProvider>

@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from almanac.climate_query import climate_today
+from almanac.climate_query import climate_today, water_year_today
 from almanac.history_store import HistoryStore
 
 
@@ -57,6 +57,43 @@ class ClimateTodayOut(BaseModel):
     new_record: str | None
 
 
+class WaterYearPoint(BaseModel):
+    date: date
+    cumulative_mm: float
+    normal_mm: float
+    #: Where that day's rain came from (``cocorahs-greenbank``, ``nws-observed``, ``era5``).
+    source: str | None
+
+
+class WaterYearTotal(BaseModel):
+    water_year: int
+    total_mm: float
+
+
+class WaterYearContext(BaseModel):
+    wettest: WaterYearTotal
+    driest: WaterYearTotal
+    #: This year's to-date total among the same window of complete Coupeville years.
+    rank: int
+    of: int
+    first_year: int
+    last_year: int
+
+
+class WaterYearOut(BaseModel):
+    water_year: int
+    start: date
+    through: date
+    series: list[WaterYearPoint]
+    total_mm: float
+    normal_to_date_mm: float
+    percent_of_normal: int | None
+    missing_days: int
+    #: Days of rain per source.
+    sources: dict[str, int]
+    context: WaterYearContext | None
+
+
 def build_climate_router(
     store: HistoryStore, clock: Callable[[], datetime], zone: ZoneInfo
 ) -> APIRouter:
@@ -68,5 +105,13 @@ def build_climate_router(
         records for that calendar date, with our own rollup as the observed values."""
         day = date or clock().astimezone(zone).date()
         return ClimateTodayOut(**await climate_today(store, day))
+
+    @router.get("/water-year", response_model=WaterYearOut)
+    async def water_year(date: date | None = None) -> WaterYearOut:
+        """Rain from October 1 to ``date`` (default: local today), each day from CoCoRaHS
+        Greenbank, else our rollups, else ERA5, against the Coupeville normal and its
+        complete water years."""
+        day = date or clock().astimezone(zone).date()
+        return WaterYearOut(**await water_year_today(store, day))
 
     return router

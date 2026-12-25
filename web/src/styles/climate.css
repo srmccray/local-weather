@@ -61,3 +61,29 @@
 .climate-day {
   text-anchor: middle;
 }
+
+.water-year-total {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-lg);
+}
+
+.water-year-context {
+  margin: 0 0 var(--space-3);
+}
+
+.water-year-normal,
+.water-year-observed {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.water-year-normal {
+  stroke: var(--text-secondary);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.water-year-observed {
+  stroke: var(--viz-rain-4);
+  stroke-width: 3;
+}

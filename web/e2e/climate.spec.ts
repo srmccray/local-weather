@@ -15,6 +15,9 @@ test.describe("US-0026 normals and records", () => {
       await expect(card.getByRole("status")).toHaveText("New record high (old: 55°F, 1934)");
       await expect(card).toContainText("Coupeville, 1895–2020");
       await expect(card.getByRole("img", { name: /daily highs and lows/ })).toBeVisible();
+      await expect(page.locator(".water-year-card .water-year-total")).toHaveText(
+        "14.2 in since Oct 1 · 120% of normal",
+      );
       expect(await blocking(page)).toEqual([]);
     });
   }

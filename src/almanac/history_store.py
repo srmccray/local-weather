@@ -104,6 +104,30 @@ class HistoryStore:
             rows = (await conn.execute(query.order_by(daily_history.c.day))).all()
         return [_record(r) for r in rows]
 
+    async def water_year_totals(
+        self, source: str, through: tuple[int, int] | None = None
+    ) -> dict[int, tuple[float, int]]:
+        """Water year -> (rain total, days with a value), optionally only October 1 to
+        ``through`` (month, day) in each year. Aggregated in SQL (TASK-0027)."""
+        col = daily_history.c
+        month = sa.cast(sa.extract("month", col.day), sa.Integer)
+        dom = sa.cast(sa.extract("day", col.day), sa.Integer)
+        year = sa.cast(sa.extract("year", col.day), sa.Integer)
+        wy = year + sa.case((month >= 10, 1), else_=0)
+        where = [col.source == source]
+        if through is not None:
+            m, d = through
+            upto = sa.or_(month < m, sa.and_(month == m, dom <= d))
+            where.append(sa.and_(month >= 10, upto) if m >= 10 else sa.or_(month >= 10, upto))
+        query = (
+            sa.select(wy.label("wy"), sa.func.sum(col.precip_mm), sa.func.count(col.precip_mm))
+            .where(*where)
+            .group_by(wy)
+        )
+        async with self.engine.connect() as conn:
+            rows = (await conn.execute(query)).all()
+        return {int(w): (float(total or 0.0), int(n)) for w, total, n in rows}
+
     async def normals(self, station: str) -> dict[tuple[int, int], DailyNormal]:
         """A station's normals keyed by ``(month, day)``."""
         query = sa.select(daily_normals).where(daily_normals.c.station == station)
