@@ -10,6 +10,11 @@
 ## Runtime
 
 - **Image:** the root `Dockerfile` builds on the Lambda Python 3.13 base, pinned by digest. Dependencies are installed from `uv export --require-hashes`, and `identity-client` is installed by SHA. The entrypoint is `lambda_handler.handler`.
+- **Cold start (TASK-0045, measured 2026-12-25):** the image ships compiled bytecode. Dependencies are compiled by `uv pip install --compile-bytecode`, and `src` and the handler by `compileall`. Lambda's filesystem is read-only, so without bytecode every cold start recompiled all 1,283 modules.
+  - Importing `lambda_handler` on a read-only container took 1.0 s before and 0.29 s after.
+  - Production `Init Duration` at 512 MB was 3.0–5.5 s before.
+  - The image is 245 MB. The first request after a new image is published is slower, while Lambda caches the image.
+  - The duplicate `botocore` (31 MB, also in the base image) stays, so production runs the version pinned in `uv.lock`.
 - **Events:** HTTP events go through Mangum to the FastAPI app. A scheduled event shaped `{"job": "<name>"}` runs a job from `composition.jobs`. An unknown job raises, so a mis-targeted schedule fails loudly and lands in its dead-letter queue. `heartbeat` answers without touching the database.
 - **Size:** 1024 MB and a 90 s timeout. API Gateway still cuts HTTP requests at 30 s, so only scheduled jobs use the extra headroom.
 - **Raw archive:** a private, TLS-only, retained bucket (output `ArchiveBucketName`). Provider payloads go under `raw/` and move to Glacier Instant Retrieval after 90 days. They never expire, because they are the replayable record (ADR-0018 §2, ADR-0023).
