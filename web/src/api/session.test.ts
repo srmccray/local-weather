@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiFetch, fetchOwner, loginUrl, logout, readCsrfCookie } from "./session";
+import {
+  ApiError,
+  apiFetch,
+  fetchSession,
+  logout,
+  onSessionLost,
+  readCsrfCookie,
+  resumeUrl,
+} from "./session";
 
 const json = (body: unknown, status = 200) =>
   Promise.resolve(
@@ -59,30 +67,30 @@ describe("owner session client (TASK-0007)", () => {
     setCsrf(null);
     const fetchMock = vi.fn(() => json({ detail: "Missing authentication token" }, 401));
     vi.stubGlobal("fetch", fetchMock);
-    expect(await fetchOwner()).toBeNull();
+    expect(await fetchSession()).toEqual({ kind: "anonymous" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(readCsrfCookie()).toBe("");
   });
 
-  it("returns the owner, maps a refused account to null and rethrows other failures", async () => {
+  it("tells the owner, a refused account and other failures apart", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() => json({ sub: "usr_owner", email: "owner@example.com" })),
     );
-    expect(await fetchOwner()).toEqual({
-      sub: "usr_owner",
-      email: "owner@example.com",
+    expect(await fetchSession()).toEqual({
+      kind: "owner",
+      owner: { sub: "usr_owner", email: "owner@example.com" },
     });
     vi.stubGlobal(
       "fetch",
       vi.fn(() => json({ detail: "private" }, 403)),
     );
-    expect(await fetchOwner()).toBeNull();
+    expect(await fetchSession()).toEqual({ kind: "refused" });
     vi.stubGlobal(
       "fetch",
       vi.fn(() => Promise.resolve(new Response("oops", { status: 500 }))),
     );
-    await expect(fetchOwner()).rejects.toEqual(new ApiError(500, "Request failed (500)"));
+    await expect(fetchSession()).rejects.toEqual(new ApiError(500, "Request failed (500)"));
   });
 
   it("sends X-CSRF-Token on unsafe methods only and handles 204", async () => {
@@ -101,8 +109,41 @@ describe("owner session client (TASK-0007)", () => {
     });
   });
 
-  it("builds a login URL that returns to the current page", () => {
-    expect(loginUrl("/owner?x=1")).toBe("/api/v1/auth/login?return_to=%2Fowner%3Fx%3D1");
-    expect(loginUrl()).toBe("/api/v1/auth/login?return_to=%2F");
+  it("builds a resume URL that returns to the current page", () => {
+    expect(resumeUrl("/owner?x=1")).toBe("/api/v1/auth/resume?return_to=%2Fowner%3Fx%3D1");
+    window.history.replaceState(null, "", "/history?unit=c");
+    expect(resumeUrl()).toBe("/api/v1/auth/resume?return_to=%2Fhistory%3Funit%3Dc");
+    window.history.replaceState(null, "", "/");
+    expect(resumeUrl()).toBe("/api/v1/auth/resume?return_to=%2F");
+  });
+
+  it.each([
+    "/",
+    "/history",
+    "/history?unit=c&range=7d",
+    "/a/b/c?q=%20x",
+    "/data/now.json",
+    "/x?next=/y#frag",
+    "/ünïcode/ok",
+  ])("return_to for %s decodes to the same same-origin path", (path) => {
+    const url = new URL(resumeUrl(path), "https://weather.example.test");
+    expect(url.pathname).toBe("/api/v1/auth/resume");
+    expect(url.searchParams.get("return_to")).toBe(path);
+  });
+
+  it("reports a session lost only after refresh fails, and never for auth routes", async () => {
+    const lost = vi.fn();
+    const stop = onSessionLost(lost);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => json({ detail: "expired" }, 401)),
+    );
+    await expect(apiFetch("/data/now.json")).rejects.toMatchObject({ status: 401 });
+    expect(lost).toHaveBeenCalledTimes(1);
+    await expect(apiFetch("/api/v1/auth/resume")).rejects.toMatchObject({ status: 401 });
+    expect(lost).toHaveBeenCalledTimes(1);
+    stop();
+    await expect(apiFetch("/api/v1/x")).rejects.toMatchObject({ status: 401 });
+    expect(lost).toHaveBeenCalledTimes(1);
   });
 });
