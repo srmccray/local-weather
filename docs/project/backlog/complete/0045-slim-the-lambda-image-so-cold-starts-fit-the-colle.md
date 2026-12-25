@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0045'
 title: "Slim the Lambda image so cold starts fit the collector and sign-in budgets"
-status: Refined
+status: Complete
+prs: ["#14"]
 created: 2026-12-25
 target_bc: infra
 target_release: M3
@@ -81,3 +82,7 @@ Scenario: The image carries no build tooling or duplicate SDKs
   - lazy imports on the HTTP path
 - **Constraints:** keep the digest pins and `--require-hashes`. platform-ci's container `lambda_smoke` (`--default-test-env`) must still pass, along with the live smoke check.
 - **Record the numbers** in `docs/reference/hosting.md`. If the image is already lean apart from unavoidable dependencies (numpy-free stack), say so and close with the measurement.
+
+## Completion Evidence (2026-12-25)
+
+The image now ships compiled bytecode. A read-only cold import dropped from 1.0 s to 0.29 s, and the image is 245 MB. The function runs at 1024 MB / 90 s live. The container smoke test passes on a read-only filesystem.

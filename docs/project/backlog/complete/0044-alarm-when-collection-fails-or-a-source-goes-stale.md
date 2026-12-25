@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0044'
 title: "Alarm when collection fails or a source goes stale"
-status: Refined
+status: Complete
+prs: ["#14"]
 created: 2026-12-25
 target_bc: infra
 target_release: M3
@@ -99,3 +100,7 @@ Scenario: A healthy hour raises nothing
 - **Lag:** the per-station lag (K0S9 about 2 h) is why the age uses the newest observation across stations rather than per station.
 - **Tests:** a Hypothesis property that the EMF document is valid with `_aws.CloudWatchMetrics` for any inputs; a BDD scenario that a collector run with a failing fake emits `CollectorRunOk: 0`; and CDK assertions for both alarms and their SNS action.
 - **Owner action:** confirm the SNS subscription email. The owner said on 2026-12-25 they will.
+
+## Completion Evidence (2026-12-25)
+
+Each run emits an EMF line; the metrics `CollectorRunOk`, `RowsWritten` and `NewestObservationAgeSeconds` exist in CloudWatch. `CollectorNotRunningAlarm` and `ObservationsStaleAlarm` are deployed and in OK state, wired to the monitoring SNS topic.

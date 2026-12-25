@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0042'
 title: "Check the home street address in the CI location-leak step"
-status: Refined
+status: Complete
+prs: ["#14"]
 created: 2026-12-25
 target_bc: core
 target_release: M2
@@ -64,3 +65,7 @@ Scenario: CI fails when a tracked file contains the home street address
 - `scripts/check_location_leak.py` already reads `HOME_ADDRESS` and matches it case-insensitively. No script change.
 - Docs: add the secret to the CI row of `docs/how-to/configure-the-home-location.md`.
 - Verification is the CI run itself, which keeps passing with the real secret. Do not add a test containing the address.
+
+## Completion Evidence (2026-12-25)
+
+CI's location-leak step now also receives the `HOME_ADDRESS` secret (commit `42b552c`). The step passed on PR #14.
