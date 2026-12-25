@@ -70,6 +70,12 @@ jobs:
       - name: Execute blackbox, BDD & property test suite
         run: uv run pytest
 
+      - name: Check precise home location is absent from tracked files (ADR-0021)
+        env:
+          HOME_LAT: ${{ secrets.HOME_LAT }}
+          HOME_LON: ${{ secrets.HOME_LON }}
+        run: uv run python scripts/check_location_leak.py
+
   frontend:
     name: Web Build, Vitest & Playwright Axe E2E
     needs: [specops-gate]

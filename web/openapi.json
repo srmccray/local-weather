@@ -33,6 +33,30 @@
         ],
         "title": "Health",
         "type": "object"
+      },
+      "Location": {
+        "description": "Coarse public location: 2-decimal coordinates and the town label (ADR-0021).",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "latitude",
+          "longitude"
+        ],
+        "title": "Location",
+        "type": "object"
       }
     }
   },
@@ -42,6 +66,27 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/location": {
+      "get": {
+        "operationId": "location_api_v1_location_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Location",
+        "tags": [
+          "location"
+        ]
+      }
+    },
     "/healthz": {
       "get": {
         "operationId": "healthz_healthz_get",

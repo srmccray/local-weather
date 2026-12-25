@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Location */
+        get: operations["location_api_v1_location_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -38,6 +55,18 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * Location
+         * @description Coarse public location: 2-decimal coordinates and the town label (ADR-0021).
+         */
+        Location: {
+            /** Label */
+            label: string;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -47,6 +76,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    location_api_v1_location_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
     healthz_healthz_get: {
         parameters: {
             query?: never;

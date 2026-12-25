@@ -5,8 +5,10 @@ from __future__ import annotations
 from functools import lru_cache
 from zoneinfo import ZoneInfo, available_timezones
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from core.location import TOWN_ELEVATION_M, TOWN_LAT, TOWN_LON, HomeLocation
 
 DEFAULT_TZ = "America/Los_Angeles"
 ENVIRONMENTS = frozenset({"local", "test", "prod"})
@@ -59,6 +61,11 @@ class Settings(BaseSettings):
     home_tz: str = DEFAULT_TZ
     provider_mode: str = "live"
     database_url: str = DEFAULT_DATABASE_URL
+    # Precise home location (ADR-0021): SSM in prod, git-ignored .env locally. repr=False
+    # keeps it out of logs and tracebacks; anonymous callers only see public_projection().
+    home_lat: float = Field(default=TOWN_LAT, repr=False)
+    home_lon: float = Field(default=TOWN_LON, repr=False)
+    home_elevation_m: float = Field(default=TOWN_ELEVATION_M, repr=False)
 
     @field_validator("home_tz")
     @classmethod
@@ -74,6 +81,10 @@ class Settings(BaseSettings):
     @classmethod
     def _known_provider_mode(cls, value: str) -> str:
         return validate_provider_mode(value)
+
+    @property
+    def home(self) -> HomeLocation:
+        return HomeLocation(self.home_lat, self.home_lon, self.home_elevation_m)
 
     @property
     def database(self) -> str:

@@ -5,7 +5,16 @@ from __future__ import annotations
 from fastapi import Depends, FastAPI
 from pydantic import BaseModel
 
+from core.location import public_projection
 from core.settings import Settings, get_settings
+
+
+class Location(BaseModel):
+    """Coarse public location: 2-decimal coordinates and the town label (ADR-0021)."""
+
+    label: str
+    latitude: float
+    longitude: float
 
 
 class Health(BaseModel):
@@ -31,6 +40,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             provider_mode=cfg.provider_mode,
             database=cfg.database,
         )
+
+    @app.get("/api/v1/location", response_model=Location, tags=["location"])
+    def location(cfg: Settings = Depends(current_settings)) -> Location:
+        public = public_projection(cfg.home)
+        return Location(label=public.label, latitude=public.latitude, longitude=public.longitude)
 
     return app
 
