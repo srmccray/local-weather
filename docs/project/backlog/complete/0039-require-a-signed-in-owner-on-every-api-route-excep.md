@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0039'
 title: "Require a signed-in owner on every API route except sign-in and health"
-status: Refined
+status: Complete
+prs: ["#29"]
 created: 2026-12-25
 target_bc: composition
 target_release: M3
@@ -109,3 +110,11 @@ Scenario: Health stays public
 - estimated_lines: 220.
 - Touched source files stay strictly under 500 lines (ADR-0002).
 - Ships with TASK-0038, TASK-0040 and TASK-0041 in one Group P PR. On its own it would break the anonymous shell before the gate exists.
+
+## Completion Evidence (2026-12-25)
+
+Merged in #29 (`feat(task-0039)`).
+
+- **Prod:** `GET /api/v1/freshness` without a session answers `401`, and `/healthz` stays `200`.
+- **OpenAPI:** the property test confirms every operation except `/healthz` and the five sign-in control routes declares `ownerSession`.
+- **Location:** `/api/v1/location` is owner-only with `precision: exact`. Read models use `core.location.TOWN_POINT`.

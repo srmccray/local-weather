@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0040'
 title: "Gate the web app on the session instead of rendering anonymously"
-status: Refined
+status: Complete
+prs: ["#29"]
 created: 2026-12-25
 target_bc: web
 target_release: M3
@@ -116,3 +117,10 @@ Scenario: A non-owner sees only the private notice
 - estimated_lines: 240.
 - Touched source files stay strictly under 500 lines (ADR-0002).
 - Do not add a router dependency. The gate works on `location.pathname + location.search`.
+
+## Completion Evidence (2026-12-25)
+
+Merged in #29 (`feat(task-0040)`).
+
+- **Gate:** `SessionGate` wraps the app. A `401` sends the browser to `/api/v1/auth/resume` with the path and query, a `403` shows the private notice, and errors offer Retry.
+- **Playwright:** follows resume → login → the stubbed issuer and runs Axe on the signing-in state, light and dark, on Pixel 7 and desktop. It passed in CI on #29.
