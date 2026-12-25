@@ -59,6 +59,8 @@ The Lambda gets `READ_MODEL_URL=s3://<site bucket>/data` and `DISTRIBUTION_ID`. 
 
 It is **enabled** since TASK-0011 registered the `collect` job ([collector](collector.md)).
 
+A third schedule, `alerts`, runs `rate(15 minutes)` with payload `{"job": "alerts"}` under the same flag (TASK-0033). That is 96 short invocations a day. They wake Neon only when the active alert set changes, because the role may `s3:GetObject` the published `data/alerts.json` and compare digests ([alert poller](collector.md#alert-poller)).
+
 A second schedule, `prune`, runs `cron(15 11 * * ? *)` in UTC, which is 03:15 Pacific standard time and 04:15 in summer. Its payload is `{"job": "prune"}`, and the same `collectScheduleEnabled` flag turns it on. It compacts forecast vintages older than 30 days in its own invocation, so the database wakes for it once a day ([retention](observation-store.md#forecast-retention)). To run a collection by hand:
 
 ```bash
@@ -77,7 +79,7 @@ aws lambda invoke --function-name local-weather-api:live --payload '{"job":"coll
 `deploy.yml` is a thin caller of platform-ci's `reusable-deploy-serverless.yml` at the pinned SHA. On a push to `main` that touches the runtime, `infra/`, `web/` or `alembic.ini`, it runs:
 
 1. `cdk deploy LocalWeatherStack`.
-2. `alembic upgrade head` against `DATABASE_URL_UNPOOLED`.
+2. `alembic upgrade head` against `DATABASE_URL_UNPOOLED`. It runs when `src/observations/migrations/**` or `alembic.ini` changed (`migrations-dir`, platform-ci v0.4.0), and on every manual dispatch.
 3. The SPA sync to S3, with two-tier caching. It runs with `--delete` and `static-exclude-args: --exclude "data/*"`, so it never removes the collector's read models.
 4. The image build, an offline container smoke test and a Trivy scan.
 5. The ECR push, a new version and the `live` alias move, then a CloudFront invalidation.

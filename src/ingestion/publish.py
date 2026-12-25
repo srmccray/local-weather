@@ -28,6 +28,10 @@ HISTORY_ROWS = 2000
 class ReadModelSink(Protocol):
     async def publish(self, files: Mapping[str, bytes]) -> None: ...
 
+    async def read(self, name: str) -> bytes | None:
+        """The published file, or ``None`` when it has not been published yet."""
+        ...
+
 
 class FileSink:
     def __init__(self, root: Path) -> None:
@@ -39,6 +43,10 @@ class FileSink:
             temp = self.root / f".{name}.tmp"
             temp.write_bytes(body)
             temp.replace(self.root / name)
+
+    async def read(self, name: str) -> bytes | None:
+        path = self.root / name
+        return path.read_bytes() if path.is_file() else None
 
 
 class S3Sink:
@@ -54,23 +62,44 @@ class S3Sink:
             await asyncio.to_thread(
                 self.s3.put_object,
                 Bucket=self.bucket,
-                Key=f"{self.prefix}/{name}" if self.prefix else name,
+                Key=self.key(name),
                 Body=body,
                 ContentType="application/json",
                 CacheControl=CACHE_CONTROL,
             )
         if self.distribution_id:
+            # One file (the alert poller) invalidates only itself; a full publish uses /data/*.
+            single = len(files) == 1
+            paths = [self.file_path(next(iter(files)))] if single else [self.invalidation_path]
             await asyncio.to_thread(
                 self.cloudfront.create_invalidation,
                 DistributionId=self.distribution_id,
                 InvalidationBatch={
                     "Paths": {
-                        "Quantity": 1,
-                        "Items": [self.invalidation_path],
+                        "Quantity": len(paths),
+                        "Items": paths,
                     },
                     "CallerReference": f"read-models-{uuid.uuid4()}",
                 },
             )
+
+    def key(self, name: str) -> str:
+        return f"{self.prefix}/{name}" if self.prefix else name
+
+    def file_path(self, name: str) -> str:
+        return f"/{self.key(name)}"
+
+    async def read(self, name: str) -> bytes | None:
+        try:
+            response = await asyncio.to_thread(
+                self.s3.get_object, Bucket=self.bucket, Key=self.key(name)
+            )
+        except Exception as error:  # botocore ClientError; boto3 is imported lazily
+            code = getattr(error, "response", {}).get("Error", {}).get("Code")
+            if code in {"NoSuchKey", "404"}:
+                return None
+            raise
+        return bytes(response["Body"].read())
 
 
 def sink_from_url(
