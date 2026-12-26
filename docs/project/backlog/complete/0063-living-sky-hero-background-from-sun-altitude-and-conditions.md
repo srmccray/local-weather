@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0063'
 title: "Living-sky hero background from sun altitude and conditions"
-status: Refined
+status: Complete
+prs: ["#63"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -83,3 +84,11 @@ Scenario: Rain shows, then stills under reduced motion
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C2.
+
+## Completion Evidence (2026-12-26)
+
+Shipped in #63 (commit `feat(web): paint the hero with a sky that follows the sun and the weather`).
+
+- **Sky stops.** `lib/sky.ts` computes the hero's sky from the almanac: civil dawn, sunrise and 90 minutes after, mirrored at dusk. Cover, precipitation and fog then tint it. `lib/sky.test.ts` sweeps the day and checks that the hero's text keeps 4.5:1 contrast at every stop in both themes.
+- **Rendering.** The hero sets the stops as registered custom properties (`@property`), so a phase change glides. A rain layer falls only while the tab is visible and motion is welcome.
+- **e2e.** `e2e/hero.spec.ts` checks dawn, day, dusk and night, rain with motion on and off, and a dry sky. axe passes in each.
