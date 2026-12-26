@@ -71,8 +71,8 @@ test.describe("US-0066 meteogram", () => {
           (await live.textContent()) === (await page.locator(".next48-readout").textContent()),
       )
       .toBe(true);
-    await page.getByText("Show as table").click();
-    await expect(page.locator(".meteogram-table tbody tr")).toHaveCount(48);
+    await page.locator(".next48").getByText("Show as table").click();
+    await expect(page.locator(".next48 .chart-table tbody tr")).toHaveCount(48);
     expect(await blocking(page)).toEqual([]);
   });
 

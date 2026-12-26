@@ -10,7 +10,7 @@
 }
 
 .next48-chart:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -159,11 +159,11 @@
   background: var(--water-3);
 }
 
-.meteogram-table {
+.chart-table {
   margin-top: var(--space-2);
 }
 
-.meteogram-table summary {
+.chart-table summary {
   min-height: 2.75rem;
   display: flex;
   align-items: center;
@@ -172,27 +172,27 @@
   font-weight: 600;
 }
 
-.meteogram-table-scroll {
+.chart-table-scroll {
   max-height: 20rem;
   overflow: auto;
 }
 
-.meteogram-table table {
+.chart-table table {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-sm);
 }
 
-.meteogram-table th,
-.meteogram-table td {
+.chart-table th,
+.chart-table td {
   padding: var(--space-1) var(--space-2);
   border-bottom: 1px solid var(--border-subtle);
   text-align: right;
   white-space: nowrap;
 }
 
-.meteogram-table th[scope="row"],
-.meteogram-table thead th:first-child {
+.chart-table th[scope="row"],
+.chart-table thead th:first-child {
   text-align: left;
 }
 

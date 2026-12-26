@@ -1,5 +1,6 @@
 import type { WaterYear } from "../api/readModels";
 import { useUnits } from "../UnitsContext";
+import { ChartTable } from "../charts/ChartTable";
 import { linearScale, niceDomain } from "../lib/chart";
 import { precipitationValue, rainTotal as precipitation } from "../lib/units";
 import { useReadModel } from "../useReadModel";
@@ -82,25 +83,48 @@ function Curve({ wy }: { wy: WaterYear }) {
   const line = (key: "cumulative_mm" | "normal_mm") =>
     wy.series.map((p, i) => `${x(i).toFixed(1)},${y(v(p[key])).toFixed(1)}`).join(" ");
   const months = ["Oct", "Dec", "Feb", "Apr", "Jun", "Aug"];
+  // One row per month end (and the latest day), so the table stays short.
+  const monthEnds = wy.series.filter(
+    (p, i) =>
+      i === wy.series.length - 1 || wy.series[i + 1].date.slice(0, 7) !== p.date.slice(0, 7),
+  );
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      className="climate-chart"
-      role="img"
-      aria-label={`Rain since October 1: ${precipitation(wy.total_mm, units)} against a normal of ${precipitation(wy.normal_to_date_mm, units)}`}
-    >
-      {[0, domain[1]].map((t) => (
-        <text key={t} x={LEFT - 6} y={y(t) + 4} className="chart-axis">
-          {t}
-        </text>
-      ))}
-      <polyline className="water-year-normal" points={line("normal_mm")} />
-      <polyline className="water-year-observed" points={line("cumulative_mm")} />
-      {months.map((m, i) => (
-        <text key={m} x={x(i * 61)} y={H - 6} className="chart-axis climate-day">
-          {m}
-        </text>
-      ))}
-    </svg>
+    <>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="climate-chart"
+        role="img"
+        aria-label={`Rain since October 1: ${precipitation(wy.total_mm, units)} against a normal of ${precipitation(wy.normal_to_date_mm, units)}`}
+      >
+        {[0, domain[1]].map((t) => (
+          <text key={t} x={LEFT - 6} y={y(t) + 4} className="chart-axis">
+            {t}
+          </text>
+        ))}
+        <polyline className="water-year-normal" points={line("normal_mm")} />
+        <polyline className="water-year-observed" points={line("cumulative_mm")} />
+        {months.map((m, i) => (
+          <text key={m} x={x(i * 61)} y={H - 6} className="chart-axis climate-day">
+            {m}
+          </text>
+        ))}
+      </svg>
+      <ChartTable
+        caption="Rain since October 1, month by month, against normal"
+        columns={["Through", "This year", "Normal"]}
+        rows={monthEnds.map((p) => ({
+          key: p.date,
+          cells: [
+            new Date(`${p.date}T12:00:00Z`).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              timeZone: "UTC",
+            }),
+            precipitation(p.cumulative_mm, units),
+            precipitation(p.normal_mm, units),
+          ],
+        }))}
+      />
+    </>
   );
 }
