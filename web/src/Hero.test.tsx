@@ -79,8 +79,18 @@ describe("US-0017 current-conditions hero", () => {
     serve(nowJson(12));
     await show();
     expect(await screen.findByLabelText("Temperature 47°F")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("12 min ago · Port Townsend");
-    expect(screen.getByRole("status")).toHaveAttribute("data-state", "fresh");
+    expect(screen.getByRole("status")).toHaveTextContent("Port Townsend · 12 min ago");
+    // The quiet style: no "stale" word, and the explanation stays closed until asked for.
+    expect(screen.getByRole("status")).not.toHaveTextContent("stale");
+    const why = screen.getByRole("button", { name: "About this reading" });
+    expect(why).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(why);
+    expect(why).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/the closest station with a recent observation/)).toBeVisible();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(why).toHaveAttribute("aria-expanded", "false");
+    expect(why).toHaveFocus();
+    expect(screen.getByRole("status").closest(".freshness")).toHaveAttribute("data-state", "fresh");
     expect(screen.getByText("Light Rain")).toBeInTheDocument();
     expect(
       screen.getByRole("img", {
@@ -97,8 +107,8 @@ describe("US-0017 current-conditions hero", () => {
     serve(nowJson(180));
     await show();
     const chip = await screen.findByRole("status");
-    expect(chip).toHaveAttribute("data-state", "stale");
-    expect(chip).toHaveTextContent("(stale)");
+    expect(chip.closest(".freshness")).toHaveAttribute("data-state", "stale");
+    expect(chip).toHaveTextContent("Port Townsend · 3 h ago stale");
   });
 
   it("switches to Metric and keeps it after a reload", async () => {

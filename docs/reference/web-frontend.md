@@ -74,6 +74,10 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - **Contents.** The day's meteogram (local midnight to midnight, from `hourly.json`, or "Hourly detail starts closer to the day"), the NWS day and night narratives, sunrise and sunset from the almanac, and that day's tide highs and lows. The pure selectors live in `outlook/dayData.ts`.
   - **Navigation.** Previous and next buttons, left and right keys (outside the chart's slider) and a sideways swipe move between days. Closing returns focus to the row of the day last shown.
   - **Rendering.** Closed, the dialog is empty.
+- **Freshness and alerts (TASK-0071).**
+  - **Freshness.** It reads "Port Townsend · 12 min ago" beside a small dot. The dot is green while fresh and amber once aging, and the word "stale" appears once stale. A "?" button opens a short note about the station and when the next hourly update is due.
+  - **Severity.** `lib/alerts.ts` assigns each alert a severity from its event name, falling back to the NWS severity: warning (`--signal-warning`, triangle), watch (`--signal-watch`, diamond) or advisory (`--signal-advisory`, circle, which also covers statements). It ranks warnings, then watches, then advisories, each by onset.
+  - **Banner.** It shows the first alert with "until 6 PM tomorrow" (from `ends`, else `expires`) and "+N more". An alert not seen before on this device (`lw-seen-alerts`) pulses once, and never under reduced motion.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.

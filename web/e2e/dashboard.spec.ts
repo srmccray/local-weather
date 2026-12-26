@@ -7,13 +7,13 @@ test.describe("US-0017 hero", () => {
     await signedIn(page, { "now.json": nowJson(12) });
     await page.goto("/");
     await expect(page.getByLabel("Temperature 47°F")).toBeVisible();
-    await expect(page.locator(".freshness-chip")).toContainText("12 min ago · Port Townsend");
+    await expect(page.locator(".freshness-line")).toContainText("Port Townsend · 12 min ago");
   });
 
   test("flags stale data and keeps Metric after a reload", async ({ page }) => {
     await signedIn(page, { "now.json": nowJson(185) });
     await page.goto("/");
-    await expect(page.locator(".freshness-chip")).toHaveAttribute("data-state", "stale");
+    await expect(page.locator(".freshness")).toHaveAttribute("data-state", "stale");
     await openProfile(page);
     await page.getByRole("button", { name: "Metric" }).click();
     await page.reload();

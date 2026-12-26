@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import type { Alert } from "./api/readModels";
 import { significance } from "./lib/outlook";
+import { severityOf, untilText } from "./lib/alerts";
+import { SeverityIcon } from "./icons/SeverityIcon";
 
 /** Open and close a `<dialog>`, falling back to the `open` attribute where unsupported. */
 export function useDialog() {
@@ -42,8 +44,14 @@ export function AlertDialog({ alerts, title, dialog }: Props) {
         </button>
       </div>
       {alerts.map((a) => (
-        <article key={a.id} data-significance={significance(a)}>
-          <h3>{a.event}</h3>
+        <article key={a.id} data-significance={significance(a)} data-severity={severityOf(a)}>
+          <h3>
+            <SeverityIcon severity={severityOf(a)} />
+            {a.event}
+            {untilText(a, new Date()) && (
+              <span className="alert-until"> {untilText(a, new Date())}</span>
+            )}
+          </h3>
           {a.headline && <p className="alert-dialog-headline">{a.headline}</p>}
           {a.description && <p className="alert-text">{a.description}</p>}
           {a.instruction && (

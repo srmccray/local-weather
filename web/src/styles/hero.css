@@ -62,23 +62,82 @@
   font-variant-numeric: tabular-nums;
 }
 
-.freshness-chip {
+/* Freshness (TASK-0071): a quiet dot and relative time; amber only once it ages. */
+.freshness {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.freshness-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
-  padding: var(--space-1) var(--space-3);
-  border-radius: 999px;
   font-size: var(--text-sm);
-  background: var(--surface-raised);
   color: var(--text-secondary);
 }
 
-.freshness-chip[data-state="aging"],
-.freshness-chip[data-state="stale"] {
-  color: var(--status-warn);
-  outline: 1px solid var(--status-warn);
+.freshness-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--status-ok);
 }
 
-.freshness-chip[data-state="stale"] {
+.freshness[data-state="aging"] .freshness-dot,
+.freshness[data-state="stale"] .freshness-dot {
+  background: var(--status-warn);
+}
+
+.freshness-stale {
+  color: var(--status-warn);
   font-weight: 600;
+}
+
+/* A 1.5rem ring inside a 2.75rem target. */
+.freshness-why {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 0 0.62rem,
+    var(--border-subtle) 0.62rem 0.7rem,
+    transparent 0.7rem
+  );
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.freshness-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  width: min(18rem, 80vw);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+
+.freshness-panel p {
+  margin: 0 0 var(--space-1);
+}
+
+.freshness-panel[hidden] {
+  display: none;
 }
 
 .wind-compass {
