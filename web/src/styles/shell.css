@@ -64,13 +64,16 @@ body {
 
 .shell-subtitle {
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   line-height: 1.25;
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
 
 .shell-main {
-  max-width: 64rem;
+  max-width: 76rem;
   margin: 0 auto;
   padding: var(--space-4);
 }

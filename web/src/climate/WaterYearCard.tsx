@@ -25,7 +25,7 @@ export function WaterYearCard() {
   if (!wy) {
     return (
       <section className="card" aria-labelledby="water-year-heading" aria-busy={loading}>
-        <h2 id="water-year-heading">Water year</h2>
+        <h3 id="water-year-heading">Water year</h3>
         {!loading && <p>Water-year rain is unavailable right now.</p>}
       </section>
     );
@@ -36,7 +36,7 @@ export function WaterYearCard() {
     .join(", ");
   return (
     <section className="card water-year-card" aria-labelledby="water-year-heading">
-      <h2 id="water-year-heading">Water year {wy.water_year}</h2>
+      <h3 id="water-year-heading">Water year {wy.water_year}</h3>
       <p className="water-year-total">
         <strong>{precipitation(wy.total_mm, units)}</strong> since Oct 1
         {wy.percent_of_normal !== null && <> · {wy.percent_of_normal}% of normal</>}

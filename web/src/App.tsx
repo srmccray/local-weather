@@ -11,6 +11,8 @@ import { Hero } from "./Hero";
 import { Next48 } from "./Next48";
 import { Outlook } from "./Outlook";
 import { ProfileMenu } from "./profile/ProfileMenu";
+import { HeaderTemp, HeroSnapshotProvider } from "./layout/HeroSnapshot";
+import { SectionNav } from "./layout/SectionNav";
 import { SkyCard } from "./SkyCard";
 import { ThemeProvider } from "./ThemeContext";
 import { UnitsProvider } from "./UnitsContext";
@@ -22,30 +24,63 @@ export function App() {
   return (
     <UnitsProvider>
       <ThemeProvider>
-        <header className="shell-header">
-          <div className="shell-heading">
-            <h1 className="shell-title">
-              Greenbank<span className="shell-state">, WA</span>
-            </h1>
-            <p className="shell-subtitle">Whidbey Island weather</p>
-          </div>
-          <ProfileMenu />
-          <Tideline />
-        </header>
-        {!ready && <CardsPlaceholder />}
-        <main className="shell-main dashboard" id="main" hidden={!ready}>
-          <AlertBanner />
-          <Hero />
-          <Next48 />
-          <Outlook />
-          <TideCard />
-          <RadarCard />
-          <MarineCard />
-          <SkyCard />
-          <ClimateCard />
-          <WaterYearCard />
-          <HistoryHeatmap />
-        </main>
+        <HeroSnapshotProvider>
+          <header className="shell-header">
+            <div className="shell-heading">
+              <h1 className="shell-title">
+                Greenbank<span className="shell-state">, WA</span>
+              </h1>
+              <p className="shell-subtitle">Whidbey Island weather</p>
+            </div>
+            <HeaderTemp />
+            <ProfileMenu />
+            <Tideline />
+          </header>
+          <SectionNav ready={ready} />
+          {!ready && <CardsPlaceholder />}
+          <main className="shell-main dashboard" id="main" hidden={!ready}>
+            <section id="now" className="dash-section" aria-labelledby="now-heading">
+              <div className="section-grid">
+                <AlertBanner />
+                <Hero />
+                <Next48 />
+                <Outlook />
+              </div>
+            </section>
+            <section id="coast" className="dash-section" aria-labelledby="coast-heading">
+              <h2 id="coast-heading" className="section-title">
+                Coast
+              </h2>
+              <div className="section-grid">
+                <TideCard />
+                <MarineCard />
+                <RadarCard />
+              </div>
+            </section>
+            <section id="sky" className="dash-section" aria-labelledby="sky-section-heading">
+              <h2 id="sky-section-heading" className="section-title">
+                Sky
+              </h2>
+              <div className="section-grid">
+                <SkyCard />
+              </div>
+            </section>
+            <section
+              id="climate"
+              className="dash-section"
+              aria-labelledby="climate-section-heading"
+            >
+              <h2 id="climate-section-heading" className="section-title">
+                Climate
+              </h2>
+              <div className="section-grid">
+                <ClimateCard />
+                <WaterYearCard />
+                <HistoryHeatmap />
+              </div>
+            </section>
+          </main>
+        </HeroSnapshotProvider>
       </ThemeProvider>
     </UnitsProvider>
   );

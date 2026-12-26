@@ -119,7 +119,7 @@ export function RadarCard() {
 
   return (
     <section className="card radar-card" aria-labelledby="radar-heading">
-      <h2 id="radar-heading">Radar</h2>
+      <h3 id="radar-heading">Radar</h3>
       <div className="radar-frame" style={{ aspectRatio: `${CROP.width} / ${CROP.height}` }}>
         <svg viewBox={VIEWBOX} className="radar-base" aria-hidden="true">
           <path d={LAND} className="radar-land" />

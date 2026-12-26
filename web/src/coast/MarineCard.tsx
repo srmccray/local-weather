@@ -15,7 +15,7 @@ export function MarineCard() {
   if (!data || (zones.length === 0 && data.hours.length === 0)) {
     return (
       <section className="card" aria-labelledby="marine-heading" aria-busy={loading}>
-        <h2 id="marine-heading">Marine</h2>
+        <h3 id="marine-heading">Marine</h3>
         {!loading && <p>The marine forecast is unavailable right now.</p>}
       </section>
     );
@@ -32,7 +32,7 @@ export function MarineCard() {
 
   return (
     <section className="card marine-card" aria-labelledby="marine-heading">
-      <h2 id="marine-heading">Marine</h2>
+      <h3 id="marine-heading">Marine</h3>
       {data.alerts.map((a) => (
         <p key={a.id} className="marine-alert" role="status">
           <strong>{a.event}</strong> {a.headline ?? a.area}

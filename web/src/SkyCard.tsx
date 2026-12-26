@@ -17,7 +17,7 @@ export function SkyCard() {
   if (!today) {
     return (
       <section className="card" aria-labelledby="sky-heading" aria-busy={loading}>
-        <h2 id="sky-heading">Sun and moon</h2>
+        <h3 id="sky-heading">Sun and moon</h3>
         {!loading && <p>The almanac is unavailable right now.</p>}
       </section>
     );
@@ -28,7 +28,7 @@ export function SkyCard() {
   const upcoming = Object.entries(data.next_phases).sort(([, a], [, b]) => a.localeCompare(b));
   return (
     <section className="card sky-card" aria-labelledby="sky-heading">
-      <h2 id="sky-heading">Sun and moon</h2>
+      <h3 id="sky-heading">Sun and moon</h3>
       <dl className="sky-facts">
         <div>
           <dt>Sunrise</dt>

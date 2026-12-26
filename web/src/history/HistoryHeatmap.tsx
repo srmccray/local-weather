@@ -30,8 +30,8 @@ export function HistoryHeatmap() {
 
   if (days.length === 0) {
     return (
-      <section className="card" aria-labelledby="history-heading" aria-busy={loading}>
-        <h2 id="history-heading">The last year</h2>
+      <section className="card history-card" aria-labelledby="history-heading" aria-busy={loading}>
+        <h3 id="history-heading">The last year</h3>
         {!loading && <p>History is unavailable right now.</p>}
       </section>
     );
@@ -63,7 +63,7 @@ export function HistoryHeatmap() {
   return (
     <section className="card history-card" aria-labelledby="history-heading">
       <div className="history-head">
-        <h2 id="history-heading">The last year</h2>
+        <h3 id="history-heading">The last year</h3>
         <div className="history-toggle" role="group" aria-label="Colour by">
           {(["temperature", "rain"] as const).map((m) => (
             <button key={m} type="button" aria-pressed={metric === m} onClick={() => setMetric(m)}>

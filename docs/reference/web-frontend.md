@@ -42,6 +42,12 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - Every stop stays near its theme's card lightness, so there is no scrim. `lib/sky.test.ts` sweeps every 10 minutes across five conditions and requires hero text at 4.5:1 in both themes.
   - The rain or snow layer exists only with no motion preference, while it is wet now, and while the tab is visible (`data-precip`).
 - **Today in a sentence (TASK-0064).** The server picks and orders the clauses (`now.json` `summary`). `summary/phrase.ts` only words them: each clause in the owner's units, rounded to the hour in the site zone ("about 11 PM", "tomorrow morning"), with a rain peak joined to its rain clause. Tide times are exact.
+- **Sections and layout (TASK-0065).**
+  - **Sections.** The cards are grouped under four `<section>`s: Now (labelled by the hero's `h2`), Coast, Sky and Climate. Card titles are `h3`, while dialogs keep `h2`.
+  - **Nav.** `layout/SectionNav.tsx` is a sticky chip row under the header. A chip scrolls to its section (instantly under reduced motion), focuses the heading and sets the hash. `useScrollSpy` marks the current chip with `aria-current`, and at the page's end the last section is current. A scroll-driven hairline shows progress where supported.
+  - **Header pill.** `HeaderTemp` repeats the hero's temperature and condition once the hero is behind the sticky bars. The hero publishes them through `HeroSnapshotProvider`.
+  - **Grid.** Each section is a size container. From a 56rem container, cards sit in two columns, with the banner, the outlook, the radar, the last year and lone cards spanning both. From 72rem they sit in three phone-width columns.
+  - **Order.** DOM order always matches visual order.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.

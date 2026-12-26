@@ -31,8 +31,8 @@ export function Outlook() {
   const scale = weekScale(days, units);
   if (!data || days.length === 0 || !scale) {
     return (
-      <section className="card" aria-labelledby="outlook-heading" aria-busy={loading}>
-        <h2 id="outlook-heading">7-day outlook</h2>
+      <section className="card outlook" aria-labelledby="outlook-heading" aria-busy={loading}>
+        <h3 id="outlook-heading">7-day outlook</h3>
         {!loading && <p>The daily forecast is unavailable right now.</p>}
       </section>
     );
@@ -41,7 +41,7 @@ export function Outlook() {
     c === null ? "—" : `${Math.round(temperatureValue(c, units))}°`;
   return (
     <section className="card outlook" aria-labelledby="outlook-heading">
-      <h2 id="outlook-heading">7-day outlook</h2>
+      <h3 id="outlook-heading">7-day outlook</h3>
       <p className="visually-hidden">
         Bars share one scale from {scale.min}° to {scale.max}°.
       </p>

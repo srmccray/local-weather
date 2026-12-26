@@ -119,7 +119,7 @@ export function Next48() {
   if (!data || n === 0) {
     return (
       <section className="card" aria-labelledby="next48-heading" aria-busy={loading}>
-        <h2 id="next48-heading">Next 48 hours</h2>
+        <h3 id="next48-heading">Next 48 hours</h3>
         {!loading && <p>The hourly forecast is unavailable right now.</p>}
       </section>
     );
@@ -150,7 +150,7 @@ export function Next48() {
 
   return (
     <section className="card next48" aria-labelledby="next48-heading">
-      <h2 id="next48-heading">Next 48 hours</h2>
+      <h3 id="next48-heading">Next 48 hours</h3>
       <p className="next48-caption">{nextRain(hours, now)}</p>
       <div
         className="next48-chart"
