@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { prefersReducedMotion } from "./lib/motion";
 import { useTheme } from "./ThemeContext";
 import { useUnits } from "./UnitsContext";
 import {
@@ -25,8 +26,7 @@ const WIND = [208, 252] as const;
 const H = 264;
 const QPF_LABEL_MM = 0.254; // 0.01 in
 
-const reducedMotion = () =>
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+const reducedMotion = prefersReducedMotion;
 
 function windValue(ms: number, units: UnitSystem) {
   return units === "US" ? msToMph(ms) : ms;

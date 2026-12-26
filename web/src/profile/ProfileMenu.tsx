@@ -129,7 +129,7 @@ export function ProfileMenu() {
         className="profile-panel"
         role="dialog"
         aria-label="Profile and settings"
-        data-open={native.current ? undefined : String(open)}
+        data-open={String(open)}
         onBlur={onBlur}
       >
         <p className="profile-owner">{owner?.email ?? "Owner"}</p>

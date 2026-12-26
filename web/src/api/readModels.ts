@@ -323,9 +323,27 @@ export type ReadModels = {
 
 export type ReadModelName = keyof ReadModels;
 
+const inFlight = new Map<ReadModelName, Promise<unknown>>();
+
+/**
+ * Read a model. Concurrent reads of the same model share one request, so two cards that
+ * need `tides.json` cost one fetch. Each caller's `signal` aborts only its own wait.
+ */
 export function fetchReadModel<N extends ReadModelName>(
   name: N,
   signal?: AbortSignal,
 ): Promise<ReadModels[N]> {
-  return apiFetch<ReadModels[N]>(`/data/${name}`, signal ? { signal } : {});
+  const aborted = () => new DOMException("The read was aborted.", "AbortError");
+  if (signal?.aborted) return Promise.reject(aborted());
+  let shared = inFlight.get(name) as Promise<ReadModels[N]> | undefined;
+  if (!shared) {
+    shared = apiFetch<ReadModels[N]>(`/data/${name}`).finally(() => inFlight.delete(name));
+    inFlight.set(name, shared);
+  }
+  if (!signal) return shared;
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(aborted());
+    signal.addEventListener("abort", onAbort, { once: true });
+    shared.then(resolve, reject).finally(() => signal.removeEventListener("abort", onAbort));
+  });
 }

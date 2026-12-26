@@ -1,4 +1,9 @@
-/* Semantic design tokens (ADR-0016). Components use only these custom properties. */
+/*
+ * Tideline design tokens (ADR-0016, ADR-0027). Components use only these custom properties.
+ * Every colour is one `light-dark()` pair: the theme blocks below only set `color-scheme`.
+ * Roles: sky (the hero), water (tides, rain, links to the sea), evergreen (accent and focus),
+ * driftwood (surfaces) and signal (alerts). The older semantic names are aliases of the roles.
+ */
 :root {
   color-scheme: light;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -11,32 +16,75 @@
   --space-8: 2rem;
   --radius-sm: 0.5rem;
   --radius-lg: 1rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.75rem;
   --z-base: 0;
   --z-header: 10;
   --z-overlay: 100;
-  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
-  --duration-fast: 160ms;
 
-  /* Day theme */
-  --surface-page: #f3f6f8;
-  --surface-card: #ffffff;
-  --surface-raised: #e8eef2;
-  --text-primary: #12202b;
-  --text-secondary: #46596a;
-  --border-subtle: #cdd8e0;
-  --accent: #0b6aa2;
-  --status-ok: #1d7a46;
-  --status-warn: #8a5a00;
-  --status-error: #b3261e;
+  /* Type scale; data uses tabular numerals (see shell.css). */
+  --type-display: clamp(3.25rem, 14vw, 4.5rem);
+  --type-title: 1.25rem;
+  --type-body: 1rem;
+  --type-caption: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: var(--type-body);
+  --text-lg: var(--type-title);
+  --text-xl: 1.75rem;
+
+  /* Motion: weather moves slowly (styles/motion.css holds the policy). */
+  --motion-quick: 140ms;
+  --motion-settle: 360ms;
+  --motion-drift: 900ms;
+  --ease-weather: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: var(--motion-quick);
+
+  /* Driftwood: surfaces. */
+  --driftwood-page: light-dark(oklch(97.2% 0.007 80), oklch(17% 0.025 245));
+  --driftwood-card: light-dark(oklch(99.6% 0.003 80), oklch(21.5% 0.028 245));
+  --driftwood-raised: light-dark(oklch(94.2% 0.011 80), oklch(26.5% 0.03 245));
+  --driftwood-line: light-dark(oklch(87.5% 0.014 80), oklch(35% 0.03 245));
+  /* Ink. */
+  --ink-primary: light-dark(oklch(24% 0.035 235), oklch(94.5% 0.01 230));
+  --ink-secondary: light-dark(oklch(44% 0.03 235), oklch(77% 0.025 230));
+  /* Evergreen: the accent and focus. */
+  --evergreen-1: light-dark(oklch(44% 0.085 170), oklch(80% 0.09 170));
+  --evergreen-focus: light-dark(oklch(48% 0.1 170), oklch(82% 0.11 170));
+  /* Water: tides and the sea. */
+  --water-1: light-dark(oklch(91% 0.035 225), oklch(34% 0.05 232));
+  --water-2: light-dark(oklch(78% 0.07 230), oklch(50% 0.08 230));
+  --water-3: light-dark(oklch(62% 0.1 235), oklch(64% 0.1 230));
+  --water-4: light-dark(oklch(46% 0.1 240), oklch(79% 0.08 225));
+  --water-line: light-dark(oklch(52% 0.1 235), oklch(72% 0.09 225));
+  /* Sky: the hero's gradient stops (TASK-0063). */
+  --sky-dawn: light-dark(oklch(86% 0.06 55), oklch(40% 0.07 30));
+  --sky-day: light-dark(oklch(88% 0.045 230), oklch(34% 0.05 240));
+  --sky-dusk: light-dark(oklch(77% 0.085 25), oklch(32% 0.07 320));
+  --sky-night: light-dark(oklch(36% 0.05 265), oklch(18% 0.04 265));
+  --sky-overcast: light-dark(oklch(87% 0.01 240), oklch(29% 0.015 245));
+  /* Signal: alerts by severity, and service state. */
+  --signal-warning: light-dark(oklch(50% 0.19 27), oklch(76% 0.14 25));
+  --signal-watch: light-dark(oklch(50% 0.1 65), oklch(84% 0.12 80));
+  --signal-advisory: light-dark(oklch(47% 0.1 255), oklch(80% 0.08 250));
+  --signal-ok: light-dark(oklch(48% 0.11 155), oklch(80% 0.13 155));
+
+  /* Semantic aliases used by components since TASK-0016. */
+  --surface-page: var(--driftwood-page);
+  --surface-card: var(--driftwood-card);
+  --surface-raised: var(--driftwood-raised);
+  --border-subtle: var(--driftwood-line);
+  --text-primary: var(--ink-primary);
+  --text-secondary: var(--ink-secondary);
+  --accent: var(--evergreen-1);
+  --status-ok: var(--signal-ok);
+  --status-warn: var(--signal-watch);
+  --status-error: var(--signal-warning);
+  --focus-ring: 3px solid var(--evergreen-focus);
+
   /* Data-viz scales (TASK-0025): diverging temperature anomaly and sequential rain. */
   --viz-cold-3: #2c5aa0;
   --viz-cold-2: #5b8fd1;
   --viz-cold-1: #a9c8ec;
-  --viz-neutral: #dde3e8;
+  --viz-neutral: light-dark(#dde3e8, #33425c);
   --viz-warm-1: #f3b9a0;
   --viz-warm-2: #e07b54;
   --viz-warm-3: #b8402a;
@@ -48,38 +96,10 @@
 
 :root[data-theme="night"] {
   color-scheme: dark;
-  --surface-page: #0b1220;
-  --surface-card: #121b2d;
-  --surface-raised: #1a2740;
-  --text-primary: #e8eef7;
-  --text-secondary: #a7b6cc;
-  --border-subtle: #2a3a57;
-  --accent: #7cc4f5;
-  --status-ok: #6fd39b;
-  --status-warn: #f2c46d;
-  --status-error: #ff8a80;
-  --viz-neutral: #33425c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="day"]) {
     color-scheme: dark;
-    --surface-page: #0b1220;
-    --surface-card: #121b2d;
-    --surface-raised: #1a2740;
-    --text-primary: #e8eef7;
-    --text-secondary: #a7b6cc;
-    --border-subtle: #2a3a57;
-    --accent: #7cc4f5;
-    --status-ok: #6fd39b;
-    --status-warn: #f2c46d;
-    --status-error: #ff8a80;
-    --viz-neutral: #33425c;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --duration-fast: 0ms;
   }
 }

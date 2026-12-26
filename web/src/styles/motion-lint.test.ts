@@ -40,7 +40,8 @@ describe("motion touches only transform and opacity (TASK-0073)", () => {
   it("finds the stylesheets", () => {
     expect(Object.keys(sheets).length).toBeGreaterThan(10);
     // Vitest only loads raw CSS when `test.css.include` allows it; empty text would pass vacuously.
-    for (const [name, css] of Object.entries(sheets)) expect({ name, empty: css.length === 0 }).toEqual({ name, empty: false });
+    for (const [name, css] of Object.entries(sheets))
+      expect({ name, empty: css.length === 0 }).toEqual({ name, empty: false });
   });
 
   it.each(Object.entries(sheets))("%s animates no layout property", (_, css) => {

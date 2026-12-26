@@ -5,6 +5,7 @@ import { HistoryHeatmap } from "./history/HistoryHeatmap";
 import { ClimateCard } from "./climate/ClimateCard";
 import { WaterYearCard } from "./climate/WaterYearCard";
 import { TideCard } from "./coast/TideCard";
+import { Tideline } from "./coast/Tideline";
 import { Hero } from "./Hero";
 import { Next48 } from "./Next48";
 import { Outlook } from "./Outlook";
@@ -27,6 +28,7 @@ export function App() {
             <p className="shell-subtitle">Whidbey Island weather</p>
           </div>
           <ProfileMenu />
+          <Tideline />
         </header>
         <main className="shell-main dashboard" id="main">
           <AlertBanner />

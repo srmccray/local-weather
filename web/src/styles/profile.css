@@ -48,10 +48,10 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 140ms ease-out,
-    transform 140ms ease-out,
-    overlay 140ms allow-discrete,
-    display 140ms allow-discrete;
+    opacity var(--motion-quick) var(--ease-weather),
+    transform var(--motion-quick) var(--ease-weather),
+    overlay var(--motion-quick) allow-discrete,
+    display var(--motion-quick) allow-discrete;
 }
 
 @supports (anchor-name: --a) {
@@ -62,8 +62,8 @@
   }
 }
 
-.profile-panel[data-open="false"],
-.profile-panel[popover]:not(:popover-open) {
+/* Hidden until opened, including the first frame before the popover attribute is set. */
+.profile-panel:not(:popover-open):not([data-open="true"]) {
   display: none;
   opacity: 0;
   transform: translateY(-0.25rem);
@@ -71,7 +71,7 @@
 
 @starting-style {
   .profile-panel:popover-open,
-  .profile-panel[data-open="true"] {
+  .profile-panel[data-open="true"]:not([popover]) {
     opacity: 0;
     transform: translateY(-0.25rem);
   }
@@ -136,10 +136,4 @@
   color: var(--text-primary);
   font: inherit;
   cursor: pointer;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .profile-panel {
-    transition: none;
-  }
 }

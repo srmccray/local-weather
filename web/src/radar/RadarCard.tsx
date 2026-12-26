@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { prefersReducedMotion } from "../lib/motion";
 import { ageMinutes, ageText } from "../lib/freshness";
 import { clockTime } from "../lib/time";
 import coast from "./coast.json";
@@ -36,8 +37,7 @@ const LAND = (coast.rings as number[][][])
       "Z",
   )
   .join("");
-const reducedMotion = () =>
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+const reducedMotion = prefersReducedMotion;
 
 /** The tile's position so that the crop fills the frame (percentages of the frame). */
 const IMAGE_STYLE = {
