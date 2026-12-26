@@ -71,11 +71,21 @@ export function bars(values: (number | null)[], x: Scale, y: Scale, width: numbe
 
 export type Interval = { start: number; end: number };
 
-/** Night (sunset to the next sunrise) clipped to ``[start, end]``, in epoch milliseconds. */
-export function nightIntervals(days: SkyDay[], start: number, end: number): Interval[] {
+/**
+ * Night clipped to ``[start, end]``, in epoch milliseconds: sunset to the next sunrise, or with
+ * `civil` civil dusk to civil dawn (falling back to the sun where twilight is missing).
+ */
+export function nightIntervals(
+  days: SkyDay[],
+  start: number,
+  end: number,
+  civil = false,
+): Interval[] {
+  const rise = (d: SkyDay) => (civil ? (d.sun.civil_dawn ?? d.sun.sunrise) : d.sun.sunrise);
+  const fall = (d: SkyDay) => (civil ? (d.sun.civil_dusk ?? d.sun.sunset) : d.sun.sunset);
   const sun = days
-    .filter((d) => d.sun.sunrise && d.sun.sunset)
-    .map((d) => ({ rise: Date.parse(d.sun.sunrise!), set: Date.parse(d.sun.sunset!) }))
+    .filter((d) => rise(d) && fall(d))
+    .map((d) => ({ rise: Date.parse(rise(d)!), set: Date.parse(fall(d)!) }))
     .sort((a, b) => a.rise - b.rise);
   if (sun.length === 0) return [];
   const raw: Interval[] = [{ start: -Infinity, end: sun[0].rise }];

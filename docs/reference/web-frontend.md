@@ -55,6 +55,17 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - **Dialogs.** The alert and history dialogs ease in and out with `@starting-style` and `allow-discrete`, with no JS exit hook.
   - **Reduced motion.** Under reduced motion none of this runs.
   - **Tests.** `e2e/settle.ts` reveals every card and waits for finite animations before axe runs.
+- **Meteogram (TASK-0066).** `Next48` composes `meteogram/Meteogram.tsx`, `meteogram/useScrub.ts` and `meteogram/MeteogramTable.tsx`.
+  - **Geometry.** All of it is pure, in `meteogram/layout.ts`, with Vitest tables.
+  - **Rows.**
+    - Temperature: an area with a dashed feels-like line.
+    - Rain: bars by intensity (`--water-1..4` at 0.5, 2.5 and 7.5 mm/h), with chance as a line on the right axis.
+    - Wind: an arrow every 3 h, scaled by speed, with a gust tick.
+  - **Icons.** A condition icon (`conditionFromHour`) sits over every third hour.
+  - **Night and now.** Night is shaded from civil dusk to civil dawn (`nightIntervals(..., civil)`), and a dashed line marks now.
+  - **Scrubbing.** Arrow keys move an hour, PageUp/PageDown six, Home/End to the ends. Pointer drags announce through a polite live region at most every 500 ms, while keyboard moves are announced by the slider's `aria-valuetext`.
+  - **Table.** "Show as table" holds every hour's numbers.
+  - **Labels.** Axis labels thin to every 12 h under 400 px.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.
