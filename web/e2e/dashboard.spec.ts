@@ -1,13 +1,6 @@
 import { expect, test } from "@playwright/test";
-import {
-  almanacJson,
-  blocking,
-  everything,
-  hourlyJson,
-  nowJson,
-  openProfile,
-  signedIn,
-} from "./models";
+import { almanacJson, blocking, everything, hourlyJson, nowJson, signedIn } from "./models";
+import { openProfile } from "./menus";
 
 test.describe("US-0017 hero", () => {
   test("shows the latest observation with provenance", async ({ page }) => {

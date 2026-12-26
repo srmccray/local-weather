@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { everything, openProfile, owner } from "./models";
+import { everything, owner } from "./models";
+import { openProfile } from "./menus";
 
 // Routes on the context, not the page, so the service worker's own fetches are stubbed too.
 async function serve(context: BrowserContext, models: Record<string, unknown>, status = 200) {

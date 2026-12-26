@@ -1,0 +1,5 @@
+{
+  "note": "Gzipped bytes of the production build's entry JS and CSS, measured 2026-12-25 with the browser's CompressionStream before the PRD-0011 visual work (TASK-0073). The test allows +25 kB JS and +10 kB CSS on top; raise the baseline only in a reviewed change.",
+  "js_gzip_bytes": 69878,
+  "css_gzip_bytes": 4459
+}

@@ -29,5 +29,7 @@ export default defineConfig(({ command }) => ({
     globals: true,
     setupFiles: "./src/test-setup.ts",
     exclude: ["node_modules/**", "e2e/**"],
+    // Stylesheets imported with ?raw are read as text by the token and motion lints.
+    css: { include: [/\.css\?raw$/] },
   },
 }));

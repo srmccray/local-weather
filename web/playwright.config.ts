@@ -1,22 +1,24 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const BUILD_ONLY = /(pwa|budget|perf)\.spec\.ts/;
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 45_000,
   retries: 0,
   use: { baseURL: "http://localhost:5173", trace: "on-first-retry" },
   projects: [
-    { name: "chromium-mobile", use: { ...devices["Pixel 7"] }, testIgnore: /pwa\.spec\.ts/ },
+    { name: "chromium-mobile", use: { ...devices["Pixel 7"] }, testIgnore: BUILD_ONLY },
     {
       name: "chromium-desktop",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: /pwa\.spec\.ts/,
+      testIgnore: BUILD_ONLY,
     },
-    // The service worker only exists in a production build (TASK-0020).
+    // The service worker (TASK-0020) and the budget (TASK-0073) need the production build.
     {
       name: "pwa",
       use: { ...devices["Pixel 7"], baseURL: "http://localhost:4173" },
-      testMatch: /pwa\.spec\.ts/,
+      testMatch: BUILD_ONLY,
     },
   ],
   webServer: [
