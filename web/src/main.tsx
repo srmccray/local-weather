@@ -9,6 +9,7 @@ import "./styles/profile.css";
 import "./styles/tideline.css";
 import "./styles/dashboard.css";
 import "./styles/hero.css";
+import "./styles/sky-hero.css";
 import "./styles/chart.css";
 import "./styles/sky.css";
 import "./styles/outlook.css";

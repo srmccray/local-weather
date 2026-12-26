@@ -1,0 +1,63 @@
+/* The hero's living sky (TASK-0063): stops come from lib/sky.ts as light-dark() pairs. */
+@property --hero-sky-top {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --hero-sky-bottom {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+.hero-sky {
+  /* Defaults; the hero's inline style sets the live values. */
+  --hero-sky-top: var(--surface-card);
+  --hero-sky-bottom: var(--surface-card);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--surface-card);
+  background-image: linear-gradient(to bottom, var(--hero-sky-top), var(--hero-sky-bottom));
+  transition:
+    --hero-sky-top var(--motion-drift) var(--ease-weather),
+    --hero-sky-bottom var(--motion-drift) var(--ease-weather);
+}
+
+/* Rain or snow now: a faint moving layer, only when motion is welcome and the tab is visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-sky[data-precip]::before {
+    content: "";
+    position: absolute;
+    inset: -40% 0 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.35;
+    animation: hero-precip 6s linear infinite;
+  }
+
+  .hero-sky[data-precip="rain"]::before {
+    background-image: repeating-linear-gradient(
+      105deg,
+      transparent 0 14px,
+      var(--water-2) 14px 15px,
+      transparent 15px 31px
+    );
+  }
+
+  .hero-sky[data-precip="snow"]::before {
+    background-image: radial-gradient(circle, var(--driftwood-card) 1.2px, transparent 1.6px);
+    background-size: 22px 22px;
+    animation-duration: 14s;
+  }
+}
+
+@keyframes hero-precip {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(40%);
+  }
+}

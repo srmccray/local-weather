@@ -35,6 +35,12 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - The outlook's icon comes from `forecasts/periods.py` (`daily.json`). The hero's comes from `lib/conditions.ts` `conditionFromText`, which mirrors the Python rules. `tests/fixtures/icon_cases.json` is run against both, so they cannot drift.
   - Forecast hours use `conditionFromHour`.
   - Icons are `aria-hidden`, with the words beside them. The sun turns and rain falls only when motion is welcome.
+- **Living sky (TASK-0063).** The hero's gradient comes from `lib/sky.ts`'s pure `skyStops(now, almanacDays, conditions)`.
+  - Keyframes are night at civil dawn, dawn at sunrise, day 90 min later, then the mirror at sunset and civil dusk.
+  - Cloud cover desaturates the sky, rain and snow cool and darken it, and fog greys it.
+  - Both themes are emitted as `light-dark()` pairs in `--hero-sky-top` and `--hero-sky-bottom`. These are registered with `@property` so they cross-fade over `--motion-drift`.
+  - Every stop stays near its theme's card lightness, so there is no scrim. `lib/sky.test.ts` sweeps every 10 minutes across five conditions and requires hero text at 4.5:1 in both themes.
+  - The rain or snow layer exists only with no motion preference, while it is wet now, and while the tab is visible (`data-precip`).
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.
