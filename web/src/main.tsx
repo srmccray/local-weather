@@ -12,6 +12,7 @@ import "./styles/hero.css";
 import "./styles/chart.css";
 import "./styles/sky.css";
 import "./styles/outlook.css";
+import "./styles/icons.css";
 import "./styles/coast.css";
 import "./styles/radar.css";
 import "./styles/history.css";

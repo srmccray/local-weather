@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { ReadModelState } from "./useReadModel";
 import { useReadModel } from "./useReadModel";
 import { loadTheme, resolveTheme, saveTheme, type ThemeChoice } from "./lib/theme";
+import type { SkyDay } from "./api/readModels";
 
 type Value = {
   choice: ThemeChoice;
@@ -16,6 +17,11 @@ export function useTheme(): Value {
   const value = useContext(ThemeContext);
   if (!value) throw new Error("useTheme outside ThemeProvider");
   return value;
+}
+
+/** The almanac's days when a `ThemeProvider` is above, else none (for cards rendered alone). */
+export function useAlmanacDays(): SkyDay[] {
+  return useContext(ThemeContext)?.almanac.data?.days ?? [];
 }
 
 /** Applies `data-theme` and re-evaluates it each minute and when the tab returns. */

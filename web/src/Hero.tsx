@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { FreshnessChip } from "./FreshnessChip";
+import { useAlmanacDays } from "./ThemeContext";
+import { WeatherIcon } from "./icons/WeatherIcon";
+import { conditionFromText } from "./lib/conditions";
+import { skyTheme } from "./lib/theme";
 import { useUnits } from "./UnitsContext";
 import { WindCompass } from "./WindCompass";
 import { feelsLikeC } from "./lib/feelsLike";
@@ -12,6 +16,7 @@ const TREND = { rising: "↑", falling: "↓", steady: "→" } as const;
 export function Hero() {
   const { data, error, loading } = useReadModel("now.json");
   const { units } = useUnits();
+  const days = useAlmanacDays();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
@@ -53,7 +58,13 @@ export function Hero() {
           {temperature(primary.temperature_c, units)}
         </p>
         <div className="hero-condition">
-          <p className="hero-description">{primary.description ?? "—"}</p>
+          <p className="hero-description">
+            <WeatherIcon
+              name={conditionFromText(primary.description)}
+              night={skyTheme(now, days) === "night"}
+            />
+            <span>{primary.description ?? "—"}</span>
+          </p>
           {feels !== null &&
             primary.temperature_c !== null &&
             Math.round(feels) !== Math.round(primary.temperature_c) && (
