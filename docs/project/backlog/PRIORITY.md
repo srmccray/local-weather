@@ -58,3 +58,5 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0057 (Refined)**: [`0057-score-temperature-forecasts-by-source-and-lead-time`](refined/0057-score-temperature-forecasts-by-source-and-lead-time.md)
 - **TASK-0058 (Refined)**: [`0058-score-rain-forecasts-with-a-brier-score`](refined/0058-score-rain-forecasts-with-a-brier-score.md)
 - **TASK-0059 (Refined)**: [`0059-render-the-who-forecasts-my-house-best-card`](refined/0059-render-the-who-forecasts-my-house-best-card.md)
+- **SPIKE-0060 (Graduated)**: [`0060-spike-research-modern-weather-app-ui-ux-and-motion`](complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md) · sequence `TASK-0060`
+- **TASK-0061 (Proposed)**: [`0061-move-theme-units-and-status-into-a-profile-dropdown`](proposed/0061-move-theme-units-and-status-into-a-profile-dropdown.md)

@@ -12,3 +12,4 @@
 | [`PRD-0008`](accepted/prd-0008-forecast-verification.md) | Forecast Verification | Accepted | Wren | `analytics` |
 | [`PRD-0009`](idea/prd-0009-home-weather-station-ingestion.md) | Home Weather Station Ingestion | Idea | Rowan | `sensors` |
 | [`PRD-0010`](accepted/prd-0010-private-site-sign-in-before-any-weather-is-shown.md) | Private Site: Sign In Before Any Weather Is Shown | Accepted | Wren | `composition` |
+| [`PRD-0011`](shaped/prd-0011-weather-ui-identity-layout-and-motion.md) | Weather UI Identity, Layout and Motion | Shaped | Wren | `web` |
