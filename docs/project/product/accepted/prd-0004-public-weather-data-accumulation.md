@@ -50,6 +50,7 @@ component: ingestion
 - [`US-0032`: Archive raw provider payloads to S3 and replay them to rebuild the database](../../user_stories/accepted/us-0032-archive-raw-provider-payloads-to-s3-and-replay-the.md)
 - [`US-0033`: Poll NWS alerts every 15 minutes without waking the database](../../user_stories/accepted/us-0033-poll-nws-alerts-every-15-minutes-without-waking-th.md)
 - [`US-0034`: Prune forecast versions to verification lead times after 30 days](../../user_stories/accepted/us-0034-prune-forecast-versions-to-verification-lead-times.md)
+- [`US-0051`: Alarm when the history record has gaps](../../user_stories/accepted/us-0051-alarm-when-the-history-record-has-gaps.md)
 
 ## Implementing Backlog Tasks
 

@@ -43,3 +43,12 @@
 | `US-0043` | Provision the raw archive bucket and the collector's AWS permissions | Accepted | Wren | FEAT-INGE-43 | `PRD-0004` |
 | `US-0044` | Alarm when collection fails or a source goes stale | Accepted | Wren | FEAT-INGE-44 | `PRD-0004` |
 | `US-0045` | Slim the Lambda image so cold starts fit the collector and sign-in budgets | Accepted | Wren | FEAT-HOST-45 | `PRD-0002` |
+| `US-0050` | Prefer modelled history over a partial observed day | Accepted | Wren | FEAT-ALMA-50 | `PRD-0007` |
+| `US-0051` | Alarm when the history record has gaps | Accepted | Wren | FEAT-INGE-51 | `PRD-0004` |
+| `US-0052` | Upstream platform-cdk: security response headers on the edge | Accepted | Wren | FEAT-PRIV-08 | `PRD-0010` |
+| `US-0053` | Enforce a Content Security Policy on the site | Accepted | Wren | FEAT-PRIV-09 | `PRD-0010` |
+| `US-0054` | Upstream platform-ci: revalidate named static files | Accepted | Dev | FEAT-HOST-54 | `PRD-0002` |
+| `US-0055` | Serve the PWA manifest, icons and worker without long-lived caching | Accepted | Quinn | FEAT-WEB-55 | `PRD-0005` |
+| `US-0057` | Score temperature forecasts by source and lead time | Accepted | Wren | FEAT-ANAL-57 | `PRD-0008` |
+| `US-0058` | Score rain forecasts with a Brier score | Accepted | Wren | FEAT-ANAL-58 | `PRD-0008` |
+| `US-0059` | Render the "Who forecasts my house best?" card | Accepted | Wren | FEAT-WEB-59 | `PRD-0008` |

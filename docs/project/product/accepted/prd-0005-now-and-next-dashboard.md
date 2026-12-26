@@ -40,6 +40,7 @@ component: web
 - [`US-0018`: Render the next-48-hours chart with temperature, rain and wind](../../user_stories/accepted/us-0018-render-the-next-48-hours-chart-with-temperature-ra.md)
 - [`US-0019`: Render the 7-day outlook with NWS narrative and an alert banner](../../user_stories/accepted/us-0019-render-the-7-day-outlook-with-nws-narrative-and-an.md)
 - [`US-0020`: Make the dashboard an installable PWA with offline last-known snapshot](../../user_stories/accepted/us-0020-make-the-dashboard-an-installable-pwa-with-offline.md)
+- [`US-0055`: Serve the PWA manifest, icons and worker without long-lived caching](../../user_stories/accepted/us-0055-serve-the-pwa-manifest-icons-and-worker-without-lo.md)
 
 ## Implementing Backlog Tasks
 
