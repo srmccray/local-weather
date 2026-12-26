@@ -39,6 +39,7 @@ component: infra
 - [`US-0045`](../../user_stories/accepted/us-0045-slim-the-lambda-image-so-cold-starts-fit-the-colle.md)
 - [`US-0005`: Upstream platform-cdk: add a scheduled-invocation construct for container Lambda aliases](../../user_stories/accepted/us-0005-upstream-platform-cdk-add-a-scheduled-invocation-c.md)
 - [`US-0006`: Compose WeatherStack from SHA-pinned platform-cdk at weather.stephenmccray.com](../../user_stories/accepted/us-0006-compose-weatherstack-from-sha-pinned-platform-cdk.md)
+- [`US-0054`: Upstream platform-ci: revalidate named static files](../../user_stories/accepted/us-0054-upstream-platform-ci-revalidate-named-static-files.md)
 
 ## Implementing Backlog Tasks
 

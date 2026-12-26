@@ -1,7 +1,7 @@
 ---
 id: '0008'
 title: Forecast Verification
-status: Idea
+status: Accepted
 created: 2026-12-24
 target_persona: Wren
 component: analytics
@@ -31,8 +31,10 @@ component: analytics
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0057`: Score temperature forecasts by source and lead time](../../user_stories/accepted/us-0057-score-temperature-forecasts-by-source-and-lead-tim.md)
+- [`US-0058`: Score rain forecasts with a Brier score](../../user_stories/accepted/us-0058-score-rain-forecasts-with-a-brier-score.md)
+- [`US-0059`: Render the "Who forecasts my house best?" card](../../user_stories/accepted/us-0059-render-the-who-forecasts-my-house-best-card.md)
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Candidate Slices (filed 2026-12-25 as TASK-0057 to TASK-0059)
 
 - **Score forecast accuracy by source and lead time** (task): Join forecast vintages to observed outcomes and report MAE/bias for temperature and Brier score for rain by source (NWS, HRRR, GFS, ECMWF) and lead time; render a `Who forecasts my house best?` card.

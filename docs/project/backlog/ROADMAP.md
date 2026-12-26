@@ -23,7 +23,11 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **I: Now & Next UI** | `feat/m4-now-and-next` | TASK-0017 hero, TASK-0022 sun/moon (moved from J), TASK-0018 48-hour chart, TASK-0019 7-day + alerts banner; TASK-0020 PWA last | F2, G | Complete (#45, #56) |
 | **J: Coast & Sky** | `feat/m5-coast-and-sky` | TASK-0021 tide curve, TASK-0024 marine (PZZ133 + PZZ134), TASK-0023 radar (no map library, so no ADR-0016 amendment) | H, I | Complete (#48) |
 | **K: History & climate** | `feat/m6-history` | TASK-0025 rollups + heatmap, TASK-0026 normals/records, TASK-0027 water year | H | Complete (#52) |
-| **L: Horizon** | later | Filed from the candidate slices in PRD-0008 (verification) and PRD-0009 (home station) once each PRD is accepted | K | PRD acceptance, station hardware |
+| **U5: platform-cdk security headers** *(upstream)* | in `srmccray/platform-cdk` | TASK-0052 `securityHeaders` on `createEdgeRouting`, release 0.4.0 | — | Release review |
+| **U6: platform-ci revalidated static paths** *(upstream)* | in `srmccray/platform-ci` | TASK-0054 `static-revalidate-paths`, release 0.6.0 | — | — |
+| **M: Hardening** | `feat/m7-hardening` | TASK-0050 partial-day fallback, TASK-0051 history-gap alarm, TASK-0053 CSP (after U5), TASK-0055 PWA cache headers (after U6), TASK-0056 phone check last | K, U5, U6 | Owner's phone for TASK-0056 |
+| **N: Forecast verification** | `feat/m8-verification` | TASK-0057 temperature MAE/bias, TASK-0058 rain Brier score, TASK-0059 "Who forecasts my house best?" card | M | — (scores rank from about 2027-03-25, after 90 days of data) |
+| **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
 
@@ -74,3 +78,17 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Track water-year precipitation against normal (`TASK-0027`)**
 
 ## Milestone 7 (Idea): Horizon: Forecast Verification and Home Sensors (`PRD-0008`, `PRD-0009`; candidate slices live in the PRDs)
+
+## Milestone 7 (Proposed): Hardening (`PRD-0002`, `PRD-0004`, `PRD-0005`, `PRD-0007`, `PRD-0010`; `TASK-0050` to `TASK-0056`)
+- **Prefer modelled history over a partial observed day (`TASK-0050`)**
+- **Alarm when the history record has gaps (`TASK-0051`)**
+- **Upstream platform-cdk: add security response headers to createEdgeRouting (`TASK-0052`)**
+- **Enforce a Content Security Policy on the site (`TASK-0053`)**
+- **Upstream platform-ci: revalidate named static files on every load (`TASK-0054`)**
+- **Serve the PWA manifest, icons and worker without long-lived caching (`TASK-0055`)**
+- **Verify install and offline launch on the owner's phone (`TASK-0056`)**
+
+## Milestone 8 (Proposed): Forecast Verification (`PRD-0008`; `TASK-0057`, `TASK-0058`, `TASK-0059`)
+- **Score temperature forecasts by source and lead time (`TASK-0057`)**
+- **Score rain forecasts with a Brier score (`TASK-0058`)**
+- **Render the "Who forecasts my house best?" card (`TASK-0059`)**

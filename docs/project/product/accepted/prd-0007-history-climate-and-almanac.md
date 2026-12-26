@@ -36,6 +36,7 @@ component: analytics
 - [`US-0025`: Roll up daily summaries and render a calendar heatmap](../../user_stories/accepted/us-0025-roll-up-daily-summaries-and-render-a-calendar-heat.md)
 - [`US-0026`: Compare today with normals and records](../../user_stories/accepted/us-0026-compare-today-with-normals-and-records.md)
 - [`US-0027`: Track water-year precipitation against normal](../../user_stories/accepted/us-0027-track-water-year-precipitation-against-normal.md)
+- [`US-0050`: Prefer modelled history over a partial observed day](../../user_stories/accepted/us-0050-prefer-modelled-history-over-a-partial-observed-da.md)
 
 ## Implementing Backlog Tasks
 

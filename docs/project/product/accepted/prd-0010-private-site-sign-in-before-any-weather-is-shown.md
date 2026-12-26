@@ -84,6 +84,8 @@ Ideally this lands before TASK-0031, so the read models are never public. Existi
 ## Linked User Stories
 
 - [`US-0036`](../../user_stories/accepted/us-0036-upstream-platform-cdk-gate-the-cloudfront-distribu.md), [`US-0037`](../../user_stories/accepted/us-0037-upstream-platform-ci-smoke-check-and-canary-suppor.md), [`US-0038`](../../user_stories/accepted/us-0038-mint-a-site-session-cookie-at-sign-in-that-the-edg.md), [`US-0039`](../../user_stories/accepted/us-0039-require-a-signed-in-owner-on-every-api-route-excep.md), [`US-0040`](../../user_stories/accepted/us-0040-gate-the-web-app-on-the-session-instead-of-renderi.md), [`US-0041`](../../user_stories/accepted/us-0041-put-weatherstephenmccraycom-behind-the-sign-in-gat.md)
+- [`US-0052`: Upstream platform-cdk: security response headers on the edge](../../user_stories/accepted/us-0052-upstream-platform-cdk-security-response-headers-on.md)
+- [`US-0053`: Enforce a Content Security Policy on the site](../../user_stories/accepted/us-0053-enforce-a-content-security-policy-on-the-site.md)
 
 ## Implementing Backlog Tasks
 

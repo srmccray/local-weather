@@ -9,6 +9,6 @@
 | [`PRD-0005`](accepted/prd-0005-now-and-next-dashboard.md) | Now and Next Dashboard | Accepted | Wren | `web` |
 | [`PRD-0006`](accepted/prd-0006-coast-and-sky.md) | Coast and Sky | Accepted | Wren | `almanac` |
 | [`PRD-0007`](accepted/prd-0007-history-climate-and-almanac.md) | History, Climate and Almanac | Accepted | Wren | `analytics` |
-| [`PRD-0008`](idea/prd-0008-forecast-verification.md) | Forecast Verification | Idea | Wren | `analytics` |
+| [`PRD-0008`](accepted/prd-0008-forecast-verification.md) | Forecast Verification | Accepted | Wren | `analytics` |
 | [`PRD-0009`](idea/prd-0009-home-weather-station-ingestion.md) | Home Weather Station Ingestion | Idea | Rowan | `sensors` |
 | [`PRD-0010`](accepted/prd-0010-private-site-sign-in-before-any-weather-is-shown.md) | Private Site: Sign In Before Any Weather Is Shown | Accepted | Wren | `composition` |
