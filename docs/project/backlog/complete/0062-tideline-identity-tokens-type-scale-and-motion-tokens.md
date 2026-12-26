@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0062'
 title: "Tideline identity tokens, type scale and motion tokens"
-status: Refined
+status: Complete
+prs: ["#61"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -88,3 +89,18 @@ Scenario: Reduced motion is global
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C1.
 - ADR-0027 is drafted in this slice.
+
+## Completion Evidence (2026-12-25)
+
+Shipped in #61 (commit `feat(web): add the Tideline identity tokens, motion policy and ADR-0027`), with ADR-0027 accepted.
+
+- **Contrast.** `styles/tokens.test.ts` resolves `var()` and `light-dark()` from `tokens.css` itself. It checks 27 pairs in each theme: text, accent and signal text at 4.5:1, and water graphics and the focus ring at 3:1. All pass. `lib/color.ts` matches reference OKLCH to sRGB conversions (for example, `oklch(62.8% 0.2577 29.23)` is #ff0000).
+- **Reduced motion.** Under `reducedMotion: 'reduce'`, `document.getAnimations()` is empty a second after opening the menu (`e2e/identity.spec.ts`).
+- **Tideline.** It renders under the header and is `aria-hidden`.
+- **axe** passes with the menu open in both themes.
+
+Two additions:
+- `fetchReadModel` now shares concurrent reads of one model, so the tideline costs no extra request.
+- The profile panel stays hidden until it opens, fixing a one-frame flash that axe caught.
+
+Deviation: `light-dark()` is used for every colour token rather than only the new roles, so the night palette is no longer duplicated in two blocks.

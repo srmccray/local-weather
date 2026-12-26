@@ -59,9 +59,9 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0058 (Refined)**: [`0058-score-rain-forecasts-with-a-brier-score`](refined/0058-score-rain-forecasts-with-a-brier-score.md)
 - **TASK-0059 (Refined)**: [`0059-render-the-who-forecasts-my-house-best-card`](refined/0059-render-the-who-forecasts-my-house-best-card.md)
 - **SPIKE-0060 (Graduated)**: [`0060-spike-research-modern-weather-app-ui-ux-and-motion`](complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md) · sequence `TASK-0060`
-- **TASK-0061 (Refined)**: [`0061-move-theme-units-and-status-into-a-profile-dropdown`](refined/0061-move-theme-units-and-status-into-a-profile-dropdown.md)
-- **TASK-0062 (Refined)**: [`0062-tideline-identity-tokens-type-scale-and-motion-tokens`](refined/0062-tideline-identity-tokens-type-scale-and-motion-tokens.md)
-- **TASK-0073 (Refined)**: [`0073-front-end-performance-budget-in-ci`](refined/0073-front-end-performance-budget-in-ci.md)
+- **TASK-0061 (Complete)**: [`0061-move-theme-units-and-status-into-a-profile-dropdown`](complete/0061-move-theme-units-and-status-into-a-profile-dropdown.md)
+- **TASK-0062 (Complete)**: [`0062-tideline-identity-tokens-type-scale-and-motion-tokens`](complete/0062-tideline-identity-tokens-type-scale-and-motion-tokens.md)
+- **TASK-0073 (Complete)**: [`0073-front-end-performance-budget-in-ci`](complete/0073-front-end-performance-budget-in-ci.md)
 - **TASK-0067 (Refined)**: [`0067-a-hand-drawn-svg-condition-icon-set-with-day-and-night-varia`](refined/0067-a-hand-drawn-svg-condition-icon-set-with-day-and-night-varia.md)
 - **TASK-0063 (Refined)**: [`0063-living-sky-hero-background-from-sun-altitude-and-conditions`](refined/0063-living-sky-hero-background-from-sun-altitude-and-conditions.md)
 - **TASK-0064 (Refined)**: [`0064-plain-language-today-in-a-sentence-summary`](refined/0064-plain-language-today-in-a-sentence-summary.md)
