@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SkyCard } from "./SkyCard";
 import { ThemeProvider, ThemeToggle } from "./ThemeContext";
@@ -62,15 +62,39 @@ afterEach(() => {
 describe("US-0022 sky card and theme", () => {
   it("shows sunrise, sunset, daylight change, golden hours and the moon", async () => {
     await show("2026-12-25T17:00:00Z");
-    expect(await screen.findByText("7:59 AM")).toBeInTheDocument();
-    expect(screen.getByText("4:21 PM")).toBeInTheDocument();
+    await screen.findByRole("heading", { name: "Sun and moon" });
+    const facts = within(document.querySelector(".sky-facts") as HTMLElement);
+    expect(facts.getByText("7:59 AM")).toBeInTheDocument();
+    expect(facts.getByText("4:21 PM")).toBeInTheDocument();
     expect(screen.getByText(/8h 22m/)).toBeInTheDocument();
     expect(screen.getByLabelText("+21s from yesterday")).toBeInTheDocument();
     expect(screen.getByText("7:36 AM–8:52 AM, 3:27 PM–4:43 PM")).toBeInTheDocument();
     expect(screen.getByText("Waxing Gibbous")).toBeInTheDocument();
-    expect(screen.getByText(/92% lit/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Waxing Gibbous, 92% lit" })).toHaveAttribute(
+      "data-waxing",
+      "true",
+    );
     const phases = screen.getByRole("list", { name: "Next moon phases" });
     expect(phases.firstChild).toHaveTextContent("Full");
+  });
+
+  it("puts the sun where it is at 10:00 and says when it sets", async () => {
+    await show("2026-12-25T18:00:00Z");
+    const arc = await screen.findByRole("img", {
+      name: "Sun 24% through the day; sets 4:21 PM, in 6 h 21 min",
+    });
+    expect(arc).toHaveAttribute("data-phase", "day");
+    // (18:00 − 15:59) / (00:21 − 15:59) = 121 / 502 of the daylight.
+    expect(Number(arc.getAttribute("data-fraction"))).toBeCloseTo(121 / 502, 3);
+    expect(arc.querySelectorAll(".sun-golden")).toHaveLength(2);
+    expect(arc.querySelectorAll(".sun-twilight")).toHaveLength(2);
+  });
+
+  it("counts down to sunrise before dawn", async () => {
+    await show("2026-12-25T14:49:00Z");
+    const arc = await screen.findByRole("img", { name: "Sun rises in 1 h 10 min, at 7:59 AM" });
+    expect(arc).toHaveAttribute("data-phase", "before");
+    expect(arc.querySelector(".sun-disc")).toHaveAttribute("data-below", "true");
   });
 
   it("applies the night theme 10 minutes after civil dusk under System", async () => {

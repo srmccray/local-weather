@@ -31,12 +31,84 @@
 }
 
 .moon-dark {
-  fill: var(--surface-raised);
-  stroke: var(--border-subtle);
+  fill: var(--moon-shadow);
 }
 
 .moon-lit {
-  fill: var(--text-primary);
+  fill: var(--moon-lit);
+}
+
+.moon-rim {
+  fill: none;
+  stroke: var(--water-line);
+  stroke-width: 1;
+}
+
+/* The sun arc (TASK-0069). */
+.sun-arc {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
+  margin: var(--space-3) auto 0;
+  overflow: visible;
+}
+
+.sun-horizon {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.sun-twilight {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.sun-twilight-dawn {
+  stroke: var(--sky-dawn);
+}
+
+.sun-twilight-dusk {
+  stroke: var(--sky-dusk);
+}
+
+.sun-path,
+.sun-golden,
+.sun-travelled {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.sun-path {
+  stroke: var(--border-subtle);
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
+}
+
+.sun-golden {
+  stroke: var(--sky-dusk);
+  stroke-width: 5;
+}
+
+.sun-travelled {
+  stroke: var(--water-line);
+  stroke-width: 2;
+}
+
+.sun-disc {
+  fill: var(--sun-disc);
+  stroke: var(--ink-primary);
+  stroke-width: 1;
+}
+
+.sun-disc[data-below] {
+  opacity: 0.6;
+}
+
+.sun-end {
+  fill: var(--text-secondary);
+  font-size: 11px;
+  text-anchor: middle;
 }
 
 .sky-phases {

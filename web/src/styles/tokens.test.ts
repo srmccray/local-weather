@@ -23,6 +23,7 @@ const pairs: [string, string, number][] = [
   ...SIGNAL.flatMap((t) => SURFACES.slice(1).map((s): [string, string, number] => [t, s, 4.5])),
   ...GRAPHIC.flatMap((t) => SURFACES.map((s): [string, string, number] => [t, s, 3])),
   ["--surface-card", "--accent", 4.5],
+  ["--moon-lit", "--moon-shadow", 3],
 ];
 
 describe("Tideline tokens (TASK-0062)", () => {
