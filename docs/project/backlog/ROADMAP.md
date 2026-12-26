@@ -30,8 +30,8 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **O1: Profile & identity** | `feat/m9-profile-and-identity` | TASK-0061, TASK-0062, TASK-0073: Profile menu, Tideline tokens + ADR-0027, performance budget (the baseline is taken before the visual work) | — (independent of M and N) | Complete (#61) |
 | **O2: Glance** | `feat/m9-glance` | TASK-0067, TASK-0063, TASK-0064: Condition icons, living-sky hero, plain-language summary | O1 | Complete (#63) |
 | **O3: Layout & motion** | `feat/m9-layout-and-motion` | TASK-0065, TASK-0068: Sections, nav and desktop grid; the motion system | O2 | Complete (#64) |
-| **O4: Data visuals** | `feat/m9-data-visuals` | TASK-0066, TASK-0069, TASK-0070: Meteogram, sun arc and moon, day detail sheet | O3 | — |
-| **O5: Polish** | `feat/m9-polish` | TASK-0071, TASK-0072: Calmer freshness and alerts; the accessibility pass | O4 | — |
+| **O4: Data visuals** | `feat/m9-data-visuals` | TASK-0066, TASK-0069, TASK-0070: Meteogram, sun arc and moon, day detail sheet | O3 | Complete (#66) |
+| **O5: Polish** | `feat/m9-polish` | TASK-0071, TASK-0072: Calmer freshness and alerts; the accessibility pass | O4 | Complete (#67) |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.

@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0069'
 title: "Sun-arc and moon-phase visual for the sky card"
-status: Refined
+status: Complete
+prs: ["#66"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -73,3 +74,15 @@ Scenario: The sun sits where it is
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C8.
+
+## Completion Evidence (2026-12-26)
+
+Shipped in #66 (commit `feat(web): draw the sun's arc and the moon's phase on the Sky card`).
+
+- **Sun arc.** The sun sits at its daylight fraction on a half-ellipse, with civil twilight extending the horizon and golden hours in `--sky-dusk`.
+- **Labels.** It is a `role="img"` with a label such as "Sun 24% through the day; sets 4:21 PM, in 6 h 21 min". Before sunrise it reads "Sun rises in 1 h 10 min, at 7:59 AM".
+- **Motion.** The sun eases along the arc on first view only, and never under reduced motion.
+- **Moon.** It is drawn from the lit fraction and the waxing or waning side, labelled "Waxing Gibbous, 92% lit".
+- **Tests.** Vitest covers the scenario at 10:00 on Dec 25 (fraction 121/502 and the sunset label), the arc and segment geometry, spoken durations, and the moon's lit share at 0 to 100%. `e2e/sky.spec.ts` checks the sun's place and the countdown before sunrise, with axe in day and night.
+
+This also fixes a bug: the old moon icon drew the lit part in ink, so a 92% moon looked black in the day theme. New `--moon-lit` and `--moon-shadow` tokens are tested at 3:1.
