@@ -99,7 +99,7 @@ export function TideCard() {
           </text>
         ))}
         {withSurge && <path d={linePath(surged, xi, y)} className="tide-surge" />}
-        <path d={linePath(values, xi, y)} className="tide-line" />
+        <path d={linePath(values, xi, y)} className="tide-line" pathLength={1} data-draw="" />
         {inWindow.map((e) => (
           <g key={e.t} className="tide-extreme" data-king={e.king || undefined}>
             <circle cx={x(e.t)} cy={y(heightValue(e.h, units))} r={3} />

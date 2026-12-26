@@ -48,6 +48,13 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - **Header pill.** `HeaderTemp` repeats the hero's temperature and condition once the hero is behind the sticky bars. The hero publishes them through `HeroSnapshotProvider`.
   - **Grid.** Each section is a size container. From a 56rem container, cards sit in two columns, with the banner, the outlook, the radar, the last year and lone cards spanning both. From 72rem they sit in three phone-width columns.
   - **Order.** DOM order always matches visual order.
+- **Motion system (TASK-0068).**
+  - **Reveal.** `lib/useReveal.ts` handles cards that arrive by scrolling. Cards on screen at first paint get `data-reveal="none"` and never animate, so reveals cannot delay LCP. Cards below rise and fade in once, staggered 40 ms within their row. The 48-hour temperature line and the tide curve draw on as they reveal (`data-draw`, `pathLength=1`).
+  - **Changes.** `lib/useTween.ts` counts the hero temperature to a new value on refresh, while the accessible name stays the final value.
+  - **Switches.** `lib/viewTransition.ts` cross-fades theme and unit switches where supported.
+  - **Dialogs.** The alert and history dialogs ease in and out with `@starting-style` and `allow-discrete`, with no JS exit hook.
+  - **Reduced motion.** Under reduced motion none of this runs.
+  - **Tests.** `e2e/settle.ts` reveals every card and waits for finite animations before axe runs.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.

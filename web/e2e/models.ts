@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { settled } from "./settle";
 import recordedIndex from "../src/radar/weather-maps.fixture.json" with { type: "json" };
 
 // Read models for the signed-in dashboard against stubbed data: no live identity-service,
@@ -254,6 +255,7 @@ export function tidesJson() {
 }
 
 export async function blocking(page: Page) {
+  await settled(page);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   return results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
 }
