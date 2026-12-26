@@ -35,14 +35,16 @@ function hourly() {
   };
 }
 
+const shift = (iso: string, min: number) => new Date(Date.parse(iso) + min * 60_000).toISOString();
+// Civil twilight runs 35 minutes either side of the sun, as in a Greenbank December.
 const sunDay = (date: string, rise: string, set: string) => ({
   date,
   sun: {
-    civil_dawn: null,
+    civil_dawn: shift(rise, -35),
     sunrise: rise,
     solar_noon: rise,
     sunset: set,
-    civil_dusk: null,
+    civil_dusk: shift(set, 35),
     golden_morning: null,
     golden_evening: null,
     day_length_s: null,
@@ -92,28 +94,43 @@ afterEach(() => {
 });
 
 describe("US-0018 next-48-hours chart", () => {
-  it("summarizes the next rain and labels the 3 PM bar", async () => {
+  it("summarizes the next rain and draws the meteogram rows", async () => {
     const { container } = await show();
     expect(await screen.findByText("Rain likely after 3 PM")).toBeInTheDocument();
-    const bar = container.querySelector('rect[data-hour="2026-12-25T23:00:00.000Z"]');
-    expect(bar?.querySelector("title")?.textContent).toBe("3 PM: 70%");
-    // QPF is labelled where an hour has at least 0.01 in.
-    expect([...container.querySelectorAll(".chart-qpf")].map((t) => t.textContent)).toEqual([
-      "0.12",
+    // Only the wet hour gets a bar, coloured by intensity: 3 mm/h is heavy (level 3).
+    const bars = [...container.querySelectorAll(".chart-rain")];
+    expect(bars.map((b) => [b.getAttribute("data-hour"), b.getAttribute("data-level")])).toEqual([
+      ["2026-12-25T23:00:00.000Z", "3"],
     ]);
+    expect(container.querySelector(".chart-pop")?.getAttribute("d")).toMatch(/^M/);
+    expect(container.querySelector(".chart-feels")?.getAttribute("d")).toMatch(/^M/);
+    expect(container.querySelector(".chart-temp-area")?.getAttribute("d")).toMatch(/Z$/);
+    // An arrow every 3 h; the hour without a gust has no gust tick.
     expect(container.querySelectorAll(".chart-arrow")).toHaveLength(16);
+    expect(container.querySelectorAll(".chart-gust-tick")).toHaveLength(16);
+    // A condition icon every 3 h.
+    const icons = container.querySelectorAll(".meteogram-icons > span");
+    expect(icons).toHaveLength(16);
+    expect(container.querySelector(".chart-now")?.getAttribute("data-at")).toBe(
+      new Date(START + 60_000).toISOString(),
+    );
   });
 
-  it("is keyboard scrubbable and announces the hour", async () => {
+  it("is keyboard scrubbable by hour, six hours and the ends", async () => {
     const { container } = await show();
     const chart = await screen.findByRole("slider", { name: "Hour of the next 48 hours" });
     chart.focus();
     expect(chart).toHaveAttribute("aria-valuenow", "0");
     fireEvent.keyDown(chart, { key: "ArrowRight" });
     expect(chart).toHaveAttribute("aria-valuenow", "1");
-    const readout = container.querySelector(".next48-readout");
-    expect(readout).toHaveAttribute("aria-live", "polite");
-    expect(readout).toHaveTextContent("8 AM: 43 °F, rain 10%, wind S 12 mph");
+    expect(container.querySelector(".next48-readout")).toHaveTextContent(
+      "8 AM: 43 °F (feels 36°), rain 10%, wind S 12 mph",
+    );
+    fireEvent.keyDown(chart, { key: "PageDown" });
+    expect(chart).toHaveAttribute("aria-valuenow", "7");
+    fireEvent.keyDown(chart, { key: "PageUp" });
+    fireEvent.keyDown(chart, { key: "PageUp" });
+    expect(chart).toHaveAttribute("aria-valuenow", "0");
     fireEvent.keyDown(chart, { key: "End" });
     expect(chart).toHaveAttribute("aria-valuenow", "47");
     fireEvent.keyDown(chart, { key: "ArrowRight" });
@@ -123,11 +140,14 @@ describe("US-0018 next-48-hours chart", () => {
     expect(chart).toHaveAttribute("aria-valuenow", "0");
     expect(chart).toHaveAttribute(
       "aria-valuetext",
-      "7 AM: 41 °F, rain 10%, wind S 12 gusting 20 mph",
+      "7 AM: 41 °F (feels 34°), rain 10%, wind S 12 gusting 20 mph",
     );
+    // Keyboard moves are announced by the slider itself, not the live region.
+    expect(screen.getByTestId("next48-announce")).toHaveTextContent("");
+    expect(screen.getByTestId("next48-announce")).toHaveAttribute("aria-live", "polite");
   });
 
-  it("shades night from the real sun times", async () => {
+  it("shades night from civil dusk to civil dawn", async () => {
     const { container } = await show();
     await screen.findByText("Rain likely after 3 PM");
     const nights = [...container.querySelectorAll(".chart-night")].map((r) => [
@@ -135,9 +155,18 @@ describe("US-0018 next-48-hours chart", () => {
       r.getAttribute("data-end"),
     ]);
     expect(nights).toEqual([
-      ["2026-12-25T15:00:00.000Z", "2026-12-25T15:57:00.000Z"],
-      ["2026-12-26T00:20:00.000Z", "2026-12-26T15:57:00.000Z"],
-      ["2026-12-27T00:20:00.000Z", "2026-12-27T14:00:00.000Z"],
+      ["2026-12-25T15:00:00.000Z", "2026-12-25T15:22:00.000Z"],
+      ["2026-12-26T00:55:00.000Z", "2026-12-26T15:22:00.000Z"],
+      ["2026-12-27T00:55:00.000Z", "2026-12-27T14:00:00.000Z"],
     ]);
+  });
+
+  it("offers the numbers as a table", async () => {
+    await show();
+    const summary = await screen.findByText("Show as table");
+    fireEvent.click(summary);
+    const rows = screen.getAllByRole("row");
+    expect(rows).toHaveLength(49);
+    expect(rows[1]).toHaveTextContent("7 AM");
   });
 });
