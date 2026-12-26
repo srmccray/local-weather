@@ -24,6 +24,10 @@ const pairs: [string, string, number][] = [
   ...GRAPHIC.flatMap((t) => SURFACES.map((s): [string, string, number] => [t, s, 3])),
   ["--surface-card", "--accent", 4.5],
   ["--moon-lit", "--moon-shadow", 3],
+  // Severity icons and alert borders (TASK-0071).
+  ...["--signal-warning", "--signal-watch", "--signal-advisory"].flatMap((t) =>
+    SURFACES.map((s): [string, string, number] => [t, s, 3]),
+  ),
 ];
 
 describe("Tideline tokens (TASK-0062)", () => {

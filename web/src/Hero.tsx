@@ -90,7 +90,13 @@ export function Hero() {
     >
       <div className="hero-top">
         <h2 id="now-heading">Now</h2>
-        <FreshnessChip observedAt={primary.observed_at} station={name} now={now} failed={error} />
+        <FreshnessChip
+          observedAt={primary.observed_at}
+          station={name}
+          now={now}
+          failed={error}
+          generatedAt={data?.generated_at}
+        />
       </div>
       <div className="hero-main">
         <p

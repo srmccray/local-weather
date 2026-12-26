@@ -166,6 +166,26 @@ describe("US-0019 alert banner", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("stacks a Gale Warning above a Coastal Flood Advisory with +1 more", async () => {
+    localStorage.clear();
+    const gale = { ...advisory, id: "gale", event: "Gale Warning", severity: "Moderate" };
+    serve({ "alerts.json": alerts([advisory, gale]) });
+    const { unmount } = render(<AlertBanner />);
+    await act(async () => {});
+    const banner = screen.getByRole("button", { name: /^Gale Warning/ });
+    expect(banner).toHaveAttribute("data-severity", "warning");
+    expect(banner).toHaveTextContent("+1 more");
+    expect(banner).toHaveAttribute("data-pulse", "true");
+    fireEvent.click(banner);
+    const items = within(screen.getByRole("dialog")).getAllByRole("article");
+    expect(items.map((a) => a.getAttribute("data-severity"))).toEqual(["warning", "advisory"]);
+    unmount();
+    // Seen now, so the next visit does not pulse.
+    render(<AlertBanner />);
+    await act(async () => {});
+    expect(screen.getByRole("button", { name: /^Gale Warning/ })).not.toHaveAttribute("data-pulse");
+  });
+
   it("renders nothing but its live region without alerts", async () => {
     serve({ "alerts.json": alerts([]) });
     const { container } = render(<AlertBanner />);
