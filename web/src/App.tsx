@@ -6,6 +6,7 @@ import { ClimateCard } from "./climate/ClimateCard";
 import { WaterYearCard } from "./climate/WaterYearCard";
 import { TideCard } from "./coast/TideCard";
 import { Tideline } from "./coast/Tideline";
+import { CardsPlaceholder, useFirstPaint } from "./FirstPaint";
 import { Hero } from "./Hero";
 import { Next48 } from "./Next48";
 import { Outlook } from "./Outlook";
@@ -17,6 +18,7 @@ import { UnitsProvider } from "./UnitsContext";
 export const PUBLIC_LOCATION_LABEL = "Greenbank, WA";
 
 export function App() {
+  const ready = useFirstPaint();
   return (
     <UnitsProvider>
       <ThemeProvider>
@@ -30,7 +32,8 @@ export function App() {
           <ProfileMenu />
           <Tideline />
         </header>
-        <main className="shell-main dashboard" id="main">
+        {!ready && <CardsPlaceholder />}
+        <main className="shell-main dashboard" id="main" hidden={!ready}>
           <AlertBanner />
           <Hero />
           <Next48 />
