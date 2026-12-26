@@ -107,6 +107,24 @@ export type WeatherIconName =
   | "wind"
   | "thunder";
 
+/** One clause of the hero's sentence (TASK-0064); times are UTC ISO strings. */
+export type SummaryClause = {
+  kind:
+    | "warning"
+    | "coastal_flood"
+    | "rain_start"
+    | "rain_end"
+    | "rain_peak"
+    | "dry"
+    | "gust"
+    | "freeze"
+    | "swing"
+    | "king_tide";
+  at: string | null;
+  value: number | string | null;
+  until: string | null;
+};
+
 export type ForecastDay = {
   day: string;
   temperature_min_c: number | null;
@@ -305,6 +323,8 @@ export type ReadModels = {
     station_names: Record<string, string>;
     /** The primary station since local midnight (TASK-0017). */
     today: TodaySummary;
+    /** Today in a sentence (TASK-0064); absent in documents published before it. */
+    summary?: { clauses: SummaryClause[]; generated_from: unknown };
   };
   "hourly.json": Envelope & {
     station: string | null;

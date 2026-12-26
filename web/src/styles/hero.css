@@ -37,6 +37,14 @@
   color: var(--text-primary) !important;
 }
 
+.hero-summary {
+  max-width: 40rem;
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--text-primary);
+  font-size: var(--type-body);
+  line-height: 1.45;
+}
+
 .hero-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));

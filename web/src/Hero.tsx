@@ -6,6 +6,7 @@ import { WeatherIcon } from "./icons/WeatherIcon";
 import { conditionFromText } from "./lib/conditions";
 import { usePageVisible } from "./lib/motion";
 import { cssStop, skyStops, type Conditions } from "./lib/sky";
+import { phrase } from "./summary/phrase";
 import { skyTheme } from "./lib/theme";
 import { useUnits } from "./UnitsContext";
 import { WindCompass } from "./WindCompass";
@@ -108,6 +109,9 @@ export function Hero() {
           units={units}
         />
       </div>
+      {data.summary && data.summary.clauses.length > 0 && (
+        <p className="hero-summary">{phrase(data.summary.clauses, units, now)}</p>
+      )}
       <dl className="hero-facts">
         <div>
           <dt>Humidity</dt>
