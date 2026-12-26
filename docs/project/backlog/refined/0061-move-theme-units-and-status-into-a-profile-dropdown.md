@@ -1,10 +1,10 @@
 ---
 id: 'TASK-0061'
 title: "Move theme, units and service status into a profile dropdown"
-status: Proposed
+status: Refined
 created: 2026-12-25
 target_bc: web
-target_release: M4
+target_release: M9
 slice_type: feat
 persona: "Wren"
 expected_lines: 260
@@ -14,8 +14,9 @@ governing_adrs:
   - ADR-0016
   - ADR-0006
 governing_prds:
-  - PRD-0005
-governing_stories: []
+  - PRD-0011
+governing_stories:
+  - US-0061
 mutation_scope: []
 ---
 
@@ -40,11 +41,20 @@ How it works:
 
 This is the shape movie-ranking-v2's `TopNavBar` account popover proved out, written here with this app's tokens.
 
-## Problem Statement & Context
-From [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md): on a 412 px phone, the header's US/Metric toggle, System/Day/Night toggle, service chip, email and **Sign out** take about 25% of the first screen, and the title wraps. The owner asked for theme and units to move into a profile dropdown. This slice also meets PRD-0011's first two checkable outcomes (a header at most 64 px tall; theme and units in two taps).
+**Design decisions (refined 2026-12-25):**
+- **Platform.** The panel is `popover="auto"`, which gives Escape and outside-click light dismiss natively. The trigger calls `showPopover()` and `hidePopover()` and listens for `toggle` to keep React state in sync. Where `showPopover` is missing (jsdom, older browsers), a `data-open` attribute and document listeners give the same behaviour.
+- **Placement.** CSS anchor positioning (`anchor-name` on the trigger, `position-anchor` plus `top: anchor(bottom)` on the panel), under `@supports`; otherwise `position: fixed` under the header's right edge. On viewports under 600 px it is a full-width sheet below the header.
+- **Focus.** Opening moves focus to the first control. Closing by Escape, an outside click or a selection that navigates (Sign out) returns focus to the trigger. Tab past the last control closes it.
+- **Header.** The title is `Greenbank` (with `, WA` visually hidden on phones), plus the `Whidbey Island` subtitle, the avatar and nothing else. The status line moves into the menu, and its `aria-live` region keeps announcing changes.
+- Removes `UnitToggle` and `ThemeToggle` from the header in every state, including the offline gate (TASK-0020).
 
-- Governing PRD: [`PRD-0005: Now and Next Dashboard`](../../product/accepted/prd-0005-now-and-next-dashboard.md)
-- Related: [`PRD-0011`](../../product/shaped/prd-0011-weather-ui-identity-layout-and-motion.md) (shaped)
+**Touches:** `App.tsx` (header), new `profile/ProfileMenu.tsx` replacing `OwnerMenu.tsx`, `ThemeContext.tsx` and `UnitsContext.tsx` (the toggles become segmented controls used inside the menu), `StatusChip.tsx` (rendered as a menu row), new `lib/presence.ts` (`useExitPresence`), new `styles/profile.css`, `styles/shell.css`, `App.test.tsx`, `e2e/shell.spec.ts`, new `e2e/profile.spec.ts`.
+
+## Problem Statement & Context
+From [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md): the header takes about 25% of a phone's first screen, the page is about 4,580 px of equal-weight cards, nothing gives the answer in words, and the look has no identity tied to the place.
+
+- Governing PRD: [`PRD-0011: Weather UI Identity, Layout and Motion`](../../product/accepted/prd-0011-weather-ui-identity-layout-and-motion.md)
+- Governing story: [`US-0061`](../../user_stories/accepted/us-0061-move-theme-units-and-service-status-into-a-profile.md)
 - Persona: Wren
 
 ## Definition of Done (Blackbox Frontdoor TDD)
@@ -77,17 +87,16 @@ Scenario: The header is compact
 ```
 
 ## Mutation Testing Scope
-- Web only. The menu's open and close state helper is covered by Vitest tables; behaviour is covered by Playwright with axe.
+- Web only. The pure helpers named in Touches are covered by exhaustive Vitest boundary tables (as for `units` and `freshness`, TASK-0017).
 
 ## Hypothesis Invariant Properties
-- In Vitest, every route to closing (Escape, an outside click, focus leaving, a selection that navigates) returns focus to the trigger.
+- The pure helpers are total over their inputs (Vitest tables), and reduced motion yields no running animations.
 
 ## Scope & Architectural Invariants
 - Target Bounded Context: `web`.
 - Estimated Implementation Diff: about 260 lines.
-- No new dependencies (ADR-0016). It uses the Popover API with an anchor-positioning fallback.
-- File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+- No new dependencies, web fonts or animation libraries (ADR-0016).
+- File Length Limit: source files strictly <500 lines, and stylesheets under 300 (ADR-0002).
 
 ## Research Notes
-- movie-ranking-v2's `TopNavBar.tsx` account pill and popover (with a Theme segmented control and exit presence) is the reference pattern, written fresh here.
-- Platform support for anchor positioning and the sources are in [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md).
+- Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md).
