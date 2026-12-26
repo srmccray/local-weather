@@ -18,7 +18,7 @@ export function ClimateCard() {
   if (!data) {
     return (
       <section className="card" aria-labelledby="climate-heading" aria-busy={loading}>
-        <h2 id="climate-heading">Normals and records</h2>
+        <h3 id="climate-heading">Normals and records</h3>
         {!loading && <p>Climate data is unavailable right now.</p>}
       </section>
     );
@@ -30,7 +30,7 @@ export function ClimateCard() {
 
   return (
     <section className="card climate-card" aria-labelledby="climate-heading">
-      <h2 id="climate-heading">Normals and records</h2>
+      <h3 id="climate-heading">Normals and records</h3>
       {broken && (
         <p className="climate-new-record" role="status">
           <strong>New record {data.new_record}</strong> (old: {deg(broken.value_c)}, {broken.year})

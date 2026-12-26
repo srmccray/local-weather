@@ -38,7 +38,7 @@ export function TideCard() {
   if (!data || xs.length < 2) {
     return (
       <section className="card" aria-labelledby="tide-heading" aria-busy={loading}>
-        <h2 id="tide-heading">Tides</h2>
+        <h3 id="tide-heading">Tides</h3>
         {!loading && <p>The tide predictions are unavailable right now.</p>}
       </section>
     );
@@ -67,7 +67,7 @@ export function TideCard() {
   return (
     <section className="card tide-card" aria-labelledby="tide-heading">
       <div className="tide-head">
-        <h2 id="tide-heading">Tides</h2>
+        <h3 id="tide-heading">Tides</h3>
         {flood && (
           <button type="button" className="tide-flood" aria-haspopup="dialog" onClick={dialog.open}>
             Coastal Flood

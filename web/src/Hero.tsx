@@ -7,6 +7,7 @@ import { conditionFromText } from "./lib/conditions";
 import { usePageVisible } from "./lib/motion";
 import { cssStop, skyStops, type Conditions } from "./lib/sky";
 import { phrase } from "./summary/phrase";
+import { usePublishSnapshot } from "./layout/HeroSnapshot";
 import { skyTheme } from "./lib/theme";
 import { useUnits } from "./UnitsContext";
 import { WindCompass } from "./WindCompass";
@@ -41,6 +42,13 @@ export function Hero() {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const shown = data?.primary ? data.stations[data.primary] : undefined;
+  usePublishSnapshot(
+    shown && shown.temperature_c !== null
+      ? { temperature: temperature(shown.temperature_c, units), description: shown.description }
+      : null,
+  );
 
   if (loading && !data) {
     return (
