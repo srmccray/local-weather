@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0070'
 title: "Day detail sheet from the 7-day outlook"
-status: Refined
+status: Complete
+prs: ["#66"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -71,3 +72,18 @@ Scenario: Open a day
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C9.
+
+## Completion Evidence (2026-12-26)
+
+Shipped in #66 (commit `feat(web): open any outlook day in a detail sheet`).
+
+- **Opening.** Each 7-day row is a button that opens a native `<dialog>`: a bottom sheet under 600 px and a right-side panel above that.
+- **Contents.** The day's meteogram (local midnight to midnight, or "Hourly detail starts closer to the day"), the NWS day and night narratives, sunrise and sunset, and that day's tides.
+- **Navigation.** Previous and next buttons, left and right keys and a swipe move between days. Escape or Close returns focus to the row of the day last shown.
+- **Tests.**
+  - Vitest: opening, paging and focus return.
+  - `e2e/outlook.spec.ts`: a day with chart, narrative, sun times and tides; bottom sheet versus side panel by width; Escape returning focus; a swipe; axe in day and night with the sheet open.
+
+Deviations:
+- The meteogram takes the day's hours and a label rather than a `range` prop.
+- The climate normal and record are not in the sheet, because `climate.json` covers only today.

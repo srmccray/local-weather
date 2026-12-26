@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0066'
 title: "Meteogram upgrade for the next 48 hours, with scrubbing"
-status: Refined
+status: Complete
+prs: ["#66"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -87,3 +88,21 @@ Scenario: Night is shaded
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C5.
+
+## Completion Evidence (2026-12-26)
+
+Shipped in #66 (commit `feat(web): turn the 48-hour chart into a scrubbable meteogram`). The deploy succeeded at 2446112, and unsigned requests still answer `302` for `/` and `/sw.js` and `401` for `/data/now.json`.
+
+- **Rows.** Temperature is an area with a dashed feels-like line. Rain bars are coloured by intensity (`--water-1..4` at 0.5, 2.5 and 7.5 mm/h), with chance as a line on a right-hand axis. Wind arrows come every 3 h, scaled by speed, with gust ticks.
+- **Icons.** Condition icons from `conditionFromHour` sit over every third hour. These were deferred from TASK-0067.
+- **Night and now.** Night is shaded from civil dusk to civil dawn, and a dashed line marks now.
+- **Scrubbing.** Arrow keys move an hour, PageUp/PageDown six, Home/End to the ends. Pointer drags are announced in a polite live region at most every 500 ms; keyboard moves are announced by the slider's `aria-valuetext`.
+- **Table.** "Show as table" lists every hour.
+- **Tests.** The geometry is pure (`meteogram/layout.ts`) and covered by Vitest boundary tables. `e2e/next48.spec.ts` covers the following, with axe in day and night:
+  - Six right-arrow presses move the readout six hours ahead.
+  - The night band starts at the fixture's civil dusk.
+  - A drag is announced and settles where it stopped.
+
+Deviation: the meteogram is a `role="slider"` (kept from TASK-0018) rather than a bare focusable group, because the slider gives screen readers the value on every key press.
+
+CI found that the e2e computed its expected hour in the machine's zone; it now uses the site zone, and the suite passes under `TZ=UTC`.

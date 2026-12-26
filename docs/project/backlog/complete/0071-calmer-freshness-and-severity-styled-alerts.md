@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0071'
 title: "Calmer freshness and severity-styled alerts"
-status: Refined
+status: Complete
+prs: ["#67"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -72,3 +73,14 @@ Scenario: Several alerts stack by severity
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C10.
+
+## Completion Evidence (2026-12-26)
+
+Shipped in #67 (commit `feat(web): calm the freshness chip and style alerts by severity`). The deploy succeeded at 2742cc4, and unsigned requests still answer `302` for `/` and `/sw.js` and `401` for `/data/now.json`.
+
+- **Freshness.** It reads "Port Townsend · 12 min ago" beside a 0.5rem dot. The dot is green while fresh and amber once aging, and stale adds the word "stale". A "?" button explains the station and when the next update is due, and Escape returns focus to it.
+- **Severity.** `lib/alerts.ts` assigns warning (`--signal-warning`, triangle), watch (`--signal-watch`, diamond) or advisory (`--signal-advisory`, circle), from the event name and then the NWS severity. It ranks warning, then watch, then advisory, each by onset. The signal tones are tested at 3:1 on every surface.
+- **Banner.** It shows "until 6 PM tomorrow" (from `ends`, else `expires`) and "+N more". An unseen alert (`lw-seen-alerts`) pulses once, never under reduced motion.
+- **Scenario.** A Gale Warning stacks above a Coastal Flood Advisory in the warning style with "+1 more". This is covered by Vitest and by `e2e/alerts.spec.ts`, which also checks that the pulse is gone after a reload, that no pulse animates under reduced motion, and axe in night with the explanation open.
+
+Deviation: the explanation is a toggled panel rather than a native popover, because a top-layer popover cannot sit under its button without anchor positioning.

@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0072'
 title: "Accessibility pass: forced colours, 200% zoom and chart data tables"
-status: Refined
+status: Complete
+prs: ["#67"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -80,3 +81,20 @@ Scenario: Reflow at 320 px
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C11.
+
+## Completion Evidence (2026-12-26)
+
+Shipped in #67 (commit `feat(web): keep charts readable in forced colours, reflow and as tables`).
+
+- **Forced colours.** `styles/a11y.css` uses `CanvasText` for lines, axes and markers, `Highlight` for bars, and transparent shading. The heatmap carries its bins as patterns.
+  - `e2e/a11y.spec.ts` checks the following under `forcedColors: 'active'`, and axe passes:
+    - The 48-hour temperature line, the tide line and the axes resolve to the text colour.
+    - Night shading is transparent.
+    - Heatmap bins keep their patterns.
+- **Reflow.** A 640 px window at `zoom: 2` lays out at 320 CSS px and 200%. No card scrolls sideways except the radar and the calendar, and the page does not either.
+- **Tables.** Every chart (the 48 hours, tides, the month and the water year) has a "Show as table" disclosure through `charts/ChartTable.tsx`. The e2e opens each, and axe passes.
+- **Focus.** Rings use `--focus-ring`, tested at 3:1 against every surface.
+
+Deviation: the reflow check uses a 640 px window at zoom 2 rather than a 320 px window at zoom 2. The latter would lay out at 160 CSS px, which is below what WCAG 1.4.10 asks.
+
+Verification: Vitest 590 passed, Playwright 129 passed in both the local time zone and UTC.
