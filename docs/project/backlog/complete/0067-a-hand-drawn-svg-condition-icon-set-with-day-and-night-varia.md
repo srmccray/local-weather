@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0067'
 title: "A hand-drawn SVG condition icon set with day and night variants"
-status: Refined
+status: Complete
+prs: ["#63"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -73,3 +74,14 @@ Scenario: Every condition has an icon
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C6.
+
+## Completion Evidence (2026-12-26)
+
+Shipped in #63 (commit `feat: draw weather icons for drizzle, heavy rain and sleet, and show one in the hero`). The deploy succeeded at a3456f7.
+
+- **One vocabulary.** `forecasts/periods.py` now has 12 icon names, adding drizzle, heavy-rain and sleet. `tests/fixtures/icon_cases.json` is shared by pytest (`tests/test_forecast_periods_properties.py`, which also checks that every name is reachable) and Vitest (`web/src/lib/conditions.test.ts`), so the collector and the web agree on every case.
+- **Hourly mapping.** `lib/conditions.ts` maps an hour to a condition (`conditionFromHour`): precipitation, chance, temperature for snow and sleet, and sky cover.
+- **Glyphs.** `WeatherIcon` draws the three new glyphs and switches to night variants. The hero shows the current condition's icon, with night taken from the almanac.
+- **Motion.** Ambient motion (the sun turning, drops falling) runs only under `prefers-reduced-motion: no-preference`.
+
+Deviation: the 3-hourly icons on the meteogram move to TASK-0066, which redraws that chart.

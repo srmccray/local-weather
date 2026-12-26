@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0064'
 title: "Plain-language \"today in a sentence\" summary"
-status: Refined
+status: Complete
+prs: ["#63"]
 created: 2026-12-25
 target_bc: forecasts
 target_release: M9
@@ -92,3 +93,17 @@ Scenario: A warning always comes first
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C3.
 - mutation: `src/forecasts/summary.py` >=80% (ADR-0009).
+
+## Completion Evidence (2026-12-26)
+
+Shipped in #63 (commit `feat: say today in a sentence under the hero temperature`).
+
+- **Summary model.** `forecasts/summary.py` picks at most three clauses for the next 24 hours, by priority: warnings, coastal flooding, rain starting or ending, peak rain, gusts, freezing, a temperature swing, and king tides. `now.json` carries them as `summary`.
+- **Phrasing.** The web phrases the clauses in the reader's units and time zone (`summary/phrase.ts`).
+- **Tests.**
+  - BDD scenarios: `tests/features/summary.feature`.
+  - Property tests: `tests/test_summary_properties.py` (one to three clauses, none in the past).
+  - mutmut: 91% killed, and the survivors are equivalent.
+- **Prod.** After the deploy, the 02:33 UTC collect published `summary` in prod `now.json`. It held three clauses: a Coastal Flood Warning until 10 AM, rain starting at 4 AM, and gusts of about 35 mph at 11 AM.
+
+Documented in `docs/reference/collector.md`.
