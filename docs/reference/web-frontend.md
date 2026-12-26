@@ -41,6 +41,7 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - Both themes are emitted as `light-dark()` pairs in `--hero-sky-top` and `--hero-sky-bottom`. These are registered with `@property` so they cross-fade over `--motion-drift`.
   - Every stop stays near its theme's card lightness, so there is no scrim. `lib/sky.test.ts` sweeps every 10 minutes across five conditions and requires hero text at 4.5:1 in both themes.
   - The rain or snow layer exists only with no motion preference, while it is wet now, and while the tab is visible (`data-precip`).
+- **Today in a sentence (TASK-0064).** The server picks and orders the clauses (`now.json` `summary`). `summary/phrase.ts` only words them: each clause in the owner's units, rounded to the hour in the site zone ("about 11 PM", "tomorrow morning"), with a rain peak joined to its rain clause. Tide times are exact.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.

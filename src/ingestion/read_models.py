@@ -19,6 +19,7 @@ from core.location import TOWN_POINT
 from forecasts.alerts import AlertRecord, digest
 from forecasts.marine import MarineHour, MarinePeriod, marine_doc
 from forecasts.periods import NarrativePeriod, outlook, period_doc
+from forecasts.summary import TideMark, summarise, summary_doc
 from forecasts.vintages import VALUE_FIELDS as FORECAST_FIELDS
 from forecasts.vintages import Vintage, daily_summary, upcoming
 from ingestion.freshness import FreshnessEntry
@@ -186,6 +187,12 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
             "today": vars(
                 today(inputs.history.get(primary, ()) if primary else (), generated_at, zone)
             ),
+            "summary": summary_doc(
+                summarise(ahead, inputs.alerts, tide_marks(inputs.tides), generated_at)
+                if vintage
+                else (),
+                forecast_meta,
+            ),
         },
         "hourly.json": {
             **common,
@@ -223,6 +230,13 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
         }
     )
     return files
+
+
+def tide_marks(snap: TideSnapshot | None) -> list[TideMark]:
+    """Tide extremes as plain values for ``forecasts.summary`` (ADR-0014)."""
+    if snap is None:
+        return []
+    return [TideMark(e.time, e.height_m, is_king(e, snap.king_threshold_m)) for e in snap.extremes]
 
 
 def _reading(r: AirReading) -> dict[str, Any]:

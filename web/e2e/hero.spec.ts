@@ -54,3 +54,30 @@ test.describe("US-0063 living sky", () => {
     await expect(hero).not.toHaveAttribute("data-precip");
   });
 });
+
+test.describe("US-0064 today in a sentence", () => {
+  test("the hero says what matters next, in the owner's units", async ({ page }) => {
+    const now = nowJson(5);
+    const at = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
+    await signedIn(page, {
+      ...everything(-287),
+      "now.json": {
+        ...now,
+        summary: {
+          clauses: [
+            { kind: "rain_start", at: at(5), value: null, until: null },
+            { kind: "gust", at: at(14), value: 13.4, until: null },
+          ],
+          generated_from: null,
+        },
+      },
+    });
+    await page.goto("/");
+    const sentence = page.locator(".hero-summary");
+    await expect(sentence).toContainText(/^Rain from about \d+ (AM|PM)/);
+    await expect(sentence).toContainText("Gusts to 30 mph");
+    await page.getByRole("button", { name: "Profile and settings" }).click();
+    await page.getByRole("button", { name: "Metric" }).click();
+    await expect(sentence).toContainText("Gusts to 13 m/s");
+  });
+});
