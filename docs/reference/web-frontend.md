@@ -66,6 +66,10 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - **Scrubbing.** Arrow keys move an hour, PageUp/PageDown six, Home/End to the ends. Pointer drags announce through a polite live region at most every 500 ms, while keyboard moves are announced by the slider's `aria-valuetext`.
   - **Table.** "Show as table" holds every hour's numbers.
   - **Labels.** Axis labels thin to every 12 h under 400 px.
+- **Sun arc and moon (TASK-0069).**
+  - **Geometry.** `sky/arc.ts` holds the pure geometry: the sun's daylight fraction and its point on a half-ellipse, golden-hour and twilight segments, spoken durations, and the moon's lit path (limb semicircle plus an elliptical terminator of x radius `|1 - 2k| r`).
+  - **Sun arc.** `sky/SunArc.tsx` is a `role="img"` labelled, for example, "Sun 24% through the day; sets 4:21 PM, in 6 h 21 min". Before sunrise it reads "Sun rises in 1 h 10 min, at 7:59 AM". The sun eases along the arc the first time it is on screen, and never under reduced motion.
+  - **Moon.** `sky/MoonPhase.tsx` is labelled "Waxing Gibbous, 92% lit". The `--moon-lit` and `--moon-shadow` tokens are tested at 3:1 against each other.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.

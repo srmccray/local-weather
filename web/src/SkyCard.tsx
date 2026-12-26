@@ -1,4 +1,5 @@
-import { MoonIcon } from "./MoonIcon";
+import { MoonPhase } from "./sky/MoonPhase";
+import { SunArc } from "./sky/SunArc";
 import { useTheme } from "./ThemeContext";
 import { change, clockTime, duration, shortDate } from "./lib/time";
 
@@ -29,6 +30,7 @@ export function SkyCard() {
   return (
     <section className="card sky-card" aria-labelledby="sky-heading">
       <h3 id="sky-heading">Sun and moon</h3>
+      <SunArc day={today} tomorrow={data.days[1]} now={Date.now()} />
       <dl className="sky-facts">
         <div>
           <dt>Sunrise</dt>
@@ -58,8 +60,12 @@ export function SkyCard() {
         </div>
       </dl>
       <div className="sky-moon">
-        <MoonIcon illumination={moon.illumination} waxing={moon.age_days < HALF_CYCLE_DAYS} />
-        <p>
+        <MoonPhase
+          illumination={moon.illumination}
+          waxing={moon.age_days < HALF_CYCLE_DAYS}
+          name={moon.name}
+        />
+        <p aria-hidden="true">
           <strong>{moon.name}</strong>, {Math.round(moon.illumination * 100)}% lit
         </p>
       </div>
