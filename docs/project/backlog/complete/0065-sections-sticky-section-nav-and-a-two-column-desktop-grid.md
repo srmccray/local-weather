@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0065'
 title: "Sections, sticky section nav and a two-column desktop grid"
-status: Refined
+status: Complete
+prs: ["#64"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -83,3 +84,21 @@ Scenario: Desktop uses the width
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C4.
+
+## Completion Evidence (2026-12-26)
+
+Shipped in #64 (commit `feat(web): group cards into sections with a sticky nav and a desktop grid`). The deploy succeeded at aa48e1c, and unsigned requests still answer `302` for `/` and `/sw.js` and `401` for `/data/now.json`.
+
+- **Sections.** The dashboard is four `<section>`s: Now, Coast, Sky and Climate. Card titles are `h3`, while dialogs keep `h2`.
+- **Nav.** A sticky chip nav sits under the header.
+- **e2e.** `e2e/layout.spec.ts` covers the following:
+  - Selecting Coast puts Tides just under the nav, marks Coast `aria-current`, focuses the Coast heading and sets `#coast`. axe passes.
+  - The current chip follows the scroll, and the last section is current at the page's end.
+  - Once the hero scrolls away, the header repeats `47°F Light Rain`, and the header stays at most 64 px tall.
+  - At 1440 px, Tides and Marine share a row, the hero sits beside the 48 hours, and the page is under 60% of its 412 px height. axe passes.
+- **Vitest.** `layout/sections.test.ts` covers the spy's choice.
+
+Three deviations:
+- From 72rem the grid uses three phone-width columns, not two, to meet the 60% density target. DOM order still matches visual order.
+- The header pill is positioned out of flow, so the header's height does not depend on font metrics. CI's Linux fonts had wrapped the subtitle.
+- The outlook and history loading states carry their layout classes, so cards do not jump columns when data arrives.
