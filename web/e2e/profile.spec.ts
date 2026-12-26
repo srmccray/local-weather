@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { blocking, everything, openProfile, settledMenu, signedIn } from "./models";
+import { blocking, everything, signedIn } from "./models";
+import { openProfile, settledMenu } from "./menus";
 
 test.describe("US-0061 profile menu", () => {
   test("preferences live in the profile menu", async ({ page }) => {

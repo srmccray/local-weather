@@ -22,6 +22,10 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - The menu is a native `popover="auto"`, placed by CSS anchor positioning where supported. Elsewhere, including jsdom, a `data-open` panel follows the same rules: Escape, an outside click and focus leaving close it, and focus returns to the button.
   - On phones it is a full-width sheet under the header. A red dot on the button, and its accessible name, flag an unhealthy service.
   - In Playwright, use `openProfile(page)` from `e2e/models.ts`. It waits for the ease-in to finish, so axe sees the final colours.
+- **Performance budget (TASK-0073).** `web/budget.json` records the gzipped entry JS (including `sw.js`) and CSS, measured on 2026-12-25 before the PRD-0011 visual work.
+  - `e2e/budget.spec.ts` allows +25 kB of JS and +10 kB of CSS on top of that baseline. `e2e/perf.spec.ts` throttles a phone (4× CPU, slow 4G) and requires LCP under 2.0 s, CLS under 0.05 and no long task over 200 ms after load.
+  - Both run in the `pwa` Playwright project against the production build.
+  - Animations and transitions may only touch `transform`, `opacity` and discrete properties. `src/styles/motion-lint.test.ts` fails on layout properties in any `@keyframes` or `transition`.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.
