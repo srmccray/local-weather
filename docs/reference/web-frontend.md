@@ -14,6 +14,10 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
 ## Conventions
 
 - **Tokens only.** Components use the semantic custom properties in `web/src/styles/tokens.css` (`--surface-*`, `--text-*`, `--status-*`, `--space-*`, `--z-*`). `platform-ci invariants` fails on undefined `var(--token)` references.
+- **Tideline identity (ADR-0027).** The colour roles are sky, water, evergreen, driftwood and signal, in OKLCH. Each is one `light-dark()` pair, so the theme blocks only set `color-scheme`. The semantic names above alias the roles.
+  - `styles/tokens.test.ts` checks every declared text/surface pair in both themes (4.5:1 for text, 3:1 for graphics). Add a pair when you add a coloured-text use.
+  - Durations and easing come from `--motion-quick` (140 ms), `--motion-settle` (360 ms), `--motion-drift` (900 ms) and `--ease-weather`.
+  - `styles/motion.css` turns everything off under reduced motion, except an element marked `data-motion="essential"`. Script-driven motion uses `useReducedMotion()` from `lib/motion.ts`.
 - **Data-viz scales.** `--viz-cold-*`, `--viz-neutral`, `--viz-warm-*` (diverging, temperature anomaly) and `--viz-rain-*` (sequential) are in `tokens.css`. Only `--viz-neutral` changes at night. Every coloured cell also has a text label, so colour is never the only cue.
 - **One stylesheet per domain** under `web/src/styles/`, each well under 300 lines.
 - **Day/night themes.** The night palette applies under `prefers-color-scheme: dark` unless `data-theme="day"` is set on `<html>`; `data-theme="night"` forces it. Under the `System` choice, `ThemeProvider` sets `data-theme` from civil dusk and dawn in `almanac.json` (TASK-0022); `Day` and `Night` override it.

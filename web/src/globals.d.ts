@@ -10,3 +10,8 @@ interface ImportMeta {
     options: { query: "?raw"; import: "default"; eager: true },
   ): Record<string, string>;
 }
+
+declare module "*.css?raw" {
+  const text: string;
+  export default text;
+}

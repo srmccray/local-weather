@@ -12,6 +12,12 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-md);
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .shell-header {
@@ -26,6 +32,11 @@ body {
   padding-top: max(var(--space-2), env(safe-area-inset-top));
   background: var(--surface-card);
   border-bottom: 1px solid var(--border-subtle);
+}
+
+/* The tideline sits on the header's bottom edge. */
+.shell-header:has(.tideline) {
+  border-bottom-color: transparent;
 }
 
 .shell-heading {

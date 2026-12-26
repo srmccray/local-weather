@@ -1,0 +1,20 @@
+/*
+ * The motion policy (ADR-0027). Tiers: --motion-quick for controls, --motion-settle for
+ * content arriving, --motion-drift for ambient sky changes; one ease, --ease-weather.
+ * Under reduced motion nothing animates, except an element marked data-motion="essential".
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-quick: 0ms;
+    --motion-settle: 0ms;
+    --motion-drift: 0ms;
+  }
+
+  *:not([data-motion="essential"]),
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
