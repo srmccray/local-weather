@@ -17,7 +17,11 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
 - **Data-viz scales.** `--viz-cold-*`, `--viz-neutral`, `--viz-warm-*` (diverging, temperature anomaly) and `--viz-rain-*` (sequential) are in `tokens.css`. Only `--viz-neutral` changes at night. Every coloured cell also has a text label, so colour is never the only cue.
 - **One stylesheet per domain** under `web/src/styles/`, each well under 300 lines.
 - **Day/night themes.** The night palette applies under `prefers-color-scheme: dark` unless `data-theme="day"` is set on `<html>`; `data-theme="night"` forces it. Under the `System` choice, `ThemeProvider` sets `data-theme` from civil dusk and dawn in `almanac.json` (TASK-0022); `Day` and `Night` override it.
-- **SI in, the owner's units out.** API values are SI; convert only in `web/src/lib/units.ts` (ADR-0022), which follows the `US`/`Metric` toggle. Missing values render as `—`, never `0`.
+- **SI in, the owner's units out.** API values are SI; convert only in `web/src/lib/units.ts` (ADR-0022), which follows the `US`/`Metric` choice. Missing values render as `—`, never `0`.
+- **Profile menu (TASK-0061).** The header holds only the title and one avatar button. Units, theme, the service status and **Sign out** live in its menu (`web/src/profile/ProfileMenu.tsx`).
+  - The menu is a native `popover="auto"`, placed by CSS anchor positioning where supported. Elsewhere, including jsdom, a `data-open` panel follows the same rules: Escape, an outside click and focus leaving close it, and focus returns to the button.
+  - On phones it is a full-width sheet under the header. A red dot on the button, and its accessible name, flag an unhealthy service.
+  - In Playwright, use `openProfile(page)` from `e2e/models.ts`. It waits for the ease-in to finish, so axe sees the final colours.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.

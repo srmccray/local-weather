@@ -1,0 +1,61 @@
+import { expect, test } from "@playwright/test";
+import { blocking, everything, openProfile, settledMenu, signedIn } from "./models";
+
+test.describe("US-0061 profile menu", () => {
+  test("preferences live in the profile menu", async ({ page }) => {
+    await signedIn(page, everything(-120));
+    await page.goto("/");
+    await expect(page.getByLabel("Temperature 47°F")).toBeVisible();
+    const header = page.locator("header.shell-header");
+    await expect(header.getByRole("group")).toHaveCount(0);
+    await openProfile(page);
+    await page.getByRole("button", { name: "Metric" }).click();
+    await page.getByRole("button", { name: "Night" }).click();
+    await expect(page.getByLabel("Temperature 8°C")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "Profile and settings" })).toBeHidden();
+    await expect(header.getByRole("button")).toHaveCount(1);
+  });
+
+  test("the menu is keyboard and screen-reader friendly", async ({ page }) => {
+    await signedIn(page, everything(-120));
+    await page.goto("/");
+    const button = page.getByRole("button", { name: "Profile and settings" });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    const menu = page.getByRole("dialog", { name: "Profile and settings" });
+    await settledMenu(page);
+    await expect(page.getByRole("button", { name: "US", exact: true })).toBeFocused();
+    const names = ["Metric", "System", "Day", "Night", "Sign out"];
+    for (const name of names) {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("button", { name, exact: true })).toBeFocused();
+    }
+    expect(await blocking(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+
+  test("an outside click closes it", async ({ page }) => {
+    await signedIn(page, everything(-120));
+    await page.goto("/");
+    await openProfile(page);
+    await page.locator("main").click({ position: { x: 5, y: 400 } });
+    await expect(page.getByRole("dialog", { name: "Profile and settings" })).toBeHidden();
+  });
+
+  for (const duskAgo of [-120, 10]) {
+    test(`the header is compact (${duskAgo < 0 ? "day" : "night"})`, async ({ page }, info) => {
+      test.skip(info.project.name !== "chromium-mobile", "412×915 is the phone project");
+      await signedIn(page, everything(duskAgo));
+      await page.goto("/");
+      await expect(page.getByLabel("Temperature 47°F")).toBeVisible();
+      const box = await page.locator("header.shell-header").boundingBox();
+      expect(page.viewportSize()).toEqual({ width: 412, height: 839 });
+      expect(box!.height).toBeLessThanOrEqual(64);
+      await expect(page.getByLabel("Temperature 47°F")).toBeInViewport();
+    });
+  }
+});

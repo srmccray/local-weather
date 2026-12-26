@@ -1,0 +1,145 @@
+/* The profile button and its menu (TASK-0061). */
+.profile-trigger {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  anchor-name: --profile;
+}
+
+.profile-trigger[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+/* A small dot only when the service is down, so a healthy header stays quiet. */
+.profile-trigger[data-service="error"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid var(--surface-card);
+  border-radius: 50%;
+  background: var(--status-error);
+}
+
+.profile-panel {
+  position: fixed;
+  inset: auto;
+  top: 3.75rem;
+  right: var(--space-3);
+  z-index: var(--z-header);
+  width: min(20rem, calc(100vw - 2 * var(--space-3)));
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 140ms ease-out,
+    transform 140ms ease-out,
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+
+@supports (anchor-name: --a) {
+  .profile-panel {
+    position-anchor: --profile;
+    top: calc(anchor(bottom) + var(--space-2));
+    right: anchor(right);
+  }
+}
+
+.profile-panel[data-open="false"],
+.profile-panel[popover]:not(:popover-open) {
+  display: none;
+  opacity: 0;
+  transform: translateY(-0.25rem);
+}
+
+@starting-style {
+  .profile-panel:popover-open,
+  .profile-panel[data-open="true"] {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+/* A sheet attached to the header on phones. */
+@media (max-width: 599px) {
+  .profile-panel,
+  .profile-panel[popover] {
+    left: 0;
+    right: 0;
+    width: auto;
+    border-width: 0 0 1px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  @supports (anchor-name: --a) {
+    .profile-panel {
+      top: anchor(bottom);
+      right: 0;
+    }
+  }
+}
+
+.profile-owner {
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.profile-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+.profile-label {
+  font-weight: 600;
+}
+
+.profile-hint {
+  flex-basis: 100%;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.profile-service {
+  justify-content: flex-start;
+}
+
+.profile-signout {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-panel {
+    transition: none;
+  }
+}

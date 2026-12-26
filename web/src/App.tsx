@@ -8,11 +8,10 @@ import { TideCard } from "./coast/TideCard";
 import { Hero } from "./Hero";
 import { Next48 } from "./Next48";
 import { Outlook } from "./Outlook";
-import { OwnerMenu } from "./OwnerMenu";
+import { ProfileMenu } from "./profile/ProfileMenu";
 import { SkyCard } from "./SkyCard";
-import { StatusChip } from "./StatusChip";
-import { ThemeProvider, ThemeToggle } from "./ThemeContext";
-import { UnitToggle, UnitsProvider } from "./UnitsContext";
+import { ThemeProvider } from "./ThemeContext";
+import { UnitsProvider } from "./UnitsContext";
 
 export const PUBLIC_LOCATION_LABEL = "Greenbank, WA";
 
@@ -21,16 +20,13 @@ export function App() {
     <UnitsProvider>
       <ThemeProvider>
         <header className="shell-header">
-          <div>
-            <h1 className="shell-title">{PUBLIC_LOCATION_LABEL}</h1>
+          <div className="shell-heading">
+            <h1 className="shell-title">
+              Greenbank<span className="shell-state">, WA</span>
+            </h1>
             <p className="shell-subtitle">Whidbey Island weather</p>
           </div>
-          <div className="shell-actions">
-            <UnitToggle />
-            <ThemeToggle />
-            <StatusChip />
-            <OwnerMenu />
-          </div>
+          <ProfileMenu />
         </header>
         <main className="shell-main dashboard" id="main">
           <AlertBanner />
