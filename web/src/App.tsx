@@ -7,6 +7,7 @@ import { WaterYearCard } from "./climate/WaterYearCard";
 import { TideCard } from "./coast/TideCard";
 import { Tideline } from "./coast/Tideline";
 import { CardsPlaceholder, useFirstPaint } from "./FirstPaint";
+import { useReveal } from "./lib/useReveal";
 import { Hero } from "./Hero";
 import { Next48 } from "./Next48";
 import { Outlook } from "./Outlook";
@@ -21,6 +22,7 @@ export const PUBLIC_LOCATION_LABEL = "Greenbank, WA";
 
 export function App() {
   const ready = useFirstPaint();
+  useReveal(ready);
   return (
     <UnitsProvider>
       <ThemeProvider>

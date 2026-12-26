@@ -3,6 +3,7 @@ import type { ReadModelState } from "./useReadModel";
 import { useReadModel } from "./useReadModel";
 import { loadTheme, resolveTheme, saveTheme, type ThemeChoice } from "./lib/theme";
 import type { SkyDay } from "./api/readModels";
+import { withViewTransition } from "./lib/viewTransition";
 
 type Value = {
   choice: ThemeChoice;
@@ -52,7 +53,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setChoice = (next: ThemeChoice) => {
     saveTheme(next);
-    setState(next);
+    withViewTransition(() => setState(next));
   };
   return (
     <ThemeContext.Provider value={{ choice, setChoice, almanac }}>{children}</ThemeContext.Provider>

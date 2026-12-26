@@ -191,7 +191,7 @@ export function Next48() {
             </text>
           ))}
           <path d={linePath(dews, x, yTemp)} className="chart-dew" />
-          <path d={linePath(temps, x, yTemp)} className="chart-temp" />
+          <path d={linePath(temps, x, yTemp)} className="chart-temp" pathLength={1} data-draw="" />
           {rainBars.map((b) => {
             const h = hours[b.index];
             return (

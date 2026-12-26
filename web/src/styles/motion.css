@@ -18,3 +18,78 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Cards that arrive by scrolling fade and rise once (lib/useReveal.ts). */
+[data-reveal] {
+  --reveal-index: 0;
+}
+
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+[data-reveal="in"] {
+  animation: reveal var(--motion-settle) var(--ease-weather) both;
+  animation-delay: calc(var(--reveal-index) * 40ms);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Lines draw on when their card is revealed (data-draw with pathLength="1"). */
+[data-reveal="in"] [data-draw] {
+  stroke-dasharray: 1;
+  animation: draw-on var(--motion-settle) var(--ease-weather) both;
+  animation-delay: calc(var(--reveal-index) * 40ms + 120ms);
+}
+
+@keyframes draw-on {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Theme and unit switches cross-fade (lib/viewTransition.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-quick);
+  animation-timing-function: var(--ease-weather);
+}
+
+/* Dialogs ease in and out natively (no JS exit hook). */
+.alert-dialog,
+.history-drawer {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--motion-quick) var(--ease-weather),
+    transform var(--motion-quick) var(--ease-weather),
+    overlay var(--motion-quick) allow-discrete,
+    display var(--motion-quick) allow-discrete;
+}
+
+.alert-dialog:not([open]),
+.history-drawer:not([open]) {
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+
+@starting-style {
+  .alert-dialog[open],
+  .history-drawer[open] {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}

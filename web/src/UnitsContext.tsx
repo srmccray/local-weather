@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { loadUnits, saveUnits, type UnitSystem } from "./lib/units";
+import { withViewTransition } from "./lib/viewTransition";
 
 const UnitsContext = createContext<{
   units: UnitSystem;
@@ -13,7 +14,7 @@ export function UnitsProvider({ children }: { children: ReactNode }) {
   const [units, setState] = useState<UnitSystem>(() => loadUnits());
   const setUnits = (next: UnitSystem) => {
     saveUnits(next);
-    setState(next);
+    withViewTransition(() => setState(next));
   };
   return <UnitsContext.Provider value={{ units, setUnits }}>{children}</UnitsContext.Provider>;
 }

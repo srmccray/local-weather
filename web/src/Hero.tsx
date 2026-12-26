@@ -8,6 +8,7 @@ import { usePageVisible } from "./lib/motion";
 import { cssStop, skyStops, type Conditions } from "./lib/sky";
 import { phrase } from "./summary/phrase";
 import { usePublishSnapshot } from "./layout/HeroSnapshot";
+import { useTween } from "./lib/useTween";
 import { skyTheme } from "./lib/theme";
 import { useUnits } from "./UnitsContext";
 import { WindCompass } from "./WindCompass";
@@ -49,6 +50,8 @@ export function Hero() {
       ? { temperature: temperature(shown.temperature_c, units), description: shown.description }
       : null,
   );
+
+  const tweenedC = useTween(shown?.temperature_c ?? null);
 
   if (loading && !data) {
     return (
@@ -94,7 +97,7 @@ export function Hero() {
           className="hero-temp"
           aria-label={`Temperature ${temperature(primary.temperature_c, units)}`}
         >
-          {temperature(primary.temperature_c, units)}
+          {temperature(tweenedC ?? primary.temperature_c, units)}
         </p>
         <div className="hero-condition">
           <p className="hero-description">
