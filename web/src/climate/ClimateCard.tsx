@@ -1,5 +1,6 @@
 import type { HistoryDay } from "../api/readModels";
 import { useUnits } from "../UnitsContext";
+import { ChartTable } from "../charts/ChartTable";
 import { linearScale, niceDomain } from "../lib/chart";
 import { temperature, temperatureValue } from "../lib/units";
 import { useReadModel } from "../useReadModel";
@@ -91,46 +92,63 @@ function MonthChart({ days }: { days: HistoryDay[] }) {
     month: "long",
     timeZone: "UTC",
   });
+  const t = (c: number | null) => (c === null ? "—" : temperature(c, units));
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      className="climate-chart"
-      role="img"
-      aria-label={`${month}: daily highs and lows against the normal range`}
-    >
-      {band.length > 1 && (
-        <polygon className="climate-band" points={[...band, ...under].join(" ")} />
-      )}
-      {domain.map((t) => (
-        <text key={t} x={LEFT - 6} y={y(t) + 4} className="chart-axis">
-          {t}
-        </text>
-      ))}
-      {days.map((d, i) =>
-        d.tmax_c === null || d.tmin_c === null ? null : (
-          <rect
-            key={d.date}
-            className="climate-bar"
-            data-date={d.date}
-            data-kind={d.sources.temperature?.kind}
-            x={x(i) - step * 0.3}
-            width={step * 0.6}
-            y={y(v(d.tmax_c)!)}
-            height={Math.max(1, y(v(d.tmin_c)!) - y(v(d.tmax_c)!))}
-          >
-            <title>
-              {d.date}: {temperature(d.tmax_c, units)} / {temperature(d.tmin_c, units)}
-            </title>
-          </rect>
-        ),
-      )}
-      {[1, 8, 15, 22, 29]
-        .filter((n) => n <= slots)
-        .map((n) => (
-          <text key={n} x={x(n - 1)} y={H - 6} className="chart-axis climate-day">
-            {n}
+    <>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="climate-chart"
+        role="img"
+        aria-label={`${month}: daily highs and lows against the normal range`}
+      >
+        {band.length > 1 && (
+          <polygon className="climate-band" points={[...band, ...under].join(" ")} />
+        )}
+        {domain.map((t) => (
+          <text key={t} x={LEFT - 6} y={y(t) + 4} className="chart-axis">
+            {t}
           </text>
         ))}
-    </svg>
+        {days.map((d, i) =>
+          d.tmax_c === null || d.tmin_c === null ? null : (
+            <rect
+              key={d.date}
+              className="climate-bar"
+              data-date={d.date}
+              data-kind={d.sources.temperature?.kind}
+              x={x(i) - step * 0.3}
+              width={step * 0.6}
+              y={y(v(d.tmax_c)!)}
+              height={Math.max(1, y(v(d.tmin_c)!) - y(v(d.tmax_c)!))}
+            >
+              <title>
+                {d.date}: {temperature(d.tmax_c, units)} / {temperature(d.tmin_c, units)}
+              </title>
+            </rect>
+          ),
+        )}
+        {[1, 8, 15, 22, 29]
+          .filter((n) => n <= slots)
+          .map((n) => (
+            <text key={n} x={x(n - 1)} y={H - 6} className="chart-axis climate-day">
+              {n}
+            </text>
+          ))}
+      </svg>
+      <ChartTable
+        caption={`${month}: daily highs and lows against normal`}
+        columns={["Day", "High", "Low", "Normal high", "Normal low"]}
+        rows={days.map((d) => ({
+          key: d.date,
+          cells: [
+            String(Number(d.date.slice(8, 10))),
+            t(d.tmax_c),
+            t(d.tmin_c),
+            t(d.normal_tmax_c),
+            t(d.normal_tmin_c),
+          ],
+        }))}
+      />
+    </>
   );
 }

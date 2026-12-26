@@ -3,8 +3,9 @@ import { AlertDialog, useDialog } from "../AlertDialog";
 import { useTheme } from "../ThemeContext";
 import { useUnits } from "../UnitsContext";
 import { linePath, linearScale, niceDomain, nightIntervals } from "../lib/chart";
+import { ChartTable } from "../charts/ChartTable";
 import { ageMinutes, ageText } from "../lib/freshness";
-import { clockTime, shortDate } from "../lib/time";
+import { SITE_TZ, clockTime, shortDate } from "../lib/time";
 import { height, heightValue } from "../lib/units";
 import { useReadModel } from "../useReadModel";
 import { SURGE_CURVE_M, coastalFlood, direction, heightAt, samples, toExtremes } from "./tideCurve";
@@ -122,6 +123,23 @@ export function TideCard() {
           </g>
         )}
       </svg>
+      <ChartTable
+        caption="Tide highs and lows in the chart's 42 hours"
+        columns={["Time", "Tide", "Height"]}
+        rows={inWindow.map((e) => ({
+          key: String(e.t),
+          cells: [
+            new Date(e.t).toLocaleString("en-US", {
+              weekday: "short",
+              hour: "numeric",
+              minute: "2-digit",
+              timeZone: SITE_TZ,
+            }),
+            `${e.kind === "high" ? "High" : "Low"}${e.king ? " (king tide)" : ""}`,
+            height(e.h, units),
+          ],
+        }))}
+      />
       <ul className="tide-list" aria-label="Next tides">
         {upcoming.map((e) => (
           <li key={e.t} data-king={e.king || undefined}>

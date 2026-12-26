@@ -1,0 +1,118 @@
+/*
+ * Forced colours (TASK-0072). Under Windows High Contrast and similar, the browser replaces
+ * author colours; these rules keep charts drawn in system colours instead of vanishing, and
+ * keep meaning that colour alone carried (heatmap bins, severity, rain intensity) as patterns.
+ */
+@media (forced-colors: active) {
+  /* Lines and axes in the text colour; fills that only shade become transparent. */
+  :root .chart-temp,
+  :root .chart-feels,
+  :root .chart-pop,
+  :root .chart-crosshair,
+  :root .chart-now,
+  :root .chart-gust-tick,
+  :root .tide-line,
+  :root .tide-surge,
+  :root .tide-now-marker line,
+  :root .water-year-observed,
+  :root .water-year-normal,
+  :root .sun-path,
+  :root .sun-travelled,
+  :root .sun-horizon {
+    stroke: CanvasText;
+  }
+
+  :root .chart-axis,
+  :root .chart-hour,
+  :root .chart-qpf,
+  :root .sun-end,
+  :root .tide-label,
+  :root .chart-arrow,
+  :root .tide-extreme circle,
+  :root .tide-now-marker circle {
+    fill: CanvasText;
+  }
+
+  :root .chart-night,
+  :root .chart-temp-area,
+  :root .climate-band {
+    fill: transparent;
+  }
+
+  /* Bars stay solid in the highlight colour, with an outline so adjacent bars separate. */
+  :root .chart-rain,
+  :root .climate-bar {
+    fill: Highlight;
+    stroke: Canvas;
+  }
+
+  :root .sun-disc,
+  :root .moon-lit,
+  :root .severity-icon path:first-child,
+  :root .severity-icon circle {
+    fill: CanvasText;
+  }
+
+  :root .moon-dark {
+    fill: Canvas;
+  }
+
+  :root .moon-rim {
+    stroke: CanvasText;
+  }
+
+  /* Heatmap bins: colour carried the value, so patterns carry it here. */
+  :root:root .history-cell {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+
+  :root:root .history-cell[data-bin="-3"],
+  :root:root .history-cell[data-bin="3"] {
+    background: CanvasText;
+  }
+
+  :root:root .history-cell[data-bin="-2"],
+  :root:root .history-cell[data-bin="2"] {
+    background: repeating-linear-gradient(45deg, CanvasText 0 2px, Canvas 2px 4px);
+  }
+
+  :root:root .history-cell[data-bin="-1"],
+  :root:root .history-cell[data-bin="1"] {
+    background: repeating-linear-gradient(45deg, CanvasText 0 1px, Canvas 1px 5px);
+  }
+
+  :root:root .history-cell[data-bin="-3"],
+  :root:root .history-cell[data-bin="-2"],
+  :root:root .history-cell[data-bin="-1"] {
+    border-style: dashed;
+  }
+
+  :root:root .history-cell:focus-visible {
+    outline: 3px solid Highlight;
+  }
+
+  /* Status shows in shape and words already; keep the dot and rule visible. */
+  :root .freshness-dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  :root .alert-banner,
+  :root .alert-dialog article {
+    border-color: CanvasText;
+  }
+
+  :root .outlook-bar {
+    background: Highlight;
+  }
+
+  :root .section-nav a[aria-current="true"] {
+    outline: 2px solid Highlight;
+  }
+
+  :root :focus-visible {
+    outline-color: Highlight;
+  }
+}

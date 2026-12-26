@@ -79,8 +79,8 @@
 }
 
 .history-cell:focus-visible {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 1px;
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .history-cell[data-bin="none"] {

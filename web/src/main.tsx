@@ -9,6 +9,7 @@ import "./styles/profile.css";
 import "./styles/layout.css";
 import "./styles/day-sheet.css";
 import "./styles/alerts.css";
+import "./styles/a11y.css";
 import "./styles/tideline.css";
 import "./styles/dashboard.css";
 import "./styles/hero.css";

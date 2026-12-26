@@ -78,6 +78,11 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - **Freshness.** It reads "Port Townsend · 12 min ago" beside a small dot. The dot is green while fresh and amber once aging, and the word "stale" appears once stale. A "?" button opens a short note about the station and when the next hourly update is due.
   - **Severity.** `lib/alerts.ts` assigns each alert a severity from its event name, falling back to the NWS severity: warning (`--signal-warning`, triangle), watch (`--signal-watch`, diamond) or advisory (`--signal-advisory`, circle, which also covers statements). It ranks warnings, then watches, then advisories, each by onset.
   - **Banner.** It shows the first alert with "until 6 PM tomorrow" (from `ends`, else `expires`) and "+N more". An alert not seen before on this device (`lw-seen-alerts`) pulses once, and never under reduced motion.
+- **Accessibility pass (TASK-0072).**
+  - **Forced colours.** `styles/a11y.css` redraws charts under `forced-colors: active` in system colours: lines, axes and markers in `CanvasText`, bars in `Highlight`, shading transparent. The last-year heatmap carries its bins as patterns, solid at the ends, striped in between, and dashed for colder.
+  - **Tables.** Every chart has a "Show as table" disclosure (`charts/ChartTable.tsx`): the 48 hours, tides, the month and the water year.
+  - **Focus.** Focus rings use `--focus-ring` everywhere.
+  - **Tests.** `e2e/a11y.spec.ts` checks forced colours with axe, reflow at 320 CSS px and 200% (no card scrolls sideways except the radar and the calendar), and the tables.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.
