@@ -29,6 +29,7 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
 - **Performance budget (TASK-0073).** `web/budget.json` records the gzipped entry JS (including `sw.js`) and CSS, measured on 2026-12-25 before the PRD-0011 visual work.
   - `e2e/budget.spec.ts` allows +25 kB of JS and +10 kB of CSS on top of that baseline. `e2e/perf.spec.ts` throttles a phone (4× CPU, slow 4G) and requires LCP under 2.0 s, CLS under 0.05 and no long task over 200 ms after load.
   - Both run in the `pwa` Playwright project against the production build.
+  - **First paint.** `useFirstPaint` (`src/FirstPaint.tsx`) keeps the cards hidden behind a skeleton until `now.json`, `alerts.json` and `hourly.json` settle, for at most 1.5 s. That way a late alert banner never pushes the page down. The hidden cards mount at the same time, so `fetchReadModel` shares the requests.
   - Animations and transitions may only touch `transform`, `opacity` and discrete properties. `src/styles/motion-lint.test.ts` fails on layout properties in any `@keyframes` or `transition`.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
