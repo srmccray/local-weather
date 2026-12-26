@@ -70,7 +70,8 @@
 
 /* Dialogs ease in and out natively (no JS exit hook). */
 .alert-dialog,
-.history-drawer {
+.history-drawer,
+.day-sheet {
   opacity: 1;
   transform: none;
   transition:
@@ -81,14 +82,16 @@
 }
 
 .alert-dialog:not([open]),
-.history-drawer:not([open]) {
+.history-drawer:not([open]),
+.day-sheet:not([open]) {
   opacity: 0;
   transform: translateY(0.5rem);
 }
 
 @starting-style {
   .alert-dialog[open],
-  .history-drawer[open] {
+  .history-drawer[open],
+  .day-sheet[open] {
     opacity: 0;
     transform: translateY(0.5rem);
   }

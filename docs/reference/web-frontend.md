@@ -70,6 +70,10 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - **Geometry.** `sky/arc.ts` holds the pure geometry: the sun's daylight fraction and its point on a half-ellipse, golden-hour and twilight segments, spoken durations, and the moon's lit path (limb semicircle plus an elliptical terminator of x radius `|1 - 2k| r`).
   - **Sun arc.** `sky/SunArc.tsx` is a `role="img"` labelled, for example, "Sun 24% through the day; sets 4:21 PM, in 6 h 21 min". Before sunrise it reads "Sun rises in 1 h 10 min, at 7:59 AM". The sun eases along the arc the first time it is on screen, and never under reduced motion.
   - **Moon.** `sky/MoonPhase.tsx` is labelled "Waxing Gibbous, 92% lit". The `--moon-lit` and `--moon-shadow` tokens are tested at 3:1 against each other.
+- **Day detail sheet (TASK-0070).** Each 7-day row is a button that opens `outlook/DaySheet.tsx`, a native `<dialog>` that is a bottom sheet under 600 px and a right-side panel above that.
+  - **Contents.** The day's meteogram (local midnight to midnight, from `hourly.json`, or "Hourly detail starts closer to the day"), the NWS day and night narratives, sunrise and sunset from the almanac, and that day's tide highs and lows. The pure selectors live in `outlook/dayData.ts`.
+  - **Navigation.** Previous and next buttons, left and right keys (outside the chart's slider) and a sideways swipe move between days. Closing returns focus to the row of the day last shown.
+  - **Rendering.** Closed, the dialog is empty.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.

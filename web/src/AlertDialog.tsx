@@ -15,7 +15,11 @@ export function useDialog() {
     const el = ref.current;
     if (!el) return;
     if (typeof el.close === "function") el.close();
-    else el.removeAttribute("open");
+    else if (el.hasAttribute("open")) {
+      // Native close() fires "close"; the fallback does too, so listeners behave the same.
+      el.removeAttribute("open");
+      el.dispatchEvent(new Event("close"));
+    }
   };
   return { ref, open, close };
 }

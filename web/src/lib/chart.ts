@@ -102,6 +102,9 @@ const hourFmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", timeZone: SI
 const weekdayFmt = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: SITE_TZ });
 const dateKey = new Intl.DateTimeFormat("en-CA", { timeZone: SITE_TZ });
 
+/** The site's local calendar date of an instant, as "YYYY-MM-DD". */
+export const localDate = (iso: string) => dateKey.format(new Date(iso));
+
 export const hourLabel = (iso: string) => hourFmt.format(new Date(iso));
 
 /** "3 PM", "3 PM tomorrow" or "Saturday 3 PM", relative to ``now`` in the site's zone. */
