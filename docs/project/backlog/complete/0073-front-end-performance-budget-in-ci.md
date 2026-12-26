@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0073'
 title: "Front-end performance budget in CI"
-status: Refined
+status: Complete
+prs: ["#61"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -71,3 +72,13 @@ Scenario: The budget holds
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C12.
+
+## Completion Evidence (2026-12-25)
+
+Shipped in #61 (commits `test(web): add a front-end performance budget and motion lint` and `fix(web): hold the first paint until the banner and hero models settle`).
+
+- **Budget.** `web/budget.json` records 69,878 B of gzipped JS (including `sw.js`) and 4,459 B of CSS, with +25 kB and +10 kB allowed in `e2e/budget.spec.ts`. The sizes are measured in the browser with `CompressionStream`, because the web project has no Node types.
+- **Lab.** `e2e/perf.spec.ts` runs at 4x CPU and slow 4G through CDP. Three full runs measured LCP of about 1.05 s, CLS 0.007, and no long task over 200 ms after load.
+- **Motion lint.** `src/styles/motion-lint.test.ts` checks every stylesheet's `@keyframes` and `transition` lists. Vitest now loads `?raw` CSS (`test.css.include`), and the lint fails on empty text, so it cannot pass vacuously.
+
+The lab test found a real, intermittent CLS of up to 0.92: a late `alerts.json` pushed the page down. `useFirstPaint` now holds the cards behind the skeleton until `now.json`, `alerts.json` and `hourly.json` settle, for at most 1.5 s.

@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0061'
 title: "Move theme, units and service status into a profile dropdown"
-status: Refined
+status: Complete
+prs: ["#61"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -100,3 +101,17 @@ Scenario: The header is compact
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md).
+
+## Completion Evidence (2026-12-25)
+
+Shipped in #61 (commit `feat(web): move theme, units and status into a profile menu`). The deploy succeeded at 14a59c5, and unsigned requests still answer `302` for `/` and `/sw.js` and `401` for `/data/now.json`.
+
+Playwright (`e2e/profile.spec.ts`) covers the following:
+- Metric and Night are chosen from the menu, and the header has no unit or theme controls.
+- From the keyboard, Enter opens the menu, focus lands on `US`, and Tab reaches Metric, System, Day, Night and Sign out. axe passes, and Escape closes the menu and returns focus to the button.
+- An outside click closes it.
+- At 412 px wide the header is at most 64 px tall in day and night, with the temperature in view.
+
+Vitest covers the jsdom fallback: Escape, an outside click and focus leaving close it, focus returns to the button, Sign out navigates, and an unhealthy service shows in the button's name.
+
+Deviation: no `lib/presence.ts`. The menu's exit uses CSS `@starting-style` and `allow-discrete`, so the JS exit-presence hook moves to TASK-0068, which needs it for dialogs.
