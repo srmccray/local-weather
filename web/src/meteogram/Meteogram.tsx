@@ -22,6 +22,8 @@ import {
 
 type Props = {
   hours: ForecastHour[];
+  /** The slider's accessible name. */
+  label?: string;
   days: SkyDay[];
   units: UnitSystem;
   now: Date;
@@ -130,7 +132,7 @@ export function Meteogram(p: Props) {
         className="next48-chart"
         tabIndex={0}
         role="slider"
-        aria-label="Hour of the next 48 hours"
+        aria-label={p.label ?? "Hour of the next 48 hours"}
         aria-valuemin={0}
         aria-valuemax={n - 1}
         aria-valuenow={p.index}

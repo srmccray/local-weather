@@ -32,7 +32,9 @@ test.describe("US-0017 hero", () => {
       await expect(page.getByText("Waxing Gibbous")).toBeVisible();
       await expect(page.getByText(/^Rain likely after/)).toBeVisible();
       await expect(page.getByRole("heading", { name: "7-day outlook" })).toBeVisible();
-      await page.locator(".outlook-days summary").first().click();
+      await page.locator(".outlook-row").first().click();
+      expect(await blocking(page)).toEqual([]);
+      await page.keyboard.press("Escape");
       expect(await blocking(page)).toEqual([]);
       await page.getByRole("button", { name: /Coastal Flood Advisory/ }).click();
       await expect(page.getByRole("dialog", { name: "Active alerts" })).toBeVisible();

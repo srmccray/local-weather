@@ -1,0 +1,116 @@
+/* The day detail sheet (TASK-0070): a bottom sheet on a phone, a side panel above 600 px. */
+.day-sheet {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.day-sheet::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+@media (max-width: 599px) {
+  .day-sheet {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 85dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}
+
+@media (min-width: 600px) {
+  .day-sheet {
+    inset: 0 0 0 auto;
+    width: min(32rem, 92vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  }
+}
+
+.day-sheet-handle {
+  display: block;
+  width: 2.5rem;
+  height: 0.25rem;
+  margin: 0 auto var(--space-3);
+  border-radius: 999px;
+  background: var(--border-subtle);
+}
+
+@media (min-width: 600px) {
+  .day-sheet-handle {
+    display: none;
+  }
+}
+
+.day-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.day-sheet-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-lg);
+  text-align: center;
+}
+
+.day-sheet-head button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.day-sheet-head button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.day-sheet-facts {
+  display: flex;
+  gap: var(--space-6);
+  margin: var(--space-4) 0;
+}
+
+.day-sheet-facts dt {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.day-sheet-facts dd {
+  margin: 0;
+}
+
+.day-sheet h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.day-sheet-tides {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-sheet-tides li {
+  padding: var(--space-1) 0;
+}
+
+.day-sheet-note {
+  color: var(--text-secondary);
+}

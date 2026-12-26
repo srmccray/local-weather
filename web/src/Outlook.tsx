@@ -3,7 +3,8 @@ import { WeatherIcon } from "./icons/WeatherIcon";
 import { AFD_URL, rangeBar, weekScale } from "./lib/outlook";
 import { temperatureValue } from "./lib/units";
 import { useReadModel } from "./useReadModel";
-import type { DayPart } from "./api/readModels";
+import { useCallback, useRef, useState } from "react";
+import { DaySheet } from "./outlook/DaySheet";
 
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
 
@@ -13,20 +14,17 @@ function dayName(iso: string, index: number) {
   return weekday.format(new Date(`${iso}T12:00:00Z`));
 }
 
-function Part({ part }: { part: DayPart | null }) {
-  if (!part) return null;
-  return (
-    <div className="outlook-part">
-      <h4>{part.name}</h4>
-      <p>{part.detailed}</p>
-    </div>
-  );
-}
-
 /** Seven days on one shared temperature scale, with the NWS narrative (TASK-0019). */
 export function Outlook() {
   const { data, loading } = useReadModel("daily.json");
   const { units } = useUnits();
+  const [open, setOpen] = useState<number | null>(null);
+  const rows = useRef<(HTMLButtonElement | null)[]>([]);
+  // Closing returns focus to the row of the day last shown, wherever navigation went.
+  const onClose = useCallback((i: number) => {
+    setOpen(null);
+    rows.current[i]?.focus();
+  }, []);
   const days = data?.days ?? [];
   const scale = weekScale(days, units);
   if (!data || days.length === 0 || !scale) {
@@ -52,38 +50,43 @@ export function Outlook() {
           const pop = d.day_period?.pop ?? d.precip_probability_max_pct;
           return (
             <li key={d.day}>
-              <details>
-                <summary>
-                  <span className="outlook-name">{dayName(d.day, i)}</span>
-                  {part ? (
-                    <WeatherIcon name={part.icon} night={!d.day_period} label={part.short} />
-                  ) : (
-                    <span className="weather-icon" />
+              <button
+                type="button"
+                className="outlook-row"
+                ref={(el) => {
+                  rows.current[i] = el;
+                }}
+                aria-haspopup="dialog"
+                aria-label={`${dayName(d.day, i)}: ${part?.short ?? "no narrative"}, low ${deg(d.temperature_min_c)}, high ${deg(d.temperature_max_c)}${pop !== null && pop >= 10 ? `, ${Math.round(pop)}% rain` : ""}. Open details`}
+                onClick={() => setOpen(i)}
+              >
+                <span className="outlook-name">{dayName(d.day, i)}</span>
+                {part ? (
+                  <WeatherIcon name={part.icon} night={!d.day_period} label={part.short} />
+                ) : (
+                  <span className="weather-icon" />
+                )}
+                <span className="outlook-pop">
+                  {pop !== null && pop >= 10 ? `${Math.round(pop)}%` : ""}
+                </span>
+                <span className="outlook-low">{deg(d.temperature_min_c)}</span>
+                <span className="outlook-track" aria-hidden="true">
+                  {bar && (
+                    <span
+                      className="outlook-bar"
+                      data-left={bar.left.toFixed(3)}
+                      data-width={bar.width.toFixed(3)}
+                      style={{ left: `${bar.left * 100}%`, width: `${bar.width * 100}%` }}
+                    />
                   )}
-                  <span className="outlook-pop">
-                    {pop !== null && pop >= 10 ? `${Math.round(pop)}%` : ""}
-                  </span>
-                  <span className="outlook-low">{deg(d.temperature_min_c)}</span>
-                  <span className="outlook-track" aria-hidden="true">
-                    {bar && (
-                      <span
-                        className="outlook-bar"
-                        data-left={bar.left.toFixed(3)}
-                        data-width={bar.width.toFixed(3)}
-                        style={{ left: `${bar.left * 100}%`, width: `${bar.width * 100}%` }}
-                      />
-                    )}
-                  </span>
-                  <span className="outlook-high">{deg(d.temperature_max_c)}</span>
-                </summary>
-                <Part part={d.day_period} />
-                <Part part={d.night_period} />
-                {!d.day_period && !d.night_period && <p>No NWS narrative for this day yet.</p>}
-              </details>
+                </span>
+                <span className="outlook-high">{deg(d.temperature_max_c)}</span>
+              </button>
             </li>
           );
         })}
       </ul>
+      <DaySheet days={days} index={open} onIndex={setOpen} onClose={onClose} />
       <p className="outlook-afd">
         <a href={AFD_URL} target="_blank" rel="noopener noreferrer">
           Seattle forecast discussion (NWS)

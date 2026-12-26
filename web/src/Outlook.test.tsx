@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AlertBanner } from "./AlertBanner";
 import { Outlook } from "./Outlook";
@@ -95,12 +95,54 @@ describe("US-0019 outlook", () => {
     expect(screen.getByText("Today")).toBeInTheDocument();
     expect(screen.getByText("Sat")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Light Rain" })).toBeInTheDocument();
-    expect(screen.getByText("Rain likely. Low around 36.")).toBeInTheDocument();
-    expect(screen.getAllByText("No NWS narrative for this day yet.")).toHaveLength(6);
     expect(screen.getByRole("link", { name: /forecast discussion/ })).toHaveAttribute(
       "href",
       "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD",
     );
+  });
+});
+
+describe("US-0070 day detail sheet", () => {
+  async function openSat() {
+    serve({ "daily.json": daily });
+    render(
+      <UnitsProvider>
+        <Outlook />
+      </UnitsProvider>,
+    );
+    await act(async () => {});
+    const sat = screen.getByRole("button", { name: /^Sat: .*Open details$/ });
+    fireEvent.click(sat);
+    await act(async () => {});
+    return sat;
+  }
+
+  it("opens a day with its narrative, and returns focus to the row on close", async () => {
+    const sat = await openSat();
+    const sheet = screen.getByRole("dialog", { name: /^Saturday, / });
+    expect(sheet).toHaveAttribute("open");
+    expect(within(sheet).getByText("No NWS narrative for this day yet.")).toBeInTheDocument();
+    expect(within(sheet).getByText("Hourly detail starts closer to the day.")).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
+    expect(sheet).not.toHaveAttribute("open");
+    expect(sat).toHaveFocus();
+  });
+
+  it("moves between days by button and arrow key, and focus returns to the day shown", async () => {
+    await openSat();
+    const sheet = screen.getByRole("dialog", { name: /^Saturday, / });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Next day" }));
+    expect(sheet).toHaveAccessibleName(/^Sunday, /);
+    fireEvent.keyDown(sheet, { key: "ArrowRight" });
+    expect(sheet).toHaveAccessibleName(/^Monday, /);
+    fireEvent.keyDown(sheet, { key: "ArrowLeft" });
+    fireEvent.keyDown(sheet, { key: "ArrowLeft" });
+    fireEvent.keyDown(sheet, { key: "ArrowLeft" });
+    expect(sheet).toHaveAccessibleName("Friday, Dec 25");
+    expect(within(sheet).getByText("Rain likely. Low around 36.")).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Previous day" })).toBeDisabled();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
+    expect(screen.getByRole("button", { name: /^Today: / })).toHaveFocus();
   });
 });
 
