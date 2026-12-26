@@ -52,3 +52,16 @@
 | `US-0057` | Score temperature forecasts by source and lead time | Accepted | Wren | FEAT-ANAL-57 | `PRD-0008` |
 | `US-0058` | Score rain forecasts with a Brier score | Accepted | Wren | FEAT-ANAL-58 | `PRD-0008` |
 | `US-0059` | Render the "Who forecasts my house best?" card | Accepted | Wren | FEAT-WEB-59 | `PRD-0008` |
+| `US-0061` | Move theme, units and service status into a profile dropdown | Accepted | Wren | FEAT-WEB-61 | `PRD-0011` |
+| `US-0062` | Tideline identity tokens, type scale and motion tokens | Accepted | Quinn | FEAT-WEB-62 | `PRD-0011` |
+| `US-0063` | Living-sky hero background from sun altitude and conditions | Accepted | Wren | FEAT-WEB-63 | `PRD-0011` |
+| `US-0064` | Plain-language "today in a sentence" summary | Accepted | Wren | FEAT-WEB-64 | `PRD-0011` |
+| `US-0065` | Sections, sticky section nav and a two-column desktop grid | Accepted | Wren | FEAT-WEB-65 | `PRD-0011` |
+| `US-0066` | Meteogram upgrade for the next 48 hours, with scrubbing | Accepted | Wren | FEAT-WEB-66 | `PRD-0011` |
+| `US-0067` | A hand-drawn SVG condition icon set with day and night variants | Accepted | Wren | FEAT-WEB-67 | `PRD-0011` |
+| `US-0068` | Apply the motion system: reveals, chart draw-on, number tweens and view transitions | Accepted | Wren | FEAT-WEB-68 | `PRD-0011` |
+| `US-0069` | Sun-arc and moon-phase visual for the sky card | Accepted | Wren | FEAT-WEB-69 | `PRD-0011` |
+| `US-0070` | Day detail sheet from the 7-day outlook | Accepted | Wren | FEAT-WEB-70 | `PRD-0011` |
+| `US-0071` | Calmer freshness and severity-styled alerts | Accepted | Wren | FEAT-WEB-71 | `PRD-0011` |
+| `US-0072` | Accessibility pass: forced colours, 200% zoom and chart data tables | Accepted | Quinn | FEAT-WEB-72 | `PRD-0011` |
+| `US-0073` | Front-end performance budget in CI | Accepted | Wren | FEAT-WEB-73 | `PRD-0011` |

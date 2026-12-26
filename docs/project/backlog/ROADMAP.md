@@ -27,7 +27,11 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **U6: platform-ci revalidated static paths** *(upstream)* | in `srmccray/platform-ci` | TASK-0054 `static-revalidate-paths`, release 0.6.0 | — | — |
 | **M: Hardening** | `feat/m7-hardening` | TASK-0050 partial-day fallback, TASK-0051 history-gap alarm, TASK-0053 CSP (after U5), TASK-0055 PWA cache headers (after U6), TASK-0056 phone check last | K, U5, U6 | Owner's phone for TASK-0056 |
 | **N: Forecast verification** | `feat/m8-verification` | TASK-0057 temperature MAE/bias, TASK-0058 rain Brier score, TASK-0059 "Who forecasts my house best?" card | M | — (scores rank from about 2027-03-25, after 90 days of data) |
-| **O: Identity & motion** | `feat/m9-identity` | TASK-0061 profile dropdown (Proposed; can go first, any time). Then PRD-0011's candidate slices C1 to C12 from SPIKE-0060, filed on acceptance: Tideline tokens + ADR-0027 first | M | Accept PRD-0011 |
+| **O1: Profile & identity** | `feat/m9-profile-and-identity` | TASK-0061, TASK-0062, TASK-0073: Profile menu, Tideline tokens + ADR-0027, performance budget (the baseline is taken before the visual work) | — (independent of M and N) | — |
+| **O2: Glance** | `feat/m9-glance` | TASK-0067, TASK-0063, TASK-0064: Condition icons, living-sky hero, plain-language summary | O1 | — |
+| **O3: Layout & motion** | `feat/m9-layout-and-motion` | TASK-0065, TASK-0068: Sections, nav and desktop grid; the motion system | O2 | — |
+| **O4: Data visuals** | `feat/m9-data-visuals` | TASK-0066, TASK-0069, TASK-0070: Meteogram, sun arc and moon, day detail sheet | O3 | — |
+| **O5: Polish** | `feat/m9-polish` | TASK-0071, TASK-0072: Calmer freshness and alerts; the accessibility pass | O4 | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -94,18 +98,17 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Score rain forecasts with a Brier score (`TASK-0058`)**
 - **Render the "Who forecasts my house best?" card (`TASK-0059`)**
 
-## Milestone 9 (Candidate): Weather UI Identity, Layout and Motion (`PRD-0011`; `SPIKE-0060`, `TASK-0061`)
+## Milestone 9 (Refined): Weather UI Identity, Layout and Motion (`PRD-0011`; `SPIKE-0060`, `TASK-0061` to `TASK-0073`)
 - **Move theme, units and service status into a profile dropdown (`TASK-0061`)**
-- C1: Tideline identity tokens, type scale and motion tokens (candidate)
-- C2: Living-sky hero background from sun altitude and conditions (candidate)
-- C3: Plain-language "today in a sentence" summary (candidate)
-- C4: Sections, sticky section nav and a two-column desktop grid (candidate)
-- C5: Meteogram upgrade for the next 48 hours, with scrubbing (candidate)
-- C6: A hand-drawn SVG condition icon set with day and night variants (candidate)
-- C7: Apply the motion system: reveals, chart draw-on, number tweens and view transitions (candidate)
-- C8: Sun-arc and moon-phase visual for the sky card (candidate)
-- C9: Day detail sheet from the 7-day outlook (candidate)
-- C10: Calmer freshness and severity-styled alerts (candidate)
-- C11: Accessibility pass: forced colours, 200% zoom and chart data tables (candidate)
-- C12: Front-end performance budget in CI (candidate)
-
+- **Tideline identity tokens, type scale and motion tokens (`TASK-0062`)**
+- **Front-end performance budget in CI (`TASK-0073`)**
+- **A hand-drawn SVG condition icon set with day and night variants (`TASK-0067`)**
+- **Living-sky hero background from sun altitude and conditions (`TASK-0063`)**
+- **Plain-language "today in a sentence" summary (`TASK-0064`)**
+- **Sections, sticky section nav and a two-column desktop grid (`TASK-0065`)**
+- **Apply the motion system: reveals, chart draw-on, number tweens and view transitions (`TASK-0068`)**
+- **Meteogram upgrade for the next 48 hours, with scrubbing (`TASK-0066`)**
+- **Sun-arc and moon-phase visual for the sky card (`TASK-0069`)**
+- **Day detail sheet from the 7-day outlook (`TASK-0070`)**
+- **Calmer freshness and severity-styled alerts (`TASK-0071`)**
+- **Accessibility pass: forced colours, 200% zoom and chart data tables (`TASK-0072`)**
