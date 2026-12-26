@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import type { ForecastHour } from "./api/readModels";
 import { FreshnessChip } from "./FreshnessChip";
 import { useAlmanacDays } from "./ThemeContext";
 import { WeatherIcon } from "./icons/WeatherIcon";
 import { conditionFromText } from "./lib/conditions";
+import { usePageVisible } from "./lib/motion";
+import { cssStop, skyStops, type Conditions } from "./lib/sky";
 import { skyTheme } from "./lib/theme";
 import { useUnits } from "./UnitsContext";
 import { WindCompass } from "./WindCompass";
@@ -12,9 +15,24 @@ import { useReadModel } from "./useReadModel";
 
 const TREND = { rising: "↑", falling: "↓", steady: "→" } as const;
 
+/** What the sky looks like now: the observation's words, then the first forecast hour. */
+export function heroConditions(description: string | null, first: ForecastHour | null): Conditions {
+  const icon = conditionFromText(description);
+  const wetNow = (first?.precip_mm ?? 0) >= 0.25;
+  const precip =
+    icon === "snow" || icon === "sleet"
+      ? "snow"
+      : ["drizzle", "rain", "heavy-rain", "showers", "thunder"].includes(icon) || wetNow
+        ? "rain"
+        : null;
+  return { cover: first?.sky_cover_pct ?? null, precip, fog: icon === "fog" };
+}
+
 /** Current conditions from `now.json` (TASK-0017). */
 export function Hero() {
   const { data, error, loading } = useReadModel("now.json");
+  const hourly = useReadModel("hourly.json");
+  const visible = usePageVisible();
   const { units } = useUnits();
   const days = useAlmanacDays();
   const [now, setNow] = useState(() => new Date());
@@ -41,11 +59,23 @@ export function Hero() {
     );
   }
   const name = data.station_names[primary.station] ?? primary.station;
+  const conditions = heroConditions(primary.description, hourly.data?.hours?.[0] ?? null);
+  const sky = skyStops(now.getTime(), days, conditions);
+  const style = {
+    "--hero-sky-top": cssStop(sky, "top"),
+    "--hero-sky-bottom": cssStop(sky, "bottom"),
+  } as CSSProperties;
   const feels = feelsLikeC(primary.temperature_c, primary.wind_speed_ms, primary.humidity_pct);
   const today = data.today;
   const trend = today.pressure_trend;
   return (
-    <section className="hero" aria-labelledby="now-heading">
+    <section
+      className="hero hero-sky"
+      aria-labelledby="now-heading"
+      style={style}
+      data-sky={sky.phase}
+      data-precip={visible && conditions.precip ? conditions.precip : undefined}
+    >
       <div className="hero-top">
         <h2 id="now-heading">Now</h2>
         <FreshnessChip observedAt={primary.observed_at} station={name} now={now} failed={error} />

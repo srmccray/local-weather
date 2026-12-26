@@ -19,3 +19,14 @@ export function useReducedMotion(): boolean {
   }, []);
   return reduce;
 }
+
+/** Whether the tab is visible, so ambient motion can stop while nobody is looking. */
+export function usePageVisible(): boolean {
+  const [visible, setVisible] = useState(() => document.visibilityState !== "hidden");
+  useEffect(() => {
+    const onChange = () => setVisible(document.visibilityState !== "hidden");
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
+  return visible;
+}
