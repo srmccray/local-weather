@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { almanacJson, blocking, everything, hourlyJson, nowJson, signedIn } from "./models";
+import {
+  almanacJson,
+  blocking,
+  everything,
+  hourlyJson,
+  nowJson,
+  openProfile,
+  signedIn,
+} from "./models";
 
 test.describe("US-0017 hero", () => {
   test("shows the latest observation with provenance", async ({ page }) => {
@@ -13,6 +21,7 @@ test.describe("US-0017 hero", () => {
     await signedIn(page, { "now.json": nowJson(185) });
     await page.goto("/");
     await expect(page.locator(".freshness-chip")).toHaveAttribute("data-state", "stale");
+    await openProfile(page);
     await page.getByRole("button", { name: "Metric" }).click();
     await page.reload();
     await expect(page.getByLabel("Temperature 8°C")).toBeVisible();
@@ -44,6 +53,7 @@ test.describe("US-0022 sky and theme", () => {
     await signedIn(page, { "now.json": nowJson(5), "almanac.json": almanacJson(10) });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+    await openProfile(page);
     await page.getByRole("button", { name: "Day" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
   });

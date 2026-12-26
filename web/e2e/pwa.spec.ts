@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { everything, owner } from "./models";
+import { everything, openProfile, owner } from "./models";
 
 // Routes on the context, not the page, so the service worker's own fetches are stubbed too.
 async function serve(context: BrowserContext, models: Record<string, unknown>, status = 200) {
@@ -67,6 +67,7 @@ test.describe("US-0020 installable PWA", () => {
     await loadOnline(page, context);
     expect((await page.evaluate(() => caches.keys())).length).toBeGreaterThan(0);
     await context.route("**/api/v1/auth/logout", (route) => route.fulfill({ status: 204 }));
+    await openProfile(page);
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect
       .poll(() =>
