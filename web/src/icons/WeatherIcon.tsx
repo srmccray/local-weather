@@ -21,6 +21,11 @@ const SMALL_CLOUD = (
   />
 );
 const DROPS = <path className="icon-drop" d="M8 20l-1 2.5M12 20l-1 2.5M16 20l-1 2.5" />;
+const DRIZZLE = <path className="icon-drop" d="M9 20.5l-.5 1.2M15 20.5l-.5 1.2" />;
+const HEAVY = (
+  <path className="icon-drop" d="M7 20l-1.5 3.5M10.5 20 9 23.5M14 20l-1.5 3.5M17.5 20 16 23.5" />
+);
+const FLAKES = <path className="icon-drop" d="M8 21.5h.01M12 22.5h.01M16 21.5h.01" />;
 
 function glyph(name: WeatherIconName, night: boolean) {
   const sky = night ? MOON : SUN;
@@ -36,11 +41,32 @@ function glyph(name: WeatherIconName, night: boolean) {
       );
     case "cloudy":
       return CLOUD;
+    case "drizzle":
+      return (
+        <g transform="translate(0 -2)">
+          {CLOUD}
+          {DRIZZLE}
+        </g>
+      );
     case "rain":
       return (
         <g transform="translate(0 -2)">
           {CLOUD}
           {DROPS}
+        </g>
+      );
+    case "heavy-rain":
+      return (
+        <g transform="translate(0 -2)">
+          {CLOUD}
+          {HEAVY}
+        </g>
+      );
+    case "sleet":
+      return (
+        <g transform="translate(0 -2)">
+          {CLOUD}
+          <path className="icon-drop" d="M8 20l-1 2.5M16 20l-1 2.5M12 21.5h.01" />
         </g>
       );
     case "showers":
@@ -57,7 +83,7 @@ function glyph(name: WeatherIconName, night: boolean) {
       return (
         <g transform="translate(0 -2)">
           {CLOUD}
-          <path className="icon-drop" d="M8 21.5h.01M12 22.5h.01M16 21.5h.01" />
+          {FLAKES}
         </g>
       );
     case "fog":
@@ -89,6 +115,7 @@ export function WeatherIcon({
       width="32"
       height="32"
       className="weather-icon"
+      data-night={night ? "true" : undefined}
       data-icon={name}
       role={label ? "img" : undefined}
       aria-label={label}

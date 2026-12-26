@@ -16,14 +16,31 @@ from zoneinfo import ZoneInfo
 
 from forecasts.vintages import DailySummary
 
-ICONS = ("clear", "partly", "cloudy", "rain", "showers", "snow", "fog", "wind", "thunder")
+ICONS = (
+    "clear",
+    "partly",
+    "cloudy",
+    "drizzle",
+    "rain",
+    "heavy-rain",
+    "showers",
+    "sleet",
+    "snow",
+    "fog",
+    "wind",
+    "thunder",
+)
 
-#: First match wins, so precipitation outranks sky cover and wind.
+#: First match wins, so precipitation outranks sky cover and wind. The web's
+#: ``lib/conditions.ts`` mirrors these rules; ``tests/fixtures/icon_cases.json`` checks both.
 RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("thunder", ("thunder", "t-storm", "tstorm")),
-    ("snow", ("snow", "flurr", "sleet", "wintry", "freezing", "ice", "blizzard")),
+    ("sleet", ("sleet", "freezing", "ice pellets", "wintry mix")),
+    ("snow", ("snow", "flurr", "wintry", "blizzard")),
+    ("heavy-rain", ("heavy rain",)),
     ("showers", ("shower",)),
-    ("rain", ("rain", "drizzle")),
+    ("rain", ("rain",)),
+    ("drizzle", ("drizzle",)),
     ("fog", ("fog", "haze", "smoke", "mist")),
     ("wind", ("wind", "breezy", "blustery", "gust")),
     ("partly", ("partly", "mostly sunny", "mostly clear", "becoming sunny")),

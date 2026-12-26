@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -74,54 +76,24 @@ def test_each_period_lands_on_at_most_one_day_on_its_local_start_date(
 
 
 @given(st.text())
-def test_icon_is_always_one_of_nine(text: str) -> None:
+def test_icon_is_always_a_known_name(text: str) -> None:
     assert icon(text) in ICONS
-    assert len(ICONS) == 9
+    assert len(ICONS) == 12
 
 
-@pytest.mark.parametrize(
-    ("text", "key"),
-    [
-        ("Sunny", "clear"),
-        ("Clear", "clear"),
-        ("Fair", "clear"),
-        ("Mostly Sunny", "partly"),
-        ("Partly Cloudy", "partly"),
-        ("Mostly Clear", "partly"),
-        ("Becoming Sunny", "partly"),
-        ("Mostly Cloudy", "cloudy"),
-        ("Overcast", "cloudy"),
-        ("Light Rain Likely", "rain"),
-        ("Patchy Drizzle", "rain"),
-        ("Chance Light Rain then Partly Sunny", "rain"),
-        ("Rain Showers Likely", "showers"),
-        ("Chance Snow Showers", "snow"),
-        ("Rain And Snow", "snow"),
-        ("Freezing Drizzle", "snow"),
-        ("Sleet", "snow"),
-        ("Flurries", "snow"),
-        ("Wintry Mix", "snow"),
-        ("Blizzard", "snow"),
-        ("Ice Pellets", "snow"),
-        ("Showers And Thunderstorms", "thunder"),
-        ("Chance T-storms", "thunder"),
-        ("Patchy Fog", "fog"),
-        ("Haze", "fog"),
-        ("Areas Of Smoke", "fog"),
-        ("Mist", "fog"),
-        ("Breezy", "wind"),
-        ("Windy", "wind"),
-        ("Blustery", "wind"),
-        ("Gusty Winds", "wind"),
-        ("Tstorms", "thunder"),
-        ("Mostly Cloudy then Light Rain", "rain"),
-        ("Clouds", "cloudy"),
-        ("", "cloudy"),
-        ("Something New", "cloudy"),
-    ],
-)
+#: Shared with web/src/lib/conditions.test.ts, so both mappings agree (TASK-0067).
+ICON_CASES = json.loads((Path(__file__).parent / "fixtures" / "icon_cases.json").read_text())[
+    "cases"
+]
+
+
+@pytest.mark.parametrize(("text", "key"), ICON_CASES)
 def test_icon_wording(text: str, key: str) -> None:
     assert icon(text) == key
+
+
+def test_every_icon_name_is_reachable() -> None:
+    assert {key for _, key in ICON_CASES} == set(ICONS)
 
 
 def test_period_doc_and_missing_slots() -> None:

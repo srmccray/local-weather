@@ -31,6 +31,10 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - Both run in the `pwa` Playwright project against the production build.
   - **First paint.** `useFirstPaint` (`src/FirstPaint.tsx`) keeps the cards hidden behind a skeleton until `now.json`, `alerts.json` and `hourly.json` settle, for at most 1.5 s. That way a late alert banner never pushes the page down. The hidden cards mount at the same time, so `fetchReadModel` shares the requests.
   - Animations and transitions may only touch `transform`, `opacity` and discrete properties. `src/styles/motion-lint.test.ts` fails on layout properties in any `@keyframes` or `transition`.
+- **Condition icons (TASK-0067).** `icons/WeatherIcon.tsx` draws 12 conditions: clear, partly, cloudy, drizzle, rain, heavy-rain, showers, sleet, snow, fog, wind and thunder. Clear, partly and showers have night variants.
+  - The outlook's icon comes from `forecasts/periods.py` (`daily.json`). The hero's comes from `lib/conditions.ts` `conditionFromText`, which mirrors the Python rules. `tests/fixtures/icon_cases.json` is run against both, so they cannot drift.
+  - Forecast hours use `conditionFromHour`.
+  - Icons are `aria-hidden`, with the words beside them. The sun turns and rain falls only when motion is welcome.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
   - The file is a git-ignored build artifact. `dev`, `build`, `typecheck`, `lint` and `test` all regenerate it from the committed `web/openapi.json`, so it cannot drift.
   - `web/openapi.json` itself is drift-checked by `uv run python scripts/export_openapi.py --check` in pre-push and CI.

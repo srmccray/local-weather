@@ -94,7 +94,18 @@ export type DayPart = {
 };
 
 export type WeatherIconName =
-  "clear" | "partly" | "cloudy" | "rain" | "showers" | "snow" | "fog" | "wind" | "thunder";
+  | "clear"
+  | "partly"
+  | "cloudy"
+  | "drizzle"
+  | "rain"
+  | "heavy-rain"
+  | "showers"
+  | "sleet"
+  | "snow"
+  | "fog"
+  | "wind"
+  | "thunder";
 
 export type ForecastDay = {
   day: string;

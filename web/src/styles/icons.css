@@ -1,0 +1,62 @@
+/* Condition icons (TASK-0067): 24 px grid, round strokes in currentColor-like tokens. */
+.weather-icon {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.weather-icon .icon-sun {
+  stroke: var(--status-warn);
+}
+
+.weather-icon .icon-moon {
+  stroke: var(--text-secondary);
+}
+
+.weather-icon .icon-drop {
+  stroke: var(--water-line);
+}
+
+.weather-icon .icon-bolt {
+  stroke: var(--status-warn);
+}
+
+.weather-icon-lg {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* Slow, small, and only when motion is welcome (ADR-0027). */
+@media (prefers-reduced-motion: no-preference) {
+  .weather-icon .icon-sun {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: icon-turn 60s linear infinite;
+  }
+
+  .weather-icon .icon-drop {
+    animation: icon-fall 1.6s steps(3) infinite;
+  }
+}
+
+@keyframes icon-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes icon-fall {
+  from {
+    transform: translateY(-1px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(1.5px);
+    opacity: 1;
+  }
+}
