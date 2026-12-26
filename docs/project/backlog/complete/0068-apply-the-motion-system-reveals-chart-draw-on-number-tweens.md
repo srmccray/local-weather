@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0068'
 title: "Apply the motion system: reveals, chart draw-on, number tweens and view transitions"
-status: Refined
+status: Complete
+prs: ["#64"]
 created: 2026-12-25
 target_bc: web
 target_release: M9
@@ -83,3 +84,20 @@ Scenario: Reduced motion turns it all off
 
 ## Research Notes
 - Sources and platform support: [`SPIKE-0060`](../complete/0060-spike-research-modern-weather-app-ui-ux-and-motion.md). This was candidate slice C7.
+
+## Completion Evidence (2026-12-26)
+
+Shipped in #64 (commit `feat(web): add scroll reveals, count-up refreshes and cross-faded switches`).
+
+- **Reveals.** Cards below the fold rise and fade in once, staggered 40 ms within a row, and the 48-hour temperature line and the tide curve draw on. Cards on screen at load are `data-reveal="none"` and never animate. Lab results are unchanged: LCP about 1.05 s, CLS 0.019, no long task over 200 ms.
+- **Refreshes.** On a refresh, the hero temperature counts from 47°F through 48°F to 49°F, while its accessible name is only `Temperature 49°F`. No reveal or draw-on runs on refresh (`e2e/motion.spec.ts`).
+- **Switches.** Theme and unit switches cross-fade with View Transitions where supported.
+- **Dialogs.** They ease in and out with `@starting-style` and `allow-discrete`.
+- **Reduced motion.** `document.getAnimations()` is empty a second after load and after switching to Night, and no card carries `data-reveal`.
+- **axe.** It now runs after `e2e/settle.ts` reveals every card and waits for finite animations, so below-the-fold cards are checked on their final colours.
+
+Deviations:
+- No `useExitPresence` hook: dialogs and the profile menu exit with CSS discrete transitions, so no JS is needed.
+- Bars do not grow on reveal; only lines draw on, which keeps the motion lint's transform-and-opacity rule simple.
+
+Verification: Vitest 482 passed, Playwright 99 passed. Budget: JS 74.5 kB and CSS 6.2 kB gzip.
