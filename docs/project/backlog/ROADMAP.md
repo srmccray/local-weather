@@ -27,6 +27,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **U6: platform-ci revalidated static paths** *(upstream)* | in `srmccray/platform-ci` | TASK-0054 `static-revalidate-paths`, release 0.6.0 | — | — |
 | **M: Hardening** | `feat/m7-hardening` | TASK-0050 partial-day fallback, TASK-0051 history-gap alarm, TASK-0053 CSP (after U5), TASK-0055 PWA cache headers (after U6), TASK-0056 phone check last | K, U5, U6 | Owner's phone for TASK-0056 |
 | **N: Forecast verification** | `feat/m8-verification` | TASK-0057 temperature MAE/bias, TASK-0058 rain Brier score, TASK-0059 "Who forecasts my house best?" card | M | — (scores rank from about 2027-03-25, after 90 days of data) |
+| **O: Identity & motion** | `feat/m9-identity` | TASK-0061 profile dropdown (Proposed; can go first, any time). Then PRD-0011's candidate slices C1 to C12 from SPIKE-0060, filed on acceptance: Tideline tokens + ADR-0027 first | M | Accept PRD-0011 |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -92,3 +93,19 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Score temperature forecasts by source and lead time (`TASK-0057`)**
 - **Score rain forecasts with a Brier score (`TASK-0058`)**
 - **Render the "Who forecasts my house best?" card (`TASK-0059`)**
+
+## Milestone 9 (Candidate): Weather UI Identity, Layout and Motion (`PRD-0011`; `SPIKE-0060`, `TASK-0061`)
+- **Move theme, units and service status into a profile dropdown (`TASK-0061`)**
+- C1: Tideline identity tokens, type scale and motion tokens (candidate)
+- C2: Living-sky hero background from sun altitude and conditions (candidate)
+- C3: Plain-language "today in a sentence" summary (candidate)
+- C4: Sections, sticky section nav and a two-column desktop grid (candidate)
+- C5: Meteogram upgrade for the next 48 hours, with scrubbing (candidate)
+- C6: A hand-drawn SVG condition icon set with day and night variants (candidate)
+- C7: Apply the motion system: reveals, chart draw-on, number tweens and view transitions (candidate)
+- C8: Sun-arc and moon-phase visual for the sky card (candidate)
+- C9: Day detail sheet from the 7-day outlook (candidate)
+- C10: Calmer freshness and severity-styled alerts (candidate)
+- C11: Accessibility pass: forced colours, 200% zoom and chart data tables (candidate)
+- C12: Front-end performance budget in CI (candidate)
+
