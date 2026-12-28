@@ -1,7 +1,7 @@
 ---
 id: '0014'
 title: Ambient Weather Backdrops
-status: Idea
+status: Accepted
 created: 2026-12-27
 target_persona: Quinn
 component: web
@@ -43,9 +43,21 @@ This follows movie-ranking-v2's ambient backdrop: a fixed, decorative layer behi
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0091`: Choose a backdrop that stays chosen](../../user_stories/accepted/us-0091-choose-a-backdrop-that-stays-chosen.md)
+- [`US-0092`: See the season in the page](../../user_stories/accepted/us-0092-see-the-season-in-the-page.md)
+- [`US-0093`: See the tide behind the page](../../user_stories/accepted/us-0093-see-the-tide-behind-the-page.md)
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Candidate Slices (filed on acceptance, 2026-12-28)
+
+SPIKE-0090 graduated these into TASK-0091 to TASK-0093 and ADR-0031. Radar glow is dropped:
+
+- **Not local.** One zoom-7 tile spans about 300 km.
+- **Cost.** It would add a third-party fetch to every view.
+- **Terms.** RainViewer's attribution belongs beside its imagery.
+
+Live sky ships with the layer and picker, so the picker is useful from its first task.
+
+### As proposed
 
 - **Backdrop layer and picker** (task): `AmbientBackdrop` and `useBackdrop` (saved in `localStorage`), with a picker of swatches in the profile menu, and Minimal as the default.
 - **Live sky and Seasons themes** (task): drifting auras from `lib/sky.ts` stops and a week-of-year palette, with slow keyframes paused when the tab is hidden.

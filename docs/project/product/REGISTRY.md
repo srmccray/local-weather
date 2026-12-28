@@ -15,6 +15,6 @@
 | [`PRD-0011`](accepted/prd-0011-weather-ui-identity-layout-and-motion.md) | Weather UI Identity, Layout and Motion | Accepted | Wren | `web` |
 | [`PRD-0012`](accepted/prd-0012-garden-and-outdoor-planning.md) | Garden and Outdoor Planning | Accepted | Wren | `forecasts` |
 | [`PRD-0013`](accepted/prd-0013-hyperlocal-rain-nowcast.md) | Hyperlocal Rain Nowcast | Accepted | Wren | `forecasts` |
-| [`PRD-0014`](idea/prd-0014-ambient-weather-backdrops.md) | Ambient Weather Backdrops | Idea | Quinn | `web` |
+| [`PRD-0014`](accepted/prd-0014-ambient-weather-backdrops.md) | Ambient Weather Backdrops | Accepted | Quinn | `web` |
 | [`PRD-0015`](idea/prd-0015-frontend-ux-review-against-peer-apps.md) | Front-End UX Review Against Peer Apps | Idea | Quinn | `web` |
 | [`PRD-0016`](accepted/prd-0016-data-explorer.md) | Data Explorer | Accepted | Wren | `web` |
