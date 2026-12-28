@@ -81,6 +81,7 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
 - **Accessibility pass (TASK-0072).**
   - **Forced colours.** `styles/a11y.css` redraws charts under `forced-colors: active` in system colours: lines, axes and markers in `CanvasText`, bars in `Highlight`, shading transparent. The last-year heatmap carries its bins as patterns, solid at the ends, striped in between, and dashed for colder.
   - **Tables.** Every chart has a "Show as table" disclosure (`charts/ChartTable.tsx`): the 48 hours, tides, the month and the water year.
+  - **Labels.** Chart labels are HTML over the SVG (`ChartFrame` in `ChartLabels.tsx`, with `thinLabels` in `lib/chartLabels.ts`, TASK-0095). They stay at `--text-xs` (12 px) however far the viewBox is scaled. Labels that would overlap at the drawn size are dropped: a king tide first kept, axis values first dropped.
   - **Focus.** Focus rings use `--focus-ring` everywhere.
   - **Tests.** `e2e/a11y.spec.ts` checks forced colours with axe, reflow at 320 CSS px and 200% (no card scrolls sideways except the radar and the calendar), and the tables.
 - **Generated API types.** Import types from `src/api/dist/schema.generated.ts` through `src/api/client.ts`.
