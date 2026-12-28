@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { ChartTable } from "../charts/ChartTable";
 import { useUnits } from "../UnitsContext";
-import { exportHref, fetchSeries } from "./api";
+import { downloadExport, exportHref, fetchSeries } from "./api";
 import { FULL, windowRange } from "./brush";
 import { Overview } from "./Overview";
 import { RecordSheet } from "./RecordSheet";
@@ -107,6 +107,10 @@ export function SeriesView({
               className="explore-export"
               href={exportHref({ variable: view.variable, stations, ...shown })}
               download
+              onClick={(e) => {
+                e.preventDefault();
+                void downloadExport(e.currentTarget.href);
+              }}
             >
               Export CSV
             </a>

@@ -1,4 +1,5 @@
 import type { components } from "../api/dist/schema.generated";
+import { apiFetch, navigation } from "../api/session";
 
 export type Station = components["schemas"]["StationOut"];
 export type SeriesDoc = components["schemas"]["SeriesOut"];
@@ -6,15 +7,20 @@ export type CoverageDoc = components["schemas"]["CoverageOut"];
 export type WindRoseDoc = components["schemas"]["WindRoseOut"];
 export type RecordDoc = components["schemas"]["RecordOut"];
 
-async function get<T>(path: string, params: URLSearchParams | null, signal?: AbortSignal) {
-  const url = params ? `${path}?${params.toString()}` : path;
-  const response = await fetch(url, {
-    signal,
-    credentials: "same-origin",
-    headers: { Accept: "application/json" },
-  });
-  if (!response.ok) throw new Error(`${path} ${response.status}`);
-  return (await response.json()) as T;
+/** Owner API reads through the session wrapper, so an expired access token is refreshed. */
+function get<T>(path: string, params: URLSearchParams | null, signal?: AbortSignal) {
+  return apiFetch<T>(params ? `${path}?${params.toString()}` : path, { signal });
+}
+
+/** Refreshes the session if it needs it, then downloads the export (a plain link would save
+ * a 401 body once the access token has expired). */
+export async function downloadExport(href: string): Promise<void> {
+  try {
+    await apiFetch("/api/v1/auth/me");
+  } catch {
+    // The download then fails visibly; a lost session is already sent to sign-in.
+  }
+  navigation.assign(href);
 }
 
 export function fetchStations(signal?: AbortSignal): Promise<Station[]> {
