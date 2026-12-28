@@ -10,15 +10,17 @@ from __future__ import annotations
 import asyncio
 import uuid
 from collections.abc import Mapping
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
 from almanac.climate_query import climate_today, water_year_today
+from almanac.garden import chill_hours, garden_doc, hourly_means, season_gdd, season_start
 from almanac.history_coverage import coverage, era5_through
 from almanac.history_days import days_doc
 from almanac.history_store import HistoryStore
+from almanac.hourly_store import HourlyStore
 from almanac.rollups import local_day
 from almanac.tide_store import TideStore
 from forecasts.alert_store import AlertStore
@@ -30,6 +32,7 @@ from ingestion.freshness import source_freshness
 from ingestion.read_models import HISTORY_DAYS, TIDE_DAYS, ReadModelInputs, render
 from ingestion.scheduler_policy import SOURCES, Source
 from observations.air_store import AirStore
+from observations.explore_store import ExploreStore
 from observations.store import ObservationStore
 
 CACHE_CONTROL = "public, max-age=60, must-revalidate"
@@ -134,6 +137,23 @@ def sink_from_url(
     raise ValueError(f"READ_MODEL_URL must be file:// or s3://, got {url!r}")
 
 
+#: The station whose hourly means stand in for ERA5 during its lag: the 5-minute CWOP site.
+CHILL_STATION = "C1035"
+
+
+async def garden_inputs(
+    db: ObservationStore, days: list[dict[str, Any]], today: date, zone: ZoneInfo, now: datetime
+) -> dict[str, Any]:
+    """``garden.json``: degree days from the merged history, chill hours from ERA5 hourly plus
+    the station's hourly means past ERA5's lag (TASK-0082)."""
+    start = datetime.combine(season_start(today), time(), tzinfo=zone)
+    modelled = await HourlyStore(db.engine).since("era5", start)
+    after = max((t for t, _ in modelled), default=start)
+    rows = await ExploreStore(db.engine).series_rows(CHILL_STATION, "temperature_c", after, now)
+    chill = chill_hours(modelled, hourly_means(rows), today, zone, now)
+    return garden_doc(season_gdd(days, today), chill)
+
+
 async def gather_inputs(
     db: ObservationStore,
     stations: tuple[str, ...],
@@ -150,6 +170,7 @@ async def gather_inputs(
     forecasts = ForecastStore(db.engine)
     marine = MarineStore(db.engine)
     history = {s: await db.observations_since(s, since, HISTORY_ROWS) for s in stations}
+    garden = await garden_inputs(db, days, today, zone or ZoneInfo("UTC"), now)
     return ReadModelInputs(
         history=history,
         vintage=await forecasts.latest("nws", "gridpoint"),
@@ -167,6 +188,7 @@ async def gather_inputs(
             "month": [d for d in days if d["date"].replace(day=1) == today.replace(day=1)],
             "water_year": await water_year_today(past, today, days),
         },
+        garden=garden,
     )
 
 

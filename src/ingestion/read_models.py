@@ -41,6 +41,7 @@ NAMES = (
     "marine.json",
     "history.json",
     "climate.json",
+    "garden.json",
 )
 ALMANAC_DAYS = 8  # today and the next 7
 TIDE_DAYS = 7
@@ -95,6 +96,8 @@ class ReadModelInputs:
     history_coverage: Mapping[str, Any] = field(default_factory=dict)
     #: Today against normal and the Coupeville records, plus this month (TASK-0026).
     climate: Mapping[str, Any] = field(default_factory=dict)
+    #: Degree days and chill hours to date (TASK-0082).
+    garden: Mapping[str, Any] = field(default_factory=dict)
 
 
 def observation_doc(stored: StoredObservation) -> dict[str, Any]:
@@ -231,6 +234,7 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
         {**common, "days": list(inputs.history_days), "coverage": dict(inputs.history_coverage)}
     )
     files["climate.json"] = encode({**common, **inputs.climate})
+    files["garden.json"] = encode({**common, **inputs.garden})
     local_today = generated_at.astimezone(zone).date()
     files["almanac.json"] = encode(
         {
