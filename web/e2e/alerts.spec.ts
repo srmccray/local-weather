@@ -29,7 +29,10 @@ test.describe("US-0071 calmer freshness and severity alerts", () => {
     const banner = page.locator(".alert-banner");
     await expect(banner).toHaveAttribute("data-severity", "warning");
     await expect(banner).toContainText("Gale Warning");
-    await expect(banner).toContainText(/until .* tomorrow/);
+    // 26 h ahead is "tomorrow" before 22:00 local and a weekday after it.
+    await expect(banner).toContainText(
+      /until (\d{1,2}:\d{2} (AM|PM) tomorrow|[A-Z][a-z]+day \d{1,2}:\d{2} (AM|PM))/,
+    );
     await expect(banner).toContainText("+1 more");
     // New on this first visit: one pulse. After a reload it is seen, so none.
     await expect(banner).toHaveAttribute("data-pulse", "true");
