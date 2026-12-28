@@ -116,3 +116,50 @@ test.describe("US-0077 series and coverage", () => {
     expect(await blocking(page)).toEqual([]);
   });
 });
+
+test.describe("US-0078 calendar and wind rose", () => {
+  for (const scheme of ["light", "dark"] as const) {
+    test(`any year of history as a calendar (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await explorer(page);
+      await page.goto("/#/explore?v=temperature_c&s=KPAE&r=7d");
+      await page.getByRole("button", { name: "Calendar", exact: true }).click();
+      await expect(page).toHaveURL(/v=daily\.tmax_c&s=era5/);
+      await page.goto(
+        "/#/explore?v=daily.tmax_c&s=era5&from=1950-01-01&to=1950-12-31&view=calendar",
+      );
+      await page.reload();
+      await expect(page.locator(".explore-year strong")).toHaveText("1950");
+      const days = page.locator(".calendar-day");
+      await expect(days).toHaveCount(365);
+      await expect(page.locator('.calendar-day[data-bin="none"]')).toHaveCount(1);
+      await expect(
+        page.getByRole("img", { name: /Daily high at era5 for 1950: 364 days/ }),
+      ).toBeVisible();
+      const table = page.locator(".explore-calendar .chart-table");
+      await table.locator("summary").click();
+      await expect(table.getByRole("row")).toHaveCount(365);
+      await page.getByRole("button", { name: "1951 →" }).click();
+      await expect(page).toHaveURL(/from=1951-01-01&to=1951-12-31/);
+      expect(await blocking(page)).toEqual([]);
+    });
+
+    test(`the wind rose counts calms apart (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await explorer(page);
+      await page.goto("/#/explore?v=temperature_c&s=KPAE&r=30d");
+      await page.getByRole("button", { name: "Wind rose" }).click();
+      await expect(page).toHaveURL(/v=wind_speed_ms&s=KPAE&r=30d&view=wind/);
+      await expect(
+        page.getByRole("img", { name: /Wind at KPAE: 45 hours, most often from SSW; 10 calm/ }),
+      ).toBeVisible();
+      await expect(page.locator(".explore-rose .explore-note")).toContainText(
+        "Calm (under 1 mph): 10",
+      );
+      const table = page.locator(".explore-rose .chart-table");
+      await table.locator("summary").click();
+      await expect(table.getByRole("row").filter({ hasText: "SSW" })).toContainText("SSW0300030");
+      expect(await blocking(page)).toEqual([]);
+    });
+  }
+});

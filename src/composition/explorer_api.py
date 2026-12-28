@@ -19,6 +19,7 @@ from pydantic import BaseModel
 from almanac.history_store import HistoryStore
 from analytics import coverage as cov
 from analytics import series as ser
+from analytics import wind_rose as wr
 from ingestion.scheduler_policy import SOURCES
 from observations.explore_store import ExploreStore
 
@@ -78,6 +79,28 @@ class CoverageOut(BaseModel):
     start: datetime
     end: datetime
     providers: list[ProviderOut]
+
+
+class SectorOut(BaseModel):
+    sector: str
+    #: The sector's centre, degrees from north.
+    deg: float
+    #: Hours per speed bin, in ``WindRoseOut.bins_ms`` order.
+    hours: list[int]
+
+
+class WindRoseOut(BaseModel):
+    station: str
+    start: datetime
+    end: datetime
+    #: Hours with a speed report; ``calm`` (< 0.5 m/s) and ``variable`` (no direction) are
+    #: counted apart from the sectors.
+    hours: int
+    calm: int
+    variable: int
+    #: Lower edges of the speed bins, m/s.
+    bins_ms: list[float]
+    sectors: list[SectorOut]
 
 
 class StationOut(BaseModel):
@@ -179,6 +202,33 @@ def build_explorer_router(observations: ExploreStore, history: HistoryStore) -> 
                     ],
                 )
                 for p in result
+            ],
+        )
+
+    @router.get("/wind-rose", response_model=WindRoseOut)
+    async def get_wind_rose(
+        response: Response,
+        station: str,
+        start: Annotated[datetime, Query(alias="from")],
+        end: Annotated[datetime, Query(alias="to")],
+    ) -> WindRoseOut:
+        """Hours by direction (16 sectors) and speed bin for one station over ``[from, to]``
+        (at most 400 days). Each UTC hour's reports are averaged first."""
+        start, end = _utc(start), _utc(end)
+        _refuse(ser.check_range("wind_speed_ms", start, end, 1))
+        result = wr.rose(await observations.wind_rows(station, start, end))
+        response.headers["Cache-Control"] = CACHE
+        return WindRoseOut(
+            station=station,
+            start=start,
+            end=end,
+            hours=result.hours,
+            calm=result.calm,
+            variable=result.variable,
+            bins_ms=list(wr.BINS),
+            sectors=[
+                SectorOut(sector=name, deg=i * wr.WIDTH, hours=list(result.counts[i]))
+                for i, name in enumerate(wr.SECTORS)
             ],
         )
 

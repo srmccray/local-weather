@@ -3,6 +3,7 @@ import type { components } from "../api/dist/schema.generated";
 export type Station = components["schemas"]["StationOut"];
 export type SeriesDoc = components["schemas"]["SeriesOut"];
 export type CoverageDoc = components["schemas"]["CoverageOut"];
+export type WindRoseDoc = components["schemas"]["WindRoseOut"];
 
 async function get<T>(path: string, params: URLSearchParams | null, signal?: AbortSignal) {
   const url = params ? `${path}?${params.toString()}` : path;
@@ -37,6 +38,19 @@ export function fetchCoverage(from: Date, to: Date, signal?: AbortSignal): Promi
   return get<CoverageDoc>(
     "/api/v1/coverage",
     new URLSearchParams({ from: from.toISOString(), to: to.toISOString() }),
+    signal,
+  );
+}
+
+export function fetchWindRose(
+  station: string,
+  from: Date,
+  to: Date,
+  signal?: AbortSignal,
+): Promise<WindRoseDoc> {
+  return get<WindRoseDoc>(
+    "/api/v1/wind-rose",
+    new URLSearchParams({ station, from: from.toISOString(), to: to.toISOString() }),
     signal,
   );
 }

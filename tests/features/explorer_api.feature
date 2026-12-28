@@ -26,3 +26,8 @@ Feature: Query any stored series and the run coverage (US-0075, TASK-0075)
     Given 40 hourly KPAE observations
     When requests exceed the limits or carry no session
     Then over-limit requests answer 422 with the limit and unsigned ones answer 401
+
+  Scenario: The wind rose counts calms apart
+    Given observations with 10 calm hours and 30 hours from the south-southwest
+    When the owner requests the wind rose for that range
+    Then the SSW sector holds 30 hours and the rose reports 10 calm hours separately

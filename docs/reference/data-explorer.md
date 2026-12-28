@@ -6,10 +6,11 @@ This page grows with each Group Q slice:
 - TASK-0075 adds the query API.
 - TASK-0076 adds the page (see [Web Frontend](web-frontend.md#data-explorer-task-0076) and the how-to "Use the dashboard").
 - TASK-0077 adds the series and coverage views.
+- TASK-0078 adds the calendar and the wind rose.
 
 ## Views (TASK-0077)
 
-The **Series | Coverage** switch picks the view, and the URL keeps it as `view=`.
+The **Series | Calendar | Wind rose | Coverage** switch picks the view, and the URL keeps it as `view=`. Switching to Calendar picks a daily variable (Daily high) if the current one isn't daily, and switching to Wind rose picks wind speed.
 
 ### Series
 
@@ -21,6 +22,26 @@ The **Series | Coverage** switch picks the view, and the URL keeps it as `view=`
   - Hovering, or focusing the panel and pressing Left or Right, reads the time and each station's mean, min and max.
 - **Units.** Values follow the owner's units: °F, mph, in, inHg and mi in US units; the API's SI units in Metric, with visibility in km.
 - **Table.** "Show as table" lists every bucket in the window.
+
+### Calendar (TASK-0078)
+
+One year of a daily-history variable for the first chosen source, as week columns, Monday first. It reuses the history heatmap's layout (`history/calendar.ts`).
+
+- **Year.** The stepper moves a year at a time, within the source's span. The URL keeps the year as a custom range (`from=1950-01-01&to=1950-12-31`).
+- **Colours.**
+  - Rain and snow: no rain in the lightest tone, then 4 steps up to the year's wettest day.
+  - Everything else: 7 steps from the year's coolest value (blue) to its warmest (red).
+  - Days without data are outlined.
+- **Table.** "Show as table" lists every day's value.
+
+### Wind rose (TASK-0078)
+
+Hours by direction and speed for the first chosen station, over the range clipped to its last 400 days.
+
+- **Hours, not reports.** The rose counts hours, so a 6-minute station isn't weighted ten times an hourly one. Each UTC hour's reports are averaged first: the direction of the speed-weighted mean vector, and the mean speed.
+- **Sectors and bins.** 16 sectors of 22.5° (N covers 348.75° up to 11.25°). 4 speed bins: 0.5–4, 4–8, 8–13 and 13+ m/s, shown in the owner's units.
+- **Apart from the sectors.** Calm hours (under 0.5 m/s) and variable hours (wind, but no direction) are counted separately and stated under the rose.
+- **Table.** Sector by speed bin, with totals.
 
 ### Coverage
 
@@ -62,6 +83,10 @@ Bucketing runs in `analytics/series.py` over a narrow `(time, value)` select. Th
 - **`missed`**: a run was due in that hour and none started. A run is due one cadence after the previous run, plus 10 minutes of scheduler jitter, and again every cadence after that.
 
 Providers with no schedule, such as replays and backfills, get counts only.
+
+### `GET /wind-rose`
+
+`station`, `from` and `to` (at most 400 days). Returns `hours`, `calm`, `variable`, `bins_ms` (the lower edges of the speed bins) and 16 `sectors`, each with its `sector` name, centre `deg` and `hours` per bin. Computed by `analytics/wind_rose.py`.
 
 ### `GET /stations`
 

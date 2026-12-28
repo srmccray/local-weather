@@ -1,13 +1,32 @@
 import { useEffect, useMemo, useState } from "react";
 import "../styles/explorer.css";
 import "../styles/explore-views.css";
+import "../styles/explore-long.css";
 import { fetchStations, type Station } from "./api";
+import { CalendarView } from "./CalendarView";
 import { CoverageView } from "./CoverageView";
 import { SeriesView } from "./SeriesView";
+import { WindRoseView } from "./WindRoseView";
 import { MAX_STATIONS, PRESETS, type Preset, type View, type ViewName, useHashView } from "./route";
 import { VARIABLES, variable as variableOf } from "./variables";
 
-const VIEW_LABEL: Partial<Record<ViewName, string>> = { series: "Series", coverage: "Coverage" };
+const VIEW_LABEL: Record<ViewName, string> = {
+  series: "Series",
+  calendar: "Calendar",
+  wind: "Wind rose",
+  coverage: "Coverage",
+};
+
+/** The variable a view needs: a daily one for the calendar, wind speed for the rose. */
+export function switchView(view: View, next: ViewName): View {
+  if (next === "calendar" && !variableOf(view.variable).daily) {
+    return { ...view, view: next, variable: "daily.tmax_c", stations: [], brush: null };
+  }
+  if (next === "wind" && view.variable !== "wind_speed_ms") {
+    return { ...view, view: next, variable: "wind_speed_ms", stations: [], brush: null };
+  }
+  return { ...view, view: next };
+}
 
 const PRESET_LABEL: Record<Preset, string> = {
   "24h": "24 h",
@@ -83,6 +102,12 @@ export default function Explorer() {
   };
 
   const label = variableOf(view.variable).label;
+  const source = choices.find((c) => c.station === chosen[0]);
+  const thisYear = new Date().getUTCFullYear();
+  const selectedYears = {
+    first: source ? new Date(source.first).getUTCFullYear() : thisYear,
+    last: source ? new Date(source.last).getUTCFullYear() : thisYear,
+  };
   return (
     <main className="shell-main explorer lw-explorer" id="main">
       <div className="explore-head">
@@ -97,14 +122,14 @@ export default function Explorer() {
             key={v}
             type="button"
             aria-pressed={view.view === v}
-            onClick={() => setView({ ...view, view: v })}
+            onClick={() => setView(switchView(view, v))}
           >
             {VIEW_LABEL[v]}
           </button>
         ))}
       </div>
       <form className="explore-pickers" onSubmit={(e) => e.preventDefault()}>
-        {view.view === "series" && (
+        {view.view !== "coverage" && (
           <>
             <label className="explore-field">
               <span>Variable</span>
@@ -181,9 +206,21 @@ export default function Explorer() {
         </fieldset>
       </form>
       <section className="explore-panels" aria-label={VIEW_LABEL[view.view] ?? "Charts"}>
-        {view.view === "coverage" ? (
-          <CoverageView view={view} />
-        ) : (
+        {view.view === "coverage" && <CoverageView view={view} />}
+        {view.view === "calendar" && !variableOf(view.variable).daily && (
+          <p>The calendar shows daily history: pick a daily value such as Daily high.</p>
+        )}
+        {view.view === "calendar" && variableOf(view.variable).daily && (
+          <CalendarView
+            view={view}
+            station={chosen[0] ?? null}
+            first={selectedYears.first}
+            last={selectedYears.last}
+            onView={setView}
+          />
+        )}
+        {view.view === "wind" && <WindRoseView view={view} station={chosen[0] ?? null} />}
+        {view.view === "series" && (
           <>
             <p className="explore-summary">
               {chosen.length

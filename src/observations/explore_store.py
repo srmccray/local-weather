@@ -59,6 +59,27 @@ class ExploreStore:
         async with self.engine.connect() as conn:
             return [(_aware(t), v) for t, v in await conn.execute(query)]
 
+    async def wind_rows(
+        self, station: str, start: datetime, end: datetime
+    ) -> list[tuple[datetime, float | None, float | None]]:
+        """``(observed_at, wind_speed_ms, wind_dir_deg)`` for one station in ``[start, end]``."""
+        query = (
+            sa.select(
+                observations.c.observed_at,
+                observations.c.wind_speed_ms,
+                observations.c.wind_dir_deg,
+            )
+            .where(
+                observations.c.station == station,
+                observations.c.observed_at >= start,
+                observations.c.observed_at <= end,
+                observations.c.wind_speed_ms.is_not(None),
+            )
+            .order_by(observations.c.observed_at)
+        )
+        async with self.engine.connect() as conn:
+            return [(_aware(t), s, d) for t, s, d in await conn.execute(query)]
+
     async def stations(self, columns: tuple[str, ...]) -> list[StationSummary]:
         """Every station with its first and last report and the ``columns`` it has filled."""
         counts = [sa.func.count(observations.c[c]).label(c) for c in columns]

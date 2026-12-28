@@ -1,0 +1,153 @@
+/* The explorer's calendar and wind rose (TASK-0078). Lazy-loaded with it. */
+.explore-year {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.explore-year button {
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.explore-calendar-scroll {
+  overflow-x: auto;
+}
+
+.explore-calendar-scroll:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.calendar-day {
+  stroke: var(--border-subtle);
+  stroke-width: 0.5;
+}
+
+.calendar-day[data-bin="none"] {
+  fill: transparent;
+  stroke: var(--text-secondary);
+  stroke-dasharray: 2 1;
+}
+
+.calendar-day[data-bin="t0"] {
+  fill: var(--viz-cold-3);
+}
+
+.calendar-day[data-bin="t1"] {
+  fill: var(--viz-cold-2);
+}
+
+.calendar-day[data-bin="t2"] {
+  fill: var(--viz-cold-1);
+}
+
+.calendar-day[data-bin="t3"] {
+  fill: var(--viz-neutral);
+}
+
+.calendar-day[data-bin="t4"] {
+  fill: var(--viz-warm-1);
+}
+
+.calendar-day[data-bin="t5"] {
+  fill: var(--viz-warm-2);
+}
+
+.calendar-day[data-bin="t6"] {
+  fill: var(--viz-warm-3);
+}
+
+.calendar-day[data-bin="w0"] {
+  fill: var(--viz-neutral);
+}
+
+.calendar-day[data-bin="w1"],
+.rose-wedge[data-bin="0"],
+.rose-swatch[data-bin="0"] {
+  fill: var(--water-1);
+  background: var(--water-1);
+}
+
+.calendar-day[data-bin="w2"],
+.rose-wedge[data-bin="1"],
+.rose-swatch[data-bin="1"] {
+  fill: var(--water-2);
+  background: var(--water-2);
+}
+
+.calendar-day[data-bin="w3"],
+.rose-wedge[data-bin="2"],
+.rose-swatch[data-bin="2"] {
+  fill: var(--water-3);
+  background: var(--water-3);
+}
+
+.calendar-day[data-bin="w4"],
+.rose-wedge[data-bin="3"],
+.rose-swatch[data-bin="3"] {
+  fill: var(--water-4);
+  background: var(--water-4);
+}
+
+.explore-rose {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.explore-rose svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.rose-ring {
+  fill: none;
+  stroke: var(--border-subtle);
+}
+
+.rose-wedge {
+  stroke: var(--surface-card);
+  stroke-width: 0.5;
+}
+
+.rose-label {
+  font-weight: 600;
+}
+
+.rose-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.rose-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.rose-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--border-subtle);
+}
+
+@media (forced-colors: active) {
+  .calendar-day,
+  .rose-wedge {
+    forced-color-adjust: none;
+    stroke: CanvasText;
+  }
+}
