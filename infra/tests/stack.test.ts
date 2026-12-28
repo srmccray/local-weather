@@ -40,7 +40,7 @@ test("Stack synthesizes with standard outputs and the schedule (US-0006)", () =>
   template.hasResourceProperties("AWS::CloudFront::Distribution", {
     DistributionConfig: Match.objectLike({ Aliases: [DEFAULT_DOMAIN] }),
   });
-  template.resourceCountIs("AWS::Scheduler::Schedule", 4);
+  template.resourceCountIs("AWS::Scheduler::Schedule", 5);
   const outputs = Object.keys(template.toJSON().Outputs ?? {});
   for (const key of STANDARD_OUTPUTS)
     assert.ok(outputs.includes(key), `missing output ${key}`);
@@ -119,8 +119,20 @@ test("the daily prune schedule runs at 11:15 UTC with the collect flag (TASK-003
   );
   assert.deepEqual(
     Object.values(enabled).map((s) => s.Properties.State),
-    ["ENABLED", "ENABLED", "ENABLED", "ENABLED"],
+    ["ENABLED", "ENABLED", "ENABLED", "ENABLED", "ENABLED"],
   );
+});
+
+test("the nightly verify schedule runs at 11:30 UTC with the collect flag (TASK-0057)", () => {
+  template.hasResourceProperties("AWS::Scheduler::Schedule", {
+    ScheduleExpression: "cron(30 11 * * ? *)",
+    ScheduleExpressionTimezone: "UTC",
+    State: "DISABLED",
+    Target: Match.objectLike({
+      Arn: Match.objectLike({ Ref: Match.stringLikeRegexp("LiveAlias") }),
+      Input: JSON.stringify({ job: "verify" }),
+    }),
+  });
 });
 
 test("the function runs in prod mode with only the SSM prefix as configuration", () => {

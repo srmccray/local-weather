@@ -1799,6 +1799,61 @@
         "title": "TableStorage",
         "type": "object"
       },
+      "TemperatureScore": {
+        "properties": {
+          "bias_c": {
+            "title": "Bias C",
+            "type": "number"
+          },
+          "lead_h": {
+            "title": "Lead H",
+            "type": "integer"
+          },
+          "mae_c": {
+            "title": "Mae C",
+            "type": "number"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "boolean"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "model",
+          "lead_h",
+          "mae_c",
+          "bias_c",
+          "n",
+          "rank",
+          "pending"
+        ],
+        "title": "TemperatureScore",
+        "type": "object"
+      },
       "TideEventOut": {
         "properties": {
           "height_m": {
@@ -1903,6 +1958,70 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VerificationOut": {
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "min_pairs": {
+            "title": "Min Pairs",
+            "type": "integer"
+          },
+          "stations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
+          "temperature": {
+            "items": {
+              "$ref": "#/components/schemas/TemperatureScore"
+            },
+            "title": "Temperature",
+            "type": "array"
+          },
+          "window": {
+            "$ref": "#/components/schemas/VerificationWindow"
+          }
+        },
+        "required": [
+          "computed_at",
+          "window",
+          "stations",
+          "min_pairs",
+          "temperature"
+        ],
+        "title": "VerificationOut",
+        "type": "object"
+      },
+      "VerificationWindow": {
+        "properties": {
+          "days_with_pairs": {
+            "title": "Days With Pairs",
+            "type": "integer"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "days_with_pairs"
+        ],
+        "title": "VerificationWindow",
         "type": "object"
       },
       "WaterLevelOut": {
@@ -3181,6 +3300,33 @@
         "summary": "Tides",
         "tags": [
           "tides"
+        ]
+      }
+    },
+    "/api/v1/verification": {
+      "get": {
+        "description": "The latest nightly run: MAE, bias and ``n`` per source, model and lead (24, 48,\n72 h), scored against the airport the history uses. ``404`` before the first run.",
+        "operationId": "latest_api_v1_verification_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Latest",
+        "tags": [
+          "verification"
         ]
       }
     },

@@ -124,6 +124,24 @@ class ForecastStore:
             for v in vintages
         ]
 
+    async def temperatures_issued_since(
+        self, since: datetime
+    ) -> list[tuple[str, str, datetime, datetime, float | None]]:
+        """``(source, model, issued_at, valid_at, temperature_c)`` for every hour of every
+        vintage issued at or after ``since``: the lean read forecast verification needs."""
+        v, h = forecast_vintages.c, forecast_hours.c
+        query = (
+            sa.select(v.source, v.model, v.issued_at, h.valid_at, h.temperature_c)
+            .join(forecast_vintages, v.id == h.vintage_id)
+            .where(v.issued_at >= since)
+            .order_by(v.source, v.model, v.issued_at, h.valid_at)
+        )
+        async with self.engine.connect() as conn:
+            return [
+                (r[0], r[1], _aware(r[2]) or r[2], _aware(r[3]) or r[3], r[4])
+                for r in await conn.execute(query)
+            ]
+
     async def vintage_count(self, source: str, model: str) -> int:
         query = sa.select(sa.func.count()).where(
             forecast_vintages.c.source == source, forecast_vintages.c.model == model
