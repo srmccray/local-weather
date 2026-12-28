@@ -5,8 +5,10 @@ import {
   coastalFlood,
   direction,
   heightAt,
+  kingAhead,
   samples,
   toExtremes,
+  whenWord,
   type Extreme,
 } from "./tideCurve";
 
@@ -88,5 +90,37 @@ describe("tide curve (TASK-0021)", () => {
     expect(coastalFlood([alert("Coastal Flood Warning")])?.event).toBe("Coastal Flood Warning");
     expect(coastalFlood([alert("Flood Watch")])).toBeNull();
     expect(coastalFlood([])).toBeNull();
+  });
+});
+
+describe("US-0097 the king tide in words", () => {
+  // 2026-12-28 10:00 PST is 18:00 UTC.
+  const at = (iso: string) => Date.parse(iso);
+  const morning = at("2026-12-28T18:00:00Z");
+  const ext = (iso: string, king: boolean, kind: "high" | "low" = "high") => ({
+    t: at(iso),
+    h: 3.1,
+    kind,
+    king,
+  });
+
+  it("finds the next king high within 24 hours only", () => {
+    const xs = [
+      ext("2026-12-28T16:00:00Z", true), // before now
+      ext("2026-12-29T03:00:00Z", false),
+      ext("2026-12-29T08:51:00Z", true), // 00:51 PST tonight
+    ];
+    expect(kingAhead(xs, morning)?.t).toBe(at("2026-12-29T08:51:00Z"));
+    expect(kingAhead([ext("2026-12-29T19:00:00Z", true)], morning)).toBeNull(); // 25 h
+    expect(kingAhead([ext("2026-12-28T20:00:00Z", true, "low")], morning)).toBeNull();
+    expect(kingAhead([], morning)).toBeNull();
+  });
+
+  it("says tonight from 18:00 to 06:00, else today or tomorrow", () => {
+    expect(whenWord(at("2026-12-29T08:51:00Z"), morning)).toBe("tonight"); // 00:51
+    expect(whenWord(at("2026-12-29T02:00:00Z"), morning)).toBe("tonight"); // 18:00
+    expect(whenWord(at("2026-12-29T13:59:00Z"), morning)).toBe("tonight"); // 05:59
+    expect(whenWord(at("2026-12-28T21:00:00Z"), morning)).toBe("today"); // 13:00
+    expect(whenWord(at("2026-12-29T14:00:00Z"), morning)).toBe("tomorrow"); // 06:00
   });
 });

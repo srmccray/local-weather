@@ -1,5 +1,6 @@
 /** Pure tide-curve maths for the coast card (TASK-0021). Times are epoch milliseconds. */
 import type { Alert, TideEvent } from "../api/readModels";
+import { SITE_TZ } from "../lib/time";
 
 export type Extreme = { t: number; h: number; kind: "high" | "low"; king: boolean };
 
@@ -49,3 +50,32 @@ export function coastalFlood(alerts: Alert[]): Alert | null {
 
 /** The surge worth drawing as a "with surge" curve (metres). */
 export const SURGE_CURVE_M = 0.1;
+
+const DAY_MS = 24 * 3_600_000;
+const localParts = new Intl.DateTimeFormat("en-CA", {
+  timeZone: SITE_TZ,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+const local = (t: number) => {
+  const p = Object.fromEntries(localParts.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
+};
+
+/** The next king high within 24 h of `now` (TASK-0097), or null. */
+export function kingAhead(xs: Extreme[], now: number): Extreme | null {
+  return xs.find((x) => x.king && x.kind === "high" && x.t >= now && x.t - now <= DAY_MS) ?? null;
+}
+
+/**
+ * When a tide falls, in words, in Greenbank's time: "tonight" between 18:00 and 06:00 (an
+ * early-morning tide belongs to the night before), else "today" or "tomorrow" by local date.
+ */
+export function whenWord(t: number, now: number): "tonight" | "today" | "tomorrow" {
+  const at = local(t);
+  if (at.hour >= 18 || at.hour < 6) return "tonight";
+  return at.date === local(now).date ? "today" : "tomorrow";
+}
