@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0057'
 title: "Score temperature forecasts by source and lead time"
-status: Refined
+status: Complete
+prs: ["#75"]
 created: 2026-12-25
 target_bc: analytics
 target_release: M8
@@ -101,3 +102,15 @@ Scenario: Pruned vintages still score
 ## Research Notes
 - **Data, 2026-12-25:** `forecast_vintages` and `forecast_hours` (`source`, `model`, `issued_at`; `valid_at` plus `VALUE_FIELDS`). Open-Meteo `MODELS = best_match, gfs_hrrr, ecmwf_ifs025, gem_hrdps_continental` every 3 h; NWS hourly.
 - **Data volume:** observations began 2026-12-25, so the 90-day outcome in PRD-0008 is first checkable around 2027-03-25. Until then the card says how many days it has.
+
+## Completion Evidence (2026-12-27)
+
+Shipped in #75 (`feat(analytics): score temperature forecasts by source and lead time`).
+
+- **Deploy.** The deploy ran migration 0011 (`verification_scores`) and added the fifth schedule (`verify`, 11:30 UTC).
+- **Prod run.** Invoking `{"job":"verify"}` on 2026-12-28 returned `ok`: 43 pairs, 10 cells, all pending, published. `verification.json` scores against K0S9 with 2 days with pairs. Every temperature cell is pending until a source reaches 24 pairs at a lead; ranking is expected from about 2027-03-25.
+- **Tests.**
+  - 3 BDD scenarios through the Lambda handler, plus the owner route.
+  - 11 property tests in Asia/Tokyo.
+  - Mutation score: 152/155 on `analytics/verification.py`. The 3 survivors are equivalent mutants.
+- **Deviation.** The job lives in `composition/verify_job.py`, not `ingestion`, because the bc-dag rule forbids `ingestion` importing `analytics`.

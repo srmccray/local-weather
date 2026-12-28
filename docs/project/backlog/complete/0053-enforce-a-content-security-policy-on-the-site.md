@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0053'
 title: "Enforce a Content Security Policy on the site"
-status: Refined
+status: Complete
+prs: ["#72", "#73", "#74"]
 created: 2026-12-25
 target_bc: web
 target_release: M7
@@ -89,3 +90,15 @@ Scenario: Prod sends the headers
 
 ## Research Notes
 - Origins the browser contacts, checked 2026-12-25: same-origin `/api`, `/data`, `/assets`, `/icons`, `/sw.js`; `https://api.rainviewer.com` (index fetch, credential-less, no-referrer); `https://tilecache.rainviewer.com` (tiles via `<img>`). `https://www.rainviewer.com` is only a credit link, so it needs no directive. Sign-in is a top-level navigation to the identity service, which CSP does not restrict. The built `index.html` has a single external module script and no inline code.
+
+## Completion Evidence (2026-12-27)
+
+Shipped in three steps:
+
+1. **#72 (report-only).** `web/csp.json` was the one policy for the edge (`sitePolicy()` in `weather-stack.ts`) and for the Vite dev and preview servers. The dev server uses a dev-only nonce. An auto `cspGuard` fixture fails any e2e test with a violation.
+2. **#73 (enforce)** set `reportOnly: false`.
+3. **#74** moved the policy to `infra/csp.json`. Deviation: #73's deploy skipped the CDK stage, which runs only on `infra/**`. A full deploy was dispatched by hand, and a policy change now deploys the edge by itself.
+
+**Prod** (2026-12-28):
+- **Headers.** `/healthz` and the gated `/` send an enforced `content-security-policy`, HSTS, `nosniff`, a strict referrer policy, `X-Frame-Options: DENY` and a `Permissions-Policy`. Unsigned requests still answer `302` for `/` and `401` for `/data/now.json`.
+- **Headless check.** Signed in with a 5-minute owner session minted in memory, the dashboard loaded in full: 10 cards, the radar image, and a registered service worker, with **0** `securitypolicyviolation` events.

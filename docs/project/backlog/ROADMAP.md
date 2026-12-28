@@ -23,10 +23,10 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **I: Now & Next UI** | `feat/m4-now-and-next` | TASK-0017 hero, TASK-0022 sun/moon (moved from J), TASK-0018 48-hour chart, TASK-0019 7-day + alerts banner; TASK-0020 PWA last | F2, G | Complete (#45, #56) |
 | **J: Coast & Sky** | `feat/m5-coast-and-sky` | TASK-0021 tide curve, TASK-0024 marine (PZZ133 + PZZ134), TASK-0023 radar (no map library, so no ADR-0016 amendment) | H, I | Complete (#48) |
 | **K: History & climate** | `feat/m6-history` | TASK-0025 rollups + heatmap, TASK-0026 normals/records, TASK-0027 water year | H | Complete (#52) |
-| **U5: platform-cdk security headers** *(upstream)* | in `srmccray/platform-cdk` | TASK-0052 `securityHeaders` on `createEdgeRouting`, release 0.4.0 | — | Release review |
-| **U6: platform-ci revalidated static paths** *(upstream)* | in `srmccray/platform-ci` | TASK-0054 `static-revalidate-paths`, release 0.6.0 | — | — |
-| **M: Hardening** | `feat/m7-hardening` | TASK-0050 partial-day fallback, TASK-0051 history-gap alarm, TASK-0053 CSP (after U5), TASK-0055 PWA cache headers (after U6), TASK-0056 phone check last | K, U5, U6 | Owner's phone for TASK-0056 |
-| **N: Forecast verification** | `feat/m8-verification` | TASK-0057 temperature MAE/bias, TASK-0058 rain Brier score, TASK-0059 "Who forecasts my house best?" card | M | — (scores rank from about 2027-03-25, after 90 days of data) |
+| **U5: platform-cdk security headers** *(upstream)* | in `srmccray/platform-cdk` | TASK-0052 `securityHeaders` on `createEdgeRouting`, release 0.4.0 | — | Complete (platform-cdk #25, v0.4.0) |
+| **U6: platform-ci revalidated static paths** *(upstream)* | in `srmccray/platform-ci` | TASK-0054 `static-revalidate-paths`, release 0.6.0 | — | Complete (platform-ci #11, v0.6.0) |
+| **M: Hardening** | `feat/m7-hardening` | TASK-0050 partial-day fallback, TASK-0051 history-gap alarm, TASK-0053 CSP (after U5), TASK-0055 PWA cache headers (after U6), TASK-0056 phone check last | K, U5, U6 | Complete (#72, #73, #74) except TASK-0056: owner's phone |
+| **N: Forecast verification** | `feat/m8-verification` | TASK-0057 temperature MAE/bias, TASK-0058 rain Brier score, TASK-0059 "Who forecasts my house best?" card | M | Complete (#75); scores rank from about 2027-03-25 |
 | **O1: Profile & identity** | `feat/m9-profile-and-identity` | TASK-0061, TASK-0062, TASK-0073: Profile menu, Tideline tokens + ADR-0027, performance budget (the baseline is taken before the visual work) | — (independent of M and N) | Complete (#61) |
 | **O2: Glance** | `feat/m9-glance` | TASK-0067, TASK-0063, TASK-0064: Condition icons, living-sky hero, plain-language summary | O1 | Complete (#63) |
 | **O3: Layout & motion** | `feat/m9-layout-and-motion` | TASK-0065, TASK-0068: Sections, nav and desktop grid; the motion system | O2 | Complete (#64) |
@@ -94,7 +94,7 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Serve the PWA manifest, icons and worker without long-lived caching (`TASK-0055`)**
 - **Verify install and offline launch on the owner's phone (`TASK-0056`)**
 
-## Milestone 8 (Proposed): Forecast Verification (`PRD-0008`; `TASK-0057`, `TASK-0058`, `TASK-0059`)
+## Milestone 8 (Complete): Forecast Verification (`PRD-0008`; `TASK-0057`, `TASK-0058`, `TASK-0059`)
 - **Score temperature forecasts by source and lead time (`TASK-0057`)**
 - **Score rain forecasts with a Brier score (`TASK-0058`)**
 - **Render the "Who forecasts my house best?" card (`TASK-0059`)**

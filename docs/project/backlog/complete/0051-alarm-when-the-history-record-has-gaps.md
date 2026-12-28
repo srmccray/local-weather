@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0051'
 title: "Alarm when the history record has gaps"
-status: Refined
+status: Complete
+prs: ["#72"]
 created: 2026-12-25
 target_bc: ingestion
 target_release: M7
@@ -86,3 +87,11 @@ Scenario: The stack alarms on overdue history
 ## Research Notes
 - Prod, 2026-12-25: `era5` covers 1940-01-01 to 2026-12-18. The daily `local-weather-history` schedule does the ERA5 and CoCoRaHS top-up. Five days had no temperature, and two had no rain.
 - The alarm follows the TASK-0044 pattern (an EMF metric with a `FunctionName` dimension, `treatMissingData: NOT_BREACHING`).
+
+## Completion Evidence (2026-12-27)
+
+Shipped in #72 (`feat(ingestion): alarm when the history record has gaps`), deployed at 78e1c86.
+
+- **Prod.** `history.json` at 2026-12-28 04:33 UTC carries `coverage`: `era5_through` 2026-12-20, `missing` 2026-12-21 to 2026-12-24, `overdue` []. All four days are inside ERA5's 7-day lag.
+- **Alarm.** `HistoryGapAlarm` is `OK`. The collector emits the EMF metric `HistoryOverdueDays`.
+- **Tests.** `tests/test_history_coverage_bdd.py`, and property tests (today is excluded; overdue means age ≥ lag). Mutation score: 16/16 on `almanac/history_coverage.py`.
