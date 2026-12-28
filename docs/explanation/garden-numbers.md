@@ -26,3 +26,15 @@ For example, a 70 °F / 45 °F day is (70 + 50) / 2 − 50 = 10 GDD. Totals run 
 ## Chill hours (TASK-0082)
 
 The 0–45 °F model counts hours at or below 45 °F since November 1. Fruit trees need a cultivar-specific number of them before they will bloom well. Hours come from ERA5 at the town point. ERA5 lags about five days, so the newest hours come from the CWOP station C1035 and are shown as estimated; they can shift slightly once ERA5 catches up. There is no published chill-hour normal for Greenbank, so none is shown.
+
+## Good day for… (TASK-0084)
+
+Each activity is a row of rules, all of which must hold in every hour of a window:
+
+| Activity | Every hour | Context | Shortest window |
+|---|---|---|---|
+| Mowing | dry (chance of rain under 20 % and no precipitation), daylight | no hour with 0.25 mm or more in the 24 h before, observed or forecast | 2 h |
+| Painting | dry, 10–32 °C (50–90 °F), humidity under 85 %, daylight | — | 4 h |
+| Kayaking | wind at most 4.5 m/s (10 mph), gusts at most 6.7 m/s (15 mph), daylight | a rising tide (after a low, before the next known high), no small craft advisory or stronger for PZZ133/PZZ134 | 2 h |
+
+The middle of the hour must be between sunrise and sunset. A window is the longest run of consecutive hours that keeps every rule. Its end names the first rule the next hour breaks, for example "humidity" or "falling tide". Past the last known tide turn, the tide is treated as unknown, so no kayaking window reaches into it.

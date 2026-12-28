@@ -20,11 +20,13 @@ from forecasts.alerts import AlertRecord, digest
 from forecasts.frost import frost, frost_doc, night
 from forecasts.marine import MarineHour, MarinePeriod, marine_doc
 from forecasts.periods import NarrativePeriod, outlook, period_doc
+from forecasts.planner import planner_doc
 from forecasts.summary import TideMark, summarise, summary_doc
 from forecasts.vintages import VALUE_FIELDS as FORECAST_FIELDS
 from forecasts.vintages import Vintage, daily_summary, upcoming
 from ingestion.freshness import FreshnessEntry
 from ingestion.now_summary import STATION_NAMES, today
+from ingestion.planner_context import planner_context
 from observations.aggregate import VALUE_FIELDS as OBSERVATION_FIELDS
 from observations.aggregate import StoredObservation
 from observations.aqi import AirReading, AirSummary, category
@@ -33,6 +35,7 @@ SCHEMA = 1
 NAMES = (
     "now.json",
     "hourly.json",
+    "planner.json",
     "daily.json",
     "alerts.json",
     "tides.json",
@@ -235,6 +238,9 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
     )
     files["climate.json"] = encode({**common, **inputs.climate})
     files["garden.json"] = encode({**common, **inputs.garden})
+    observed = inputs.history.get(primary, ()) if primary else ()
+    context = planner_context(ahead, observed, inputs.tides, inputs.alerts, generated_at, zone)
+    files["planner.json"] = encode({**common, **planner_doc(ahead, context, generated_at)})
     local_today = generated_at.astimezone(zone).date()
     files["almanac.json"] = encode(
         {
