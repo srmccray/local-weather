@@ -232,7 +232,60 @@ export const everything = (duskAgo: number) => ({
     ...rankedVerification(),
   },
   "garden.json": { schema: 1, generated_at: new Date().toISOString(), ...gardenFixture() },
+  "planner.json": plannerJson(),
 });
+
+/** The UTC instant of `hour`:00 in Los Angeles on the calendar date `day` (DST-safe). */
+export function laInstant(day: string, hour: number): string {
+  const guess = Date.parse(`${day}T${String(hour).padStart(2, "0")}:00:00Z`) + 8 * 3_600_000;
+  const shown = Number(
+    new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      hourCycle: "h23",
+      timeZone: "America/Los_Angeles",
+    }).format(new Date(guess)),
+  );
+  return new Date(guess - ((shown - hour + 24) % 24) * 3_600_000).toISOString();
+}
+
+/** Painting on the fixture's second day 11 AM-4 PM; mowing that day 1-3 PM; no kayaking. */
+export function plannerJson() {
+  const second = dailyJson().days[1].day;
+  const window = (start: number, end: number, reason: string) => ({
+    start: laInstant(second, start),
+    end: laInstant(second, end),
+    hours: end - start,
+    ends_because: reason,
+  });
+  return {
+    schema: 1,
+    generated_at: new Date().toISOString(),
+    horizon: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+    activities: [
+      {
+        name: "mow",
+        label: "Mowing",
+        min_hours: 2,
+        windows: [window(13, 15, "rain")],
+        none_because: null,
+      },
+      {
+        name: "paint",
+        label: "Painting",
+        min_hours: 4,
+        windows: [window(11, 16, "dark")],
+        none_because: null,
+      },
+      {
+        name: "kayak",
+        label: "Kayaking",
+        min_hours: 2,
+        windows: [],
+        none_because: "small craft advisory",
+      },
+    ],
+  };
+}
 
 export function tidesJson() {
   const now = Date.now();

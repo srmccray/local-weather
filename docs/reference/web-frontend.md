@@ -153,6 +153,7 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `climate/WaterYearCard` (`rainTotal` in `lib/units.ts`) | `climate.json` `water_year` | TASK-0027 |
 | `verification/VerificationCard` (`best`, `biasText`, `pendingText` and `skillText` in `verification/rank.ts`) | `verification.json` | TASK-0059 |
 | `garden/GardenCard` (`gddText`, `chillText` and `degreeDays` in `garden/text.ts`): degree days against normal (°C-days in Metric), chill hours (estimated hours noted), and 6 cm soil now plus a daily strip with a table | `garden.json` | TASK-0083 |
+| `outlook/GoodDay` in `Outlook` (types in `api/gardenModels.ts`) (`windowText`, `noneText` and `reasonText` in `outlook/plannerText.ts`): "Good day for…" lists each activity's next window in the site's zone, for example "Painting: tomorrow 11 AM–4 PM", or says plainly why none fits. A window opens that day's sheet, and closing returns focus to it. It renders nothing without the model | `planner.json` | TASK-0085 |
 | `offline/OfflineNotice` (`offline/snapshot.ts`) | the cached `now.json` | TASK-0020 |
 
 Preferences (`lw.units`, `lw.theme`) go through `lib/storage.ts`, which tolerates blocked storage.

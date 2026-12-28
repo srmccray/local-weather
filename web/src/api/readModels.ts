@@ -6,7 +6,10 @@
  * gate: a 401 goes through apiFetch, which refreshes once (re-minting the site cookie)
  * and otherwise triggers the session-lost redirect (TASK-0040).
  */
+import type { Garden, Planner } from "./gardenModels";
 import { apiFetch } from "./session";
+
+export type { Garden, Planner, PlannerActivity, PlannerWindow } from "./gardenModels";
 
 export type SourceFreshness = {
   source: string;
@@ -391,30 +394,8 @@ export type ReadModels = {
   "verification.json": Envelope & Verification;
   /** Degree days, chill hours and 6 cm soil temperature (TASK-0082, TASK-0083). */
   "garden.json": Envelope & Partial<Garden>;
-};
-
-export type Garden = {
-  gdd: {
-    base_f: number;
-    cap_f: number;
-    since: string;
-    total_f: number;
-    normal_f: number | null;
-    days: number;
-    missing: number;
-  };
-  chill: {
-    threshold_f: number;
-    since: string;
-    hours: number;
-    estimated: number;
-    through: string | null;
-  };
-  soil: {
-    depth_cm: number;
-    now_c: number | null;
-    days: { date: string; mean_c: number | null }[];
-  } | null;
+  /** "Good day for…" windows per activity (TASK-0084). */
+  "planner.json": Envelope & Partial<Planner>;
 };
 
 /** One source and model at one lead: MAE and bias in °C (TASK-0057). */
