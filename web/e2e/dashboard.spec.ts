@@ -88,7 +88,9 @@ test.describe("US-0019 outlook and alerts", () => {
     await signedIn(page, everything(-120));
     await page.goto("/");
     const banner = page.getByRole("button", { name: /Coastal Flood Advisory/ });
-    await expect(banner).toContainText("Coastal Flood Advisory issued December 25");
+    // TASK-0098: the event once and the area; the NWS headline is in the dialog.
+    await expect(banner).toContainText("Admiralty Inlet");
+    await expect(banner).not.toContainText("issued");
     const hero = page.getByRole("heading", { name: "Now" });
     const [b, h] = [await banner.boundingBox(), await hero.boundingBox()];
     expect(b!.y + b!.height).toBeLessThanOrEqual(h!.y);

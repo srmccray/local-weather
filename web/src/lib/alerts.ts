@@ -70,3 +70,16 @@ export function untilText(alert: Pick<Alert, "ends" | "expires">, now: Date): st
 /** The ids not in `seen`, in the given order. */
 export const unseenIds = (alerts: Pick<Alert, "id">[], seen: Set<string>) =>
   alerts.map((a) => a.id).filter((id) => !seen.has(id));
+
+/**
+ * The banner's place line (TASK-0098): the first NWS area, and how many more. The headline
+ * repeats the event, its dates and the office, so it stays in the dialog.
+ */
+export function bannerArea(area: string): string {
+  const areas = area
+    .split(";")
+    .map((a) => a.trim())
+    .filter(Boolean);
+  if (areas.length === 0) return "";
+  return areas.length === 1 ? areas[0] : `${areas[0]} and ${areas.length - 1} more`;
+}
