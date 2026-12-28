@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0096'
 title: "Meet the 24 px target size"
-status: Refined
+status: Complete
+prs: ["#90"]
 created: 2026-12-28
 target_bc: web
 target_release: M14
@@ -55,3 +56,10 @@ Scenario: Every control is big enough to tap
 - Estimated Implementation Diff: about 120 lines.
 - No new dependencies (ADR-0016). The Tideline identity stands (ADR-0027).
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #90 (`fix(web): meet the 24 px target size`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Measured.** A sweep at 412 and 1280 px finds no visible button, input, summary or non-inline link under 24 × 24 px.
+- **Deviation.** The heatmap meets SC 2.5.8 through an equivalent "Open a day" picker, rather than 24 px cells on coarse pointers.

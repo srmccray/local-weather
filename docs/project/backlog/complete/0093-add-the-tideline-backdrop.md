@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0093'
 title: "Add the Tideline backdrop"
-status: Refined
+status: Complete
+prs: ["#88"]
 created: 2026-12-28
 target_bc: web
 target_release: M13
@@ -64,3 +65,9 @@ Scenario: The Tideline backdrop follows the tide
 
 ## Research Notes
 - [SPIKE-0090](../complete/0090-spike-choose-the-backdrop-themes-and-drop-or-build-radar-glow.md) and ADR-0031.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #88 (`feat(web): add the Tideline backdrop`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Vitest for the level (a fresh observation, else interpolation), normalising and the wave path. Playwright for the level at a fixture high and low, axe in both themes, and no wave animations under reduced motion.

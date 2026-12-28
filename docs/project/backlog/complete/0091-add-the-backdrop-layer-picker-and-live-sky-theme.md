@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0091'
 title: "Add the backdrop layer, picker and Live sky theme"
-status: Refined
+status: Complete
+prs: ["#88"]
 created: 2026-12-28
 target_bc: web
 target_release: M13
@@ -71,3 +72,10 @@ Scenario: Choose a backdrop
 
 ## Research Notes
 - [SPIKE-0090](../complete/0090-spike-choose-the-backdrop-themes-and-drop-or-build-radar-glow.md) and ADR-0031.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #88 (`feat(web): add the backdrop layer, picker and Live sky theme`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Vitest for the stored choice. Playwright for Live sky surviving a reload, axe in both themes with the text plates, no aura animations under reduced motion, and pausing while hidden.
+- **Deviation.** The picker lists only built themes, so Seasons and Tideline joined in their own commits rather than appearing as "coming soon".

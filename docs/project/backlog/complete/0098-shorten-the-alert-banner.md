@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0098'
 title: "Shorten the alert banner"
-status: Refined
+status: Complete
+prs: ["#90"]
 created: 2026-12-28
 target_bc: web
 target_release: M14
@@ -56,3 +57,9 @@ Scenario: The banner names the alert once
 - Estimated Implementation Diff: about 80 lines.
 - No new dependencies (ADR-0016). The Tideline identity stands (ADR-0027).
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #90 (`fix(web): shorten the alert banner`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Vitest for `bannerArea`, the banner without the headline, and the dialog with it. Playwright for the dashboard banner.

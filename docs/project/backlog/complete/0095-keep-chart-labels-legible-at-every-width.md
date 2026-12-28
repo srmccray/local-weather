@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0095'
 title: "Keep chart labels legible at every width"
-status: Refined
+status: Complete
+prs: ["#90"]
 created: 2026-12-28
 target_bc: web
 target_release: M14
@@ -55,3 +56,10 @@ Scenario: Chart labels stay readable
 - Estimated Implementation Diff: about 180 lines.
 - No new dependencies (ADR-0016). The Tideline identity stands (ADR-0027).
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #90 (`fix(web): keep chart labels legible at every width`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Measured.** At 412 and 1280 px every chart label is at least 11 px tall, against 4.6–5 px before, and none sits outside its chart.
+- **Tests.** Vitest for placement and thinning.
