@@ -45,4 +45,5 @@ Explore our living project dependency graph in real time:
 
 - [Weather data sources, features and structure](explanation/weather-data-sources-and-feature-research.md)
 - [Garden numbers: frost, degree days and chill hours](explanation/garden-numbers.md)
+- [The rain nowcast: the next two hours](explanation/rain-nowcast.md)
 - [Project Management as Code](explanation/project-management-as-code.md)
