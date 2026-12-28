@@ -81,3 +81,34 @@ test.describe("US-0064 today in a sentence", () => {
     await expect(sentence).toContainText("Gusts to 13 m/s");
   });
 });
+
+test.describe("US-0081 frost tonight", () => {
+  for (const scheme of ["light", "dark"] as const) {
+    test(`the hero warns of frost on a clear, calm night (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      const now = nowJson(5);
+      const at = new Date(Date.now() + 6 * 3_600_000).toISOString();
+      const detail = { level: "light", low_c: -1.1, clear_calm: true, white: true };
+      await signedIn(page, {
+        ...everything(-287),
+        "now.json": {
+          ...now,
+          summary: {
+            clauses: [{ kind: "frost", at, value: "light", until: null, detail }],
+            generated_from: null,
+          },
+          frost: { ...detail, start: at, night_start: at, night_end: at },
+        },
+      });
+      await page.goto("/");
+      const sentence = page.locator(".hero-summary");
+      await expect(sentence).toHaveText(
+        /^Frost likely after \d+ (AM|PM) \(low 30°F, clear and calm\)\.$/,
+      );
+      await page.getByRole("button", { name: "Profile and settings" }).click();
+      await page.getByRole("button", { name: "Metric" }).click();
+      await expect(sentence).toContainText("(low -1°C, clear and calm)");
+      expect(await blocking(page)).toEqual([]);
+    });
+  }
+});

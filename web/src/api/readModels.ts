@@ -117,12 +117,30 @@ export type SummaryClause = {
     | "rain_peak"
     | "dry"
     | "gust"
+    | "frost"
     | "freeze"
     | "swing"
     | "king_tide";
   at: string | null;
   value: number | string | null;
   until: string | null;
+  /** Frost only (TASK-0081): its level, the night's low and the start hour's conditions. */
+  detail?: FrostDetail;
+};
+
+export type FrostLevel = "none" | "light" | "hard" | "killing";
+export type FrostDetail = {
+  level: FrostLevel;
+  low_c: number | null;
+  clear_calm: boolean;
+  white: boolean;
+};
+
+/** Tonight's frost risk in `now.json` (TASK-0081); `null` without a forecast. */
+export type FrostTonight = FrostDetail & {
+  start: string | null;
+  night_start: string;
+  night_end: string;
 };
 
 export type ForecastDay = {
@@ -343,6 +361,7 @@ export type ReadModels = {
     today: TodaySummary;
     /** Today in a sentence (TASK-0064); absent in documents published before it. */
     summary?: { clauses: SummaryClause[]; generated_from: unknown };
+    frost?: FrostTonight | null;
   };
   "hourly.json": Envelope & {
     station: string | null;

@@ -62,6 +62,29 @@ function until(c: SummaryClause, now: Date): string {
   return ` until ${clock.format(t)}${days === 1 ? " tomorrow" : days > 1 ? ` ${new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: SITE_TZ }).format(t)}` : ""}`;
 }
 
+const FROST_LEAD: Record<string, string> = {
+  light: "Frost likely",
+  hard: "Hard freeze",
+  killing: "Killing freeze",
+};
+
+/** "Frost likely after 2 AM (low 31°F, clear and calm)" (TASK-0081). */
+export function frostText(c: SummaryClause, units: UnitSystem, now: Date): string | null {
+  const lead = FROST_LEAD[String(c.value)];
+  if (!lead) return null;
+  const at =
+    c.at && Date.parse(c.at) - now.getTime() >= 30 * 60_000
+      ? ` after ${hourOnly.format(new Date(c.at))}`
+      : " now";
+  const d = c.detail;
+  const notes = [
+    d && d.low_c !== null ? `low ${temperature(d.low_c, units)}` : null,
+    d?.clear_calm ? "clear and calm" : null,
+    d && !d.white ? "dry air, so little visible frost" : null,
+  ].filter(Boolean);
+  return `${lead}${at}${notes.length ? ` (${notes.join(", ")})` : ""}`;
+}
+
 function clause(c: SummaryClause, units: UnitSystem, now: Date): string | null {
   switch (c.kind) {
     case "warning":
@@ -80,6 +103,8 @@ function clause(c: SummaryClause, units: UnitSystem, now: Date): string | null {
       return "Dry and calm through tomorrow";
     case "gust":
       return `Gusts to ${speed(num(c.value), units)}${c.at ? ` ${when(c.at, now)}` : ""}`;
+    case "frost":
+      return frostText(c, units, now);
     case "freeze":
       return `Freezing, ${temperature(num(c.value), units)}${c.at ? ` ${when(c.at, now)}` : ""}`;
     case "swing": {

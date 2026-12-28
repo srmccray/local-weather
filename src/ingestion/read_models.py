@@ -17,6 +17,7 @@ from almanac.sky import next_moon_phases, sky_days
 from almanac.tides import TideSnapshot, WaterLevel, is_king
 from core.location import TOWN_POINT
 from forecasts.alerts import AlertRecord, digest
+from forecasts.frost import frost, frost_doc, night
 from forecasts.marine import MarineHour, MarinePeriod, marine_doc
 from forecasts.periods import NarrativePeriod, outlook, period_doc
 from forecasts.summary import TideMark, summarise, summary_doc
@@ -175,6 +176,8 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
     ]
     vintage = inputs.vintage
     ahead = upcoming(vintage, generated_at, 24 * (FORECAST_DAYS + 1)) if vintage else ()
+    tonight = night(generated_at, zone)
+    frost_tonight = frost(ahead, *tonight) if vintage else None
     forecast_meta = (
         {"source": vintage.source, "model": vintage.model, "issued_at": vintage.issued_at}
         if vintage
@@ -190,11 +193,14 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
                 today(inputs.history.get(primary, ()) if primary else (), generated_at, zone)
             ),
             "summary": summary_doc(
-                summarise(ahead, inputs.alerts, tide_marks(inputs.tides), generated_at)
+                summarise(
+                    ahead, inputs.alerts, tide_marks(inputs.tides), generated_at, frost_tonight
+                )
                 if vintage
                 else (),
                 forecast_meta,
             ),
+            "frost": frost_doc(frost_tonight, *tonight) if frost_tonight else None,
         },
         "hourly.json": {
             **common,
