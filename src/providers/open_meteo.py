@@ -24,6 +24,9 @@ MODELS: tuple[str, ...] = ("best_match", "gfs_hrrr", "ecmwf_ifs025", "gem_hrdps_
 #: Native 15-minute CONUS models for the nowcast (ADR-0030 §1); RRFS first, it outlives HRRR.
 NOWCAST_MODELS: tuple[str, ...] = ("ncep_rrfs_conus", "gfs_hrrr")
 NOWCAST_SLOTS = 8
+#: One more than the slots shown: Open-Meteo's first label is the current quarter-hour, whose
+#: value covers the 15 minutes already past, so the nowcast drops it (seen on prod 2026-12-28).
+NOWCAST_REQUEST = NOWCAST_SLOTS + 1
 HOURLY: tuple[str, ...] = (
     "temperature_2m",
     "dew_point_2m",
@@ -46,7 +49,7 @@ def nowcast_params(latitude: float = TOWN_LAT, longitude: float = TOWN_LON) -> d
         "minutely_15": "precipitation,snowfall",
         "models": ",".join(NOWCAST_MODELS),
         "timezone": "GMT",
-        "forecast_minutely_15": str(NOWCAST_SLOTS),
+        "forecast_minutely_15": str(NOWCAST_REQUEST),
     }
 
 

@@ -17,4 +17,4 @@ Feature: The two-hour rain nowcast (US-0087)
   Scenario: The request stays at the town point
     Given the recorded dry 15-minute forecast
     When the nowcast is computed at 15:00
-    Then the only request asked both 15-minute models for 8 slots at the town point
+    Then the only request asked both 15-minute models for 9 slots at the town point
