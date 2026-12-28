@@ -40,7 +40,10 @@ class NormalOut(BaseModel):
 class SourceLabel(BaseModel):
     source: str
     station: str
+    #: ``observed``, ``modelled``, or ``partial`` for a rollup under 18 hours (TASK-0050).
     kind: str
+    #: Hourly samples behind a ``partial`` label.
+    hours: int | None = None
 
 
 class DaySources(BaseModel):

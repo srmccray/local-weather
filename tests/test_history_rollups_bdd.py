@@ -158,11 +158,13 @@ def check_history_json(world: dict[str, Any]) -> None:
     assert days[0]["date"] == "2025-12-24"
     today = days[-1]
     # No station reaches 18 hours, so the fullest wins: KNUW reports in five clock
-    # hours (23Z to 03Z), K0S9 in four (none at 03Z).
+    # hours (23Z to 03Z), K0S9 in four (none at 03Z). With nothing else for the day,
+    # the partial rollup is shown as a last resort (TASK-0050).
     assert today["sources"]["temperature"] == {
         "source": "nws-observed",
         "station": "KNUW",
-        "kind": "observed",
+        "kind": "partial",
+        "hours": 5,
     }
     reports = recorded("KNUW")
     temps = [p["temperature"]["value"] for p in reports if p["temperature"]["value"] is not None]
@@ -240,7 +242,7 @@ def check_days(world: dict[str, Any]) -> None:
     assert world["response"].status_code == 200, world["response"].text
     days = world["response"].json()
     assert [d["date"] for d in days] == ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"]
-    era5 = {"source": "era5", "station": "era5:48.25,-122.50", "kind": "modelled"}
+    era5 = {"source": "era5", "station": "era5:48.25,-122.50", "kind": "modelled", "hours": None}
     assert [d["sources"]["temperature"] for d in days] == [era5, era5, era5, None]
     assert [d["tmax_c"] for d in days] == [8.0, 9.0, 10.0, None]
     assert [d["precip_mm"] for d in days] == [4.0, 7.6, 4.0, None]
@@ -248,8 +250,63 @@ def check_days(world: dict[str, Any]) -> None:
         "source": "cocorahs-greenbank",
         "station": "US1WAIS0022",
         "kind": "observed",
+        "hours": None,
     }
     assert days[0]["gust_ms"] == 12.0
     # 8 °C/2 °C is a 41 °F mean: 24 heating degree days.
     assert days[0]["hdd"] == 24.0 and days[0]["cdd"] == 0.0
     assert world["too_long"].status_code == 422
+
+
+def rollup_against_era5(database_url: str, tmp_path: Path, day: date, hours: int) -> dict:
+    settings = settings_for(database_url, tmp_path)
+    era5 = DailyRecord("era5", "era5:48.25,-122.50", day, MODELLED, 9.0, 3.0, 1.0, None, 10.0)
+    rollup = DailyRecord(
+        "nws-observed", "KPAE", day, OBSERVED, 5.0, 4.0, 0.5, None, 6.0, tmean_c=4.5, hours=hours
+    )
+
+    async def work(store: ObservationStore) -> None:
+        history = HistoryStore(store.engine)
+        await history.record("era5", [era5], day)
+        await history.record("nws-observed", [rollup], day)
+
+    with_store(settings, work)
+    return {"settings": settings, "day": day}
+
+
+@given(
+    "an ERA5 day and an nws-observed rollup of 8 hours for the same local day",
+    target_fixture="world",
+)
+def partial_day(database_url: str, tmp_path: Path) -> dict[str, Any]:
+    return rollup_against_era5(database_url, tmp_path, date(2026, 12, 10), 8)
+
+
+@given(
+    "an ERA5 day and an nws-observed rollup of 23 hours for the spring DST day",
+    target_fixture="world",
+)
+def dst_day(database_url: str, tmp_path: Path) -> dict[str, Any]:
+    return rollup_against_era5(database_url, tmp_path, date(2026, 3, 8), 23)
+
+
+@then("the day's temperature comes from ERA5 labelled modelled")
+def check_era5_wins(world: dict[str, Any]) -> None:
+    day = world["response"].json()[0]
+    assert day["sources"]["temperature"]["source"] == "era5"
+    assert day["sources"]["temperature"]["kind"] == "modelled"
+    assert (day["tmax_c"], day["gust_ms"]) == (9.0, 10.0)
+    # Rain follows the same rule: the partial rollup's 0.5 mm yields to ERA5's 1.0.
+    assert day["precip_mm"] == 1.0 and day["sources"]["precip"]["source"] == "era5"
+
+
+@then("the day's temperature comes from nws-observed")
+def check_rollup_wins(world: dict[str, Any]) -> None:
+    day = world["response"].json()[0]
+    assert day["sources"]["temperature"] == {
+        "source": "nws-observed",
+        "station": "KPAE",
+        "kind": "observed",
+        "hours": None,
+    }
+    assert (day["tmax_c"], day["tmin_c"]) == (5.0, 4.0)

@@ -77,6 +77,9 @@ describe("history calendar (TASK-0025)", () => {
     expect(sourceText({ source: "nws-observed", station: "KNUW", kind: "observed" })).toBe(
       "observed at KNUW",
     );
+    expect(sourceText({ source: "nws-observed", station: "KPAE", kind: "partial", hours: 7 })).toBe(
+      "observed at KPAE, 7 of 24 hours",
+    );
     expect(sourceText({ source: "era5", station: "x", kind: "modelled" })).toBe("ERA5 (modelled)");
     expect(sourceText({ source: "cocorahs-greenbank", station: "x", kind: "observed" })).toBe(
       "CoCoRaHS Greenbank",

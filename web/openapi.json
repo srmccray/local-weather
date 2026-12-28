@@ -229,6 +229,17 @@
       },
       "ClimateObserved": {
         "properties": {
+          "hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
           "station": {
             "anyOf": [
               {
@@ -1695,6 +1706,17 @@
       },
       "SourceLabel": {
         "properties": {
+          "hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
           "kind": {
             "title": "Kind",
             "type": "string"

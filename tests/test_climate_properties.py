@@ -105,12 +105,18 @@ def test_today_doc() -> None:
     rows = [row(1931 + i, 40 + i % 13, 20 + i % 11) for i in range(40)]
     normal = DailyNormal("USC00451783", 12, 24, f_to_c(46), f_to_c(36), 5.0)
     today = DailyRecord(
-        "nws-observed", "KNUW", date(2026, 12, 24), OBSERVED, f_to_c(70), f_to_c(30)
+        "nws-observed", "KNUW", date(2026, 12, 24), OBSERVED, f_to_c(70), f_to_c(30), hours=6
     )
     doc = today_doc(date(2026, 12, 24), rows, normal, today)
     assert doc["station"] == {"id": "USC00451783", "name": "Coupeville", "period": "1931–1970"}
     assert doc["normal"] == {"tmax_c": f_to_c(46), "tmin_c": f_to_c(36), "precip_mm": 5.0}
-    assert doc["observed"] == {"tmax_c": f_to_c(70), "tmin_c": f_to_c(30), "station": "KNUW"}
+    # Today is partial until evening but still compares "so far" (TASK-0050).
+    assert doc["observed"] == {
+        "tmax_c": f_to_c(70),
+        "tmin_c": f_to_c(30),
+        "station": "KNUW",
+        "hours": 6,
+    }
     assert doc["departure_high_c"] == departure(f_to_c(70), f_to_c(46))
     assert doc["departure_low_c"] == departure(f_to_c(30), f_to_c(36))
     assert doc["new_record"] == "high"

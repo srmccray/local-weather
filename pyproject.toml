@@ -133,6 +133,7 @@ pytest_add_cli_args_test_selection = [
     "tests/test_tides_properties.py",
     "tests/test_aqi_properties.py",
     "tests/test_backfill_properties.py",
+    "tests/test_history_days_properties.py",
     "tests/test_now_summary_properties.py",
     "tests/test_almanac_properties.py",
     "tests/test_forecast_periods_properties.py",
