@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0082'
 title: "Compute growing degree days and chill hours to date"
-status: Refined
+status: Complete
+prs: ["#82"]
 created: 2026-12-27
 target_bc: almanac
 target_release: M11
@@ -79,3 +80,14 @@ Scenario: Degree days match a hand calculation
 
 ## Research Notes
 - [SPIKE-0080](../complete/0080-spike-choose-frost-rules-garden-sources-and-planner-rules.md) and ADR-0029.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #82 (`feat(almanac): publish growing degree days and chill hours to date`).
+
+**Prod check (2026-12-28, town point only):**
+- `garden.json` GDD 1774.5 against a 1583.8 normal over 361 days, 3 missing.
+- After the 11:45 UTC history job filled ERA5 hourly, chill reads 536 hours through 15:00 UTC, 64 of them estimated (the recent days not yet in ERA5).
+
+- **Mutation score:** `almanac/garden.py` 256/263.
+- **Deviation.** The lag hours come from the C1035 station's hourly means, not from Open-Meteo vintages.

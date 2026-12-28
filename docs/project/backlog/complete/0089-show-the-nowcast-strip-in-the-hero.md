@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0089'
 title: "Show the nowcast strip in the hero"
-status: Refined
+status: Complete
+prs: ["#84"]
 created: 2026-12-27
 target_bc: web
 target_release: M12
@@ -73,3 +74,10 @@ Scenario: The hero shows the next two hours
 
 ## Research Notes
 - [SPIKE-0086](../complete/0086-spike-choose-the-rain-nowcast-method.md) and ADR-0030.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #84 (`feat(web): show the nowcast strip in the hero`).
+
+- **Tests.** Vitest for the wording, minutes-until and stale rules. Playwright for the strip, its announcements and axe.
+- **Fix during review.** The hero fetches `nowcast.json` alongside `now.json`, so a late strip cannot shift the layout.

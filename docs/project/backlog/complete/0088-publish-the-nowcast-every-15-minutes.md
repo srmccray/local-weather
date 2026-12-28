@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0088'
 title: "Publish the nowcast every 15 minutes"
-status: Refined
+status: Complete
+prs: ["#84"]
 created: 2026-12-27
 target_bc: ingestion
 target_release: M12
@@ -73,3 +74,10 @@ Scenario: The nowcast refreshes every 15 minutes
 
 ## Research Notes
 - [SPIKE-0086](../complete/0086-spike-choose-the-rain-nowcast-method.md) and ADR-0030.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #84 (`feat(ingestion): publish the rain nowcast every 15 minutes`).
+
+- **Prod check (2026-12-28).** `nowcast.json` republished on the 15-minute schedule.
+- CloudFront showed no 15-minute invalidations from 15:00 UTC on. The only ones were the hourly collector's (:33) and the deploys', as `invalidate=False` intends.

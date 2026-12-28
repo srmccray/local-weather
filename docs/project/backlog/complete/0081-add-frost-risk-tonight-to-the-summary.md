@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0081'
 title: "Add frost risk tonight to the summary"
-status: Refined
+status: Complete
+prs: ["#82"]
 created: 2026-12-27
 target_bc: forecasts
 target_release: M11
@@ -75,3 +76,9 @@ Scenario: Frost on a clear, calm night
 
 ## Research Notes
 - [SPIKE-0080](../complete/0080-spike-choose-frost-rules-garden-sources-and-planner-rules.md) and ADR-0029.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #82 (`feat(forecasts): warn of frost tonight in the summary`).
+
+- **Prod check (2026-12-28).** `now.json` carries the frost block (level `none` on a mild night).

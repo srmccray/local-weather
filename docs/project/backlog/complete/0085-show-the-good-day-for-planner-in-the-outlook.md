@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0085'
 title: "Show the “good day for” planner in the outlook"
-status: Refined
+status: Complete
+prs: ["#82"]
 created: 2026-12-27
 target_bc: web
 target_release: M11
@@ -65,3 +66,10 @@ Scenario: The outlook lists the next window per activity
 
 ## Research Notes
 - [SPIKE-0080](../complete/0080-spike-choose-frost-rules-garden-sources-and-planner-rules.md) and ADR-0029.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #82 (`feat(web): show the good-day planner in the outlook`).
+
+- **Tests.** Vitest for the wording, and Playwright for the windows, the blocker and focus returning to the window button.
+- **Docs.** The how-to "Plan an outdoor job".
