@@ -1,6 +1,7 @@
 """Load the long daily history (TASK-0016); safe to rerun, resumes where it stopped.
 
-Usage: uv run python scripts/backfill.py [--source era5|acis-coupeville|cocorahs-greenbank]
+Usage: uv run python scripts/backfill.py
+           [--source era5|era5-hourly|acis-coupeville|cocorahs-greenbank]
                                           [--until YYYY-MM-DD] [--url DATABASE_URL]
                                           [--archive-url URL] [--pace SECONDS]
 
@@ -44,7 +45,9 @@ async def run(args: argparse.Namespace) -> BackfillSummary:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--source", choices=("era5", "acis-coupeville", "cocorahs-greenbank"))
+    parser.add_argument(
+        "--source", choices=("era5", "era5-hourly", "acis-coupeville", "cocorahs-greenbank")
+    )
     parser.add_argument("--until", type=date.fromisoformat)
     parser.add_argument("--url", help="database URL (defaults to DATABASE_URL)")
     parser.add_argument("--archive-url", help="raw archive (defaults to ARCHIVE_URL)")

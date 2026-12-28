@@ -20,13 +20,16 @@ from typing import Any
 import httpx
 
 from almanac import history
+from almanac.garden import season_start
 from almanac.history_store import HistoryStore
+from almanac.hourly_store import HourlyStore
 from core.settings import Settings
 from ingestion.archive import PayloadArchive
 from ingestion.backfill_plan import Span, chunks, remaining
 from providers.history import AcisAdapter, Era5Adapter, build_acis_adapter, build_era5_adapter
 
 ERA5, COUPEVILLE, COCORAHS = "era5", "acis-coupeville", "cocorahs-greenbank"
+ERA5_HOURLY = "era5-hourly"
 COUPEVILLE_SID, COCORAHS_SID = "USC00451783", "US1WAIS0022"
 COUPEVILLE_ELEMS = ["maxt", "mint", "pcpn", "snow"]
 CHUNK_YEARS = 10
@@ -102,6 +105,24 @@ async def _era5_chunk(
     return records
 
 
+async def fill_chill_hours(era5: Era5Adapter, store: HourlyStore, today: date) -> SourceProgress:
+    """ERA5 hourly temperature since the latest November 1, from the last stored day on
+    (TASK-0082). Hours still inside ERA5's lag are null and are fetched again next run."""
+    progress = SourceProgress(ERA5_HOURLY)
+    last = await store.through(ERA5)
+    begin = max(season_start(today), last.date()) if last else season_start(today)
+    try:
+        rows = history.parse_era5_hourly(await era5.hourly(begin, today))
+    except ERRORS as error:
+        progress.status, progress.error = "failed", _reason(error)
+        return progress
+    await store.record(ERA5, rows)
+    progress.rows = sum(1 for t, _ in rows if last is None or t > last)
+    progress.completed_through = max(t for t, _ in rows).date() if rows else None
+    progress.status = "ok"
+    return progress
+
+
 async def _acis_chunk(
     acis: AcisAdapter, source: str, start: date, end: date
 ) -> list[history.DailyRecord]:
@@ -174,4 +195,7 @@ async def backfill(
                     break
                 progress.rows += await store.record(span.source, records, end)
                 progress.completed_through = end
+        # Only on the open-ended daily run: a bounded load of old years has no season to fill.
+        if until is None and only in (None, ERA5, ERA5_HOURLY):
+            summary.sources.append(await fill_chill_hours(era5, HourlyStore(store.engine), today))
     return summary

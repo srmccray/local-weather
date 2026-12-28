@@ -44,4 +44,5 @@ Explore our living project dependency graph in real time:
 ## Explanation
 
 - [Weather data sources, features and structure](explanation/weather-data-sources-and-feature-research.md)
+- [Garden numbers: frost, degree days and chill hours](explanation/garden-numbers.md)
 - [Project Management as Code](explanation/project-management-as-code.md)

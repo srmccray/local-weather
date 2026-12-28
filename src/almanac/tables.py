@@ -60,3 +60,12 @@ backfill_progress = sa.Table(
     sa.Column("source", sa.String(32), primary_key=True),
     sa.Column("completed_through", sa.Date, nullable=False),
 )
+
+#: Hourly 2 m temperature by source and UTC hour, for chill hours (TASK-0082, migration 0012).
+hourly_history = sa.Table(
+    "hourly_history",
+    metadata,
+    sa.Column("source", sa.String(32), primary_key=True),
+    sa.Column("hour", sa.DateTime(timezone=True), primary_key=True),
+    sa.Column("temperature_c", sa.Float, nullable=False),
+)

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 
 MODELLED, OBSERVED = "modelled", "observed"
@@ -144,4 +144,15 @@ def parse_normals(payload: Mapping[str, Any], station: str) -> list[DailyNormal]
         day = date.fromisoformat(row[0])
         precip, _ = _amount(row[3] if len(row) > 3 else "M", "precip")
         out.append(DailyNormal(station, day.month, day.day, _temp(row[1]), _temp(row[2]), precip))
+    return out
+
+
+def parse_era5_hourly(payload: Mapping[str, Any]) -> list[tuple[datetime, float]]:
+    """``(UTC hour, temperature_c)`` from an ERA5 ``hourly`` payload (``timezone=GMT``); hours
+    still inside ERA5's lag come back null and are skipped (TASK-0082)."""
+    hourly = payload.get("hourly", {})
+    out = []
+    for stamp, value in zip(hourly.get("time", []), hourly.get("temperature_2m", []), strict=False):
+        if value is not None:
+            out.append((datetime.fromisoformat(stamp).replace(tzinfo=UTC), float(value)))
     return out
