@@ -1,5 +1,5 @@
 /** Pure layout and colour bins for the history heatmap (TASK-0025). Dates are YYYY-MM-DD. */
-import type { SourceLabel } from "../api/readModels";
+import type { HistoryCoverage, SourceLabel } from "../api/readModels";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -90,4 +90,30 @@ export function move(index: number, key: string, count: number): number {
                 ? count - 1
                 : index;
   return target < 0 || target >= count ? index : target;
+}
+
+const monthDay = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+
+/**
+ * "ERA5 through Dec 18; 5 recent days pending", or "3 days missing" (a warning) once any
+ * hollow day is past the ERA5 lag (TASK-0051). Null with no coverage or nothing to say.
+ */
+export function coverageText(
+  coverage: HistoryCoverage | undefined,
+): { text: string; warn: boolean } | null {
+  if (!coverage) return null;
+  if (coverage.overdue.length > 0) {
+    return { text: `${days(coverage.overdue.length)} missing`, warn: true };
+  }
+  const through = coverage.era5_through ? `ERA5 through ${monthDay(coverage.era5_through)}` : null;
+  const n = coverage.missing.length;
+  const pending = n > 0 ? `${n} recent ${n === 1 ? "day" : "days"} pending` : null;
+  const text = [through, pending].filter(Boolean).join("; ");
+  return text ? { text, warn: false } : null;
 }

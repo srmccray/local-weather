@@ -314,7 +314,14 @@ test("collector alarms notify the monitoring topic on missed runs and stale data
   assert.equal(stale.Threshold, 10800);
   assert.equal(stale.EvaluationPeriods, 2);
   assert.equal(stale.TreatMissingData, "notBreaching");
-  for (const props of [notRunning, stale]) {
+  const gap = byMetric.HistoryOverdueDays;
+  assert.ok(gap, "HistoryOverdueDays alarm (TASK-0051)");
+  assert.equal(gap.Statistic, "Minimum");
+  assert.equal(gap.Period, 86400);
+  assert.equal(gap.ComparisonOperator, "GreaterThanThreshold");
+  assert.equal(gap.Threshold, 0);
+  assert.equal(gap.TreatMissingData, "notBreaching");
+  for (const props of [notRunning, stale, gap]) {
     assert.equal(props.AlarmActions.length, 1);
     assert.match(JSON.stringify(props.AlarmActions[0]), /Monitoring/);
     assert.match(JSON.stringify(props.Dimensions), /FunctionName/);

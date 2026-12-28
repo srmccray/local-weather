@@ -16,6 +16,7 @@ from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
 from almanac.climate_query import climate_today, water_year_today
+from almanac.history_coverage import coverage, era5_through
 from almanac.history_days import days_doc
 from almanac.history_store import HistoryStore
 from almanac.rollups import local_day
@@ -144,9 +145,8 @@ async def gather_inputs(
     past = HistoryStore(db.engine)
     today = local_day(now, zone or ZoneInfo("UTC"))
     first = today - timedelta(days=HISTORY_DAYS - 1)
-    days = days_doc(
-        first, today, await past.between(first, today), await past.normals(COUPEVILLE_SID)
-    )
+    records = await past.between(first, today)
+    days = days_doc(first, today, records, await past.normals(COUPEVILLE_SID))
     forecasts = ForecastStore(db.engine)
     marine = MarineStore(db.engine)
     history = {s: await db.observations_since(s, since, HISTORY_ROWS) for s in stations}
@@ -161,6 +161,7 @@ async def gather_inputs(
         marine_zones=await marine.zones(),
         marine_hours=await marine.hours(now - timedelta(hours=1)),
         history_days=days,
+        history_coverage=coverage(days, today, era5_through(records)),
         climate={
             **await climate_today(past, today),
             "month": [d for d in days if d["date"].replace(day=1) == today.replace(day=1)],
@@ -176,7 +177,9 @@ async def publish_read_models(
     now: datetime,
     zone: ZoneInfo,
     sources: tuple[Source, ...] = SOURCES,
-) -> tuple[str, ...]:
-    files = render(await gather_inputs(db, stations, now, sources, zone), now, zone)
+) -> tuple[tuple[str, ...], int]:
+    """The documents written, and how many history days are overdue (TASK-0051)."""
+    inputs = await gather_inputs(db, stations, now, sources, zone)
+    files = render(inputs, now, zone)
     await sink.publish(files)
-    return tuple(sorted(files))
+    return tuple(sorted(files)), len(inputs.history_coverage.get("overdue", ()))

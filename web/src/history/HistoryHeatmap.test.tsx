@@ -33,7 +33,7 @@ function year() {
   });
 }
 
-async function show() {
+async function show(coverage?: unknown) {
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(
@@ -45,6 +45,7 @@ async function show() {
             location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
             sources: [],
             days: year(),
+            coverage,
           }),
           { headers: { "Content-Type": "application/json" } },
         ),
@@ -112,5 +113,30 @@ describe("US-0025 history heatmap", () => {
     expect(drawer).toHaveTextContent("Normal46°F / 36°F");
     expect(drawer).toHaveTextContent("24 heating, 0 cooling");
     expect(drawer).toHaveTextContent("Temperature: observed at KNUW. Rain: ERA5 (modelled).");
+  });
+
+  it("captions the record's coverage, warning once a hollow day is overdue (TASK-0051)", async () => {
+    const pending = await show({
+      missing: ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"],
+      overdue: [],
+      era5_through: "2026-12-18",
+    });
+    const quiet = pending.container.querySelector(".history-coverage");
+    expect(quiet?.textContent).toBe("ERA5 through Dec 18; 5 recent days pending");
+    expect(quiet?.hasAttribute("data-warn")).toBe(false);
+    pending.unmount();
+    const stalled = await show({
+      missing: ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-23"],
+      overdue: ["2026-12-10", "2026-12-11", "2026-12-12"],
+      era5_through: "2026-12-09",
+    });
+    const warn = stalled.container.querySelector(".history-coverage");
+    expect(warn?.textContent).toBe("3 days missing");
+    expect(warn?.hasAttribute("data-warn")).toBe(true);
+  });
+
+  it("shows no coverage caption when the read model has none", async () => {
+    const { container } = await show();
+    expect(container.querySelector(".history-coverage")).toBeNull();
   });
 });

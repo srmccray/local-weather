@@ -78,6 +78,9 @@ class CollectSummary:
     newest_observed_at: datetime | None = None
     #: Read models written at the end of the run (TASK-0031); empty when nothing was.
     published: tuple[str, ...] = ()
+    #: History days past the ERA5 lag with no usable temperature (TASK-0051); ``None``
+    #: when nothing was published.
+    history_overdue_days: int | None = None
 
     @property
     def ok(self) -> bool:
@@ -275,10 +278,10 @@ async def collect(
         sink = read_models or sink_from_url(settings.read_model_url, settings.distribution_id)
         # Same session as the collection: page views never wake the database (ADR-0018).
         if sink is not None and summary.rows_written > 0:
-            published = await publish_read_models(
+            published, overdue = await publish_read_models(
                 db, sink, STATIONS, now, settings.zone, sources_for(settings)
             )
-            summary = replace(summary, published=published)
+            summary = replace(summary, published=published, history_overdue_days=overdue)
     finally:
         if owned:
             await db.dispose()

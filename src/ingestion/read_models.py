@@ -90,6 +90,8 @@ class ReadModelInputs:
     marine_hours: Sequence[MarineHour] = field(default_factory=tuple)
     #: The last 366 local days by the history source rule (TASK-0025), oldest first.
     history_days: Sequence[Mapping[str, Any]] = field(default_factory=tuple)
+    #: ``missing``, ``overdue`` and ``era5_through`` (TASK-0051).
+    history_coverage: Mapping[str, Any] = field(default_factory=dict)
     #: Today against normal and the Coupeville records, plus this month (TASK-0026).
     climate: Mapping[str, Any] = field(default_factory=dict)
 
@@ -219,7 +221,9 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
         generated_at,
     )
     files["marine.json"] = encode({**common, **marine})
-    files["history.json"] = encode({**common, "days": list(inputs.history_days)})
+    files["history.json"] = encode(
+        {**common, "days": list(inputs.history_days), "coverage": dict(inputs.history_coverage)}
+    )
     files["climate.json"] = encode({**common, **inputs.climate})
     local_today = generated_at.astimezone(zone).date()
     files["almanac.json"] = encode(

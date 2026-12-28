@@ -269,6 +269,13 @@ export type SourceLabel = {
   hours?: number | null;
 };
 
+/** Hollow past days, the overdue ones (past the ERA5 lag) and ERA5's newest day (TASK-0051). */
+export type HistoryCoverage = {
+  missing: string[];
+  overdue: string[];
+  era5_through: string | null;
+};
+
 export type HistoryDay = {
   date: string;
   tmax_c: number | null;
@@ -358,7 +365,7 @@ export type ReadModels = {
   /** PZZ133/PZZ134 zone text, model waves and marine alerts (TASK-0024). */
   "marine.json": Envelope & Marine;
   /** The last 366 local days by the history source rule (TASK-0025). */
-  "history.json": Envelope & { days: HistoryDay[] };
+  "history.json": Envelope & { days: HistoryDay[]; coverage?: HistoryCoverage };
   /** Today against the Coupeville normal and records, and this month (TASK-0026). */
   "climate.json": Envelope & Climate;
 };

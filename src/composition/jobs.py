@@ -59,6 +59,7 @@ def collect(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
         rows_written=summary.rows_written,
         newest_observed_at=summary.newest_observed_at,
         now=summary.started_at,
+        history_overdue_days=summary.history_overdue_days,
     )
     print(json.dumps(document, separators=(",", ":")), flush=True)  # EMF -> CloudWatch metrics
     return summary.as_dict()
