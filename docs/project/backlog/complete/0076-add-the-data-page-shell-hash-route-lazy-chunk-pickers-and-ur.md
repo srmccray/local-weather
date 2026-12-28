@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0076'
 title: "Add the Data page shell: hash route, lazy chunk, pickers and URL state"
-status: Refined
+status: Complete
+prs: ["#78"]
 created: 2026-12-27
 target_bc: web
 target_release: M10
@@ -82,3 +83,11 @@ Scenario: A view survives a reload
 
 ## Research Notes
 - SPIKE-0074 (hash route; the budget measures only the entry chunk).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #78 (`feat(web): add the Data explorer shell behind #/explore`).
+
+- **Prod (headless, site cookie, 2026-12-28).** `#/explore` loads the lazy explorer chunk with 0 CSP violations.
+- **Bundle.** The budget test asserts that no explorer module is in the entry chunk. The explorer chunk is about 9 kB gzip.
+- **Fix in #80.** Owner API reads now go through `apiFetch`, which refreshes an expired access token. Before that, a bare fetch would fail once the short-lived access cookie lapsed.

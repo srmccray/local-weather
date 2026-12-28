@@ -73,11 +73,11 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0071 (Complete)**: [`0071-calmer-freshness-and-severity-styled-alerts`](complete/0071-calmer-freshness-and-severity-styled-alerts.md)
 - **TASK-0072 (Complete)**: [`0072-accessibility-pass-forced-colours-200-zoom-and-chart-data-ta`](complete/0072-accessibility-pass-forced-colours-200-zoom-and-chart-data-ta.md)
 - **SPIKE-0074 (Graduated)**: [`0074-spike-research-how-to-render-the-collected-data`](complete/0074-spike-research-how-to-render-the-collected-data.md) · sequence `TASK-0074`
-- **TASK-0075 (Refined)**: [`0075-add-the-owner-only-series-and-coverage-query-api`](refined/0075-add-the-owner-only-series-and-coverage-query-api.md)
-- **TASK-0076 (Refined)**: [`0076-add-the-data-page-shell-hash-route-lazy-chunk-pickers-and-ur`](refined/0076-add-the-data-page-shell-hash-route-lazy-chunk-pickers-and-ur.md)
-- **TASK-0077 (Refined)**: [`0077-chart-small-multiple-time-series-with-a-brush-and-the-covera`](refined/0077-chart-small-multiple-time-series-with-a-brush-and-the-covera.md)
-- **TASK-0078 (Refined)**: [`0078-add-the-calendar-heatmap-and-the-wind-rose-views`](refined/0078-add-the-calendar-heatmap-and-the-wind-rose-views.md)
-- **TASK-0079 (Refined)**: [`0079-add-the-raw-record-viewer-and-csv-export-with-the-location-r`](refined/0079-add-the-raw-record-viewer-and-csv-export-with-the-location-r.md)
+- **TASK-0075 (Complete)**: [`0075-add-the-owner-only-series-and-coverage-query-api`](complete/0075-add-the-owner-only-series-and-coverage-query-api.md)
+- **TASK-0076 (Complete)**: [`0076-add-the-data-page-shell-hash-route-lazy-chunk-pickers-and-ur`](complete/0076-add-the-data-page-shell-hash-route-lazy-chunk-pickers-and-ur.md)
+- **TASK-0077 (Complete)**: [`0077-chart-small-multiple-time-series-with-a-brush-and-the-covera`](complete/0077-chart-small-multiple-time-series-with-a-brush-and-the-covera.md)
+- **TASK-0078 (Complete)**: [`0078-add-the-calendar-heatmap-and-the-wind-rose-views`](complete/0078-add-the-calendar-heatmap-and-the-wind-rose-views.md)
+- **TASK-0079 (Complete)**: [`0079-add-the-raw-record-viewer-and-csv-export-with-the-location-r`](complete/0079-add-the-raw-record-viewer-and-csv-export-with-the-location-r.md)
 - **SPIKE-0080 (Graduated)**: [`0080-spike-choose-frost-rules-garden-sources-and-planner-rules`](complete/0080-spike-choose-frost-rules-garden-sources-and-planner-rules.md) · sequence `TASK-0080`
 - **TASK-0081 (Refined)**: [`0081-add-frost-risk-tonight-to-the-summary`](refined/0081-add-frost-risk-tonight-to-the-summary.md)
 - **TASK-0082 (Refined)**: [`0082-compute-growing-degree-days-and-chill-hours-to-date`](refined/0082-compute-growing-degree-days-and-chill-hours-to-date.md)
