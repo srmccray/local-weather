@@ -72,3 +72,9 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0070 (Complete)**: [`0070-day-detail-sheet-from-the-7-day-outlook`](complete/0070-day-detail-sheet-from-the-7-day-outlook.md)
 - **TASK-0071 (Complete)**: [`0071-calmer-freshness-and-severity-styled-alerts`](complete/0071-calmer-freshness-and-severity-styled-alerts.md)
 - **TASK-0072 (Complete)**: [`0072-accessibility-pass-forced-colours-200-zoom-and-chart-data-ta`](complete/0072-accessibility-pass-forced-colours-200-zoom-and-chart-data-ta.md)
+- **SPIKE-0074 (Graduated)**: [`0074-spike-research-how-to-render-the-collected-data`](complete/0074-spike-research-how-to-render-the-collected-data.md) · sequence `TASK-0074`
+- **TASK-0075 (Refined)**: [`0075-add-the-owner-only-series-and-coverage-query-api`](refined/0075-add-the-owner-only-series-and-coverage-query-api.md)
+- **TASK-0076 (Refined)**: [`0076-add-the-data-page-shell-hash-route-lazy-chunk-pickers-and-ur`](refined/0076-add-the-data-page-shell-hash-route-lazy-chunk-pickers-and-ur.md)
+- **TASK-0077 (Refined)**: [`0077-chart-small-multiple-time-series-with-a-brush-and-the-covera`](refined/0077-chart-small-multiple-time-series-with-a-brush-and-the-covera.md)
+- **TASK-0078 (Refined)**: [`0078-add-the-calendar-heatmap-and-the-wind-rose-views`](refined/0078-add-the-calendar-heatmap-and-the-wind-rose-views.md)
+- **TASK-0079 (Refined)**: [`0079-add-the-raw-record-viewer-and-csv-export-with-the-location-r`](refined/0079-add-the-raw-record-viewer-and-csv-export-with-the-location-r.md)
