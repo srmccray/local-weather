@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { everything, signedIn } from "./models";
 
 // Read models are stubbed per page, so the worker must not answer them first.

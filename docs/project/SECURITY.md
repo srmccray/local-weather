@@ -25,3 +25,7 @@ Autonomous coding agents executing in this repository must operate under zero-tr
 1. Forbids agents from hardcoding credentials, API keys, or secrets.
 2. Forbids agents from modifying unapproved lockfiles.
 3. Forbids agents from executing non-allowlisted shell commands.
+
+## 5. Browser Security Headers
+
+The site sends a Content-Security-Policy with no `'unsafe-inline'`, `'unsafe-eval'` or wildcards, plus HSTS, `nosniff`, a strict referrer policy, frame denial and a Permissions-Policy, on every response (TASK-0053). The policy lives in `web/csp.json`. Add an origin there only, as described in `docs/reference/hosting.md#security-headers-task-0053`. Never loosen it to make a test pass.

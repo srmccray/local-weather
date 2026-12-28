@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { blocking, everything, owner } from "./models";
 
 test.describe("US-0020 cold wake", () => {

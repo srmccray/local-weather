@@ -1,10 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import * as fs from "node:fs";
 import * as cdk from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import {
+  CSP_FILE,
   DEFAULT_DOMAIN,
   WeatherStack,
+  sitePolicy,
   type WeatherStackProps,
 } from "../lib/weather-stack";
 
@@ -325,5 +328,54 @@ test("collector alarms notify the monitoring topic on missed runs and stale data
     assert.equal(props.AlarmActions.length, 1);
     assert.match(JSON.stringify(props.AlarmActions[0]), /Monitoring/);
     assert.match(JSON.stringify(props.Dimensions), /FunctionName/);
+  }
+});
+
+test("every behaviour sends csp.json's policy and the security headers (US-0053)", () => {
+  const policy = JSON.parse(fs.readFileSync(CSP_FILE, "utf8")) as {
+    reportOnly: boolean;
+    directives: Record<string, string[]>;
+  };
+  const policies = Object.values(
+    template.findResources("AWS::CloudFront::ResponseHeadersPolicy"),
+  );
+  assert.equal(policies.length, 1);
+  const config = policies[0].Properties.ResponseHeadersPolicyConfig;
+  const header = sitePolicy().header;
+  assert.match(
+    header,
+    /^default-src 'self'; script-src 'self'; style-src 'self'; /,
+  );
+  assert.deepEqual(
+    header.split("; ").map((d) => d.split(" ")[0]),
+    Object.keys(policy.directives),
+  );
+  const sent = policy.reportOnly
+    ? config.CustomHeadersConfig.Items.find(
+        (h: { Header: string }) =>
+          h.Header === "Content-Security-Policy-Report-Only",
+      )?.Value
+    : config.SecurityHeadersConfig.ContentSecurityPolicy.ContentSecurityPolicy;
+  assert.equal(sent, header);
+  const security = config.SecurityHeadersConfig;
+  assert.equal(
+    security.StrictTransportSecurity.AccessControlMaxAgeSec,
+    31536000,
+  );
+  assert.equal(security.FrameOptions.FrameOption, "DENY");
+  assert.equal(
+    security.ReferrerPolicy.ReferrerPolicy,
+    "strict-origin-when-cross-origin",
+  );
+  assert.ok(security.ContentTypeOptions.Override);
+  const dist = Object.values(
+    template.findResources("AWS::CloudFront::Distribution"),
+  )[0];
+  const dc = dist.Properties.DistributionConfig;
+  for (const b of [dc.DefaultCacheBehavior, ...dc.CacheBehaviors]) {
+    assert.ok(
+      b.ResponseHeadersPolicyId,
+      `${b.PathPattern ?? "default"} has the headers policy`,
+    );
   }
 });

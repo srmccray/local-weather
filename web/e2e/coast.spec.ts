@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { alertsJson, blocking, everything, marineJson, signedIn } from "./models";
 
 test.describe("US-0021 tides", () => {

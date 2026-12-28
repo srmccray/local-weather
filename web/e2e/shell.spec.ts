@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 
 // The backend runs in test mode with the default issuer (http://127.0.0.1:8000), which
 // these tests stub: no live identity-service or Google (ADR-0020).

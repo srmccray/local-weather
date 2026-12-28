@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page } from "./test";
 
 /** Open the profile menu, where units, theme, status and Sign out live (TASK-0061). */
 export async function openProfile(page: Page) {

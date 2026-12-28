@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { almanacJson, blocking, everything, nowJson, signedIn } from "./models";
 
 /** The dashboard at a point in the fixture day, minutes from civil dusk. */

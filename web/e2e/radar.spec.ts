@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { blocking, everything, signedIn } from "./models";
 
 const TILE = /^https:\/\/tilecache\.rainviewer\.com\/v2\/radar\/\w+\/512\/7\/20\/44\/2\/1_1\.png$/;

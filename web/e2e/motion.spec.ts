@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { everything, nowJson, signedIn } from "./models";
 
 const named = (names: string[]) =>
