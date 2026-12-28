@@ -112,3 +112,72 @@
     var(--season-winter) 0
   );
 }
+
+/* Tideline (TASK-0093): waves in the bottom 18vh; the group's translateY follows the tide. */
+.tide-waves {
+  position: absolute;
+  right: 0;
+  bottom: -8vh;
+  left: 0;
+  height: 26vh;
+  will-change: transform;
+}
+
+.wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+}
+
+.wave path {
+  fill: var(--water-2);
+}
+
+.wave-back {
+  opacity: 0.18;
+}
+
+.wave-mid {
+  bottom: -2vh;
+  opacity: 0.22;
+}
+
+.wave-front {
+  bottom: -4vh;
+  opacity: 0.28;
+}
+
+.wave-front path {
+  fill: var(--water-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wave-back {
+    animation: wave-drift 90s linear infinite;
+  }
+
+  .wave-mid {
+    animation: wave-drift 60s linear infinite reverse;
+  }
+
+  .wave-front {
+    animation: wave-drift 40s linear infinite;
+  }
+
+  .ambient-backdrop[data-paused="true"] .wave {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes wave-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.backdrop-toggle [data-backdrop="tideline"] .backdrop-swatch {
+  background: linear-gradient(to bottom, var(--surface-card) 45%, var(--water-2) 45%);
+}

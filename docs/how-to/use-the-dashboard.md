@@ -121,6 +121,7 @@ Open the profile menu (your initial, top right) and pick a **Backdrop**:
 
 - **Live sky.** Soft colours behind the whole page that follow the hero's sky: the sun's phase, the cloud and the rain. They drift slowly and stop while the tab is hidden.
 - **Seasons.** The same soft colours, tinted by the time of year: winter slate, spring green, summer gold and autumn rust, blending day by day.
+- **Tideline.** Slow waves along the bottom of the page that sit higher at high water and lower at low water, following the local tide predictions.
 - **Minimal.** The plain page. This is the default.
 
 The choice is kept on this device. With "reduce motion" set on your device, the backdrop stays still.
