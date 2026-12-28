@@ -176,6 +176,20 @@ A fourth document, `alerts.json` (TASK-0013), holds `digest` and `alerts`: the a
 - **`chill`.** Hours at or below 45 °F since the latest local November 1. It holds `threshold_f`, `since`, `hours`, `estimated` and `through`. ERA5 hourly comes from `hourly_history`, then C1035's hourly means for hours after ERA5's newest. Those station hours are counted in `estimated`.
 - **`soil`** (TASK-0083). 6 cm soil temperature from the latest Open-Meteo `best_match` vintage (hourly `soil_temperature_6cm`, stored as `soil_temp_6cm_c` on forecast hours, migration 0013). It holds `depth_cm`, `now_c` (the hour nearest now, within an hour) and `days`, which is 7 local days from today, each with a `mean_c` that is null under 12 forecast hours. It is null without an Open-Meteo vintage.
 
+`planner.json` (TASK-0084, ADR-0029 §5) is built in `forecasts/planner.py` from the same forecast hours as `hourly.json`, and published with it. `ingestion/planner_context.py` supplies the context as plain values, because `forecasts` may not import `almanac` (ADR-0014):
+
+- sunrise to sunset at the town point
+- tide turns from `tides.json`
+- active alerts for PZZ133/PZZ134, as spans
+- the primary station's observed hours with at least 0.25 mm, plus the forecast's own wet hours
+
+`activities` lists mowing, painting and kayaking. Each has `label`, `min_hours`, up to 3 `windows` and `none_because`:
+
+- **`windows`.** Each is a maximal run of consecutive hours keeping every rule, with `start`, exclusive `end`, `hours` and `ends_because`. `ends_because` names the rule the next hour breaks, or is `forecast gap` or null at the end of the forecast.
+- **`none_because`.** The rule that fails the most hours when no window fits.
+
+`horizon` is the end of the last forecast hour.
+
 ## Local runs
 
 With `PROVIDER_MODE=fixtures`, the collector replays the recorded payloads in `src/providers/fixtures/nws/observations_<station>.json`, so no request leaves the machine (ADR-0020).
