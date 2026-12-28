@@ -33,12 +33,16 @@ class ForecastPoint:
     issued_at: datetime
     valid_at: datetime
     temperature_c: float | None
+    #: Probability of precipitation, 0-100 (TASK-0058); ``None`` where the source has none.
+    precip_probability_pct: float | None = None
 
 
 @dataclass(frozen=True)
 class Observed:
     station: str
-    temperature_c: float
+    temperature_c: float | None
+    #: The hour's ``precip_last_hour_mm`` (TASK-0058); ``None`` when not reported.
+    precip_mm: float | None = None
 
 
 @dataclass(frozen=True)
@@ -70,20 +74,22 @@ class Cell:
 def points(vintages: Iterable[Vintage]) -> list[ForecastPoint]:
     """Every hour of every vintage as a point."""
     return [
-        ForecastPoint(v.source, v.model, v.issued_at, h.valid_at, h.temperature_c)
+        ForecastPoint(
+            v.source, v.model, v.issued_at, h.valid_at, h.temperature_c, h.precip_probability_pct
+        )
         for v in vintages
         for h in v.hours
     ]
 
 
-def _hour(t: datetime) -> datetime:
+def hour_of(t: datetime) -> datetime:
     return t.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
 
 
 def observed_by_hour(
     reports: Mapping[str, Sequence[Sample]], zone: ZoneInfo
 ) -> dict[datetime, Observed]:
-    """The chosen station's temperature for each UTC hour, local day by local day."""
+    """The chosen station's temperature and rain for each UTC hour, local day by local day."""
     by_day: dict[date, dict[str, list[Sample]]] = {}
     for station, samples in reports.items():
         for day, on_day in local_days(samples, zone).items():
@@ -94,8 +100,8 @@ def observed_by_hour(
         if chosen is None:
             continue
         for s in hourly(stations[chosen]):
-            if s.temperature_c is not None:
-                out[_hour(s.time)] = Observed(chosen, s.temperature_c)
+            if s.temperature_c is not None or s.precip_mm is not None:
+                out[hour_of(s.time)] = Observed(chosen, s.temperature_c, s.precip_mm)
     return out
 
 
@@ -104,8 +110,10 @@ def pairs(forecasts: Iterable[ForecastPoint], observed: Mapping[datetime, Observ
     out = []
     for f in forecasts:
         lead = lead_hours(f.issued_at, f.valid_at)
-        seen = observed.get(_hour(f.valid_at))
+        seen = observed.get(hour_of(f.valid_at))
         if lead not in LEADS or seen is None or f.temperature_c is None:
+            continue
+        if seen.temperature_c is None:  # a rain-only report
             continue
         out.append(
             Pair(
@@ -174,9 +182,16 @@ def document(
     window: tuple[date, date],
     days: int,
     stations: Sequence[str],
+    rain: Sequence[Mapping[str, Any]] = (),
+    rain_not_scored: Sequence[tuple[str, str]] = (),
+    rain_skipped_hours: int = 0,
 ) -> dict[str, Any]:
-    """The ``verification.json`` and ``GET /api/v1/verification`` shape."""
+    """The ``verification.json`` and ``GET /api/v1/verification`` shape. ``rain`` rows come
+    from ``analytics.rain_verification`` (TASK-0058)."""
     return {
+        "rain": [dict(r) for r in rain],
+        "rain_not_scored": [{"source": s, "model": m} for s, m in rain_not_scored],
+        "rain_skipped_hours": rain_skipped_hours,
         "window": {"start": window[0], "end": window[1], "days_with_pairs": days},
         "stations": sorted(stations),
         "min_pairs": MIN_PAIRS,

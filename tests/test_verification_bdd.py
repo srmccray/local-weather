@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -45,13 +46,21 @@ def run_db(database_url: str, work: Any) -> Any:
     return asyncio.run(go())
 
 
-def seed(database_url: str, days_back: int, vintages: list[Vintage]) -> None:
-    """KPAE reports at :53 for ``days_back`` days, and ``vintages``."""
+def seed(
+    database_url: str,
+    days_back: int,
+    vintages: list[Vintage],
+    rain: Callable[[datetime], float | None] = lambda hour: None,
+) -> None:
+    """KPAE reports at :53 for ``days_back`` days (with ``rain`` mm), and ``vintages``."""
     start = NOW - timedelta(days=days_back)
     reports = [
         ObservationRecord(
             ObservationKey("nws:KPAE", "KPAE", start + timedelta(hours=h, minutes=53)),
-            ObservationValues(temperature_c=observed_c(start + timedelta(hours=h))),
+            ObservationValues(
+                temperature_c=observed_c(start + timedelta(hours=h)),
+                precip_last_hour_mm=rain(start + timedelta(hours=h)),
+            ),
             NOW,
         )
         for h in range(days_back * 24)
@@ -66,25 +75,37 @@ def seed(database_url: str, days_back: int, vintages: list[Vintage]) -> None:
     run_db(database_url, work)
 
 
-def vintage(source: str, model: str, issued: datetime, leads: range | tuple[int, ...]) -> Vintage:
+def vintage(
+    source: str,
+    model: str,
+    issued: datetime,
+    leads: range | tuple[int, ...],
+    pop: Callable[[datetime], float | None] = lambda hour: None,
+) -> Vintage:
     error = ERRORS.get((source, model), lambda hour: 0.0)
     hours = tuple(
         ForecastHour(
             issued + timedelta(hours=lead),
             temperature_c=observed_c(issued + timedelta(hours=lead))
             + error(issued + timedelta(hours=lead)),
+            precip_probability_pct=pop(issued + timedelta(hours=lead)),
         )
         for lead in leads
     )
     return Vintage(source, model, issued, issued, hours)
 
 
-@pytest.fixture
-def world(monkeypatch: pytest.MonkeyPatch, database_url: str, tmp_path: Path) -> dict[str, Any]:
+def job_world(monkeypatch: pytest.MonkeyPatch, database_url: str, tmp_path: Path) -> dict[str, Any]:
+    """The Lambda handler, publishing to a file sink under ``tmp_path``."""
     site = tmp_path / "site"
     monkeypatch.setenv("READ_MODEL_URL", f"file://{site}")
     module = load_handler(monkeypatch, database_url)
     return {"module": module, "site": site, "db": database_url, "tmp": tmp_path}
+
+
+@pytest.fixture
+def world(monkeypatch: pytest.MonkeyPatch, database_url: str, tmp_path: Path) -> dict[str, Any]:
+    return job_world(monkeypatch, database_url, tmp_path)
 
 
 @given(
@@ -119,13 +140,18 @@ def pruned(world: dict[str, Any]) -> None:
     world["deleted"] = run_db(world["db"], prune)
 
 
-@when("the verify job runs")
-@when("the verify job runs over 90 days")
-def verify(world: dict[str, Any]) -> None:
+def run_verify_job(world: dict[str, Any]) -> None:
+    """Invoke the job through the Lambda handler, then read the file and the owner route."""
     world["result"] = world["module"].handler({"job": "verify"}, None)
     world["doc"] = json.loads((world["site"] / "verification.json").read_text())
     with signed_in_client(settings_for(world["db"], world["tmp"])) as client:
         world["api"] = client.get("/api/v1/verification")
+
+
+@when("the verify job runs")
+@when("the verify job runs over 90 days")
+def verify(world: dict[str, Any]) -> None:
+    run_verify_job(world)
 
 
 def cells(world: dict[str, Any]) -> dict[tuple[str, str, int], dict[str, Any]]:
