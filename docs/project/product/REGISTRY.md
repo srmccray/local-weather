@@ -18,3 +18,8 @@
 | [`PRD-0014`](accepted/prd-0014-ambient-weather-backdrops.md) | Ambient Weather Backdrops | Accepted | Quinn | `web` |
 | [`PRD-0015`](accepted/prd-0015-frontend-ux-review-against-peer-apps.md) | Front-End UX Review Against Peer Apps | Accepted | Quinn | `web` |
 | [`PRD-0016`](accepted/prd-0016-data-explorer.md) | Data Explorer | Accepted | Wren | `web` |
+| [`PRD-0017`](idea/prd-0017-collection-fault-tolerance.md) | Collection Fault Tolerance | Idea | Dev | `ingestion` |
+| [`PRD-0018`](idea/prd-0018-profile-menu-revamp.md) | Profile Menu Revamp | Idea | Quinn | `web` |
+| [`PRD-0019`](idea/prd-0019-best-model-forecast.md) | Best-Model Forecast | Idea | Wren | `forecasts` |
+| [`PRD-0020`](idea/prd-0020-aurora-and-stargazing.md) | Aurora and Stargazing | Idea | Wren | `almanac` |
+| [`PRD-0021`](idea/prd-0021-phone-polish.md) | Phone Polish | Idea | Wren | `web` |
