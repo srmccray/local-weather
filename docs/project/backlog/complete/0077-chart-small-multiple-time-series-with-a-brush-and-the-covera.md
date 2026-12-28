@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0077'
 title: "Chart small-multiple time series with a brush, and the coverage matrix"
-status: Refined
+status: Complete
+prs: ["#78"]
 created: 2026-12-27
 target_bc: web
 target_release: M10
@@ -81,3 +82,9 @@ Scenario: A provider failing for 3 runs shows as 3 marked cells
 
 ## Research Notes
 - SPIKE-0074 (small multiples over horizon charts; overview and detail; nullity matrix).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #78 (`feat(web): chart small-multiple series with a brush, and the coverage grid`).
+
+- **Tests.** Vitest for the brush, scale and coverage grid. Playwright for the series and coverage views, with a 3-failure fixture and axe in both themes.

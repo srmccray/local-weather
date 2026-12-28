@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0079'
 title: "Add the raw record viewer and CSV export with the location redactor"
-status: Refined
+status: Complete
+prs: ["#78", "#80"]
 created: 2026-12-27
 target_bc: composition
 target_release: M10
@@ -84,3 +85,23 @@ Scenario: A point opens its provenance
 
 ## Research Notes
 - SPIKE-0074 (which payloads echo the position). ADR-0021.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #78 (`feat(composition): add the raw record viewer and CSV export behind a location redactor`), with the session fix in #80.
+
+**Prod check (2026-12-28):**
+- 10 of 10 records (5 KPAE, 5 C1035) returned 200, each with its ingestion run and the archived NWS payload.
+- **0** values near the home position across all records.
+- A 7-day, two-station CSV export returned 1,055 rows with `Content-Disposition: attachment` and **0** leaks.
+
+**Tests.**
+- The BDD uses a synthetic precise point and scans every field of a record and an export.
+- A leak hidden in free text answers 500, and the log names the field path only.
+- Mutation score: `composition/redact.py` 121/124.
+
+**Deviations.**
+- The redactor also rewrites `elevation=` query values.
+- Stored measurement columns skip the numeric proximity check; their strings are still checked.
+
+**Docs.** SECURITY.md §6 documents the control.

@@ -32,7 +32,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **O3: Layout & motion** | `feat/m9-layout-and-motion` | TASK-0065, TASK-0068: Sections, nav and desktop grid; the motion system | O2 | Complete (#64) |
 | **O4: Data visuals** | `feat/m9-data-visuals` | TASK-0066, TASK-0069, TASK-0070: Meteogram, sun arc and moon, day detail sheet | O3 | Complete (#66) |
 | **O5: Polish** | `feat/m9-polish` | TASK-0071, TASK-0072: Calmer freshness and alerts; the accessibility pass | O4 | Complete (#67) |
-| **Q: Data explorer** | `feat/m10-data-explorer` | TASK-0075 series/coverage API, TASK-0076 page shell, TASK-0077 time series + coverage matrix, TASK-0078 calendar + wind rose, TASK-0079 raw viewer + CSV export (SPIKE-0074, ADR-0028) | N | — |
+| **Q: Data explorer** | `feat/m10-data-explorer` | TASK-0075 series/coverage API, TASK-0076 page shell, TASK-0077 time series + coverage matrix, TASK-0078 calendar + wind rose, TASK-0079 raw viewer + CSV export (SPIKE-0074, ADR-0028) | N | Complete (#78, #80) |
 | **R: Garden & outdoor** | `feat/m11-garden` | TASK-0081 frost tonight, TASK-0082 degree days + chill hours, TASK-0083 soil temperature + Garden card, TASK-0084 planner windows, TASK-0085 planner in the outlook (SPIKE-0080, ADR-0029) | Q | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
@@ -115,7 +115,7 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Calmer freshness and severity-styled alerts (`TASK-0071`)**
 - **Accessibility pass: forced colours, 200% zoom and chart data tables (`TASK-0072`)**
 
-## Milestone 10 (Refined): Data Explorer (`PRD-0016`; `SPIKE-0074`, `TASK-0075` to `TASK-0079`)
+## Milestone 10 (Complete): Data Explorer (`PRD-0016`; `SPIKE-0074`, `TASK-0075` to `TASK-0079`)
 - **Spike: Research how to render the collected data (`SPIKE-0074`)**
 - **Add the owner-only series and coverage query API (`TASK-0075`)**
 - **Add the Data page shell: hash route, lazy chunk, pickers and URL state (`TASK-0076`)**

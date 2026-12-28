@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0078'
 title: "Add the calendar heatmap and the wind rose views"
-status: Refined
+status: Complete
+prs: ["#78"]
 created: 2026-12-27
 target_bc: web
 target_release: M10
@@ -76,3 +77,11 @@ Scenario: Any year of history as a calendar
 
 ## Research Notes
 - SPIKE-0074. The calendar reuses TASK-0025's bins.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #78 (`feat(web): add the calendar heatmap and wind rose explorer views`).
+
+- **Prod check (2026-12-28).** `/wind-rose` for KPAE over 7 days returned 64 hours.
+- **Mutation score:** `analytics/wind_rose.py` 87/94.
+- **Tests.** Playwright for the 1950 calendar (365 days, one missing) and the 10-calm/30-SSW rose.

@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0075'
 title: "Add the owner-only series and coverage query API"
-status: Refined
+status: Complete
+prs: ["#78"]
 created: 2026-12-27
 target_bc: composition
 target_release: M10
@@ -92,3 +93,16 @@ Scenario: Coverage marks failed and missed runs
 
 ## Research Notes
 - SPIKE-0074 (M4, bucket per pixel column). Prod sizes on 2026-12-27: C1035 about 230 rows a day; 418 runs in 3 days.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #78 (`feat(api): add the owner-only series, coverage and stations explorer API`).
+
+**Prod check (2026-12-28).** I ran the explorer routes over prod data (the database, the S3 archive and the home point from SSM), signed in through the identity sandbox, and printed only statuses, counts and leak checks:
+- `/stations`: 8 stations.
+- `/coverage`: 10 providers.
+- `/series`: KPAE had 22 raw points and C1035 had 42 over 6 h.
+
+- **Tests.** 5 BDD scenarios through the app.
+- **Mutation scores:** `analytics/series.py` 129/135 and `analytics/coverage.py` 121/136.
+- **Deviation.** Bucketing runs in Python over narrow selects, not SQL `width_bucket`, so it is the same code on SQLite and Postgres.
