@@ -21,6 +21,9 @@ LIVE_BASE_URL = "https://api.open-meteo.com"
 FIXTURE_BASE_URL = "http://localhost/open-meteo"
 #: Models compared in forecast verification (PRD-0008); ``best_match`` is the default.
 MODELS: tuple[str, ...] = ("best_match", "gfs_hrrr", "ecmwf_ifs025", "gem_hrdps_continental")
+#: Native 15-minute CONUS models for the nowcast (ADR-0030 §1); RRFS first, it outlives HRRR.
+NOWCAST_MODELS: tuple[str, ...] = ("ncep_rrfs_conus", "gfs_hrrr")
+NOWCAST_SLOTS = 8
 HOURLY: tuple[str, ...] = (
     "temperature_2m",
     "dew_point_2m",
@@ -33,6 +36,18 @@ HOURLY: tuple[str, ...] = (
     "cloud_cover",
     "soil_temperature_6cm",
 )
+
+
+def nowcast_params(latitude: float = TOWN_LAT, longitude: float = TOWN_LON) -> dict[str, str]:
+    """The next 2 hours of 15-minute precipitation and snowfall (TASK-0087, ADR-0030)."""
+    return {
+        "latitude": f"{latitude:.2f}",
+        "longitude": f"{longitude:.2f}",
+        "minutely_15": "precipitation,snowfall",
+        "models": ",".join(NOWCAST_MODELS),
+        "timezone": "GMT",
+        "forecast_minutely_15": str(NOWCAST_SLOTS),
+    }
 
 
 def forecast_params(latitude: float = TOWN_LAT, longitude: float = TOWN_LON) -> dict[str, str]:
@@ -51,7 +66,10 @@ class FixtureTransport(httpx.AsyncBaseTransport):
     """Serve the recorded multi-model response; ``requests`` keeps every request seen."""
 
     def __init__(self) -> None:
-        self.body = (files("providers") / "fixtures" / "open_meteo" / "forecast.json").read_bytes()
+        folder = files("providers") / "fixtures" / "open_meteo"
+        self.body = (folder / "forecast.json").read_bytes()
+        #: The recorded 15-minute response (TASK-0087); tests may replace it.
+        self.nowcast_body = (folder / "nowcast.json").read_bytes()
         self.requests: list[httpx.Request] = []
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
@@ -59,7 +77,8 @@ class FixtureTransport(httpx.AsyncBaseTransport):
         if request.url.path.removeprefix("/open-meteo") != "/v1/forecast":
             return httpx.Response(404, json={"reason": "Not Found"}, request=request)
         headers = {"Content-Type": "application/json"}
-        return httpx.Response(200, headers=headers, content=self.body, request=request)
+        body = self.nowcast_body if "minutely_15" in request.url.params else self.body
+        return httpx.Response(200, headers=headers, content=body, request=request)
 
 
 @dataclass
@@ -76,6 +95,14 @@ class OpenMeteoAdapter:
     async def forecast(self) -> dict[str, Any]:
         """The raw multi-model hourly forecast at the town point."""
         request = self.client.build_request("GET", "/v1/forecast", params=forecast_params())
+        assert_outbound_allowed(self.provider_mode, str(request.url))
+        response = await self.client.send(request)
+        response.raise_for_status()
+        return dict(response.json())
+
+    async def nowcast(self) -> dict[str, Any]:
+        """The raw 15-minute nowcast payload at the town point."""
+        request = self.client.build_request("GET", "/v1/forecast", params=nowcast_params())
         assert_outbound_allowed(self.provider_mode, str(request.url))
         response = await self.client.send(request)
         response.raise_for_status()
