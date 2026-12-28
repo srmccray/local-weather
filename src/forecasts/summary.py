@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from forecasts.alerts import AlertRecord
+from forecasts.frost import Frost
 from forecasts.vintages import ForecastHour
 
 WINDOW = timedelta(hours=24)
@@ -33,6 +34,7 @@ PRIORITY = {
     "rain_peak": 3,
     "dry": 3,
     "gust": 4,
+    "frost": 5,
     "freeze": 5,
     "swing": 6,
     "king_tide": 7,
@@ -54,6 +56,8 @@ class Clause:
     value: float | str | None = None
     #: When an alert ends, if known.
     until: datetime | None = None
+    #: Extra facts for the wording (frost: its level, low and conditions).
+    detail: dict[str, Any] | None = None
 
 
 def wet(h: ForecastHour) -> bool:
@@ -119,11 +123,22 @@ def summarise(
     alerts: Sequence[AlertRecord],
     tides: Sequence[TideMark],
     now: datetime,
+    frost: Frost | None = None,
 ) -> tuple[Clause, ...]:
-    """The clauses for the next 24 h, most important first, never more than three."""
+    """The clauses for the next 24 h, most important first, never more than three. Tonight's
+    frost (TASK-0081), when it has a level, takes the place of the plain freeze clause."""
     window = [h for h in hours if h.valid_at + HOUR > now and h.valid_at < now + WINDOW]
     clauses = _alert_clauses(alerts, now) + _rain_clauses(window, now)
     weather = _wind_and_temperature(window, now)
+    if frost is not None and frost.start is not None and frost.start < now + WINDOW:
+        weather = [c for c in weather if c.kind != "freeze"]
+        detail = {
+            "level": frost.level,
+            "low_c": None if frost.low_c is None else round(frost.low_c, 1),
+            "clear_calm": frost.clear_calm,
+            "white": frost.white,
+        }
+        weather.append(Clause("frost", max(frost.start, now), frost.level, detail=detail))
     if not any(c.kind.startswith("rain") for c in clauses) and not any(
         c.kind == "gust" for c in weather
     ):
@@ -147,6 +162,7 @@ def summary_doc(clauses: Sequence[Clause], generated_from: Any) -> dict[str, Any
                 "at": c.at.isoformat() if c.at else None,
                 "value": c.value,
                 "until": c.until.isoformat() if c.until else None,
+                **({"detail": c.detail} if c.detail is not None else {}),
             }
             for c in clauses
         ],
