@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0058'
 title: "Score rain forecasts with a Brier score"
-status: Refined
+status: Complete
+prs: ["#75"]
 created: 2026-12-25
 target_bc: analytics
 target_release: M8
@@ -81,3 +82,13 @@ Scenario: A dry spell is pending, not perfect
 
 ## Research Notes
 - Which stored sources carry PoP must be read from `VALUE_FIELDS` and the vintage normalizers at build time. NWS gridpoints carry `probabilityOfPrecipitation`, and Open-Meteo `precipitation_probability` exists only for some models. Rows lacking it go to `not_scored`.
+
+## Completion Evidence (2026-12-27)
+
+Shipped in #75 (`feat(analytics): score rain forecasts with a Brier score`).
+
+- **Prod run** (the same 2026-12-28 run): 3 rain pairs and 3 pending rain cells. `rain_not_scored` lists open-meteo `gem_hrdps_continental`, which has no PoP, and 35 hours were skipped for lack of a rain report.
+- **Tests.**
+  - BDD: Brier and skill match the hand-computed values at 24, 48 and 72 h; a 40-hour dry spell is pending with `skill: null`.
+  - Properties: 0 ≤ Brier ≤ 1; a perfect forecast scores 0; the base rate has no skill.
+  - Mutation score: 160/160 on `analytics/rain_verification.py`.

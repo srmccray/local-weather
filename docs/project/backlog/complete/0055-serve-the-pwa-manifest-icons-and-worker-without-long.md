@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0055'
 title: "Serve the PWA manifest, icons and worker without long-lived caching"
-status: Refined
+status: Complete
+prs: ["#72"]
 created: 2026-12-25
 target_bc: web
 target_release: M7
@@ -62,3 +63,14 @@ Scenario: Worker, manifest and icons revalidate in prod
 
 ## Research Notes
 - Site bucket, 2026-12-25 (after #56): `sw.js`, `manifest.webmanifest` and all `icons/*` are `public,max-age=31536000,immutable`; `index.html` is `public,max-age=300`.
+
+## Completion Evidence (2026-12-27)
+
+Shipped in #72 (`deploy.yml` sets `static-revalidate-paths: "sw.js manifest.webmanifest icons/*"`).
+
+**Prod S3 metadata after the deploy:**
+- `sw.js`, `manifest.webmanifest` and `icons/*` are `no-cache`.
+- `index.html` is `public, max-age=300`.
+- Hashed assets stay immutable.
+
+The owner's phone check is still TASK-0056.

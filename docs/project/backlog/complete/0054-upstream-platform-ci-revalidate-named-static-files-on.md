@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0054'
 title: "Upstream platform-ci: revalidate named static files on every load"
-status: Refined
+status: Complete
+prs: ["platform-ci#11"]
 created: 2026-12-25
 target_bc: infra
 target_release: M7
@@ -67,3 +68,12 @@ Scenario: Default unchanged
 
 ## Research Notes
 - `v0.5.0` (`0a5310c`), line 258, syncs with `--exclude "index.html" ${{ inputs.static-exclude-args }} --cache-control "public,max-age=31536000,immutable"`. Line 259 uploads `index.html` with `public,max-age=300`. Every deploy invalidates `/*`, so only browser caches are affected.
+
+## Completion Evidence (2026-12-27)
+
+Done upstream in `srmccray/platform-ci`:
+
+- **Refine and merge.** Refined in platform-ci #10 and merged in #11. Released as v0.6.0 (`9cfeb0efaf3af5789a66cc17976f6e37a2e2a0eb`), and closed in platform-ci #12.
+- **What it adds.** The `static-revalidate-paths` input on `reusable-deploy-serverless.yml`. Named paths are left out of the immutable sync, then copied with `Cache-Control: no-cache`.
+- **Tests.** `tests/test_static_revalidate.py` runs the step script against a stub `aws`.
+- **Pin.** Bumped here by the auto-merged pin PR #70.

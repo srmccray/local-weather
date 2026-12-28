@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0059'
 title: "Render the \"Who forecasts my house best?\" card"
-status: Refined
+status: Complete
+prs: ["#75"]
 created: 2026-12-25
 target_bc: web
 target_release: M8
@@ -77,3 +78,13 @@ Scenario: Not enough data yet
 
 ## Research Notes
 - PRD-0008's candidate slice names the card "Who forecasts my house best?". Its checkable outcome (MAE and bias at 24, 48 and 72 h after 90 days) is checkable from about 2027-03-25.
+
+## Completion Evidence (2026-12-27)
+
+Shipped in #75 (`feat(web): add the "Who forecasts my house best?" card`).
+
+- **Prod** (headless, owner session in memory, 2026-12-28): the card reads "Scoring needs more data: 2 of about 90 days so far", with 0 CSP violations.
+- **Tests.**
+  - Vitest tables for `verification/rank.ts` (ties, all pending, missing leads, order stability) and for the card.
+  - Playwright: the headline in US units, the table, the rain bars, the pending state, and axe in both themes.
+- **CI fix.** The card overflowed the 320 px / 200% reflow check by 6 px in CI fonts. The rain rows now wrap, and the table scrolls inside a focusable region.

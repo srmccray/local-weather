@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0050'
 title: "Prefer modelled history over a partial observed day"
-status: Refined
+status: Complete
+prs: ["#72"]
 created: 2026-12-25
 target_bc: almanac
 target_release: M7
@@ -95,3 +96,13 @@ Scenario: Today still compares so far
 
 ## Research Notes
 - Prod 2026-12-25: `history.json` has `2026-12-24` with `nws-observed`/KPAE; `daily_history` holds its `hours`. ERA5 runs about 5 days behind, so Dec 24 gets an ERA5 row around Dec 29–30 and then switches over without a backfill.
+
+## Completion Evidence (2026-12-27)
+
+Shipped in #72 (`feat(almanac): prefer modelled history over a partial observed day`), deployed at 78e1c86.
+
+- **Prod.** `history.json` at 2026-12-28 04:33 UTC labels 2026-12-24 as `partial` with 6 hours. That is the day the collector started, so it has fewer than 18 observed hours. Earlier days stay `modelled`, and complete days stay `observed`.
+- **Tests.**
+  - `tests/test_history_days_properties.py`: a day is usable at 18 hours or more, and the first usable record wins over a partial one.
+  - The BDD scenarios now label the 5-hour KNUW fixture as partial.
+  - Mutation score: 110/110 on `almanac/history_days.py`.
