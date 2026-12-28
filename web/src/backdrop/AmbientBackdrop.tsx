@@ -8,6 +8,7 @@ import { usePageVisible } from "../lib/motion";
 import { useAlmanacDays } from "../ThemeContext";
 import { useReadModel } from "../useReadModel";
 import { useBackdrop } from "./BackdropContext";
+import { TidelineWaves } from "./TidelineWaves";
 
 /**
  * The page backdrop (TASK-0091, ADR-0031): one fixed, decorative layer behind the cards.
@@ -17,6 +18,7 @@ import { useBackdrop } from "./BackdropContext";
 export function AmbientBackdrop() {
   const { backdrop } = useBackdrop();
   if (backdrop === "minimal") return null;
+  if (backdrop === "tideline") return <TidelineWaves />;
   return <Auras theme={backdrop} />;
 }
 

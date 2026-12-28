@@ -94,4 +94,58 @@ test.describe("US-0091 choose a backdrop", () => {
       await expect(page.locator(".ambient-backdrop")).toHaveAttribute("data-backdrop", "seasons");
     });
   }
+
+  const tidesAt = (kind: "high" | "low") => {
+    const at = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
+    const other = kind === "high" ? "low" : "high";
+    const height = (k: string) => (k === "high" ? 3.2 : 0.4);
+    return {
+      schema: 1,
+      generated_at: new Date().toISOString(),
+      station: "9447905",
+      king_threshold_m: 3.5,
+      water_level: null,
+      extremes: [
+        { time: at(-6), height_m: height(other), kind: other, king: false },
+        { time: at(0), height_m: height(kind), kind, king: false },
+        { time: at(6), height_m: height(other), kind: other, king: false },
+      ],
+    };
+  };
+
+  for (const [kind, level] of [
+    ["high", "1.000"],
+    ["low", "0.000"],
+  ] as const) {
+    test(`Tideline sits at the ${kind} of its range`, async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("lw_backdrop", "tideline"));
+      await signedIn(page, { ...everything(-120), "tides.json": tidesAt(kind) });
+      await page.goto("/");
+      const layer = page.locator('.ambient-backdrop[data-backdrop="tideline"]');
+      await expect(layer.locator("svg.wave")).toHaveCount(3);
+      await expect(layer).toHaveAttribute("data-level", level);
+      const style = (await layer.locator(".tide-waves").getAttribute("style")) ?? "";
+      const shift = Number(/translateY\(([\d.]+)vh\)/.exec(style)?.[1]);
+      expect(shift).toBeCloseTo(kind === "high" ? 0 : 8, 2);
+    });
+  }
+
+  for (const scheme of ["light", "dark"] as const) {
+    test(`axe passes with Tideline, and it is still under reduced motion (${scheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      await page.addInitScript(() => localStorage.setItem("lw_backdrop", "tideline"));
+      await load(page);
+      await expect(page.locator(".ambient-backdrop svg.wave")).toHaveCount(3);
+      const waves = await page.evaluate(() =>
+        document
+          .getAnimations()
+          .map((a) => (a as CSSAnimation).animationName ?? "")
+          .filter((n) => n.startsWith("wave")),
+      );
+      expect(waves).toEqual([]);
+      expect(await blocking(page)).toEqual([]);
+    });
+  }
 });

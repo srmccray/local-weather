@@ -29,7 +29,16 @@ test.describe("US-0061 profile menu", () => {
     await settledMenu(page);
     await expect(page.getByRole("button", { name: "US", exact: true })).toBeFocused();
     // The backdrop picker (TASK-0091) follows the theme.
-    const names = ["Metric", "System", "Day", "Night", "Live sky", "Seasons", "Minimal"];
+    const names = [
+      "Metric",
+      "System",
+      "Day",
+      "Night",
+      "Live sky",
+      "Seasons",
+      "Tideline",
+      "Minimal",
+    ];
     for (const name of names) {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("button", { name, exact: true })).toBeFocused();
@@ -49,7 +58,10 @@ test.describe("US-0061 profile menu", () => {
     await signedIn(page, everything(-120));
     await page.goto("/");
     await openProfile(page);
-    await page.locator("main").click({ position: { x: 5, y: 400 } });
+    // Just below the panel: it is taller than half a phone screen.
+    const panel = await page.locator(".profile-panel").boundingBox();
+    if (!panel) throw new Error("the profile panel is not laid out");
+    await page.mouse.click(5, panel.y + panel.height + 16);
     await expect(page.getByRole("dialog", { name: "Profile and settings" })).toBeHidden();
   });
 
