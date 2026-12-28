@@ -88,3 +88,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0087 (Refined)**: [`0087-compute-the-two-hour-rain-nowcast`](refined/0087-compute-the-two-hour-rain-nowcast.md)
 - **TASK-0088 (Refined)**: [`0088-publish-the-nowcast-every-15-minutes`](refined/0088-publish-the-nowcast-every-15-minutes.md)
 - **TASK-0089 (Refined)**: [`0089-show-the-nowcast-strip-in-the-hero`](refined/0089-show-the-nowcast-strip-in-the-hero.md)
+- **SPIKE-0090 (Graduated)**: [`0090-spike-choose-the-backdrop-themes-and-drop-or-build-radar-glow`](complete/0090-spike-choose-the-backdrop-themes-and-drop-or-build-radar-glow.md) · sequence `TASK-0090`
+- **TASK-0091 (Refined)**: [`0091-add-the-backdrop-layer-picker-and-live-sky-theme`](refined/0091-add-the-backdrop-layer-picker-and-live-sky-theme.md)
+- **TASK-0092 (Refined)**: [`0092-add-the-seasons-backdrop`](refined/0092-add-the-seasons-backdrop.md)
+- **TASK-0093 (Refined)**: [`0093-add-the-tideline-backdrop`](refined/0093-add-the-tideline-backdrop.md)

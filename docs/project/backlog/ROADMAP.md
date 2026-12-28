@@ -35,6 +35,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **Q: Data explorer** | `feat/m10-data-explorer` | TASK-0075 series/coverage API, TASK-0076 page shell, TASK-0077 time series + coverage matrix, TASK-0078 calendar + wind rose, TASK-0079 raw viewer + CSV export (SPIKE-0074, ADR-0028) | N | Complete (#78, #80) |
 | **R: Garden & outdoor** | `feat/m11-garden` | TASK-0081 frost tonight, TASK-0082 degree days + chill hours, TASK-0083 soil temperature + Garden card, TASK-0084 planner windows, TASK-0085 planner in the outlook (SPIKE-0080, ADR-0029) | Q | — |
 | **S: Rain nowcast** | `feat/m12-nowcast` | TASK-0087 nowcast domain, TASK-0088 15-minute nowcast job, TASK-0089 hero strip (SPIKE-0086, ADR-0030) | R | — |
+| **T: Ambient backdrops** | `feat/m13-backdrops` | TASK-0091 layer + picker + Live sky, TASK-0092 Seasons, TASK-0093 Tideline (SPIKE-0090, ADR-0031; Radar glow dropped) | S | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -137,3 +138,9 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Compute the two-hour rain nowcast (`TASK-0087`)**
 - **Publish the nowcast every 15 minutes (`TASK-0088`)**
 - **Show the nowcast strip in the hero (`TASK-0089`)**
+
+## Milestone 13 (Refined): Ambient Weather Backdrops (`PRD-0014`; `SPIKE-0090`, `TASK-0091` to `TASK-0093`)
+- **Spike: Choose the backdrop themes, and drop or build Radar glow (`SPIKE-0090`)**
+- **Add the backdrop layer, picker and Live sky theme (`TASK-0091`)**
+- **Add the Seasons backdrop (`TASK-0092`)**
+- **Add the Tideline backdrop (`TASK-0093`)**

@@ -78,3 +78,6 @@
 | `US-0087` | Know whether rain is about to start | Accepted | Wren | FEAT-FORECASTS-87 | `PRD-0013` |
 | `US-0088` | Get a nowcast that stays current | Accepted | Wren | FEAT-INGESTION-88 | `PRD-0013` |
 | `US-0089` | Glance at the next two hours of rain | Accepted | Wren | FEAT-WEB-89 | `PRD-0013` |
+| `US-0091` | Choose a backdrop that stays chosen | Accepted | Wren | FEAT-WEB-91 | `PRD-0014` |
+| `US-0092` | See the season in the page | Accepted | Quinn | FEAT-WEB-92 | `PRD-0014` |
+| `US-0093` | See the tide behind the page | Accepted | Quinn | FEAT-WEB-93 | `PRD-0014` |
