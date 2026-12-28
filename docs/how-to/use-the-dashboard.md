@@ -115,6 +115,15 @@ The 7-day outlook ends with **Good day for…**: the next window for mowing, pai
 
 The rules are listed in [Garden numbers](../explanation/garden-numbers.md#good-day-for-task-0084). Mowing also waits out 24 hours after measurable rain, observed or forecast.
 
+## Choose a backdrop
+
+Open the profile menu (your initial, top right) and pick a **Backdrop**:
+
+- **Live sky.** Soft colours behind the whole page that follow the hero's sky: the sun's phase, the cloud and the rain. They drift slowly and stop while the tab is hidden.
+- **Minimal.** The plain page. This is the default.
+
+The choice is kept on this device. With "reduce motion" set on your device, the backdrop stays still.
+
 ## Explore the data
 
 Open the profile menu and choose **Data explorer** to see the stored data behind the cards.
