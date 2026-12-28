@@ -35,8 +35,8 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **Q: Data explorer** | `feat/m10-data-explorer` | TASK-0075 series/coverage API, TASK-0076 page shell, TASK-0077 time series + coverage matrix, TASK-0078 calendar + wind rose, TASK-0079 raw viewer + CSV export (SPIKE-0074, ADR-0028) | N | Complete (#78, #80) |
 | **R: Garden & outdoor** | `feat/m11-garden` | TASK-0081 frost tonight, TASK-0082 degree days + chill hours, TASK-0083 soil temperature + Garden card, TASK-0084 planner windows, TASK-0085 planner in the outlook (SPIKE-0080, ADR-0029) | Q | Complete (#82) |
 | **S: Rain nowcast** | `feat/m12-nowcast` | TASK-0087 nowcast domain, TASK-0088 15-minute nowcast job, TASK-0089 hero strip (SPIKE-0086, ADR-0030) | R | Complete (#84, #86) |
-| **T: Ambient backdrops** | `feat/m13-backdrops` | TASK-0091 layer + picker + Live sky, TASK-0092 Seasons, TASK-0093 Tideline (SPIKE-0090, ADR-0031; Radar glow dropped) | S | — |
-| **U: UX review fixes** | `feat/m14-ux-fixes` | TASK-0095 legible chart labels, TASK-0096 24 px targets, TASK-0097 king tide in words, TASK-0098 shorter alert banner, TASK-0099 last 30 days summary (SPIKE-0094) | T | — |
+| **T: Ambient backdrops** | `feat/m13-backdrops` | TASK-0091 layer + picker + Live sky, TASK-0092 Seasons, TASK-0093 Tideline (SPIKE-0090, ADR-0031; Radar glow dropped) | S | Complete (#88) |
+| **U: UX review fixes** | `feat/m14-ux-fixes` | TASK-0095 legible chart labels, TASK-0096 24 px targets, TASK-0097 king tide in words, TASK-0098 shorter alert banner, TASK-0099 last 30 days summary (SPIKE-0094) | T | Complete (#90) |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -140,13 +140,13 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Publish the nowcast every 15 minutes (`TASK-0088`)**
 - **Show the nowcast strip in the hero (`TASK-0089`)**
 
-## Milestone 13 (Refined): Ambient Weather Backdrops (`PRD-0014`; `SPIKE-0090`, `TASK-0091` to `TASK-0093`)
+## Milestone 13 (Complete): Ambient Weather Backdrops (`PRD-0014`; `SPIKE-0090`, `TASK-0091` to `TASK-0093`)
 - **Spike: Choose the backdrop themes, and drop or build Radar glow (`SPIKE-0090`)**
 - **Add the backdrop layer, picker and Live sky theme (`TASK-0091`)**
 - **Add the Seasons backdrop (`TASK-0092`)**
 - **Add the Tideline backdrop (`TASK-0093`)**
 
-## Milestone 14 (Refined): Front-End UX Review Fixes (`PRD-0015`; `SPIKE-0094`, `TASK-0095` to `TASK-0099`)
+## Milestone 14 (Complete): Front-End UX Review Fixes (`PRD-0015`; `SPIKE-0094`, `TASK-0095` to `TASK-0099`)
 - **Spike: Review the dashboard against peer apps (`SPIKE-0094`)**
 - **Keep chart labels legible at every width (`TASK-0095`)**
 - **Meet the 24 px target size (`TASK-0096`)**

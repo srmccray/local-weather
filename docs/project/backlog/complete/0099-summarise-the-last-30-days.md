@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0099'
 title: "Summarise the last 30 days"
-status: Refined
+status: Complete
+prs: ["#90"]
 created: 2026-12-28
 target_bc: web
 target_release: M14
@@ -56,3 +57,9 @@ Scenario: The last 30 days in one line
 - Estimated Implementation Diff: about 110 lines.
 - No new dependencies (ADR-0016). The Tideline identity stands (ADR-0027).
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #90 (`feat(web): summarise the last 30 days`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Vitest for the window, missing days, incomplete normals and both units. Playwright for the line with the fixture's 5 hollow days.

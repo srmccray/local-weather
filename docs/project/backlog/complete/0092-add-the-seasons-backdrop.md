@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0092'
 title: "Add the Seasons backdrop"
-status: Refined
+status: Complete
+prs: ["#88"]
 created: 2026-12-28
 target_bc: web
 target_release: M13
@@ -63,3 +64,9 @@ Scenario: The Seasons backdrop follows the calendar
 
 ## Research Notes
 - [SPIKE-0090](../complete/0090-spike-choose-the-backdrop-themes-and-drop-or-build-radar-glow.md) and ADR-0031.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #88 (`feat(web): add the Seasons backdrop`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Vitest for each anchor, the year wrap, the 30 % sun blend, and the `--season-*` tokens matching. Playwright for axe in both themes and surviving a reload.

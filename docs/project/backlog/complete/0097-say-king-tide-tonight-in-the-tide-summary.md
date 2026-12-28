@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0097'
 title: "Say king tide tonight in the tide summary"
-status: Refined
+status: Complete
+prs: ["#90"]
 created: 2026-12-28
 target_bc: web
 target_release: M14
@@ -56,3 +57,9 @@ Scenario: A king tide is said in words
 - Estimated Implementation Diff: about 90 lines.
 - No new dependencies (ADR-0016). The Tideline identity stands (ADR-0027).
 - File Length Limit: all touched source files strictly <500 lines (ADR-0002).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #90 (`feat(web): say king tide tonight in the tide summary`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Vitest for the 24 h window and the tonight, today and tomorrow boundaries. Playwright for the sentence appearing with a king fixture and absent without one.
