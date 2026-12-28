@@ -52,7 +52,22 @@ async function show(hash: string, response: unknown = stations, status = 200) {
   window.history.replaceState(null, "", `/${hash}`);
   vi.stubGlobal(
     "fetch",
-    vi.fn<typeof fetch>(async () => new Response(JSON.stringify(response), { status })),
+    vi.fn<typeof fetch>(async (input) => {
+      const url = String(input);
+      if (url.startsWith("/api/v1/stations")) {
+        return new Response(JSON.stringify(response), { status });
+      }
+      const empty = {
+        variable: "x",
+        unit: "°C",
+        kind: "observations",
+        start: at,
+        end: at,
+        buckets: 1,
+        series: [],
+      };
+      return new Response(JSON.stringify(empty));
+    }),
   );
   render(<Explorer />);
   await act(async () => {});

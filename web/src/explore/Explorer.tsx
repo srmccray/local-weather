@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import "../styles/explorer.css";
+import "../styles/explore-views.css";
 import { fetchStations, type Station } from "./api";
-import { MAX_STATIONS, PRESETS, type Preset, type View, useHashView } from "./route";
+import { CoverageView } from "./CoverageView";
+import { SeriesView } from "./SeriesView";
+import { MAX_STATIONS, PRESETS, type Preset, type View, type ViewName, useHashView } from "./route";
 import { VARIABLES, variable as variableOf } from "./variables";
+
+const VIEW_LABEL: Partial<Record<ViewName, string>> = { series: "Series", coverage: "Coverage" };
 
 const PRESET_LABEL: Record<Preset, string> = {
   "24h": "24 h",
@@ -44,6 +49,14 @@ export default function Explorer() {
   const { stations, error } = useStations();
   const choices = useMemo(() => eligible(stations ?? [], view.variable), [stations, view.variable]);
   const chosen = view.stations.filter((s) => choices.some((c) => c.station === s));
+  const earliest = useMemo(() => {
+    const firsts = choices
+      .filter((c) => chosen.includes(c.station))
+      .map((c) => Date.parse(c.first));
+    return firsts.length ? new Date(Math.min(...firsts)) : null;
+    // ``chosen`` is derived from ``view.stations`` each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [choices, view.stations.join(",")]);
 
   // With nothing chosen yet, start on the first station that has the variable.
   useEffect(() => {
@@ -78,53 +91,71 @@ export default function Explorer() {
           ← Dashboard
         </a>
       </div>
-      <form className="explore-pickers" onSubmit={(e) => e.preventDefault()}>
-        <label className="explore-field">
-          <span>Variable</span>
-          <select
-            value={view.variable}
-            onChange={(e) =>
-              setView({ ...view, variable: e.target.value, stations: [], brush: null })
-            }
+      <div className="explore-views" role="group" aria-label="View">
+        {(Object.keys(VIEW_LABEL) as ViewName[]).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={view.view === v}
+            onClick={() => setView({ ...view, view: v })}
           >
-            <optgroup label="Observations">
-              {VARIABLES.filter((v) => !v.daily).map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.label}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Daily history">
-              {VARIABLES.filter((v) => v.daily).map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.label}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-        <fieldset className="explore-field explore-stations">
-          <legend>
-            {variableOf(view.variable).daily ? "Sources" : "Stations"} (up to {MAX_STATIONS})
-          </legend>
-          {stations === null && <p>Loading stations…</p>}
-          {error && <p role="alert">Stations are unavailable right now.</p>}
-          {stations && !error && choices.length === 0 && <p>No station has reported this yet.</p>}
-          {choices.map((s) => {
-            const on = chosen.includes(s.station);
-            return (
-              <label key={s.station} className="explore-check">
-                <input
-                  type="checkbox"
-                  checked={on}
-                  disabled={!on && chosen.length >= MAX_STATIONS}
-                  onChange={(e) => toggle(s.station, e.target.checked)}
-                />
-                {s.station}
-              </label>
-            );
-          })}
-        </fieldset>
+            {VIEW_LABEL[v]}
+          </button>
+        ))}
+      </div>
+      <form className="explore-pickers" onSubmit={(e) => e.preventDefault()}>
+        {view.view === "series" && (
+          <>
+            <label className="explore-field">
+              <span>Variable</span>
+              <select
+                value={view.variable}
+                onChange={(e) =>
+                  setView({ ...view, variable: e.target.value, stations: [], brush: null })
+                }
+              >
+                <optgroup label="Observations">
+                  {VARIABLES.filter((v) => !v.daily).map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Daily history">
+                  {VARIABLES.filter((v) => v.daily).map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </label>
+            <fieldset className="explore-field explore-stations">
+              <legend>
+                {variableOf(view.variable).daily ? "Sources" : "Stations"} (up to {MAX_STATIONS})
+              </legend>
+              {stations === null && <p>Loading stations…</p>}
+              {error && <p role="alert">Stations are unavailable right now.</p>}
+              {stations && !error && choices.length === 0 && (
+                <p>No station has reported this yet.</p>
+              )}
+              {choices.map((s) => {
+                const on = chosen.includes(s.station);
+                return (
+                  <label key={s.station} className="explore-check">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      disabled={!on && chosen.length >= MAX_STATIONS}
+                      onChange={(e) => toggle(s.station, e.target.checked)}
+                    />
+                    {s.station}
+                  </label>
+                );
+              })}
+            </fieldset>
+          </>
+        )}
         <fieldset className="explore-field explore-range">
           <legend>Range</legend>
           <div className="explore-presets">
@@ -149,12 +180,19 @@ export default function Explorer() {
           </label>
         </fieldset>
       </form>
-      <section className="explore-panels" aria-live="polite" aria-label="Charts">
-        <p className="explore-summary">
-          {chosen.length
-            ? `${label} for ${chosen.join(", ")}, over ${rangeText(view.range)}.`
-            : `Choose at least one ${variableOf(view.variable).daily ? "source" : "station"}.`}
-        </p>
+      <section className="explore-panels" aria-label={VIEW_LABEL[view.view] ?? "Charts"}>
+        {view.view === "coverage" ? (
+          <CoverageView view={view} />
+        ) : (
+          <>
+            <p className="explore-summary">
+              {chosen.length
+                ? `${label} for ${chosen.join(", ")}, over ${rangeText(view.range)}.`
+                : `Choose at least one ${variableOf(view.variable).daily ? "source" : "station"}.`}
+            </p>
+            <SeriesView view={view} stations={chosen} earliest={earliest} onView={setView} />
+          </>
+        )}
       </section>
     </main>
   );

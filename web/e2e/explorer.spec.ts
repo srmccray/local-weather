@@ -1,32 +1,7 @@
 import { openProfile } from "./menus";
-import { blocking, everything, signedIn } from "./models";
-import { expect, test, type Page } from "./test";
-
-const at = new Date().toISOString();
-const STATIONS = [
-  {
-    station: "KPAE",
-    kind: "observations",
-    first: at,
-    last: at,
-    n: 40,
-    variables: ["temperature_c", "wind_gust_ms"],
-  },
-  {
-    station: "KNUW",
-    kind: "observations",
-    first: at,
-    last: at,
-    n: 30,
-    variables: ["temperature_c", "wind_gust_ms"],
-  },
-  { station: "era5", kind: "daily", first: at, last: at, n: 365, variables: ["daily.tmax_c"] },
-];
-
-async function explorer(page: Page) {
-  await signedIn(page, everything(-120));
-  await page.route("**/api/v1/stations", (route) => route.fulfill({ json: STATIONS }));
-}
+import { blocking } from "./models";
+import { explorer } from "./explorer-fixtures";
+import { expect, test } from "./test";
 
 test.describe("US-0076 the Data page", () => {
   for (const scheme of ["light", "dark"] as const) {
@@ -69,5 +44,75 @@ test.describe("US-0076 the Data page", () => {
     );
     await page.getByRole("link", { name: "← Dashboard" }).click();
     await expect(page.locator("main.dashboard")).toBeVisible();
+  });
+});
+
+test.describe("US-0077 series and coverage", () => {
+  test("three interactions to a chart, with a keyboard brush and a table", async ({ page }) => {
+    await explorer(page);
+    await page.goto("/#/explore");
+    await expect(page.getByRole("checkbox", { name: "KPAE" })).toBeChecked();
+    // 1, 2, 3:
+    await page.getByRole("combobox", { name: "Variable" }).selectOption("wind_gust_ms");
+    await page.getByRole("checkbox", { name: "KNUW" }).check();
+    await page.getByRole("button", { name: "30 d" }).click();
+    await expect(page).toHaveURL(/v=wind_gust_ms&s=KPAE,KNUW&r=30d$/);
+    const panel = page.locator(".explore-panel");
+    await expect(panel.locator(".explore-panel-label")).toHaveText("Wind gust (mph)");
+    await expect(panel.locator("[data-station]")).toHaveCount(2);
+    await expect(panel.locator(".explore-end")).toHaveText(["KPAE", "KNUW"]);
+    const table = page.locator(".explore-series .chart-table");
+    await table.locator("summary").click();
+    await expect(table.getByRole("columnheader")).toHaveText(["Time", "KPAE", "KNUW"]);
+    await expect(table.getByRole("row")).toHaveCount(41);
+
+    const brush = page.getByRole("slider", { name: "Shown window" });
+    await brush.focus();
+    const narrowed = page.waitForRequest((r) => r.url().includes("/api/v1/series?"));
+    await page.keyboard.press("Shift+ArrowLeft");
+    await narrowed;
+    await expect(page).toHaveURL(/b=0-0\.9$/);
+    await page.keyboard.press("End");
+    await expect(page).toHaveURL(/b=0\.1-1$/);
+    await expect(brush).toHaveAttribute("aria-valuenow", "10");
+    await panel.locator("svg").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(panel.locator(".explore-readout")).toContainText("KPAE");
+    expect(await blocking(page)).toEqual([]);
+  });
+
+  for (const scheme of ["light", "dark"] as const) {
+    test(`a provider failing for 3 runs shows as 3 marked cells (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await explorer(page);
+      await page.goto("/#/explore?v=temperature_c&s=KPAE&r=24h&view=coverage");
+      const grid = page.getByRole("grid", { name: /one cell per hour/ });
+      const nws = grid.getByRole("row").filter({ hasText: "nws-observations" });
+      const failed = nws.locator('[data-status="failed"]');
+      await expect(failed).toHaveCount(3);
+      await expect(failed).toHaveText(["✕", "✕", "✕"]);
+      await expect(grid.locator('[data-status="missed"]')).toHaveCount(1);
+      const table = page.locator(".explore-coverage .chart-table");
+      await table.locator("summary").click();
+      const rows = table.getByRole("row").filter({ hasText: "failed" });
+      await expect(rows).toHaveCount(3);
+      await expect(rows.first()).toContainText("nws-observations");
+      // Arrow keys move one roving cell.
+      await nws.getByRole("gridcell").first().focus();
+      await page.keyboard.press("ArrowRight");
+      await expect(page.locator(":focus")).toHaveAttribute(
+        "aria-label",
+        /nws-observations, .*: ran/,
+      );
+      expect(await blocking(page)).toEqual([]);
+    });
+  }
+
+  test("forced colours keep the glyphs", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await explorer(page);
+    await page.goto("/#/explore?v=temperature_c&s=KPAE&r=24h&view=coverage");
+    await expect(page.locator('.coverage-grid [data-status="failed"]')).toHaveText(["✕", "✕", "✕"]);
+    expect(await blocking(page)).toEqual([]);
   });
 });

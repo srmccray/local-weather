@@ -119,3 +119,24 @@
   margin: 0;
   color: var(--text-secondary);
 }
+
+.explore-views {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.explore-views button {
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.explore-views button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--surface-card);
+  border-color: var(--accent);
+}

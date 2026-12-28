@@ -5,6 +5,29 @@ The Data Explorer is the owner's view of everything the collector has stored: ev
 This page grows with each Group Q slice:
 - TASK-0075 adds the query API.
 - TASK-0076 adds the page (see [Web Frontend](web-frontend.md#data-explorer-task-0076) and the how-to "Use the dashboard").
+- TASK-0077 adds the series and coverage views.
+
+## Views (TASK-0077)
+
+The **Series | Coverage** switch picks the view, and the URL keeps it as `view=`.
+
+### Series
+
+- **Overview.** A thin strip shows the whole range, with every chosen station's mean line. The **brush** over it is the window the panel shows.
+  - Drag across the strip to choose a window.
+  - Keys on the brush (a slider named "Shown window"): Left and Right move it a tenth of the range; Shift with Left or Right moves its right edge; Home and End jump to the ends.
+  - The window is kept in the URL as `b=0.1-1`. The full range clears it.
+- **Panel.** The panel shows the brushed window at about one bucket per pixel column (`buckets` follows the panel's width, at most 1,000). Each station is drawn as a min/max band with its mean line. Up to four stations are told apart by colour, dash pattern and a label at the line's end.
+  - Hovering, or focusing the panel and pressing Left or Right, reads the time and each station's mean, min and max.
+- **Units.** Values follow the owner's units: °F, mph, in, inHg and mi in US units; the API's SI units in Metric, with visibility in km.
+- **Table.** "Show as table" lists every bucket in the window.
+
+### Coverage
+
+- **Grid.** One row per provider and one cell per hour, or per day when the range is longer than 72 hours. Ranges are clipped to their last 31 days.
+- **Cells.** Each cell shows the worst status in it by colour *and* glyph (✕ failed, · missed, ◐ late), with no glyph for "ran". A dashed outline means no run was expected.
+- **Keys.** The grid is a single tab stop. Arrow keys, Home and End move between cells, and each cell announces its provider, time and status.
+- **Table.** "Show as table" lists every hour that did not simply run.
 
 ## Query API (TASK-0075)
 
