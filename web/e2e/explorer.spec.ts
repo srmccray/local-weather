@@ -163,3 +163,70 @@ test.describe("US-0078 calendar and wind rose", () => {
     });
   }
 });
+
+test.describe("US-0079 provenance and export", () => {
+  for (const scheme of ["light", "dark"] as const) {
+    test(`a point opens its provenance (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await explorer(page);
+      await page.goto("/#/explore?v=temperature_c&s=KPAE&r=24h");
+      await expect(page.getByText("Click a point, or press Enter")).toBeVisible();
+      const chart = page.getByRole("img", { name: /Enter opens the stored record/ });
+      await chart.focus();
+      await page.keyboard.press("ArrowRight");
+      const asked = page.waitForRequest("**/api/v1/records?**");
+      await page.keyboard.press("Enter");
+      const url = new URL((await asked).url());
+      expect(url.searchParams.get("station")).toBe("KPAE");
+      expect(new Date(url.searchParams.get("at")!).getUTCMinutes()).toBe(53);
+      const sheet = page.getByRole("dialog", { name: /KPAE at/ });
+      await expect(sheet).toBeVisible();
+      await expect(sheet.locator(".record-facts")).toContainText("nws:KPAE");
+      await expect(sheet.locator(".record-facts")).toContainText("Revision2");
+      await expect(sheet.locator(".record-facts")).toContainText(
+        "nws-observations #812, succeeded",
+      );
+      await expect(sheet.getByRole("row", { name: /temperature_c/ })).toContainText("5.2");
+      await expect(sheet.getByRole("row", { name: /wind_speed_ms/ })).toHaveCount(0);
+      await expect(sheet.locator(".record-qc")).toContainText("temperature_c: V");
+      await sheet.getByText("Archived payload (location removed)").click();
+      await expect(sheet.locator("pre")).toContainText("points/48.09,-122.58");
+      expect(await blocking(page)).toEqual([]);
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+      await expect(chart).toBeFocused();
+    });
+  }
+
+  test("clicking a point opens it too, and buckets do not", async ({ page }) => {
+    await explorer(page);
+    await page.goto("/#/explore?v=temperature_c&s=KPAE&r=24h");
+    const chart = page.locator(".explore-panel svg");
+    const box = (await chart.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.getByRole("dialog", { name: /KPAE at/ })).toBeVisible();
+    await page.getByRole("button", { name: "Close" }).click();
+    await page.goto("/#/explore?v=temperature_c&s=KPAE&r=7d");
+    await page.reload();
+    await expect(page.getByText("Narrow the window to raw points")).toBeVisible();
+    await expect(page.locator(".explore-panel svg[data-pickable]")).toHaveCount(0);
+  });
+
+  test("Export CSV carries the current view", async ({ page }) => {
+    await explorer(page);
+    await page.goto("/#/explore?v=temperature_c&s=KPAE,KNUW&r=24h");
+    const link = page.getByRole("link", { name: "Export CSV" });
+    const href = new URL((await link.getAttribute("href"))!, "http://x.test");
+    expect(href.pathname).toBe("/api/v1/export.csv");
+    expect(href.searchParams.get("variable")).toBe("temperature_c");
+    expect(href.searchParams.getAll("station")).toEqual(["KPAE", "KNUW"]);
+    const span =
+      Date.parse(href.searchParams.get("to")!) - Date.parse(href.searchParams.get("from")!);
+    expect(span).toBe(24 * 3_600_000);
+    const download = page.waitForEvent("download");
+    await link.click();
+    expect(new URL((await download).url()).pathname).toBe("/api/v1/export.csv");
+  });
+});

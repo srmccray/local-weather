@@ -151,3 +151,77 @@
     stroke: CanvasText;
   }
 }
+
+/* Provenance and export (TASK-0079). The sheet itself is .day-sheet. */
+.explore-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.explore-export {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.explore-panel svg[data-pickable] {
+  cursor: pointer;
+}
+
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.record-head h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.record-head button {
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+}
+
+.record-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-3);
+}
+
+.record-facts dt {
+  font-weight: 600;
+}
+
+.record-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.record-table th {
+  text-align: left;
+  font-weight: 400;
+  padding-right: var(--space-3);
+}
+
+.record-payload pre {
+  max-height: 20rem;
+  overflow: auto;
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.record-payload pre:focus-visible {
+  outline: var(--focus-ring);
+}

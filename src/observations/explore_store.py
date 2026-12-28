@@ -8,7 +8,8 @@ SQLite in tests and Postgres in prod.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -35,6 +36,17 @@ class LedgerRun:
     provider: str
     started_at: datetime
     status: str
+
+
+@dataclass(frozen=True)
+class RunDetail:
+    id: int
+    provider: str
+    started_at: datetime
+    finished_at: datetime | None
+    status: str
+    rows_inserted: int
+    rows_updated: int
 
 
 class ExploreStore:
@@ -118,3 +130,42 @@ class ExploreStore:
         )
         async with self.engine.connect() as conn:
             return [LedgerRun(p, _aware(t), s) for p, t, s in await conn.execute(query)]
+
+    async def record(self, station: str, at: datetime) -> dict[str, Any] | None:
+        """The stored observation row for ``station`` at exactly ``at`` (first source by name)."""
+        query = (
+            sa.select(observations)
+            .where(observations.c.station == station, observations.c.observed_at == at)
+            .order_by(observations.c.source)
+            .limit(1)
+        )
+        async with self.engine.connect() as conn:
+            row = (await conn.execute(query)).mappings().first()
+        if row is None:
+            return None
+        out = dict(row)
+        for name in ("observed_at", "fetched_at"):
+            out[name] = _aware(out[name])
+        return out
+
+    async def run_near(self, provider: str, at: datetime, within: timedelta) -> RunDetail | None:
+        """The ledger run of ``provider`` that started closest to ``at``, within ``within``."""
+        query = sa.select(
+            ingestion_runs.c.id,
+            ingestion_runs.c.provider,
+            ingestion_runs.c.started_at,
+            ingestion_runs.c.finished_at,
+            ingestion_runs.c.status,
+            ingestion_runs.c.rows_inserted,
+            ingestion_runs.c.rows_updated,
+        ).where(
+            ingestion_runs.c.provider == provider,
+            ingestion_runs.c.started_at >= at - within,
+            ingestion_runs.c.started_at <= at + within,
+        )
+        async with self.engine.connect() as conn:
+            rows = [
+                RunDetail(i, p, _aware(s), None if f is None else _aware(f), st, ins, upd)
+                for i, p, s, f, st, ins, upd in await conn.execute(query)
+            ]
+        return min(rows, key=lambda r: abs(r.started_at - at), default=None)

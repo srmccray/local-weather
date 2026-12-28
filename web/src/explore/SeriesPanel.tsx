@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import { linearScale, niceDomain } from "../lib/chart";
-import { nearest, type Line } from "./seriesData";
+import { nearest, pick, type Line } from "./seriesData";
 import { timeTicks } from "./timeScale";
 import { format, type Converter } from "./units";
 
@@ -27,6 +27,7 @@ export function SeriesPanel({
   to,
   width,
   c,
+  onPick,
 }: {
   label: string;
   lines: Line[];
@@ -34,6 +35,8 @@ export function SeriesPanel({
   to: Date;
   width: number;
   c: Converter;
+  /** Opens the stored record behind a raw point (TASK-0079). */
+  onPick?: (p: { station: string; t: number }) => void;
 }) {
   const [cursor, setCursor] = useState<number | null>(null);
   const right = Math.max(LEFT + 40, width - RIGHT_PAD);
@@ -72,7 +75,17 @@ export function SeriesPanel({
     const frac = Math.min(1, Math.max(0, (px - LEFT) / (right - LEFT)));
     setCursor(from.getTime() + frac * (to.getTime() - from.getTime()));
   };
+  const pickable = Boolean(onPick) && lines.some((l) => l.raw && l.samples.length > 0);
+  const open = (t: number | null) => {
+    const p = t === null ? null : pick(lines, t);
+    if (p && onPick) onPick(p);
+  };
   const onKey = (e: KeyboardEvent<SVGSVGElement>) => {
+    if (e.key === "Enter" && pickable) {
+      e.preventDefault();
+      open(cursor);
+      return;
+    }
     if (all.length === 0 || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
     e.preventDefault();
     const i = cursor === null ? -1 : all.findIndex((t) => t >= cursor);
@@ -96,7 +109,11 @@ export function SeriesPanel({
         height={PANEL_H}
         role="img"
         tabIndex={0}
-        aria-label={`${label} for ${lines.map((l) => l.station).join(", ")}. Arrow keys read values.`}
+        aria-label={`${label} for ${lines.map((l) => l.station).join(", ")}. Arrow keys read values.${
+          pickable ? " Enter opens the stored record." : ""
+        }`}
+        data-pickable={pickable || undefined}
+        onClick={pickable ? () => open(cursor) : undefined}
         onPointerMove={onPointer}
         onPointerLeave={() => setCursor(null)}
         onKeyDown={onKey}

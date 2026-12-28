@@ -22,6 +22,7 @@ from composition.almanac_api import build_almanac_router
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
 from composition.climate_api import build_climate_router
 from composition.explorer_api import build_explorer_router
+from composition.explorer_raw import build_raw_router
 from composition.forecast_api import build_forecast_router
 from composition.history_api import build_history_router
 from composition.marine_api import build_marine_router
@@ -36,6 +37,7 @@ from forecasts.alert_store import AlertStore
 from forecasts.marine_store import MarineStore
 from forecasts.store import ForecastStore
 from ingestion import freshness
+from ingestion.archive import archive_from_url
 from ingestion.scheduler_policy import sources_for
 from observations.aggregate import VALUE_FIELDS, StoredObservation
 from observations.air_store import AirStore
@@ -192,6 +194,14 @@ def create_app(
     owner_api.include_router(build_verification_router(VerificationStore(db.engine)))
     owner_api.include_router(
         build_explorer_router(ExploreStore(db.engine), HistoryStore(db.engine))
+    )
+    owner_api.include_router(
+        build_raw_router(
+            ExploreStore(db.engine),
+            HistoryStore(db.engine),
+            archive_from_url(cfg.archive_url),
+            cfg.home,
+        )
     )
     app.include_router(owner_api)
     return app

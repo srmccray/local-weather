@@ -56,6 +56,39 @@ function dailyFor(url: URL) {
   };
 }
 
+/** The stored row behind a point, as the redacted API returns it. */
+export function recordFor(url: URL) {
+  const when = url.searchParams.get("at") ?? at;
+  return {
+    source: `nws:${url.searchParams.get("station")}`,
+    station: url.searchParams.get("station"),
+    observed_at: when,
+    kind: "observed",
+    fetched_at: new Date(Date.parse(when) + 60 * 60_000).toISOString(),
+    revision: 2,
+    qc: { temperature_c: "V" },
+    values: { temperature_c: 5.2, humidity_pct: 88, wind_speed_ms: null },
+    run: {
+      id: 812,
+      provider: "nws-observations",
+      started_at: new Date(Date.parse(when) + 59 * 60_000).toISOString(),
+      finished_at: null,
+      status: "succeeded",
+      rows_inserted: 12,
+      rows_updated: 3,
+    },
+    archived: {
+      key: "raw/nws/2026/12/20/20261220T060001.000000Z.json.gz",
+      url: "https://api.weather.gov/stations/KPAE/observations?start=2026-12-19T06:00:00Z",
+      fetched_at: when,
+      payload: {
+        type: "Feature",
+        properties: { forecastPoint: "https://api.weather.gov/points/48.09,-122.58" },
+      },
+    },
+  };
+}
+
 /** 10 calm hours, 30 from the SSW in the 4-8 m/s bin, 5 from the north. */
 export function roseFor(url: URL) {
   const names = [
@@ -100,6 +133,28 @@ export function seriesFor(url: URL) {
   const stations = url.searchParams.getAll("station");
   const n = 40;
   const width = (to - from) / n;
+  // A day or less: raw points, which open stored records (TASK-0079).
+  if (to - from <= 25 * 3_600_000) {
+    return {
+      variable: url.searchParams.get("variable"),
+      unit: "°C",
+      kind: "observations",
+      start: new Date(from).toISOString(),
+      end: new Date(to).toISOString(),
+      buckets: Number(url.searchParams.get("buckets") ?? 300),
+      series: stations.map((station, k) => ({
+        station,
+        n: 24,
+        buckets: null,
+        points: Array.from({ length: 24 }, (_, i) => ({
+          t: new Date(
+            Math.floor(from / 3_600_000) * 3_600_000 + (i + 1) * 3_600_000 - 7 * 60_000,
+          ).toISOString(),
+          v: 5 + Math.sin(i / 3) + k,
+        })),
+      })),
+    };
+  }
   return {
     variable: url.searchParams.get("variable"),
     unit: url.searchParams.get("variable")?.endsWith("_ms") ? "m/s" : "°C",
@@ -164,6 +219,18 @@ export async function explorer(page: Page) {
   await page.route("**/api/v1/stations", (route) => route.fulfill({ json: STATIONS }));
   await page.route("**/api/v1/series?**", (route) =>
     route.fulfill({ json: seriesFor(new URL(route.request().url())) }),
+  );
+  await page.route("**/api/v1/records?**", (route) =>
+    route.fulfill({ json: recordFor(new URL(route.request().url())) }),
+  );
+  await page.route("**/api/v1/export.csv?**", (route) =>
+    route.fulfill({
+      body: "time,station,variable,value,unit\n",
+      headers: {
+        "content-type": "text/csv; charset=utf-8",
+        "content-disposition": 'attachment; filename="temperature_c.csv"',
+      },
+    }),
   );
   await page.route("**/api/v1/wind-rose?**", (route) =>
     route.fulfill({ json: roseFor(new URL(route.request().url())) }),

@@ -7,6 +7,7 @@ This page grows with each Group Q slice:
 - TASK-0076 adds the page (see [Web Frontend](web-frontend.md#data-explorer-task-0076) and the how-to "Use the dashboard").
 - TASK-0077 adds the series and coverage views.
 - TASK-0078 adds the calendar and the wind rose.
+- TASK-0079 adds provenance (the record sheet) and CSV export, behind the location redactor.
 
 ## Views (TASK-0077)
 
@@ -50,6 +51,17 @@ Hours by direction and speed for the first chosen station, over the range clippe
 - **Keys.** The grid is a single tab stop. Arrow keys, Home and End move between cells, and each cell announces its provider, time and status.
 - **Table.** "Show as table" lists every hour that did not simply run.
 
+### Provenance and export (TASK-0079)
+
+- **Record sheet.** When the window shows raw points (a day or so of 6-minute data), click a point or press Enter on the chart to open its record. The sheet uses the day-sheet style and shows:
+  - the stored row in SI units, with its source, observed and fetched times, revision and QC flags
+  - the ledger run that ingested it: the `nws-observations` run that started nearest the fetch, within 15 minutes
+  - the provider's archived payload for that time, when the archive holds it
+- **Buckets don't open.** A bucket summarises many rows, so the view asks you to narrow the window first.
+- **Export CSV.** Downloads the raw rows of the current window (variable, stations and range): `time,station,variable,value,unit`, at most 50,000 rows.
+
+Both pass the fail-closed location redactor (`composition/redact.py`; see `docs/project/SECURITY.md` §6). Location keys are dropped, and coordinate URLs show the town point (48.09, -122.58). Anything still near the home position answers `500`, and only the field path is logged.
+
 ## Query API (TASK-0075)
 
 All three routes are under `/api/v1`, need the owner session ([Owner Sign-In](owner-sign-in.md)), and answer `Cache-Control: private, max-age=60`.
@@ -87,6 +99,14 @@ Providers with no schedule, such as replays and backfills, get counts only.
 ### `GET /wind-rose`
 
 `station`, `from` and `to` (at most 400 days). Returns `hours`, `calm`, `variable`, `bins_ms` (the lower edges of the speed bins) and 16 `sectors`, each with its `sector` name, centre `deg` and `hours` per bin. Computed by `analytics/wind_rose.py`.
+
+### `GET /records`
+
+`station` and `at` (an exact observation time). Returns `source`, `station`, `observed_at`, `kind`, `fetched_at`, `revision`, `qc`, `values` (stored columns), `run` (the ledger run, or `null`) and `archived` (`key`, `url`, `fetched_at` and the redacted `payload`, or `null`). It answers `404` when nothing is stored at that time.
+
+### `GET /export.csv`
+
+`variable`, `station` (1 to 4), `from` and `to`. Returns the raw rows as `text/csv` with `Content-Disposition: attachment`. The same range limits apply as for `/series`, and more than 50,000 rows answers `422`.
 
 ### `GET /stations`
 

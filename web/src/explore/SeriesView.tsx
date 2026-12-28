@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ChartTable } from "../charts/ChartTable";
 import { useUnits } from "../UnitsContext";
-import { fetchSeries } from "./api";
+import { exportHref, fetchSeries } from "./api";
 import { FULL, windowRange } from "./brush";
 import { Overview } from "./Overview";
+import { RecordSheet } from "./RecordSheet";
 import { rangeOf, type View } from "./route";
 import { lines, times } from "./seriesData";
 import { SeriesPanel } from "./SeriesPanel";
@@ -36,6 +37,8 @@ export function SeriesView({
   const { units } = useUnits();
   const [now] = useState(() => new Date());
   const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const [picked, setPicked] = useState<{ station: string; t: number } | null>(null);
+  const closeRecord = useCallback(() => setPicked(null), []);
   const width = useWidth(box);
   const full = useMemo(() => rangeOf(view.range, now, earliest), [view.range, now, earliest]);
   const w = view.brush ?? FULL;
@@ -97,13 +100,29 @@ export function SeriesView({
             to={shown.to}
             width={width}
             c={c}
+            onPick={setPicked}
           />
+          <p className="explore-actions">
+            <a
+              className="explore-export"
+              href={exportHref({ variable: view.variable, stations, ...shown })}
+              download
+            >
+              Export CSV
+            </a>
+            <span className="explore-note">
+              {detailLines.some((l) => l.raw)
+                ? "Click a point, or press Enter on the chart, to see its stored record."
+                : "Narrow the window to raw points to open a stored record."}
+            </span>
+          </p>
           {detailLines.every((l) => l.samples.length === 0) && <p>No data in this window.</p>}
           <ChartTable
             caption={`${label} by time`}
             columns={["Time", ...detailLines.map((l) => l.station)]}
             rows={rows}
           />
+          <RecordSheet pick={picked} onClose={closeRecord} />
         </>
       )}
     </div>

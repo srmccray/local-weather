@@ -183,6 +183,34 @@
         "title": "AlertOut",
         "type": "object"
       },
+      "ArchivedOut": {
+        "properties": {
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "payload": {
+            "title": "Payload"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "url",
+          "fetched_at",
+          "payload"
+        ],
+        "title": "ArchivedOut",
+        "type": "object"
+      },
       "BucketOut": {
         "properties": {
           "first": {
@@ -1882,6 +1910,142 @@
         "title": "ReadingOut",
         "type": "object"
       },
+      "RecordOut": {
+        "properties": {
+          "archived": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArchivedOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "qc": {
+            "title": "Qc"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "source",
+          "station",
+          "observed_at",
+          "kind",
+          "fetched_at",
+          "revision",
+          "qc",
+          "values",
+          "run",
+          "archived"
+        ],
+        "title": "RecordOut",
+        "type": "object"
+      },
+      "RunOut": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "rows_inserted": {
+            "title": "Rows Inserted",
+            "type": "integer"
+          },
+          "rows_updated": {
+            "title": "Rows Updated",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "started_at",
+          "finished_at",
+          "status",
+          "rows_inserted",
+          "rows_updated"
+        ],
+        "title": "RunOut",
+        "type": "object"
+      },
       "SectorOut": {
         "properties": {
           "deg": {
@@ -3367,6 +3531,81 @@
         ]
       }
     },
+    "/api/v1/export.csv": {
+      "get": {
+        "description": "The raw rows of one variable for up to 4 stations over ``[from, to]`` as CSV, at\nmost 50,000 rows (observations span at most 400 days).",
+        "operationId": "get_export_api_v1_export_csv_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "variable",
+            "required": true,
+            "schema": {
+              "title": "Variable",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "station",
+            "required": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 4,
+              "minItems": 1,
+              "title": "Station",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Get Export",
+        "tags": [
+          "explorer"
+        ]
+      }
+    },
     "/api/v1/forecast/daily": {
       "get": {
         "description": "Local-day rollup of the latest vintage for the next 7 days.",
@@ -3791,6 +4030,64 @@
         "summary": "List Observations",
         "tags": [
           "observations"
+        ]
+      }
+    },
+    "/api/v1/records": {
+      "get": {
+        "description": "The stored row for ``station`` at ``at`` with its fetch time, revision, QC, the run\nthat ingested it and, when archived, the provider's payload for it (redacted).",
+        "operationId": "get_record_api_v1_records_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "station",
+            "required": true,
+            "schema": {
+              "title": "Station",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "at",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "At",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Get Record",
+        "tags": [
+          "explorer"
         ]
       }
     },
