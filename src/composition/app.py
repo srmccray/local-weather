@@ -21,6 +21,7 @@ from composition.alerts_api import build_alerts_router
 from composition.almanac_api import build_almanac_router
 from composition.auth_bff import build_auth_router, build_verifier, owner_dependency
 from composition.climate_api import build_climate_router
+from composition.explorer_api import build_explorer_router
 from composition.forecast_api import build_forecast_router
 from composition.history_api import build_history_router
 from composition.marine_api import build_marine_router
@@ -38,6 +39,7 @@ from ingestion import freshness
 from ingestion.scheduler_policy import sources_for
 from observations.aggregate import VALUE_FIELDS, StoredObservation
 from observations.air_store import AirStore
+from observations.explore_store import ExploreStore
 from observations.store import ObservationStore
 
 DEFAULT_WINDOW = timedelta(hours=24)
@@ -188,6 +190,9 @@ def create_app(
     owner_api.include_router(build_climate_router(HistoryStore(db.engine), clock, cfg.zone))
     owner_api.include_router(build_almanac_router(clock, cfg.zone))
     owner_api.include_router(build_verification_router(VerificationStore(db.engine)))
+    owner_api.include_router(
+        build_explorer_router(ExploreStore(db.engine), HistoryStore(db.engine))
+    )
     app.include_router(owner_api)
     return app
 
