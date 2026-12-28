@@ -13,3 +13,8 @@
 | [`PRD-0009`](idea/prd-0009-home-weather-station-ingestion.md) | Home Weather Station Ingestion | Idea | Rowan | `sensors` |
 | [`PRD-0010`](accepted/prd-0010-private-site-sign-in-before-any-weather-is-shown.md) | Private Site: Sign In Before Any Weather Is Shown | Accepted | Wren | `composition` |
 | [`PRD-0011`](accepted/prd-0011-weather-ui-identity-layout-and-motion.md) | Weather UI Identity, Layout and Motion | Accepted | Wren | `web` |
+| [`PRD-0012`](idea/prd-0012-garden-and-outdoor-planning.md) | Garden and Outdoor Planning | Idea | Wren | `forecasts` |
+| [`PRD-0013`](idea/prd-0013-hyperlocal-rain-nowcast.md) | Hyperlocal Rain Nowcast | Idea | Wren | `forecasts` |
+| [`PRD-0014`](idea/prd-0014-ambient-weather-backdrops.md) | Ambient Weather Backdrops | Idea | Quinn | `web` |
+| [`PRD-0015`](idea/prd-0015-frontend-ux-review-against-peer-apps.md) | Front-End UX Review Against Peer Apps | Idea | Quinn | `web` |
+| [`PRD-0016`](idea/prd-0016-data-explorer.md) | Data Explorer | Idea | Wren | `web` |
