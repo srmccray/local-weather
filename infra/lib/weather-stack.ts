@@ -252,6 +252,16 @@ export class WeatherStack extends cdk.Stack {
       // Missing data means no run, which CollectorNotRunningAlarm already reports.
       treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
     }).addAlarmAction(alert);
+    new cloudwatch.Alarm(this, "HistoryGapAlarm", {
+      alarmDescription:
+        "History days past the ERA5 lag with no temperature for 24 hours: the daily top-up has stopped (TASK-0051).",
+      metric: collectorMetric("HistoryOverdueDays", "Minimum", cdk.Duration.hours(24)),
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+      threshold: 0,
+      evaluationPeriods: 1,
+      // A run that publishes nothing emits no value; CollectorNotRunningAlarm covers no runs.
+      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+    }).addAlarmAction(alert);
 
     emitStandardOutputs(this, {
       siteBucket,

@@ -5,7 +5,16 @@ import { useUnits } from "../UnitsContext";
 import { shortDate } from "../lib/time";
 import { precipitation, speed, temperature } from "../lib/units";
 import { useReadModel } from "../useReadModel";
-import { anomalyBin, monthLabels, move, rainBin, sourceText, weekday, weeks } from "./calendar";
+import {
+  anomalyBin,
+  coverageText,
+  monthLabels,
+  move,
+  rainBin,
+  sourceText,
+  weekday,
+  weeks,
+} from "./calendar";
 
 type Metric = "temperature" | "rain";
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -37,6 +46,7 @@ export function HistoryHeatmap() {
     );
   }
 
+  const gaps = coverageText(data?.coverage);
   const dates = days.map((d) => d.date);
   const cols = weeks(dates);
   const offset = weekday(dates[0]);
@@ -129,6 +139,11 @@ export function HistoryHeatmap() {
           : "Colour: the day's rain (darker is wetter)."}{" "}
         Hollow days have no record.
       </p>
+      {gaps && (
+        <p className="history-coverage" data-warn={gaps.warn || undefined}>
+          {gaps.text}
+        </p>
+      )}
       <dialog ref={dialog.ref} className="history-drawer" aria-labelledby="history-day-title">
         {open && (
           <>

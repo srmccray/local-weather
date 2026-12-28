@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { anomalyBin, monthLabels, move, rainBin, sourceText, weekday, weeks } from "./calendar";
+import {
+  anomalyBin,
+  coverageText,
+  monthLabels,
+  move,
+  rainBin,
+  sourceText,
+  weekday,
+  weeks,
+} from "./calendar";
 
 function rng(seed: number) {
   let s = seed >>> 0;
@@ -106,4 +115,22 @@ describe("history calendar (TASK-0025)", () => {
     [100, "End", 365],
     [100, "a", 100],
   ])("from %i, %s goes to %i", (i, key, next) => expect(move(i, key, 366)).toBe(next));
+});
+
+describe("coverageText (TASK-0051)", () => {
+  it("names ERA5's newest day and pending days, singular and plural", () => {
+    expect(coverageText(undefined)).toBeNull();
+    expect(coverageText({ missing: [], overdue: [], era5_through: null })).toBeNull();
+    expect(coverageText({ missing: [], overdue: [], era5_through: "2026-12-18" })).toEqual({
+      text: "ERA5 through Dec 18",
+      warn: false,
+    });
+    expect(coverageText({ missing: ["2026-12-23"], overdue: [], era5_through: null })).toEqual({
+      text: "1 recent day pending",
+      warn: false,
+    });
+    expect(
+      coverageText({ missing: ["2026-12-01"], overdue: ["2026-12-01"], era5_through: null }),
+    ).toEqual({ text: "1 day missing", warn: true });
+  });
 });

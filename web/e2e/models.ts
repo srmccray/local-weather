@@ -336,6 +336,12 @@ export function historyJson() {
     location: { label: "Greenbank, WA", latitude: 48.09, longitude: -122.58 },
     sources: [],
     days,
+    // Five hollow days, three of them past the ERA5 lag: the caption warns (TASK-0051).
+    coverage: {
+      missing: days.filter((d) => d.sources.temperature === null).map((d) => d.date),
+      overdue: days.slice(356, 359).map((d) => d.date),
+      era5_through: days[355].date,
+    },
   };
 }
 
