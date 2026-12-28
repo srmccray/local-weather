@@ -77,4 +77,21 @@ test.describe("US-0091 choose a backdrop", () => {
     });
     await expect(page.locator(".ambient-backdrop")).toHaveAttribute("data-paused", "true");
   });
+
+  for (const scheme of ["light", "dark"] as const) {
+    test(`Seasons leans the auras toward the season, with axe (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await load(page);
+      await pick(page, "Live sky");
+      const layer = page.locator(".ambient-backdrop");
+      const sky = await layer.getAttribute("style");
+      await pick(page, "Seasons");
+      await expect(layer).toHaveAttribute("data-backdrop", "seasons");
+      await expect(layer.locator(".aura")).toHaveCount(3);
+      expect(await layer.getAttribute("style")).not.toBe(sky);
+      expect(await blocking(page)).toEqual([]);
+      await page.reload();
+      await expect(page.locator(".ambient-backdrop")).toHaveAttribute("data-backdrop", "seasons");
+    });
+  }
 });
