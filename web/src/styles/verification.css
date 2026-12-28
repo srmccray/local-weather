@@ -1,0 +1,107 @@
+/* "Who forecasts my house best?" (TASK-0059). Tokens only (ADR-0016). */
+.verification-headline {
+  font-weight: 600;
+}
+
+.verification-scroll {
+  overflow-x: auto;
+}
+
+.verification-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+}
+
+.verification-table caption {
+  text-align: left;
+  color: var(--text-secondary);
+  padding-bottom: var(--space-2);
+}
+
+.verification-table th,
+.verification-table td {
+  padding: var(--space-1);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: right;
+}
+
+.verification-table th[scope="row"],
+.verification-table th:first-child {
+  text-align: left;
+}
+
+.verification-table td[data-rank="1"] {
+  background: var(--surface-raised);
+  font-weight: 600;
+}
+
+.verification-n {
+  display: block;
+}
+
+.verification-best,
+.verification-n {
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+  font-weight: 400;
+}
+
+.verification-bias.warm {
+  color: var(--status-warn);
+}
+
+.verification-bias.cool {
+  color: var(--accent);
+}
+
+.verification-rain h4 {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-md);
+}
+
+.verification-rain ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.verification-rain li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.verification-rain-name {
+  flex: 1 1 7rem;
+}
+
+.verification-rain svg {
+  flex: 0 1 200px;
+  min-width: 0;
+  width: 200px;
+  height: auto;
+}
+
+.verification-rain-text {
+  flex: 1 1 100%;
+  color: var(--text-secondary);
+}
+
+.verification-rain .skill-better {
+  fill: var(--status-ok);
+}
+
+.verification-rain .skill-worse {
+  fill: var(--status-warn);
+}
+
+.verification-rain .skill-zero {
+  stroke: var(--text-secondary);
+  stroke-width: 1;
+}

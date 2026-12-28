@@ -22,6 +22,7 @@ import "./styles/coast.css";
 import "./styles/radar.css";
 import "./styles/history.css";
 import "./styles/climate.css";
+import "./styles/verification.css";
 import "./styles/offline.css";
 
 const root = document.getElementById("root");

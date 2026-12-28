@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "./test";
 import { settled } from "./settle";
+import { rankedVerification } from "../src/verification/fixture";
 import recordedIndex from "../src/radar/weather-maps.fixture.json" with { type: "json" };
 
 // Read models for the signed-in dashboard against stubbed data: no live identity-service,
@@ -224,6 +225,11 @@ export const everything = (duskAgo: number) => ({
   "marine.json": marineJson(),
   "history.json": historyJson(),
   "climate.json": climateJson(),
+  "verification.json": {
+    schema: 1,
+    generated_at: new Date().toISOString(),
+    ...rankedVerification(),
+  },
 });
 
 export function tidesJson() {

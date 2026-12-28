@@ -73,6 +73,17 @@ The **Normals and records** card gives the date's normal high and low, and the r
 
 Rain here is counted by **water year**, which starts on October 1 and is named for the year it ends in. The **Water year** card shows the total since October 1 and its share of the normal to date, such as `14.2 in since Oct 1 · 120% of normal`. The solid line is this year and the dashed line is the 1991–2020 normal. When enough Coupeville years are complete, the card also ranks this year so far against them and names the wettest and driest. Each day's rain comes from the CoCoRaHS Greenbank gauge where it reported, else from our airport observations or ERA5, and the card lists how many days came from each. Days with no report add nothing and are counted.
 
+## Who forecasts best?
+
+The last card in Climate scores each forecast source against what the airport stations recorded over the last 90 days. It is rebuilt nightly by the `verify` job ([verification](../reference/verification.md)).
+
+- **Headline.** The source with the lowest average temperature error at 24 h, and which way it leans, for example "Best at 24 h: ECMWF, off by 1.1°F on average (runs 0.4°F warm)".
+- **Table.** One row per source and one column per lead (24, 48 and 72 h). ▲ means it runs warm and ▼ cool, and the best cell in each column says "best". A "—" with "n = 10" means fewer than 24 matched hours so far.
+- **Rain.** One bar per source at 24 h, measured from a centre line that means "no better than the usual chance": right of the line is better, left is worse.
+- **Early on.** Until any source has 24 matched hours, the card says "Scoring needs more data" and counts the days so far against about 90.
+
+The footnote names the stations and the window. The scores describe the past, so treat them as a model, not a guarantee.
+
 ## Install and offline
 
 On an iPhone, open the site in Safari, tap **Share**, then **Add to Home Screen**. On Android, open it in Chrome and choose **Install app** (or **Add to Home screen**) from the menu. It then opens full screen, like an app.

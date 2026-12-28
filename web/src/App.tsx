@@ -1,6 +1,7 @@
 import { AlertBanner } from "./AlertBanner";
 import { MarineCard } from "./coast/MarineCard";
 import { RadarCard } from "./radar/RadarCard";
+import { VerificationCard } from "./verification/VerificationCard";
 import { HistoryHeatmap } from "./history/HistoryHeatmap";
 import { ClimateCard } from "./climate/ClimateCard";
 import { WaterYearCard } from "./climate/WaterYearCard";
@@ -79,6 +80,7 @@ export function App() {
                 <ClimateCard />
                 <WaterYearCard />
                 <HistoryHeatmap />
+                <VerificationCard />
               </div>
             </section>
           </main>
