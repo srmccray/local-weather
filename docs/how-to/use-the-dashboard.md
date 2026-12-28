@@ -41,7 +41,7 @@ Each row shows the day, an icon for the NWS wording, the chance of rain, and the
 
 The curve shows Greenbank's predicted tide from 6 hours ago to 42 hours ahead, with each high and low time. Night is shaded. The marker and the line above the chart give the height now and whether it is rising or falling. The curve between a high and a low is the standard cosine approximation, within a few centimetres of NOAA's 6-minute predictions.
 
-- **King tide** marks a high in the top 2% of the coming year's predicted highs.
+- **King tide** marks a high in the top 2% of the coming year's predicted highs. When one comes within 24 hours, a line under the current height says so, such as "King tide tonight at 12:51 AM, 13.6 ft". "Tonight" covers 6 PM to 6 AM.
 - **Coastal Flood** appears while NWS has a Coastal Flood alert out. Select it for the full text.
 - The line under the chart gives the latest Port Townsend surge (observed minus predicted). Greenbank has no tide gauge. When the surge is at least 0.1 m, a dashed line adds it to the prediction as an estimate.
 

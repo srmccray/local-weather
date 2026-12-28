@@ -10,7 +10,16 @@ import { ageMinutes, ageText } from "../lib/freshness";
 import { SITE_TZ, clockTime, shortDate } from "../lib/time";
 import { height, heightValue } from "../lib/units";
 import { useReadModel } from "../useReadModel";
-import { SURGE_CURVE_M, coastalFlood, direction, heightAt, samples, toExtremes } from "./tideCurve";
+import {
+  SURGE_CURVE_M,
+  coastalFlood,
+  direction,
+  heightAt,
+  kingAhead,
+  samples,
+  toExtremes,
+  whenWord,
+} from "./tideCurve";
 
 const W = 720;
 const H = 200;
@@ -65,6 +74,7 @@ export function TideCard() {
   const inWindow = xs.filter((e) => e.t >= start && e.t <= end);
   const nights = nightIntervals(almanac.data?.days ?? [], start, end);
   const upcoming = xs.filter((e) => e.t >= now).slice(0, 4);
+  const king = kingAhead(xs, now);
   const nowText = nowH === null ? "—" : `${height(nowH, units)} and ${dir ?? "steady"}`;
 
   const labels: Label[] = [
@@ -105,6 +115,12 @@ export function TideCard() {
       <p className="tide-now">
         Now <strong>{nowText}</strong> at Greenbank
       </p>
+      {king && (
+        <p className="tide-king-note">
+          <strong className="tide-king">King tide</strong> {whenWord(king.t, now)} at{" "}
+          {clockTime(new Date(king.t).toISOString())}, {height(king.h, units)}
+        </p>
+      )}
       <ChartFrame viewW={W} viewH={H} labels={labels}>
         <svg
           viewBox={`0 0 ${W} ${H}`}

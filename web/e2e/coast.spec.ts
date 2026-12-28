@@ -1,5 +1,5 @@
 import { expect, test } from "./test";
-import { alertsJson, blocking, everything, marineJson, signedIn } from "./models";
+import { alertsJson, blocking, everything, marineJson, signedIn, tidesJson } from "./models";
 
 test.describe("US-0021 tides", () => {
   test("labels king tides, marks now and shows the surge", async ({ page }) => {
@@ -64,4 +64,23 @@ test.describe("US-0024 marine", () => {
       expect(await blocking(page)).toEqual([]);
     });
   }
+});
+
+test.describe("US-0097 the king tide in words", () => {
+  test("says the next king high within 24 hours, and nothing without one", async ({ page }) => {
+    await signedIn(page, everything(-120));
+    await page.goto("/");
+    const note = page.locator(".tide-card .tide-king-note");
+    await expect(note).toHaveText(
+      /^King tide (tonight|today|tomorrow) at \d{1,2}:\d{2}\s?(AM|PM), 13\.6 ft$/,
+    );
+    expect(await blocking(page)).toEqual([]);
+
+    const plain = tidesJson();
+    plain.extremes = plain.extremes.map((e) => ({ ...e, king: false }));
+    await signedIn(page, { ...everything(-120), "tides.json": plain });
+    await page.reload();
+    await expect(page.locator(".tide-card .tide-list")).toBeVisible();
+    await expect(note).toHaveCount(0);
+  });
 });

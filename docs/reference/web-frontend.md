@@ -146,7 +146,7 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `SkyCard` (`MoonIcon`) | `almanac.json`, shared with `ThemeProvider` | TASK-0022 |
 | `AlertBanner` (a `<dialog>` with every alert) | `alerts.json` | TASK-0019 |
 | `Outlook` (`icons/WeatherIcon`, scale in `lib/outlook.ts`) | `daily.json` | TASK-0019 |
-| `coast/TideCard` (maths in `coast/tideCurve.ts`; reuses `AlertDialog`) | `tides.json`, `alerts.json`, `almanac.json` | TASK-0021 |
+| `coast/TideCard` (maths in `coast/tideCurve.ts`; reuses `AlertDialog`). The next king high within 24 h is said in words under the height (`kingAhead` and `whenWord`, TASK-0097) | `tides.json`, `alerts.json`, `almanac.json` | TASK-0021, TASK-0097 |
 | `coast/MarineCard` (formatting in `coast/marine.ts`) | `marine.json` | TASK-0024 |
 | `radar/RadarCard` (maths in `radar/frames.ts`; coastline in `radar/coast.json` from `scripts/build_coastline.py`) | RainViewer (browser, not a read model) | TASK-0023 |
 | `history/HistoryHeatmap` (layout and bins in `history/calendar.ts`). The **Open a day** date picker opens the same drawer at full size: the 14 px cells' WCAG 2.5.8 equivalent (TASK-0096) | `history.json` | TASK-0025, TASK-0096 |
