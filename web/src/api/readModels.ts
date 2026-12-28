@@ -368,6 +368,44 @@ export type ReadModels = {
   "history.json": Envelope & { days: HistoryDay[]; coverage?: HistoryCoverage };
   /** Today against the Coupeville normal and records, and this month (TASK-0026). */
   "climate.json": Envelope & Climate;
+  /** The nightly forecast scores (TASK-0057, TASK-0058); published by the verify job. */
+  "verification.json": Envelope & Verification;
+};
+
+/** One source and model at one lead: MAE and bias in °C (TASK-0057). */
+export type TemperatureScore = {
+  source: string;
+  model: string;
+  lead_h: number;
+  mae_c: number;
+  bias_c: number;
+  n: number;
+  rank: number | null;
+  pending: boolean;
+};
+
+/** Brier score and skill against the usual chance (TASK-0058). */
+export type RainScore = {
+  source: string;
+  model: string;
+  lead_h: number;
+  brier: number;
+  skill: number | null;
+  n: number;
+  wet: number;
+  rank: number | null;
+  pending: boolean;
+};
+
+export type Verification = {
+  computed_at: string;
+  window: { start: string; end: string; days_with_pairs: number };
+  stations: string[];
+  min_pairs: number;
+  temperature: TemperatureScore[];
+  rain: RainScore[];
+  rain_not_scored: { source: string; model: string }[];
+  rain_skipped_hours: number;
 };
 
 export type ReadModelName = keyof ReadModels;
