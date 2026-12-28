@@ -81,3 +81,8 @@
 | `US-0091` | Choose a backdrop that stays chosen | Accepted | Wren | FEAT-WEB-91 | `PRD-0014` |
 | `US-0092` | See the season in the page | Accepted | Quinn | FEAT-WEB-92 | `PRD-0014` |
 | `US-0093` | See the tide behind the page | Accepted | Quinn | FEAT-WEB-93 | `PRD-0014` |
+| `US-0095` | Keep chart labels legible at every width | Accepted | Quinn | FEAT-WEB-95 | `PRD-0015` |
+| `US-0096` | Meet the 24 px target size | Accepted | Wren | FEAT-WEB-96 | `PRD-0015` |
+| `US-0097` | Say king tide tonight in the tide summary | Accepted | Wren | FEAT-WEB-97 | `PRD-0015` |
+| `US-0098` | Shorten the alert banner | Accepted | Wren | FEAT-WEB-98 | `PRD-0015` |
+| `US-0099` | Summarise the last 30 days | Accepted | Quinn | FEAT-WEB-99 | `PRD-0015` |
