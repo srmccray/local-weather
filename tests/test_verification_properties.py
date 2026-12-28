@@ -139,6 +139,14 @@ def test_points_and_document() -> None:
     assert points([v]) == [ForecastPoint("nws", "g", T0, T0 + timedelta(hours=1), 3.0)]
     cell = Cell("nws", "g", 24, 1.0, -0.5, 30, 1)
     doc = document([cell], (date(2026, 9, 1), date(2026, 12, 1)), 12, ["KPAE", "K0S9"])
+    assert doc["rain"] == [] and doc["rain_not_scored"] == [] and doc["rain_skipped_hours"] == 0
+    rain_doc = document(
+        [], (date(2026, 9, 1), date(2026, 12, 1)), 0, [], [{"brier": 0.1}], [("om", "x")], 4
+    )
+    assert rain_doc["rain"] == [{"brier": 0.1}]
+    assert rain_doc["rain_not_scored"] == [{"source": "om", "model": "x"}]
+    assert rain_doc["rain_skipped_hours"] == 4
+    del doc["rain"], doc["rain_not_scored"], doc["rain_skipped_hours"]
     assert doc == {
         "window": {"start": date(2026, 9, 1), "end": date(2026, 12, 1), "days_with_pairs": 12},
         "stations": ["K0S9", "KPAE"],
@@ -188,3 +196,24 @@ def test_each_local_day_picks_its_own_station() -> None:
     assert got[d2].station == "K0S9" and got[d3].station == "KPAE"
     assert got[d2 + timedelta(hours=2)].station == "K0S9"
     assert got[d3 + timedelta(hours=2)].station == "KPAE"
+
+
+def test_rain_rides_along_and_rain_only_hours_are_kept() -> None:
+    v = Vintage("nws", "g", T0, T0, (ForecastHour(T0, 3.0, precip_probability_pct=40.0),))
+    assert points(v_ for v_ in [v])[0].precip_probability_pct == 40.0
+    start = datetime(2026, 12, 1, 15, tzinfo=UTC)
+    reports = {
+        "KPAE": [
+            Sample(start, 4.0, precip_mm=0.5),
+            Sample(start + timedelta(hours=1), None, precip_mm=1.0),
+        ]
+    }
+    got = observed_by_hour(reports, ZONE)
+    assert got[start] == Observed("KPAE", 4.0, 0.5)
+    assert got[start + timedelta(hours=1)] == Observed("KPAE", None, 1.0)
+    # A rain-only hour is skipped for temperature, and later points still pair.
+    rain_only = ForecastPoint(
+        "nws", "g", start - timedelta(hours=23), start + timedelta(hours=1), 5.0
+    )
+    ok = ForecastPoint("nws", "g", start - timedelta(hours=24), start, 5.0)
+    assert [p.valid_at for p in pairs([rain_only, ok], got)] == [start]

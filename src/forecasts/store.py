@@ -124,21 +124,29 @@ class ForecastStore:
             for v in vintages
         ]
 
-    async def temperatures_issued_since(
+    async def verification_points(
         self, since: datetime
-    ) -> list[tuple[str, str, datetime, datetime, float | None]]:
-        """``(source, model, issued_at, valid_at, temperature_c)`` for every hour of every
-        vintage issued at or after ``since``: the lean read forecast verification needs."""
+    ) -> list[tuple[str, str, datetime, datetime, float | None, float | None]]:
+        """``(source, model, issued_at, valid_at, temperature_c, precip_probability_pct)``
+        for every hour of every vintage issued at or after ``since``: the lean read forecast
+        verification needs (TASK-0057, TASK-0058)."""
         v, h = forecast_vintages.c, forecast_hours.c
         query = (
-            sa.select(v.source, v.model, v.issued_at, h.valid_at, h.temperature_c)
+            sa.select(
+                v.source,
+                v.model,
+                v.issued_at,
+                h.valid_at,
+                h.temperature_c,
+                h.precip_probability_pct,
+            )
             .join(forecast_vintages, v.id == h.vintage_id)
             .where(v.issued_at >= since)
             .order_by(v.source, v.model, v.issued_at, h.valid_at)
         )
         async with self.engine.connect() as conn:
             return [
-                (r[0], r[1], _aware(r[2]) or r[2], _aware(r[3]) or r[3], r[4])
+                (r[0], r[1], _aware(r[2]) or r[2], _aware(r[3]) or r[3], r[4], r[5])
                 for r in await conn.execute(query)
             ]
 

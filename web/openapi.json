@@ -1601,6 +1601,73 @@
         "title": "ObservationOut",
         "type": "object"
       },
+      "RainScore": {
+        "properties": {
+          "brier": {
+            "title": "Brier",
+            "type": "number"
+          },
+          "lead_h": {
+            "title": "Lead H",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "boolean"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "wet": {
+            "title": "Wet",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "model",
+          "lead_h",
+          "brier",
+          "skill",
+          "n",
+          "wet",
+          "rank",
+          "pending"
+        ],
+        "title": "RainScore",
+        "type": "object"
+      },
       "ReadingOut": {
         "properties": {
           "aqi": {
@@ -1736,6 +1803,24 @@
           "kind"
         ],
         "title": "SourceLabel",
+        "type": "object"
+      },
+      "SourceModel": {
+        "properties": {
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "model"
+        ],
+        "title": "SourceModel",
         "type": "object"
       },
       "StorageReport": {
@@ -1971,6 +2056,24 @@
             "title": "Min Pairs",
             "type": "integer"
           },
+          "rain": {
+            "items": {
+              "$ref": "#/components/schemas/RainScore"
+            },
+            "title": "Rain",
+            "type": "array"
+          },
+          "rain_not_scored": {
+            "items": {
+              "$ref": "#/components/schemas/SourceModel"
+            },
+            "title": "Rain Not Scored",
+            "type": "array"
+          },
+          "rain_skipped_hours": {
+            "title": "Rain Skipped Hours",
+            "type": "integer"
+          },
           "stations": {
             "items": {
               "type": "string"
@@ -1994,7 +2097,10 @@
           "window",
           "stations",
           "min_pairs",
-          "temperature"
+          "temperature",
+          "rain",
+          "rain_not_scored",
+          "rain_skipped_hours"
         ],
         "title": "VerificationOut",
         "type": "object"

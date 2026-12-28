@@ -29,6 +29,25 @@ class TemperatureScore(BaseModel):
     pending: bool
 
 
+class RainScore(BaseModel):
+    source: str
+    model: str
+    lead_h: int
+    #: Mean of (PoP - outcome)^2, where an hour is wet at 0.25 mm or more (TASK-0058).
+    brier: float
+    #: 1 - brier / the base rate's own Brier score; ``None`` when every hour was alike.
+    skill: float | None
+    n: int
+    wet: int
+    rank: int | None
+    pending: bool
+
+
+class SourceModel(BaseModel):
+    source: str
+    model: str
+
+
 class VerificationOut(BaseModel):
     computed_at: datetime
     window: VerificationWindow
@@ -36,6 +55,11 @@ class VerificationOut(BaseModel):
     stations: list[str]
     min_pairs: int
     temperature: list[TemperatureScore]
+    rain: list[RainScore]
+    #: Sources and models with no PoP field, so rain is not scored for them.
+    rain_not_scored: list[SourceModel]
+    #: Forecast hours skipped because the observed hour had no rain report.
+    rain_skipped_hours: int
 
 
 def build_verification_router(store: VerificationStore) -> APIRouter:
