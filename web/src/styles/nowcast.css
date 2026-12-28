@@ -1,0 +1,50 @@
+/* The nowcast strip in the hero (TASK-0089). Bars scale with transform, never height. */
+.nowcast {
+  margin: var(--space-2) 0 0;
+}
+
+.nowcast-text {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.nowcast-bars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  align-items: end;
+  gap: 3px;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.nowcast-bars li {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.nowcast-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+  transform-origin: bottom;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nowcast-bar {
+    transition: transform var(--motion-settle) ease-out;
+  }
+}
+
+.nowcast-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}

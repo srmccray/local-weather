@@ -61,9 +61,14 @@ test.describe("US-0065 sections and layout", () => {
     ];
     expect(Math.abs(tides!.y - marine!.y)).toBeLessThan(2);
     expect(marine!.x).toBeGreaterThan(tides!.x + 300);
-    const hero = await page.locator("#main .hero").boundingBox();
-    const next48 = await page.locator(".next48").boundingBox();
-    expect(Math.abs(hero!.y - next48!.y)).toBeLessThan(2);
+    // Polled: a card that revealed late is still rising 8 px into place.
+    await expect
+      .poll(async () => {
+        const hero = await page.locator("#main .hero").boundingBox();
+        const next48 = await page.locator(".next48").boundingBox();
+        return Math.abs(hero!.y - next48!.y);
+      })
+      .toBeLessThan(2);
     expect(await blocking(page)).toEqual([]);
   });
 });

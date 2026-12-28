@@ -7,6 +7,7 @@ import { conditionFromText } from "./lib/conditions";
 import { usePageVisible } from "./lib/motion";
 import { cssStop, skyStops, type Conditions } from "./lib/sky";
 import { phrase } from "./summary/phrase";
+import { NowcastStrip } from "./nowcast/NowcastStrip";
 import { usePublishSnapshot } from "./layout/HeroSnapshot";
 import { useTween } from "./lib/useTween";
 import { skyTheme } from "./lib/theme";
@@ -35,6 +36,8 @@ export function heroConditions(description: string | null, first: ForecastHour |
 export function Hero() {
   const { data, error, loading } = useReadModel("now.json");
   const hourly = useReadModel("hourly.json");
+  // Fetched with now.json, so the strip is in place before the hero shows (no layout shift).
+  const nowcast = useReadModel("nowcast.json");
   const visible = usePageVisible();
   const { units } = useUnits();
   const days = useAlmanacDays();
@@ -53,7 +56,7 @@ export function Hero() {
 
   const tweenedC = useTween(shown?.temperature_c ?? null);
 
-  if (loading && !data) {
+  if ((loading && !data) || (nowcast.loading && !nowcast.data)) {
     return (
       <section className="hero hero-skeleton" aria-labelledby="now-heading" aria-busy="true">
         <h2 id="now-heading">Now</h2>
@@ -129,6 +132,7 @@ export function Hero() {
       {data.summary && data.summary.clauses.length > 0 && (
         <p className="hero-summary">{phrase(data.summary.clauses, units, now)}</p>
       )}
+      <NowcastStrip data={nowcast.data} now={now} />
       <dl className="hero-facts">
         <div>
           <dt>Humidity</dt>
