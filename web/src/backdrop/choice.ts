@@ -3,6 +3,7 @@ export const BACKDROP_KEY = "lw_backdrop";
 
 export const BACKDROPS = [
   { key: "live-sky", label: "Live sky" },
+  { key: "seasons", label: "Seasons" },
   { key: "minimal", label: "Minimal" },
 ] as const;
 

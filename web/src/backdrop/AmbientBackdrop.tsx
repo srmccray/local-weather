@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import { heroConditions } from "../Hero";
+import { localDate } from "../lib/chart";
+import { seasonSky } from "../lib/seasons";
 import { cssStop, mixLch, skyStops, type Lch } from "../lib/sky";
 import { usePageVisible } from "../lib/motion";
 import { useAlmanacDays } from "../ThemeContext";
@@ -9,22 +11,25 @@ import { useBackdrop } from "./BackdropContext";
 
 /**
  * The page backdrop (TASK-0091, ADR-0031): one fixed, decorative layer behind the cards.
- * Live sky colours three auras from the hero's own sky; Minimal renders nothing.
+ * Live sky colours three auras from the hero's own sky, Seasons leans them toward the
+ * week of the year (TASK-0092), and Minimal renders nothing.
  */
 export function AmbientBackdrop() {
   const { backdrop } = useBackdrop();
   if (backdrop === "minimal") return null;
-  return <LiveSky />;
+  return <Auras theme={backdrop} />;
 }
 
-function LiveSky() {
+/** Live sky colours the auras from the hero's sky; Seasons leans them toward the season. */
+function Auras({ theme }: { theme: "live-sky" | "seasons" }) {
   const now = useMinute();
   const days = useAlmanacDays();
   const current = useReadModel("now.json").data;
   const first = useReadModel("hourly.json").data?.hours?.[0] ?? null;
   const visible = usePageVisible();
   const primary = current?.primary ? current.stations[current.primary] : undefined;
-  const sky = skyStops(now, days, heroConditions(primary?.description ?? null, first));
+  const live = skyStops(now, days, heroConditions(primary?.description ?? null, first));
+  const sky = theme === "seasons" ? seasonSky(localDate(new Date(now).toISOString()), live) : live;
   // The third aura sits between the sky's top and bottom colours.
   const half = (s: { top: Lch; bottom: Lch }) => mixLch(s.top, s.bottom, 0.5);
   const middle = {
@@ -40,7 +45,7 @@ function LiveSky() {
   return (
     <div
       className="ambient-backdrop"
-      data-backdrop="live-sky"
+      data-backdrop={theme}
       data-sky={sky.phase}
       data-paused={String(!visible)}
       aria-hidden="true"
