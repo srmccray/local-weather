@@ -51,12 +51,6 @@
   fill: var(--accent);
 }
 
-.tide-label {
-  font-size: 10px;
-  text-anchor: middle;
-  fill: var(--text-secondary);
-}
-
 .tide-king {
   fill: var(--status-warn);
   color: var(--status-warn);

@@ -6,6 +6,8 @@ import { conditionFromHour } from "../lib/conditions";
 import { feelsLikeC } from "../lib/feelsLike";
 import { prefersReducedMotion } from "../lib/motion";
 import { msToMph, temperatureValue, type UnitSystem } from "../lib/units";
+import { ChartFrame } from "../ChartLabels";
+import type { Label } from "../lib/chartLabels";
 import {
   arrowScale,
   H,
@@ -117,6 +119,50 @@ export function Meteogram(p: Props) {
   const night = (h: ForecastHour) =>
     nights.some((nt) => Date.parse(h.valid_at) >= nt.start && Date.parse(h.valid_at) < nt.end);
 
+  const labels: Label[] = [
+    ...[tempDomain[0], (tempDomain[0] + tempDomain[1]) / 2, tempDomain[1]].map((v): Label => ({
+      key: `temp-${v}`,
+      x: 0,
+      y: yTemp(v),
+      text: `${Math.round(v)}°`,
+      className: "chart-axis",
+      minor: true,
+      anchor: "start",
+      align: "middle",
+    })),
+    {
+      key: "pop-top",
+      x: W,
+      y: RAIN[0],
+      text: "100%",
+      className: "chart-axis",
+      minor: true,
+      anchor: "end",
+      align: "top",
+    },
+    {
+      key: "pop-zero",
+      x: W,
+      y: RAIN[1],
+      text: "0%",
+      className: "chart-axis",
+      minor: true,
+      anchor: "end",
+    },
+    ...hours.flatMap((h, i): Label[] =>
+      i % every === 0
+        ? [
+            {
+              key: h.valid_at,
+              x: x(i),
+              y: H,
+              text: hourLabel(h.valid_at),
+              className: "chart-hour",
+            },
+          ]
+        : [],
+    ),
+  ];
   return (
     <div ref={box} className="meteogram">
       <div className="meteogram-icons" aria-hidden="true">
@@ -139,106 +185,90 @@ export function Meteogram(p: Props) {
         aria-valuetext={p.valueText}
         onKeyDown={p.onKeyDown}
       >
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture?.(e.pointerId);
-            p.onPointer(e);
-          }}
-          onPointerMove={p.onPointer}
-        >
-          {nights.map((nt) => (
-            <rect
-              key={nt.start}
-              className="chart-night"
-              data-start={new Date(nt.start).toISOString()}
-              data-end={new Date(nt.end).toISOString()}
-              x={xTime(nt.start)}
-              width={Math.max(0, xTime(nt.end) - xTime(nt.start))}
-              y={0}
-              height={H}
-            />
-          ))}
-          {[tempDomain[0], (tempDomain[0] + tempDomain[1]) / 2, tempDomain[1]].map((t) => (
-            <text key={t} x={LEFT - 6} y={yTemp(t) + 4} className="chart-axis">
-              {Math.round(t)}°
-            </text>
-          ))}
-          <path d={area} className="chart-temp-area" />
-          <path d={linePath(feels, x, yTemp)} className="chart-feels" />
-          <path d={tempLine} className="chart-temp" pathLength={1} data-draw="" />
-          {hours.map((h, i) => {
-            const level = intensity(h.precip_mm);
-            if (level === 0) return null;
-            const top = yMm(Math.min(h.precip_mm!, rainTop(mm)));
-            const w = Math.max(2, step * 0.7);
-            return (
+        <ChartFrame viewW={W} viewH={H} labels={labels}>
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+              p.onPointer(e);
+            }}
+            onPointerMove={p.onPointer}
+          >
+            {nights.map((nt) => (
               <rect
-                key={h.valid_at}
-                className={`chart-rain chart-rain-${level}`}
-                data-hour={h.valid_at}
-                data-level={level}
-                x={x(i) - w / 2}
-                y={top}
-                width={w}
-                height={Math.max(1, RAIN[1] - top)}
+                key={nt.start}
+                className="chart-night"
+                data-start={new Date(nt.start).toISOString()}
+                data-end={new Date(nt.end).toISOString()}
+                x={xTime(nt.start)}
+                width={Math.max(0, xTime(nt.end) - xTime(nt.start))}
+                y={0}
+                height={H}
               />
-            );
-          })}
-          <path
-            d={linePath(
-              hours.map((h) => h.precip_probability_pct),
-              x,
-              yPop,
-            )}
-            className="chart-pop"
-          />
-          <text x={W - 2} y={RAIN[0] + 4} className="chart-axis chart-axis-right">
-            100%
-          </text>
-          <text x={W - 2} y={RAIN[1]} className="chart-axis chart-axis-right">
-            0%
-          </text>
-          {hours.map((h, i) => {
-            if (i % 3 !== 0 || h.wind_dir_deg === null) return null;
-            const len = ARROW * arrowScale(speed(h.wind_speed_ms), topWind);
-            const gust = ARROW * arrowScale(speed(h.wind_gust_ms), topWind);
-            const mid = (WIND[0] + WIND[1]) / 2;
-            return (
-              <g
-                key={h.valid_at}
-                className="chart-arrow"
-                data-scale={(len / ARROW).toFixed(2)}
-                transform={`translate(${x(i).toFixed(1)} ${mid}) rotate(${(h.wind_dir_deg + 180) % 360})`}
-              >
-                {h.wind_gust_ms !== null && gust > len && (
-                  <line className="chart-gust-tick" x1={-2} x2={2} y1={-gust} y2={-gust} />
-                )}
-                <path d={`M0 ${-len} L3 ${len * 0.4} L0 ${len * 0.15} L-3 ${len * 0.4} Z`} />
-              </g>
-            );
-          })}
-          {hours.map((h, i) =>
-            i % every === 0 ? (
-              <text key={h.valid_at} x={x(i)} y={H - 1} className="chart-hour">
-                {hourLabel(h.valid_at)}
-              </text>
-            ) : null,
-          )}
-          {nowMs >= startMs && nowMs <= endMs && (
-            <line
-              className="chart-now"
-              data-at={p.now.toISOString()}
-              x1={xTime(nowMs)}
-              x2={xTime(nowMs)}
-              y1={0}
-              y2={WIND[1]}
+            ))}
+            <path d={area} className="chart-temp-area" />
+            <path d={linePath(feels, x, yTemp)} className="chart-feels" />
+            <path d={tempLine} className="chart-temp" pathLength={1} data-draw="" />
+            {hours.map((h, i) => {
+              const level = intensity(h.precip_mm);
+              if (level === 0) return null;
+              const top = yMm(Math.min(h.precip_mm!, rainTop(mm)));
+              const w = Math.max(2, step * 0.7);
+              return (
+                <rect
+                  key={h.valid_at}
+                  className={`chart-rain chart-rain-${level}`}
+                  data-hour={h.valid_at}
+                  data-level={level}
+                  x={x(i) - w / 2}
+                  y={top}
+                  width={w}
+                  height={Math.max(1, RAIN[1] - top)}
+                />
+              );
+            })}
+            <path
+              d={linePath(
+                hours.map((h) => h.precip_probability_pct),
+                x,
+                yPop,
+              )}
+              className="chart-pop"
             />
-          )}
-          <line ref={crosshair} y1={0} y2={WIND[1]} className="chart-crosshair" />
-        </svg>
+            {hours.map((h, i) => {
+              if (i % 3 !== 0 || h.wind_dir_deg === null) return null;
+              const len = ARROW * arrowScale(speed(h.wind_speed_ms), topWind);
+              const gust = ARROW * arrowScale(speed(h.wind_gust_ms), topWind);
+              const mid = (WIND[0] + WIND[1]) / 2;
+              return (
+                <g
+                  key={h.valid_at}
+                  className="chart-arrow"
+                  data-scale={(len / ARROW).toFixed(2)}
+                  transform={`translate(${x(i).toFixed(1)} ${mid}) rotate(${(h.wind_dir_deg + 180) % 360})`}
+                >
+                  {h.wind_gust_ms !== null && gust > len && (
+                    <line className="chart-gust-tick" x1={-2} x2={2} y1={-gust} y2={-gust} />
+                  )}
+                  <path d={`M0 ${-len} L3 ${len * 0.4} L0 ${len * 0.15} L-3 ${len * 0.4} Z`} />
+                </g>
+              );
+            })}
+            {nowMs >= startMs && nowMs <= endMs && (
+              <line
+                className="chart-now"
+                data-at={p.now.toISOString()}
+                x1={xTime(nowMs)}
+                x2={xTime(nowMs)}
+                y1={0}
+                y2={WIND[1]}
+              />
+            )}
+            <line ref={crosshair} y1={0} y2={WIND[1]} className="chart-crosshair" />
+          </svg>
+        </ChartFrame>
       </div>
     </div>
   );

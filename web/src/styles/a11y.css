@@ -33,6 +33,10 @@
     fill: CanvasText;
   }
 
+  :root .chart-label {
+    color: CanvasText;
+  }
+
   :root .chart-night,
   :root .chart-temp-area,
   :root .climate-band {

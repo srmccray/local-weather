@@ -23,7 +23,8 @@ test.describe("US-0072 accessibility pass", () => {
         text,
         temp: stroke(".chart-temp"),
         tide: stroke(".tide-line"),
-        axis: fill(".chart-axis"),
+        // Chart labels are HTML over the SVG (TASK-0095).
+        axis: getComputedStyle(document.querySelector(".chart-axis")!).color,
         night: fill(".chart-night"),
         // Heatmap bins keep their meaning as patterns rather than colour.
         warm: getComputedStyle(document.querySelector('.history-cell[data-bin="3"]')!)

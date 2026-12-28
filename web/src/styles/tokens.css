@@ -25,6 +25,7 @@
   --type-title: 1.25rem;
   --type-body: 1rem;
   --type-caption: 0.8125rem;
+  --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: var(--type-body);
   --text-lg: var(--type-title);

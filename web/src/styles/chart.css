@@ -26,18 +26,50 @@
   fill: var(--surface-raised);
 }
 
-.chart-axis,
-.chart-hour,
 .chart-qpf {
   font-size: 10px;
   fill: var(--text-secondary);
 }
 
-.chart-axis {
-  text-anchor: end;
+/* Chart labels as HTML over the SVG (TASK-0095): a fixed CSS size at any chart width. */
+.chart-frame {
+  position: relative;
 }
 
-.chart-hour,
+.chart-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chart-label {
+  position: absolute;
+  font-size: var(--text-xs);
+  line-height: 1;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  --label-x: -50%;
+  --label-y: -100%;
+  transform: translate(var(--label-x), var(--label-y));
+}
+
+.chart-label[data-anchor="start"] {
+  --label-x: 0;
+}
+
+.chart-label[data-anchor="end"] {
+  --label-x: -100%;
+}
+
+.chart-label[data-align="middle"] {
+  --label-y: -50%;
+}
+
+.chart-label[data-align="top"] {
+  --label-y: 0;
+}
+
 .chart-qpf {
   text-anchor: middle;
 }
@@ -86,10 +118,6 @@
 .chart-pop {
   stroke: var(--water-line);
   stroke-width: 1.25;
-}
-
-.chart-axis-right {
-  text-anchor: end;
 }
 
 .chart-arrow {

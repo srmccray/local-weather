@@ -58,10 +58,6 @@
   fill: var(--text-secondary);
 }
 
-.climate-day {
-  text-anchor: middle;
-}
-
 .water-year-total {
   margin: var(--space-2) 0 0;
   font-size: var(--text-lg);

@@ -3,6 +3,8 @@ import { AlertDialog, useDialog } from "../AlertDialog";
 import { useTheme } from "../ThemeContext";
 import { useUnits } from "../UnitsContext";
 import { linePath, linearScale, niceDomain, nightIntervals } from "../lib/chart";
+import { ChartFrame } from "../ChartLabels";
+import type { Label } from "../lib/chartLabels";
 import { ChartTable } from "../charts/ChartTable";
 import { ageMinutes, ageText } from "../lib/freshness";
 import { SITE_TZ, clockTime, shortDate } from "../lib/time";
@@ -65,6 +67,31 @@ export function TideCard() {
   const upcoming = xs.filter((e) => e.t >= now).slice(0, 4);
   const nowText = nowH === null ? "—" : `${height(nowH, units)} and ${dir ?? "steady"}`;
 
+  const labels: Label[] = [
+    ...[yDomain[0], yDomain[1]].map((v): Label => ({
+      key: `axis-${v}`,
+      x: 0,
+      y: y(v),
+      text: String(v),
+      className: "chart-axis",
+      minor: true,
+      anchor: "start",
+      align: "middle",
+    })),
+    ...inWindow.map((e): Label => {
+      const at = y(heightValue(e.h, units));
+      const high = e.kind === "high";
+      return {
+        key: `tide-${e.t}`,
+        x: x(e.t),
+        y: high ? at - 6 : at + 6,
+        text: `${e.king ? "King tide " : ""}${clockTime(new Date(e.t).toISOString())}`,
+        className: e.king ? "tide-label tide-king" : "tide-label",
+        align: high ? "baseline" : "top",
+        priority: e.king,
+      };
+    }),
+  ];
   return (
     <section className="card tide-card" aria-labelledby="tide-heading">
       <div className="tide-head">
@@ -78,51 +105,38 @@ export function TideCard() {
       <p className="tide-now">
         Now <strong>{nowText}</strong> at Greenbank
       </p>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="tide-chart"
-        role="img"
-        aria-label={`Tide curve for the next 42 hours. Now ${nowText}.`}
-      >
-        {nights.map((n) => (
-          <rect
-            key={n.start}
-            className="chart-night"
-            x={x(n.start)}
-            width={x(n.end) - x(n.start)}
-            y={0}
-            height={H}
-          />
-        ))}
-        {[yDomain[0], yDomain[1]].map((v) => (
-          <text key={v} x={LEFT - 6} y={y(v) + 4} className="chart-axis">
-            {v}
-          </text>
-        ))}
-        {withSurge && <path d={linePath(surged, xi, y)} className="tide-surge" />}
-        <path d={linePath(values, xi, y)} className="tide-line" pathLength={1} data-draw="" />
-        {inWindow.map((e) => (
-          <g key={e.t} className="tide-extreme" data-king={e.king || undefined}>
-            <circle cx={x(e.t)} cy={y(heightValue(e.h, units))} r={3} />
-            <text
-              x={x(e.t)}
-              y={
-                e.kind === "high" ? y(heightValue(e.h, units)) - 8 : y(heightValue(e.h, units)) + 16
-              }
-              className={e.king ? "tide-label tide-king" : "tide-label"}
-            >
-              {e.king ? "King tide " : ""}
-              {clockTime(new Date(e.t).toISOString())}
-            </text>
-          </g>
-        ))}
-        {nowH !== null && (
-          <g className="tide-now-marker">
-            <line x1={x(now)} x2={x(now)} y1={TOP - 8} y2={BOTTOM} />
-            <circle cx={x(now)} cy={y(heightValue(nowH, units))} r={5} />
-          </g>
-        )}
-      </svg>
+      <ChartFrame viewW={W} viewH={H} labels={labels}>
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="tide-chart"
+          role="img"
+          aria-label={`Tide curve for the next 42 hours. Now ${nowText}.`}
+        >
+          {nights.map((n) => (
+            <rect
+              key={n.start}
+              className="chart-night"
+              x={x(n.start)}
+              width={x(n.end) - x(n.start)}
+              y={0}
+              height={H}
+            />
+          ))}
+          {withSurge && <path d={linePath(surged, xi, y)} className="tide-surge" />}
+          <path d={linePath(values, xi, y)} className="tide-line" pathLength={1} data-draw="" />
+          {inWindow.map((e) => (
+            <g key={e.t} className="tide-extreme" data-king={e.king || undefined}>
+              <circle cx={x(e.t)} cy={y(heightValue(e.h, units))} r={3} />
+            </g>
+          ))}
+          {nowH !== null && (
+            <g className="tide-now-marker">
+              <line x1={x(now)} x2={x(now)} y1={TOP - 8} y2={BOTTOM} />
+              <circle cx={x(now)} cy={y(heightValue(nowH, units))} r={5} />
+            </g>
+          )}
+        </svg>
+      </ChartFrame>
       <ChartTable
         caption="Tide highs and lows in the chart's 42 hours"
         columns={["Time", "Tide", "Height"]}
