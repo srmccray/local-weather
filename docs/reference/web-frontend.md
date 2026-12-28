@@ -144,7 +144,7 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `Hero` (`FreshnessChip`, `WindCompass`) | `now.json` | TASK-0017 |
 | `Next48` (geometry in `lib/chart.ts`) | `hourly.json`, `almanac.json` | TASK-0018 |
 | `SkyCard` (`MoonIcon`) | `almanac.json`, shared with `ThemeProvider` | TASK-0022 |
-| `AlertBanner` (a `<dialog>` with every alert) | `alerts.json` | TASK-0019 |
+| `AlertBanner` (a `<dialog>` with every alert). The banner reads the event, its local end (`untilText`) and the first area (`bannerArea`); the NWS headline, which repeats the event and its dates, is only in the dialog (TASK-0098) | `alerts.json` | TASK-0019, TASK-0098 |
 | `Outlook` (`icons/WeatherIcon`, scale in `lib/outlook.ts`) | `daily.json` | TASK-0019 |
 | `coast/TideCard` (maths in `coast/tideCurve.ts`; reuses `AlertDialog`). The next king high within 24 h is said in words under the height (`kingAhead` and `whenWord`, TASK-0097) | `tides.json`, `alerts.json`, `almanac.json` | TASK-0021, TASK-0097 |
 | `coast/MarineCard` (formatting in `coast/marine.ts`) | `marine.json` | TASK-0024 |

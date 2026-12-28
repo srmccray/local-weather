@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertClock, rankAlerts, severityOf, unseenIds, untilText } from "./alerts";
+import { alertClock, bannerArea, rankAlerts, severityOf, unseenIds, untilText } from "./alerts";
 import { loadSeen, saveSeen, SEEN_KEY } from "./seenAlerts";
 
 const alert = (event: string, extra: Record<string, unknown> = {}) => ({
@@ -83,5 +83,16 @@ describe("seen alerts (TASK-0071)", () => {
     expect([...loadSeen()]).toEqual(["x"]);
     saveSeen(Array.from({ length: 80 }, (_, i) => String(i)));
     expect(loadSeen().size).toBe(50);
+  });
+});
+
+describe("US-0098 the banner's area", () => {
+  it("names the first area and counts the rest", () => {
+    expect(bannerArea("Admiralty Inlet")).toBe("Admiralty Inlet");
+    expect(bannerArea("Admiralty Inlet Area; Island County; Western Skagit County")).toBe(
+      "Admiralty Inlet Area and 2 more",
+    );
+    expect(bannerArea(" ; Island County ;")).toBe("Island County");
+    expect(bannerArea("")).toBe("");
   });
 });

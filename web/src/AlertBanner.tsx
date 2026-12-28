@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { AlertDialog, useDialog } from "./AlertDialog";
 import { SeverityIcon } from "./icons/SeverityIcon";
-import { rankAlerts, severityOf, unseenIds, untilText } from "./lib/alerts";
+import { bannerArea, rankAlerts, severityOf, unseenIds, untilText } from "./lib/alerts";
 import { significance } from "./lib/outlook";
 import { loadSeen, saveSeen } from "./lib/seenAlerts";
 import { useReadModel } from "./useReadModel";
@@ -24,6 +24,7 @@ export function AlertBanner() {
 
   const severity = first ? severityOf(first) : null;
   const until = first ? untilText(first, new Date()) : null;
+  const area = first ? bannerArea(first.area) : "";
   return (
     // Always mounted, so a new alert is announced when it appears.
     <div className="alert-region" aria-live="polite">
@@ -41,7 +42,7 @@ export function AlertBanner() {
             <SeverityIcon severity={severity} />
             <strong>{first.event}</strong>
             {until && <span className="alert-until">{until}</span>}
-            <span className="alert-headline">{first.headline ?? first.area}</span>
+            {area && <span className="alert-area">{area}</span>}
             {alerts.length > 1 && <span className="alert-more">+{alerts.length - 1} more</span>}
           </button>
           <AlertDialog alerts={alerts} title="Active alerts" dialog={dialog} />

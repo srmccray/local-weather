@@ -11,7 +11,7 @@ Both choices are remembered in this browser only.
 
 ## Alerts
 
-When NWS has an active alert for the area, a banner above the hero shows the most significant one (warnings, then watches, then advisories), with "+2 more" when there are others. Select it to read every alert's full text and instructions; Escape or **Close** returns. New alerts are announced politely.
+When NWS has an active alert for the area, a banner above the hero shows the most significant one (warnings, then watches, then advisories), with when it ends and where, such as "Gale Warning until 4 PM tomorrow Admiralty Inlet", and "+2 more" when there are others. Select it to read every alert's full text and instructions; Escape or **Close** returns. New alerts are announced politely.
 
 ## Now
 

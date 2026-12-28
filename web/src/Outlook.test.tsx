@@ -155,11 +155,14 @@ describe("US-0019 alert banner", () => {
     await act(async () => {});
     const banner = screen.getByRole("button", { name: /Coastal Flood Advisory/ });
     expect(banner).toHaveAttribute("data-significance", "advisory");
-    expect(banner).toHaveTextContent("Coastal Flood Advisory issued December 25");
+    // The event once, then the area; the headline repeats the event, so it is only in the dialog.
+    expect(banner.textContent).not.toContain("issued");
+    expect(banner).toHaveTextContent("Admiralty Inlet");
     expect(banner).toHaveTextContent("+2 more");
     expect(banner.closest("[aria-live]")).toHaveAttribute("aria-live", "polite");
     fireEvent.click(banner);
     const dialog = screen.getByRole("dialog", { name: "Active alerts" });
+    expect(dialog).toHaveTextContent("Coastal Flood Advisory issued December 25");
     expect(dialog).toHaveTextContent("* WHAT...Minor coastal flooding.");
     expect(dialog).toHaveTextContent("Avoid driving through flooded roads.");
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
