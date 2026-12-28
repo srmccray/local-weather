@@ -1,7 +1,7 @@
 ---
 id: '0022'
 title: Backdrop Review and Enhancement
-status: Idea
+status: Accepted
 created: 2026-12-28
 target_persona: Quinn
 component: web
@@ -55,9 +55,17 @@ An evaluation on 2026-12-28 (e2e fixtures, 412 × 915 and 1280 × 800, day and n
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0101`: See the backdrop I chose](../../user_stories/accepted/us-0101-see-the-backdrop-i-chose.md)
+- [`US-0102`: See the backdrop through the cards](../../user_stories/accepted/us-0102-see-the-backdrop-through-the-cards.md)
+- [`US-0103`: See the season as a landscape](../../user_stories/accepted/us-0103-see-the-season-as-a-landscape.md)
+- [`US-0104`: See the sea state in the waves](../../user_stories/accepted/us-0104-see-the-sea-state-in-the-waves.md)
+- [`US-0105`: See stars and falling weather in the sky](../../user_stories/accepted/us-0105-see-stars-and-falling-weather-in-the-sky.md)
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Candidate Slices (filed on acceptance, 2026-12-28)
+
+SPIKE-0100 measured every backdrop and graduated into ADR-0032 and TASK-0101 to TASK-0105 (Group V). All three themes stay, each with its own subject: the sky, the land and the sea. The ΔE threshold for Outcome 1 is set as at least 10 % of the screen differing by more than 0.02 in OKLab.
+
+### As proposed
 
 - **SPIKE: backdrop evaluation and options** (spike): prototype the colour floor, the sky band and translucent cards on the fixtures. Measure ΔE, contrast and lab performance for each. Survey how Apple Weather, Carrot, Flowx and Windy treat the background. Recommend which themes to keep and how, and write an ADR amending ADR-0031.
 - **Add a visibility check to the backdrop specs** (task): sample gutter pixels against Minimal.

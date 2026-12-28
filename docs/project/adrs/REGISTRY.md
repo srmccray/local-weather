@@ -32,3 +32,4 @@
 | ADR-0029 | Frost Levels, Garden Numbers and Planner Rules | Accepted | 2026-12-27 |
 | ADR-0030 | Rain Nowcast Source and Rules | Accepted | 2026-12-27 |
 | ADR-0031 | Ambient Backdrop Layer and Themes | Accepted | 2026-12-28 |
+| ADR-0032 | Visible Backdrops | Accepted | 2026-12-28 |

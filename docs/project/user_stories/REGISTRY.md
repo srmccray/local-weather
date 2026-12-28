@@ -86,3 +86,8 @@
 | `US-0097` | Say king tide tonight in the tide summary | Accepted | Wren | FEAT-WEB-97 | `PRD-0015` |
 | `US-0098` | Shorten the alert banner | Accepted | Wren | FEAT-WEB-98 | `PRD-0015` |
 | `US-0099` | Summarise the last 30 days | Accepted | Quinn | FEAT-WEB-99 | `PRD-0015` |
+| `US-0101` | See the backdrop I chose | Accepted | Quinn | FEAT-WEB-101 | `PRD-0022` |
+| `US-0102` | See the backdrop through the cards | Accepted | Quinn | FEAT-WEB-102 | `PRD-0022` |
+| `US-0103` | See the season as a landscape | Accepted | Quinn | FEAT-WEB-103 | `PRD-0022` |
+| `US-0104` | See the sea state in the waves | Accepted | Wren | FEAT-WEB-104 | `PRD-0022` |
+| `US-0105` | See stars and falling weather in the sky | Accepted | Wren | FEAT-WEB-105 | `PRD-0022` |
