@@ -6,14 +6,14 @@ import { usePageVisible } from "../lib/motion";
 import { useReadModel } from "../useReadModel";
 
 /** How far the wave baseline travels between the day's low and high, in vh. */
-const TRAVEL_VH = 8;
+const TRAVEL_VH = 12;
 const LAYERS = [
   { className: "wave wave-back", amplitude: 6 },
   { className: "wave wave-mid", amplitude: 5 },
   { className: "wave wave-front", amplitude: 4 },
 ];
 
-/** Tideline (TASK-0093): three waves along the bottom whose baseline follows the tide. */
+/** Tideline (TASK-0093, ADR-0032 §5): three waves along the bottom whose baseline follows the tide. */
 export function TidelineWaves() {
   const tides = useReadModel("tides.json").data;
   const visible = usePageVisible();

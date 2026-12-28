@@ -15,6 +15,9 @@ test.describe("US-0072 accessibility pass", () => {
   test("forced colours keep charts readable", async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await load(page);
+    // The charts render after their read models: wait for each element read below.
+    for (const sel of [".chart-temp", ".tide-line", ".chart-axis", ".chart-night", ".history-cell"])
+      await page.locator(sel).first().waitFor({ state: "attached" });
     const colours = await page.evaluate(() => {
       const text = getComputedStyle(document.body).color;
       const stroke = (sel: string) => getComputedStyle(document.querySelector(sel)!).stroke;
