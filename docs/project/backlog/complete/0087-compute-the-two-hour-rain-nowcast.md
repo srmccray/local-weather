@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0087'
 title: "Compute the two-hour rain nowcast"
-status: Refined
+status: Complete
+prs: ["#84", "#86"]
 created: 2026-12-27
 target_bc: forecasts
 target_release: M12
@@ -77,3 +78,11 @@ Scenario: Rain starting soon at the town point
 
 ## Research Notes
 - [SPIKE-0086](../complete/0086-spike-choose-the-rain-nowcast-method.md) and ADR-0030.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #84 (`feat(forecasts): compute the two-hour rain nowcast`), with the slot fix in #86.
+
+- **Prod check (2026-12-28 17:09 UTC).** `nowcast.json` was `dry` at `high` confidence from `ncep_rrfs_conus` and `gfs_hrrr`.
+- It had 7 slots, not 8, because Open-Meteo's first `minutely_15` label covers the quarter-hour already past. #86 asks for 9 labels.
+- **Mutation score:** `forecasts/nowcast.py` 232/256.

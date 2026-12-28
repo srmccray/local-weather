@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0084'
 title: "Find “good day for” windows for mowing, painting and kayaking"
-status: Refined
+status: Complete
+prs: ["#82"]
 created: 2026-12-27
 target_bc: forecasts
 target_release: M11
@@ -77,3 +78,11 @@ Scenario: Every window keeps every rule
 
 ## Research Notes
 - [SPIKE-0080](../complete/0080-spike-choose-frost-rules-garden-sources-and-planner-rules.md) and ADR-0029.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #82 (`feat(forecasts): find good-day windows for mowing, painting and kayaking`).
+
+- **Prod check (2026-12-28).** `planner.json` held 3 mow windows, 0 paint (blocked by rain) and 3 kayak, to a 2027-01-05 horizon.
+- **Mutation score:** `forecasts/planner.py` 189/199.
+- **Fix during review.** A rising tide now needs the next known turn to be a high.

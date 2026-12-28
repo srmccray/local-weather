@@ -79,15 +79,15 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0078 (Complete)**: [`0078-add-the-calendar-heatmap-and-the-wind-rose-views`](complete/0078-add-the-calendar-heatmap-and-the-wind-rose-views.md)
 - **TASK-0079 (Complete)**: [`0079-add-the-raw-record-viewer-and-csv-export-with-the-location-r`](complete/0079-add-the-raw-record-viewer-and-csv-export-with-the-location-r.md)
 - **SPIKE-0080 (Graduated)**: [`0080-spike-choose-frost-rules-garden-sources-and-planner-rules`](complete/0080-spike-choose-frost-rules-garden-sources-and-planner-rules.md) · sequence `TASK-0080`
-- **TASK-0081 (Refined)**: [`0081-add-frost-risk-tonight-to-the-summary`](refined/0081-add-frost-risk-tonight-to-the-summary.md)
-- **TASK-0082 (Refined)**: [`0082-compute-growing-degree-days-and-chill-hours-to-date`](refined/0082-compute-growing-degree-days-and-chill-hours-to-date.md)
-- **TASK-0083 (Refined)**: [`0083-add-soil-temperature-and-the-garden-card`](refined/0083-add-soil-temperature-and-the-garden-card.md)
-- **TASK-0084 (Refined)**: [`0084-find-good-day-for-windows-for-mowing-painting-and-kayaking`](refined/0084-find-good-day-for-windows-for-mowing-painting-and-kayaking.md)
-- **TASK-0085 (Refined)**: [`0085-show-the-good-day-for-planner-in-the-outlook`](refined/0085-show-the-good-day-for-planner-in-the-outlook.md)
+- **TASK-0081 (Complete)**: [`0081-add-frost-risk-tonight-to-the-summary`](complete/0081-add-frost-risk-tonight-to-the-summary.md)
+- **TASK-0082 (Complete)**: [`0082-compute-growing-degree-days-and-chill-hours-to-date`](complete/0082-compute-growing-degree-days-and-chill-hours-to-date.md)
+- **TASK-0083 (Complete)**: [`0083-add-soil-temperature-and-the-garden-card`](complete/0083-add-soil-temperature-and-the-garden-card.md)
+- **TASK-0084 (Complete)**: [`0084-find-good-day-for-windows-for-mowing-painting-and-kayaking`](complete/0084-find-good-day-for-windows-for-mowing-painting-and-kayaking.md)
+- **TASK-0085 (Complete)**: [`0085-show-the-good-day-for-planner-in-the-outlook`](complete/0085-show-the-good-day-for-planner-in-the-outlook.md)
 - **SPIKE-0086 (Graduated)**: [`0086-spike-choose-the-rain-nowcast-method`](complete/0086-spike-choose-the-rain-nowcast-method.md) · sequence `TASK-0086`
-- **TASK-0087 (Refined)**: [`0087-compute-the-two-hour-rain-nowcast`](refined/0087-compute-the-two-hour-rain-nowcast.md)
-- **TASK-0088 (Refined)**: [`0088-publish-the-nowcast-every-15-minutes`](refined/0088-publish-the-nowcast-every-15-minutes.md)
-- **TASK-0089 (Refined)**: [`0089-show-the-nowcast-strip-in-the-hero`](refined/0089-show-the-nowcast-strip-in-the-hero.md)
+- **TASK-0087 (Complete)**: [`0087-compute-the-two-hour-rain-nowcast`](complete/0087-compute-the-two-hour-rain-nowcast.md)
+- **TASK-0088 (Complete)**: [`0088-publish-the-nowcast-every-15-minutes`](complete/0088-publish-the-nowcast-every-15-minutes.md)
+- **TASK-0089 (Complete)**: [`0089-show-the-nowcast-strip-in-the-hero`](complete/0089-show-the-nowcast-strip-in-the-hero.md)
 - **SPIKE-0090 (Graduated)**: [`0090-spike-choose-the-backdrop-themes-and-drop-or-build-radar-glow`](complete/0090-spike-choose-the-backdrop-themes-and-drop-or-build-radar-glow.md) · sequence `TASK-0090`
 - **TASK-0091 (Refined)**: [`0091-add-the-backdrop-layer-picker-and-live-sky-theme`](refined/0091-add-the-backdrop-layer-picker-and-live-sky-theme.md)
 - **TASK-0092 (Refined)**: [`0092-add-the-seasons-backdrop`](refined/0092-add-the-seasons-backdrop.md)

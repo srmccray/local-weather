@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0083'
 title: "Add soil temperature and the Garden card"
-status: Refined
+status: Complete
+prs: ["#82"]
 created: 2026-12-27
 target_bc: web
 target_release: M11
@@ -72,3 +73,10 @@ Scenario: The Garden card shows the season and the soil
 
 ## Research Notes
 - [SPIKE-0080](../complete/0080-spike-choose-frost-rules-garden-sources-and-planner-rules.md) and ADR-0029.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #82 (`feat(web): add soil temperature and the Garden card`).
+
+- **Prod check (2026-12-28 16:33 UTC).** Soil reads 5.4 °C now, with 7 daily means from 4.8 to 6.9 °C. It was null at 06:33, because the stored vintage predated migration 0013, and filled at the next Open-Meteo fetch as expected.
+- **Tests.** Vitest for the card's wording, and Playwright with axe and the table alternative.
