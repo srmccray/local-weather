@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { alertsJson, blocking, everything, signedIn } from "./models";
 
 type Alerts = ReturnType<typeof alertsJson>;

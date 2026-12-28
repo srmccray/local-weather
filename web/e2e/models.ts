@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { Page } from "./test";
 import { settled } from "./settle";
 import recordedIndex from "../src/radar/weather-maps.fixture.json" with { type: "json" };
 

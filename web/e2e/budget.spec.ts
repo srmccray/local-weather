@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import budget from "../budget.json" with { type: "json" };
 
 const JS_ALLOWANCE = 25_000;

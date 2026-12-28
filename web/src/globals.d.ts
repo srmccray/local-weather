@@ -15,3 +15,9 @@ declare module "*.css?raw" {
   const text: string;
   export default text;
 }
+
+// index.html as text, for the no-inline-code check (TASK-0053).
+declare module "*.html?raw" {
+  const text: string;
+  export default text;
+}

@@ -56,6 +56,28 @@ The site is private (ADR-0026). `createEdgeRouting` gets platform-cdk's opt-in `
 - **Renaming.** The manifest and icons are not hashed, so a changed icon needs a new file name.
 - **No platform-cdk change.** The gate's behaviour is unchanged.
 
+## Security headers (TASK-0053)
+
+`createEdgeRouting` gets platform-cdk's opt-in `securityHeaders` (v0.4.0), so one CloudFront response headers policy covers every behaviour: pages, `/data/*`, `/api/*` and `/healthz`.
+
+| Header | Value |
+|---|---|
+| `Content-Security-Policy` | the policy in `web/csp.json`. While its `reportOnly` is `true`, it is sent as `Content-Security-Policy-Report-Only` instead |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `X-Frame-Options` | `DENY` (and `frame-ancestors 'none'`) |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
+
+**One policy file.** `web/csp.json` holds the directives. `infra/lib/weather-stack.ts` (`sitePolicy`) and the Vite dev and preview servers (`web/csp.ts`) all read it, so the headers a test sees are the ones prod sends. The servers always enforce it, whatever `reportOnly` says.
+
+**Adding an origin.**
+1. Add it to the narrowest directive in `web/csp.json`, such as `img-src` for images or `connect-src` for `fetch`.
+2. Run the e2e suite. Any test whose page loads from an origin the policy does not allow fails with the blocked directive.
+3. For a risky change, set `reportOnly` to `true`, deploy, check the browser console on prod, then set it back.
+
+`src/csp.test.ts` rejects unknown directives, `'unsafe-*'` keywords, wildcards, and any inline `<script>` or `<style>` in `index.html`.
+
 ## Read models
 
 The Lambda gets `READ_MODEL_URL=s3://<site bucket>/data` and `DISTRIBUTION_ID`. Both are set after the edge is created, because the distribution only exists then. Its role may `s3:PutObject` on `data/*` in the site bucket and `cloudfront:CreateInvalidation` on that one distribution (US-0043). Each file is served `public, max-age=60, must-revalidate` behind the sign-in gate, where an unsigned `/data/*` request answers `401`. Each publishing run creates one `/data/*` invalidation. A wildcard counts as a single path, so hourly runs make about 720 a month, under the 1,000 free paths. See [the collector reference](collector.md#read-models) for the documents.

@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page } from "./test";
 
 /**
  * Reveal every card and wait for finite animations to end (TASK-0068), so axe sees final

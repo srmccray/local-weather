@@ -1,3 +1,4 @@
+import * as fs from "node:fs";
 import * as path from "node:path";
 import * as cdk from "aws-cdk-lib";
 import * as cloudwatch from "aws-cdk-lib/aws-cloudwatch";
@@ -26,6 +27,24 @@ export const READ_MODEL_PREFIX = "data";
 export const SITE_COOKIE = "lw_site";
 /** Where the gate sends unsigned page requests: refreshes silently or starts sign-in. */
 export const SIGN_IN_PATH = "/api/v1/auth/resume";
+
+/** `web/csp.json` (TASK-0053): the one policy the edge and the Vite test servers send. */
+export const CSP_FILE = path.join(__dirname, "..", "..", "web", "csp.json");
+
+/** The policy as a header value, and whether the edge only reports violations. */
+export function sitePolicy(file = CSP_FILE): {
+  header: string;
+  reportOnly: boolean;
+} {
+  const policy = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    reportOnly: boolean;
+    directives: Record<string, string[]>;
+  };
+  const header = Object.entries(policy.directives)
+    .map(([name, sources]) => [name, ...sources].join(" "))
+    .join("; ");
+  return { header, reportOnly: policy.reportOnly };
+}
 
 export interface WeatherStackProps extends cdk.StackProps {
   readonly stage?: string;
@@ -100,6 +119,7 @@ export class WeatherStack extends cdk.Stack {
       ssmParameterPrefix: prefix,
     });
 
+    const csp = sitePolicy();
     const edge = createEdgeRouting(this, {
       serviceName: SERVICE_NAME,
       stage,
@@ -114,6 +134,11 @@ export class WeatherStack extends cdk.Stack {
         signInPath: SIGN_IN_PATH,
         cookieName: SITE_COOKIE,
         jsonPathPatterns: [`/${READ_MODEL_PREFIX}/*`],
+      },
+      // CSP, HSTS, nosniff, referrer policy and frame denial on every behaviour (TASK-0053).
+      securityHeaders: {
+        contentSecurityPolicy: csp.header,
+        reportOnly: csp.reportOnly,
       },
       certificateArn: props.certificateArn,
     });
@@ -255,7 +280,11 @@ export class WeatherStack extends cdk.Stack {
     new cloudwatch.Alarm(this, "HistoryGapAlarm", {
       alarmDescription:
         "History days past the ERA5 lag with no temperature for 24 hours: the daily top-up has stopped (TASK-0051).",
-      metric: collectorMetric("HistoryOverdueDays", "Minimum", cdk.Duration.hours(24)),
+      metric: collectorMetric(
+        "HistoryOverdueDays",
+        "Minimum",
+        cdk.Duration.hours(24),
+      ),
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       threshold: 0,
       evaluationPeriods: 1,

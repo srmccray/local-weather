@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { almanacJson, blocking, everything, hourlyJson, nowJson, signedIn } from "./models";
 import { openProfile } from "./menus";
 

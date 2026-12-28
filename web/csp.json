@@ -1,0 +1,18 @@
+{
+  "$comment": "The site's Content-Security-Policy (TASK-0053). The edge (infra) and the Vite dev and preview servers all send it, so the headers a test sees are the ones prod sends. Add an origin here, nowhere else; see docs/reference/hosting.md.",
+  "reportOnly": true,
+  "directives": {
+    "default-src": ["'self'"],
+    "script-src": ["'self'"],
+    "style-src": ["'self'"],
+    "img-src": ["'self'", "data:", "https://tilecache.rainviewer.com"],
+    "connect-src": ["'self'", "https://api.rainviewer.com"],
+    "worker-src": ["'self'"],
+    "manifest-src": ["'self'"],
+    "font-src": ["'self'"],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "form-action": ["'self'"],
+    "frame-ancestors": ["'none'"]
+  }
+}

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { blocking, everything, signedIn } from "./models";
 
 test.describe("US-0025 history heatmap", () => {

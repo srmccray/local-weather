@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { blocking, everything, signedIn } from "./models";
 
 /** Cards that scroll sideways by design: the radar map and the last-year calendar. */
