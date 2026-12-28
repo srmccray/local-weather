@@ -1,7 +1,7 @@
 ---
 id: '0016'
 title: Data Explorer
-status: Idea
+status: Accepted
 created: 2026-12-27
 target_persona: Wren
 component: web
@@ -45,9 +45,16 @@ component: web
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0075`: Query any stored series and the run coverage](../../user_stories/accepted/us-0075-query-any-stored-series-and-the-run-coverage.md)
+- [`US-0076`: Open the Data page from the profile menu](../../user_stories/accepted/us-0076-open-the-data-page-from-the-profile-menu.md)
+- [`US-0077`: Chart a variable across stations, and see the gaps](../../user_stories/accepted/us-0077-chart-a-variable-across-stations-and-see-the-gaps.md)
+- [`US-0078`: See a year as a calendar, and the wind as a rose](../../user_stories/accepted/us-0078-see-a-year-as-a-calendar-and-the-wind-as-a-rose.md)
+- [`US-0079`: Inspect any stored record, and export what is on screen](../../user_stories/accepted/us-0079-inspect-any-stored-record-and-export-what-is-on-sc.md)
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Candidate Slices (filed on acceptance, 2026-12-27)
+
+SPIKE-0074 graduated these into TASK-0075 to TASK-0079 and ADR-0028. The forecast-against-observed view is left to PRD-0008's card.
+
 
 - **SPIKE: research how to render the collected data** (spike): survey visualisation patterns for multi-source weather time series (small multiples, horizon charts, calendar heatmaps, coverage matrices, wind roses, forecast-against-observed plots). Check what hand-made SVG can do within ADR-0016, and prototype the two strongest on recorded data. Write an ADR for the views and the query API.
 - **Series and coverage query API** (task): owner-only `GET /api/v1/series` and `GET /api/v1/coverage`, paginated and range-limited, with contract tests on fixture stores.

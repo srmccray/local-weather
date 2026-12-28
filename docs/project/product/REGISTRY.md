@@ -17,4 +17,4 @@
 | [`PRD-0013`](idea/prd-0013-hyperlocal-rain-nowcast.md) | Hyperlocal Rain Nowcast | Idea | Wren | `forecasts` |
 | [`PRD-0014`](idea/prd-0014-ambient-weather-backdrops.md) | Ambient Weather Backdrops | Idea | Quinn | `web` |
 | [`PRD-0015`](idea/prd-0015-frontend-ux-review-against-peer-apps.md) | Front-End UX Review Against Peer Apps | Idea | Quinn | `web` |
-| [`PRD-0016`](idea/prd-0016-data-explorer.md) | Data Explorer | Idea | Wren | `web` |
+| [`PRD-0016`](accepted/prd-0016-data-explorer.md) | Data Explorer | Accepted | Wren | `web` |

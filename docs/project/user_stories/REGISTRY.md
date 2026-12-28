@@ -65,3 +65,8 @@
 | `US-0071` | Calmer freshness and severity-styled alerts | Accepted | Wren | FEAT-WEB-71 | `PRD-0011` |
 | `US-0072` | Accessibility pass: forced colours, 200% zoom and chart data tables | Accepted | Quinn | FEAT-WEB-72 | `PRD-0011` |
 | `US-0073` | Front-end performance budget in CI | Accepted | Wren | FEAT-WEB-73 | `PRD-0011` |
+| `US-0075` | Query any stored series and the run coverage | Accepted | Dev | FEAT-WEB-75 | `PRD-0016` |
+| `US-0076` | Open the Data page from the profile menu | Accepted | Wren | FEAT-WEB-76 | `PRD-0016` |
+| `US-0077` | Chart a variable across stations, and see the gaps | Accepted | Wren | FEAT-WEB-77 | `PRD-0016` |
+| `US-0078` | See a year as a calendar, and the wind as a rose | Accepted | Wren | FEAT-WEB-78 | `PRD-0016` |
+| `US-0079` | Inspect any stored record, and export what is on screen | Accepted | Wren | FEAT-WEB-79 | `PRD-0016` |
