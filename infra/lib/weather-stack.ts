@@ -234,6 +234,17 @@ export class WeatherStack extends cdk.Stack {
       enabled: props.collectScheduleEnabled ?? false,
     });
 
+    // Forecast verification (TASK-0057): 03:30 Pacific standard time, reads stored data only.
+    createScheduledInvocation(this, {
+      serviceName: SERVICE_NAME,
+      stage,
+      name: "verify",
+      target: liveAlias,
+      expression: "cron(30 11 * * ? *)",
+      payload: { job: "verify" },
+      enabled: props.collectScheduleEnabled ?? false,
+    });
+
     const monitoring = new ApiMonitoring(this, "Monitoring", {
       serviceName: SERVICE_NAME,
       stage,

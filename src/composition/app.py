@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from almanac.history_store import HistoryStore
 from almanac.tide_store import TideStore
+from analytics.store import VerificationStore
 from composition.admin_api import build_admin_router
 from composition.air_api import build_air_router
 from composition.alerts_api import build_alerts_router
@@ -26,6 +27,7 @@ from composition.marine_api import build_marine_router
 from composition.runtime_config import get_settings
 from composition.site_keys import KeyRingSource, key_ring_source
 from composition.tides_api import build_tides_router
+from composition.verification_api import build_verification_router
 from core.location import PUBLIC_LABEL
 from core.problems import register_problem_handlers
 from core.settings import Settings
@@ -185,6 +187,7 @@ def create_app(
     owner_api.include_router(build_history_router(HistoryStore(db.engine)))
     owner_api.include_router(build_climate_router(HistoryStore(db.engine), clock, cfg.zone))
     owner_api.include_router(build_almanac_router(clock, cfg.zone))
+    owner_api.include_router(build_verification_router(VerificationStore(db.engine)))
     app.include_router(owner_api)
     return app
 

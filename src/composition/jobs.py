@@ -16,6 +16,7 @@ from typing import Any
 
 from almanac.history_store import HistoryStore
 from almanac.tide_store import TideStore
+from composition.verify_job import run_verify
 from core.settings import Settings
 from forecasts.store import ForecastStore, PruneResult
 from ingestion.alert_poll import poll_alerts
@@ -23,6 +24,7 @@ from ingestion.archive import archive_from_url
 from ingestion.backfill import LAMBDA_BUDGET_S, BackfillSummary
 from ingestion.backfill import backfill as run_backfill
 from ingestion.collector import collect as run_collector
+from ingestion.publish import sink_from_url
 from ingestion.run_metrics import emf_document
 from observations.store import ObservationStore
 
@@ -111,12 +113,28 @@ def backfill(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]
     return run_on_container_loop(go()).as_dict()
 
 
+def verify(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Nightly forecast verification (TASK-0057): reads stored data only, one wake a day."""
+
+    async def go() -> Mapping[str, Any]:
+        store = ObservationStore.from_url(settings.database_url)
+        try:
+            sink = sink_from_url(settings.read_model_url, settings.distribution_id)
+            summary = await run_verify(store, datetime.now(UTC), settings.zone, sink)
+            return summary.as_dict()
+        finally:
+            await store.dispose()
+
+    return run_on_container_loop(go())
+
+
 JOBS: dict[str, Job] = {
     "heartbeat": heartbeat,
     "collect": collect,
     "prune": prune,
     "alerts": alerts,
     "backfill": backfill,
+    "verify": verify,
 }
 
 
