@@ -14,3 +14,8 @@ Feature: Today against normals and records (US-0026)
     Given forty years of Coupeville days for December 24
     When a collector run publishes the read models
     Then `climate.json` has today's normal and records and every day of this month so far
+
+  Scenario: Today still compares so far
+    Given forty years of Coupeville days for December 24
+    When a collector run publishes the read models
+    Then `climate.json` observed carries today's 5-hour rollup and the departures come from it

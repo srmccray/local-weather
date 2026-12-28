@@ -114,6 +114,7 @@ def today_doc(
             "tmax_c": tmax,
             "tmin_c": tmin,
             "station": observed.station if observed else None,
+            "hours": observed.hours if observed else None,
         },
         "departure_high_c": departure(tmax, normal.tmax_c if normal else None),
         "departure_low_c": departure(tmin, normal.tmin_c if normal else None),

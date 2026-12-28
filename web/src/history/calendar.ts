@@ -51,12 +51,17 @@ export function rainBin(mm: number | null): number | null {
   return mm < 2.5 ? 1 : mm < 10 ? 2 : mm < 25 ? 3 : 4;
 }
 
-/** "observed at KNUW", "ERA5 (modelled)", "CoCoRaHS Greenbank", "Coupeville". */
+/**
+ * "observed at KNUW", "observed at KPAE, 7 of 24 hours" (a partial day), "ERA5 (modelled)",
+ * "CoCoRaHS Greenbank", "Coupeville".
+ */
 export function sourceText(label: SourceLabel | null): string {
   if (!label) return "no record";
   switch (label.source) {
     case "nws-observed":
-      return `observed at ${label.station}`;
+      return label.kind === "partial" && label.hours != null
+        ? `observed at ${label.station}, ${label.hours} of 24 hours`
+        : `observed at ${label.station}`;
     case "era5":
       return "ERA5 (modelled)";
     case "cocorahs-greenbank":

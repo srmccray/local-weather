@@ -261,7 +261,13 @@ export type MarineHour = {
 
 export type Marine = { zones: MarineZone[]; hours: MarineHour[]; alerts: Alert[] };
 
-export type SourceLabel = { source: string; station: string; kind: "observed" | "modelled" };
+export type SourceLabel = {
+  source: string;
+  station: string;
+  /** `partial`: a rollup under 18 hours, shown only when nothing else covers the day. */
+  kind: "observed" | "modelled" | "partial";
+  hours?: number | null;
+};
 
 export type HistoryDay = {
   date: string;
@@ -286,7 +292,12 @@ export type Climate = {
   station: { id: string; name: string; period: string | null };
   normal: { tmax_c: number | null; tmin_c: number | null; precip_mm: number | null };
   records: { high: ClimateRecord; low: ClimateRecord; years: number } | null;
-  observed: { tmax_c: number | null; tmin_c: number | null; station: string | null };
+  observed: {
+    tmax_c: number | null;
+    tmin_c: number | null;
+    station: string | null;
+    hours?: number | null;
+  };
   departure_high_c: number | null;
   departure_low_c: number | null;
   new_record: "high" | "low" | null;

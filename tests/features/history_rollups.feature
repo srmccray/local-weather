@@ -19,3 +19,13 @@ Feature: Daily rollups and the history read model (US-0025)
     Given ERA5 and CoCoRaHS days and no observations for them
     When the owner calls `GET /api/v1/history/days`
     Then temperatures come from ERA5 labelled modelled and rain from CoCoRaHS
+
+  Scenario: A partial observed day yields to ERA5
+    Given an ERA5 day and an nws-observed rollup of 8 hours for the same local day
+    When the owner calls `GET /api/v1/history/days`
+    Then the day's temperature comes from ERA5 labelled modelled
+
+  Scenario: A full observed day still wins
+    Given an ERA5 day and an nws-observed rollup of 23 hours for the spring DST day
+    When the owner calls `GET /api/v1/history/days`
+    Then the day's temperature comes from nws-observed

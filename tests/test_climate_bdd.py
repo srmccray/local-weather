@@ -125,7 +125,12 @@ def check_records(world: dict[str, Any]) -> None:
     assert body["records"]["years"] == 40
     assert body["station"] == {"id": SID, "name": "Coupeville", "period": "1931–1970"}
     assert round(body["normal"]["tmax_c"] * 9 / 5 + 32) == 46
-    assert body["observed"] == {"tmax_c": None, "tmin_c": None, "station": None}
+    assert body["observed"] == {
+        "tmax_c": None,
+        "tmin_c": None,
+        "station": None,
+        "hours": None,
+    }
     assert body["departure_high_c"] is None and body["new_record"] is None
 
 
@@ -169,3 +174,11 @@ def check_climate_json(world: dict[str, Any]) -> None:
     assert doc["observed"]["station"] == "KNUW" and doc["observed"]["tmax_c"] is not None
     assert doc["departure_high_c"] == round(doc["observed"]["tmax_c"] - doc["normal"]["tmax_c"], 2)
     assert doc["month"][-1]["sources"]["temperature"]["source"] == "nws-observed"
+
+
+@then("`climate.json` observed carries today's 5-hour rollup and the departures come from it")
+def check_so_far(world: dict[str, Any]) -> None:
+    doc = json.loads((world["site"] / "climate.json").read_text())
+    # Today is always partial until evening; climate.json still compares it (TASK-0050).
+    assert doc["observed"]["hours"] == 5 and doc["observed"]["station"] == "KNUW"
+    assert doc["departure_low_c"] == round(doc["observed"]["tmin_c"] - doc["normal"]["tmin_c"], 2)

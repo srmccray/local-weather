@@ -3,6 +3,9 @@
 Temperature and gust come from our own rollups, else ERA5 (modelled), else Coupeville
 (observed until 2020). Rain comes from the Greenbank CoCoRaHS gauge first, then the
 rollups, ERA5 and Coupeville. Every value says where it came from.
+
+A rollup wins only when it covers at least ``MIN_HOURS`` hourly samples (TASK-0050);
+a partial one is shown, labelled ``partial``, only when no other source has the value.
 """
 
 from __future__ import annotations
@@ -21,21 +24,39 @@ COUPEVILLE = "acis-coupeville"
 TEMPERATURE_ORDER = (NWS_OBSERVED, ERA5, COUPEVILLE)
 RAIN_ORDER = (COCORAHS, NWS_OBSERVED, ERA5, COUPEVILLE)
 MAX_DAYS = 400
+#: Hourly samples a rollup needs to stand for its day (a DST spring day has 23).
+MIN_HOURS = 18
+PARTIAL = "partial"
+
+
+def usable(record: DailyRecord) -> bool:
+    """Every non-rollup record, and a rollup covering at least ``MIN_HOURS`` hours."""
+    if record.source != NWS_OBSERVED or record.hours is None:
+        return True
+    return record.hours >= MIN_HOURS
 
 
 def _first(
     records: Mapping[str, DailyRecord], order: Sequence[str], field: str
 ) -> DailyRecord | None:
-    for source in order:
-        record = records.get(source)
-        if record is not None and getattr(record, field) is not None:
-            return record
-    return None
+    having = [
+        r
+        for r in (records.get(s) for s in order)
+        if r is not None and getattr(r, field) is not None
+    ]
+    return next((r for r in having if usable(r)), having[0] if having else None)
 
 
-def _label(record: DailyRecord | None) -> dict[str, str] | None:
+def _label(record: DailyRecord | None) -> dict[str, Any] | None:
     if record is None:
         return None
+    if not usable(record):
+        return {
+            "source": record.source,
+            "station": record.station,
+            "kind": PARTIAL,
+            "hours": record.hours,
+        }
     return {"source": record.source, "station": record.station, "kind": record.kind}
 
 

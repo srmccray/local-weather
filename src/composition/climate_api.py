@@ -43,6 +43,8 @@ class ClimateObserved(BaseModel):
     tmax_c: float | None
     tmin_c: float | None
     station: str | None
+    #: Hourly samples in today's rollup so far (TASK-0050).
+    hours: int | None = None
 
 
 class ClimateTodayOut(BaseModel):
