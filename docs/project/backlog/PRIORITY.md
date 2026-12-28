@@ -98,3 +98,9 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0097 (Complete)**: [`0097-say-king-tide-tonight-in-the-tide-summary`](complete/0097-say-king-tide-tonight-in-the-tide-summary.md)
 - **TASK-0098 (Complete)**: [`0098-shorten-the-alert-banner`](complete/0098-shorten-the-alert-banner.md)
 - **TASK-0099 (Complete)**: [`0099-summarise-the-last-30-days`](complete/0099-summarise-the-last-30-days.md)
+- **SPIKE-0100 (Graduated)**: [`0100-spike-evaluate-the-backdrops-and-choose-the-fixes`](complete/0100-spike-evaluate-the-backdrops-and-choose-the-fixes.md) · sequence `TASK-0100`
+- **TASK-0101 (Refined)**: [`0101-make-every-backdrop-visible`](refined/0101-make-every-backdrop-visible.md)
+- **TASK-0102 (Refined)**: [`0102-let-the-backdrop-show-through-the-cards`](refined/0102-let-the-backdrop-show-through-the-cards.md)
+- **TASK-0103 (Refined)**: [`0103-give-seasons-its-own-landscape`](refined/0103-give-seasons-its-own-landscape.md)
+- **TASK-0104 (Refined)**: [`0104-drive-tideline-from-the-sea`](refined/0104-drive-tideline-from-the-sea.md)
+- **TASK-0105 (Refined)**: [`0105-put-stars-and-falling-weather-in-the-live-sky`](refined/0105-put-stars-and-falling-weather-in-the-live-sky.md)

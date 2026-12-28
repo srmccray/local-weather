@@ -37,6 +37,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **S: Rain nowcast** | `feat/m12-nowcast` | TASK-0087 nowcast domain, TASK-0088 15-minute nowcast job, TASK-0089 hero strip (SPIKE-0086, ADR-0030) | R | Complete (#84, #86) |
 | **T: Ambient backdrops** | `feat/m13-backdrops` | TASK-0091 layer + picker + Live sky, TASK-0092 Seasons, TASK-0093 Tideline (SPIKE-0090, ADR-0031; Radar glow dropped) | S | Complete (#88) |
 | **U: UX review fixes** | `feat/m14-ux-fixes` | TASK-0095 legible chart labels, TASK-0096 24 px targets, TASK-0097 king tide in words, TASK-0098 shorter alert banner, TASK-0099 last 30 days summary (SPIKE-0094) | T | Complete (#90) |
+| **V: Visible backdrops** | `feat/m15-backdrops` | TASK-0101 visible backdrops + check, TASK-0102 translucent cards, TASK-0103 Seasons landscape, TASK-0104 Tideline from the sea, TASK-0105 Live sky stars and weather (SPIKE-0100, ADR-0032) | U | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -153,3 +154,11 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Say king tide tonight in the tide summary (`TASK-0097`)**
 - **Shorten the alert banner (`TASK-0098`)**
 - **Summarise the last 30 days (`TASK-0099`)**
+
+## Milestone 15 (Refined): Visible Backdrops (`PRD-0022`; `SPIKE-0100`, `TASK-0101` to `TASK-0105`)
+- **Spike: Evaluate the backdrops and choose the fixes (`SPIKE-0100`)**
+- **Make every backdrop visible (`TASK-0101`)**
+- **Let the backdrop show through the cards (`TASK-0102`)**
+- **Give Seasons its own landscape (`TASK-0103`)**
+- **Drive Tideline from the sea (`TASK-0104`)**
+- **Put stars and falling weather in the Live sky (`TASK-0105`)**
