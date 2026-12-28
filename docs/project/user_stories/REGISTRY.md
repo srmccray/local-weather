@@ -70,3 +70,8 @@
 | `US-0077` | Chart a variable across stations, and see the gaps | Accepted | Wren | FEAT-WEB-77 | `PRD-0016` |
 | `US-0078` | See a year as a calendar, and the wind as a rose | Accepted | Wren | FEAT-WEB-78 | `PRD-0016` |
 | `US-0079` | Inspect any stored record, and export what is on screen | Accepted | Wren | FEAT-WEB-79 | `PRD-0016` |
+| `US-0081` | Know whether tonight will frost | Accepted | Wren | FEAT-FORECASTS-81 | `PRD-0012` |
+| `US-0082` | See the growing season so far | Accepted | Wren | FEAT-ALMANAC-82 | `PRD-0012` |
+| `US-0083` | Check the soil before planting | Accepted | Wren | FEAT-WEB-83 | `PRD-0012` |
+| `US-0084` | Find the next window for an outdoor job | Accepted | Wren | FEAT-FORECASTS-84 | `PRD-0012` |
+| `US-0085` | See the next good day for each activity | Accepted | Wren | FEAT-WEB-85 | `PRD-0012` |

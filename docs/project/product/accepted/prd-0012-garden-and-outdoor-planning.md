@@ -1,7 +1,7 @@
 ---
 id: '0012'
 title: Garden and Outdoor Planning
-status: Idea
+status: Accepted
 created: 2026-12-27
 target_persona: Wren
 component: forecasts
@@ -38,9 +38,17 @@ component: forecasts
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0081`: Know whether tonight will frost](../../user_stories/accepted/us-0081-know-whether-tonight-will-frost.md)
+- [`US-0082`: See the growing season so far](../../user_stories/accepted/us-0082-see-the-growing-season-so-far.md)
+- [`US-0083`: Check the soil before planting](../../user_stories/accepted/us-0083-check-the-soil-before-planting.md)
+- [`US-0084`: Find the next window for an outdoor job](../../user_stories/accepted/us-0084-find-the-next-window-for-an-outdoor-job.md)
+- [`US-0085`: See the next good day for each activity](../../user_stories/accepted/us-0085-see-the-next-good-day-for-each-activity.md)
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Candidate Slices (filed on acceptance, 2026-12-27)
+
+SPIKE-0080 graduated these into TASK-0081 to TASK-0085 and ADR-0029. The soil-temperature slice is split from the Garden numbers so each task stays under 400 lines.
+
+### As proposed
 
 - **Frost risk tonight** (task): a pure `frost.py` from hourly temperature, dew point, cover and wind, with light, hard and killing levels; a `frost` block in `now.json`; a hero or summary clause. BDD scenarios for clear-and-calm against cloudy-or-breezy nights.
 - **Season-to-date garden numbers** (task): GDD base 50°F and chill hours from history, plus Open-Meteo soil temperature behind the existing provider port with a recorded fixture; a Garden card with normals where they exist.

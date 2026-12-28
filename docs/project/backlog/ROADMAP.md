@@ -33,6 +33,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **O4: Data visuals** | `feat/m9-data-visuals` | TASK-0066, TASK-0069, TASK-0070: Meteogram, sun arc and moon, day detail sheet | O3 | Complete (#66) |
 | **O5: Polish** | `feat/m9-polish` | TASK-0071, TASK-0072: Calmer freshness and alerts; the accessibility pass | O4 | Complete (#67) |
 | **Q: Data explorer** | `feat/m10-data-explorer` | TASK-0075 series/coverage API, TASK-0076 page shell, TASK-0077 time series + coverage matrix, TASK-0078 calendar + wind rose, TASK-0079 raw viewer + CSV export (SPIKE-0074, ADR-0028) | N | — |
+| **R: Garden & outdoor** | `feat/m11-garden` | TASK-0081 frost tonight, TASK-0082 degree days + chill hours, TASK-0083 soil temperature + Garden card, TASK-0084 planner windows, TASK-0085 planner in the outlook (SPIKE-0080, ADR-0029) | Q | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -121,3 +122,11 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Chart small-multiple time series with a brush, and the coverage matrix (`TASK-0077`)**
 - **Add the calendar heatmap and the wind rose views (`TASK-0078`)**
 - **Add the raw record viewer and CSV export with the location redactor (`TASK-0079`)**
+
+## Milestone 11 (Refined): Garden and Outdoor Planning (`PRD-0012`; `SPIKE-0080`, `TASK-0081` to `TASK-0085`)
+- **Spike: Choose the frost rules, garden sources and planner rules (`SPIKE-0080`)**
+- **Add frost risk tonight to the summary (`TASK-0081`)**
+- **Compute growing degree days and chill hours to date (`TASK-0082`)**
+- **Add soil temperature and the Garden card (`TASK-0083`)**
+- **Find “good day for” windows for mowing, painting and kayaking (`TASK-0084`)**
+- **Show the “good day for” planner in the outlook (`TASK-0085`)**

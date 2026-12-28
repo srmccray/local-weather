@@ -29,3 +29,4 @@
 | ADR-0026 | Private Site Behind an Edge-Verified Session Cookie | Accepted | 2026-12-25 |
 | ADR-0027 | Tideline Visual Identity and Motion System | Accepted | 2026-12-25 |
 | ADR-0028 | Data Explorer Views and Query API | Accepted | 2026-12-27 |
+| ADR-0029 | Frost Levels, Garden Numbers and Planner Rules | Accepted | 2026-12-27 |

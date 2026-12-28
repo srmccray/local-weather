@@ -78,3 +78,9 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0077 (Refined)**: [`0077-chart-small-multiple-time-series-with-a-brush-and-the-covera`](refined/0077-chart-small-multiple-time-series-with-a-brush-and-the-covera.md)
 - **TASK-0078 (Refined)**: [`0078-add-the-calendar-heatmap-and-the-wind-rose-views`](refined/0078-add-the-calendar-heatmap-and-the-wind-rose-views.md)
 - **TASK-0079 (Refined)**: [`0079-add-the-raw-record-viewer-and-csv-export-with-the-location-r`](refined/0079-add-the-raw-record-viewer-and-csv-export-with-the-location-r.md)
+- **SPIKE-0080 (Graduated)**: [`0080-spike-choose-frost-rules-garden-sources-and-planner-rules`](complete/0080-spike-choose-frost-rules-garden-sources-and-planner-rules.md) · sequence `TASK-0080`
+- **TASK-0081 (Refined)**: [`0081-add-frost-risk-tonight-to-the-summary`](refined/0081-add-frost-risk-tonight-to-the-summary.md)
+- **TASK-0082 (Refined)**: [`0082-compute-growing-degree-days-and-chill-hours-to-date`](refined/0082-compute-growing-degree-days-and-chill-hours-to-date.md)
+- **TASK-0083 (Refined)**: [`0083-add-soil-temperature-and-the-garden-card`](refined/0083-add-soil-temperature-and-the-garden-card.md)
+- **TASK-0084 (Refined)**: [`0084-find-good-day-for-windows-for-mowing-painting-and-kayaking`](refined/0084-find-good-day-for-windows-for-mowing-painting-and-kayaking.md)
+- **TASK-0085 (Refined)**: [`0085-show-the-good-day-for-planner-in-the-outlook`](refined/0085-show-the-good-day-for-planner-in-the-outlook.md)
