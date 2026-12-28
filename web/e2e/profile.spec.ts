@@ -28,7 +28,8 @@ test.describe("US-0061 profile menu", () => {
     const menu = page.getByRole("dialog", { name: "Profile and settings" });
     await settledMenu(page);
     await expect(page.getByRole("button", { name: "US", exact: true })).toBeFocused();
-    const names = ["Metric", "System", "Day", "Night"];
+    // The backdrop picker (TASK-0091) follows the theme.
+    const names = ["Metric", "System", "Day", "Night", "Live sky", "Minimal"];
     for (const name of names) {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("button", { name, exact: true })).toBeFocused();

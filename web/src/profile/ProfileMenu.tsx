@@ -5,6 +5,7 @@ import { useOwner } from "../SessionGate";
 import { StatusChip, useServiceStatus, type ServiceState } from "../StatusChip";
 import { ThemeToggle, useTheme } from "../ThemeContext";
 import { UnitToggle } from "../UnitsContext";
+import { BackdropToggle } from "../backdrop/BackdropContext";
 import { resolveTheme } from "../lib/theme";
 
 const supportsPopover = () =>
@@ -141,6 +142,10 @@ export function ProfileMenu() {
           <span className="profile-label">Theme</span>
           <ThemeToggle />
           {hint && <span className="profile-hint">{hint}</span>}
+        </div>
+        <div className="profile-row">
+          <span className="profile-label">Backdrop</span>
+          <BackdropToggle />
         </div>
         <div className="profile-row profile-service">
           <StatusChip state={service} />
