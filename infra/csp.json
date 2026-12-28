@@ -1,5 +1,5 @@
 {
-  "$comment": "The site's Content-Security-Policy (TASK-0053). The edge (infra) and the Vite dev and preview servers all send it, so the headers a test sees are the ones prod sends. Add an origin here, nowhere else; see docs/reference/hosting.md.",
+  "$comment": "The site's Content-Security-Policy (TASK-0053). The edge (infra) and the Vite dev and preview servers all send it, so the headers a test sees are the ones prod sends. It lives under infra/ so a change triggers the CDK deploy. Add an origin here, nowhere else; see docs/reference/hosting.md.",
   "reportOnly": false,
   "directives": {
     "default-src": ["'self'"],

@@ -61,17 +61,17 @@ The site is private (ADR-0026). `createEdgeRouting` gets platform-cdk's opt-in `
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | the policy in `web/csp.json`, enforced since 2026-12-27 after a report-only deploy showed no violations on the live dashboard. Setting `reportOnly` to `true` sends it as `Content-Security-Policy-Report-Only` instead |
+| `Content-Security-Policy` | the policy in `infra/csp.json`, enforced since 2026-12-27 after a report-only deploy showed no violations on the live dashboard. Setting `reportOnly` to `true` sends it as `Content-Security-Policy-Report-Only` instead |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `X-Frame-Options` | `DENY` (and `frame-ancestors 'none'`) |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
 
-**One policy file.** `web/csp.json` holds the directives. `infra/lib/weather-stack.ts` (`sitePolicy`) and the Vite dev and preview servers (`web/csp.ts`) all read it, so the headers a test sees are the ones prod sends. The servers always enforce it, whatever `reportOnly` says.
+**One policy file.** `infra/csp.json` holds the directives. It lives under `infra/` because the deploy runs the CDK stage only when `infra/**` changes, and the policy is read at synth time. `infra/lib/weather-stack.ts` (`sitePolicy`) and the Vite dev and preview servers (`web/csp.ts`) all read it, so the headers a test sees are the ones prod sends. The servers always enforce it, whatever `reportOnly` says.
 
 **Adding an origin.**
-1. Add it to the narrowest directive in `web/csp.json`, such as `img-src` for images or `connect-src` for `fetch`.
+1. Add it to the narrowest directive in `infra/csp.json`, such as `img-src` for images or `connect-src` for `fetch`.
 2. Run the e2e suite. Any test whose page loads from an origin the policy does not allow fails with the blocked directive.
 3. For a risky change, set `reportOnly` to `true`, deploy, check the browser console on prod, then set it back.
 

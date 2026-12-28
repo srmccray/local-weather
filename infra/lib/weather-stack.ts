@@ -28,8 +28,11 @@ export const SITE_COOKIE = "lw_site";
 /** Where the gate sends unsigned page requests: refreshes silently or starts sign-in. */
 export const SIGN_IN_PATH = "/api/v1/auth/resume";
 
-/** `web/csp.json` (TASK-0053): the one policy the edge and the Vite test servers send. */
-export const CSP_FILE = path.join(__dirname, "..", "..", "web", "csp.json");
+/**
+ * `infra/csp.json` (TASK-0053): the one policy the edge and the Vite test servers send. It
+ * lives here so a policy change triggers the CDK deploy, which only runs on `infra/**`.
+ */
+export const CSP_FILE = path.join(__dirname, "..", "csp.json");
 
 /** The policy as a header value, and whether the edge only reports violations. */
 export function sitePolicy(file = CSP_FILE): {
