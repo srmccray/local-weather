@@ -112,6 +112,38 @@ The summary returned by the `alerts` job is:
 
 The hourly collector still records `nws-alerts` too. Its write keeps alert freshness and history truthful while the feed is quiet, since a quiet poll writes nothing.
 
+## Nowcast job
+
+A `nowcast` job runs every 15 minutes (TASK-0088, ADR-0030):
+
+1. It makes one Open-Meteo request at the town point for `minutely_15` `precipitation` and `snowfall` from `ncep_rrfs_conus` and `gfs_hrrr`, 8 slots ahead.
+2. It archives the raw response under `raw/open-meteo-nowcast/<yyyy>/<mm>/<dd>/<started>.json.gz`.
+3. It reads the active alerts back from the published `alerts.json`, skipping any that have ended.
+4. It computes the nowcast with `forecasts/nowcast.py` and publishes `nowcast.json` alone, without a CloudFront invalidation. Read models carry `max-age=60`, and one invalidation every 15 minutes would pass the free 1,000 paths a month.
+
+It opens no database connection. A failed fetch, or a response with no slot ahead, publishes nothing. The web hides the strip once `nowcast.json` is 45 minutes old.
+
+`nowcast.json` has the usual envelope (with `sources` empty), and these fields:
+
+| Field | Meaning |
+|---|---|
+| `kind` | `dry`, `showers` or `rain` ([the rules](../explanation/rain-nowcast.md)) |
+| `start`, `end` | rain only: when the run starts, and when it ends, or null past the horizon |
+| `intensity`, `precip` | rain only: `light`, `moderate` or `heavy`; `rain` or `snow` |
+| `confidence` | `high` or `low` |
+| `models` | the models that reported |
+| `alert` | dry only: the active Island County flood or winter alert the nowcast defers to |
+| `horizon` | the end of the last slot |
+| `slots` | 8 × `{start, rate_mmh}`, the consensus rate of each 15-minute slot |
+
+The summary returned by the job is:
+
+```json
+{"job": "nowcast", "status": "published", "started_at": "…", "kind": "dry"}
+```
+
+Run it locally with `uv run python scripts/dev.py nowcast --offline`.
+
 ## History backfill
 
 Long daily history loads separately from the hourly collector (TASK-0016):

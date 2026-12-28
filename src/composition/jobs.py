@@ -24,6 +24,7 @@ from ingestion.archive import archive_from_url
 from ingestion.backfill import LAMBDA_BUDGET_S, BackfillSummary
 from ingestion.backfill import backfill as run_backfill
 from ingestion.collector import collect as run_collector
+from ingestion.nowcast_job import run_nowcast
 from ingestion.publish import sink_from_url
 from ingestion.run_metrics import emf_document
 from observations.store import ObservationStore
@@ -94,6 +95,11 @@ def alerts(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
     return run_on_container_loop(poll_alerts(settings)).as_dict()
 
 
+def nowcast(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The 15-minute rain nowcast (TASK-0088): Open-Meteo only, no database."""
+    return run_on_container_loop(run_nowcast(settings)).as_dict()
+
+
 def backfill(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
     """Daily history top-up (TASK-0016); resumes and stops within the Lambda budget."""
 
@@ -133,6 +139,7 @@ JOBS: dict[str, Job] = {
     "collect": collect,
     "prune": prune,
     "alerts": alerts,
+    "nowcast": nowcast,
     "backfill": backfill,
     "verify": verify,
 }

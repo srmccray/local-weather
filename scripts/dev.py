@@ -53,13 +53,24 @@ def api_env(args: argparse.Namespace) -> dict[str, str]:
 
 def cmd_collect(args: argparse.Namespace) -> int:
     """Run the collect job once: due sources, then the read models the web app reads."""
+    return run_local_job(args, "collect", migrate=True)
+
+
+def cmd_nowcast(args: argparse.Namespace) -> int:
+    """Run the 15-minute nowcast job once (TASK-0088): nowcast.json, no database."""
+    return run_local_job(args, "nowcast", migrate=False)
+
+
+def run_local_job(args: argparse.Namespace, name: str, *, migrate: bool) -> int:
     (ROOT / ".local").mkdir(exist_ok=True)
     env = api_env(args)
     scripts = Path(__file__).resolve().parent
-    subprocess.run([sys.executable, str(scripts / "migrate.py")], cwd=ROOT, env=env, check=True)
+    if migrate:
+        migration = [sys.executable, str(scripts / "migrate.py")]
+        subprocess.run(migration, cwd=ROOT, env=env, check=True)
     job = (
         "import json; from composition.jobs import run_job; from core.settings import Settings; "
-        "print(json.dumps(run_job(Settings(), {'job': 'collect'})))"
+        f"print(json.dumps(run_job(Settings(), {{'job': '{name}'}})))"
     )
     pythonpath = os.pathsep.join(filter(None, [str(ROOT / "src"), env.get("PYTHONPATH")]))
     return subprocess.run(
@@ -124,6 +135,12 @@ def main(argv: list[str] | None = None) -> int:
         "--offline", action="store_true", help="fixture providers, no outbound network"
     )
     collect.set_defaults(func=cmd_collect)
+    nowcast = sub.add_parser("nowcast", help="run the rain nowcast once and publish nowcast.json")
+    nowcast.add_argument("--db", choices=["sqlite", "postgres"], default="sqlite")
+    nowcast.add_argument(
+        "--offline", action="store_true", help="fixture providers, no outbound network"
+    )
+    nowcast.set_defaults(func=cmd_nowcast)
     args = parser.parse_args(argv)
     return int(args.func(args))
 

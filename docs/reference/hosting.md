@@ -89,6 +89,8 @@ It is **enabled** since TASK-0011 registered the `collect` job ([collector](coll
 
 A third schedule, `alerts`, runs `rate(15 minutes)` with payload `{"job": "alerts"}` under the same flag (TASK-0033). That is 96 short invocations a day. They wake Neon only when the active alert set changes, because the role may `s3:GetObject` the published `data/alerts.json` and compare digests ([alert poller](collector.md#alert-poller)).
 
+A fourth 15-minute schedule, `nowcast`, sends `{"job": "nowcast"}` under the same flag (TASK-0088, ADR-0030). It never opens a database connection and never invalidates CloudFront ([nowcast job](collector.md#nowcast-job)).
+
 A fifth schedule, `verify`, runs `cron(30 11 * * ? *)` with payload `{"job": "verify"}` under the same flag (TASK-0057). It scores stored forecasts against the airport observations once a night and publishes `data/verification.json` ([verification](verification.md)).
 
 A fourth schedule, `history`, runs `cron(45 11 * * ? *)` with payload `{"job": "backfill"}` under the same flag (TASK-0016). It tops up ERA5 and the Greenbank gauge once a day ([history backfill](collector.md#history-backfill)).
