@@ -1,7 +1,7 @@
 ---
 id: '0013'
 title: Hyperlocal Rain Nowcast
-status: Idea
+status: Accepted
 created: 2026-12-27
 target_persona: Wren
 component: forecasts
@@ -37,9 +37,15 @@ component: forecasts
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0087`: Know whether rain is about to start](../../user_stories/accepted/us-0087-know-whether-rain-is-about-to-start.md)
+- [`US-0088`: Get a nowcast that stays current](../../user_stories/accepted/us-0088-get-a-nowcast-that-stays-current.md)
+- [`US-0089`: Glance at the next two hours of rain](../../user_stories/accepted/us-0089-glance-at-the-next-two-hours-of-rain.md)
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Candidate Slices (filed on acceptance, 2026-12-27)
+
+SPIKE-0086 graduated these into TASK-0087 to TASK-0089 and ADR-0030. It chose Open-Meteo's native 15-minute CONUS models (RRFS and HRRR), because RainViewer stopped publishing nowcast frames on 2026-01-01. Publishing is split from the domain, so each task stays under 400 lines.
+
+### As proposed
 
 - **SPIKE: pick the nowcast method** (spike): compare (a) Open-Meteo `minutely_15` precipitation (HRRR-backed over the US), (b) motion extrapolation from RainViewer's past radar frames around the town point, and (c) NWS gridpoint data. Score each against recorded cases, then write an ADR.
 - **Nowcast domain and read model** (task): a pure `nowcast.py` giving start, end, intensity and confidence for the next 2 h; a `nowcast` block in `now.json`, refreshed at the collector's cadence or faster if the ADR says so; property tests that start comes before end and that dry yields no start.
