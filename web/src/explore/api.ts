@@ -4,6 +4,7 @@ export type Station = components["schemas"]["StationOut"];
 export type SeriesDoc = components["schemas"]["SeriesOut"];
 export type CoverageDoc = components["schemas"]["CoverageOut"];
 export type WindRoseDoc = components["schemas"]["WindRoseOut"];
+export type RecordDoc = components["schemas"]["RecordOut"];
 
 async function get<T>(path: string, params: URLSearchParams | null, signal?: AbortSignal) {
   const url = params ? `${path}?${params.toString()}` : path;
@@ -53,4 +54,23 @@ export function fetchWindRose(
     new URLSearchParams({ station, from: from.toISOString(), to: to.toISOString() }),
     signal,
   );
+}
+
+export function fetchRecord(station: string, at: Date, signal?: AbortSignal): Promise<RecordDoc> {
+  return get<RecordDoc>(
+    "/api/v1/records",
+    new URLSearchParams({ station, at: at.toISOString() }),
+    signal,
+  );
+}
+
+/** The CSV export link for one view: the raw rows, not buckets (TASK-0079). */
+export function exportHref(q: { variable: string; stations: string[]; from: Date; to: Date }) {
+  const params = new URLSearchParams({
+    variable: q.variable,
+    from: q.from.toISOString(),
+    to: q.to.toISOString(),
+  });
+  for (const s of q.stations) params.append("station", s);
+  return `/api/v1/export.csv?${params.toString()}`;
 }
