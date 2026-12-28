@@ -105,11 +105,12 @@ def defers(world: dict[str, Any]) -> None:
     assert world["doc"]["kind"] == "dry" and world["doc"]["alert"] == "Flood Watch"
 
 
-@then("the only request asked both 15-minute models for 8 slots at the town point")
+@then("the only request asked both 15-minute models for 9 slots at the town point")
 def town_request(world: dict[str, Any]) -> None:
     (request,) = world["requests"]
     params = request.url.params
     assert params["models"] == ",".join(MODELS)
     assert params["minutely_15"] == "precipitation,snowfall"
-    assert params["forecast_minutely_15"] == "8"
+    # 9 labels: the first covers the quarter-hour already past, leaving 8 ahead.
+    assert params["forecast_minutely_15"] == "9"
     assert (float(params["latitude"]), float(params["longitude"])) == (TOWN_LAT, TOWN_LON)

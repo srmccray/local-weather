@@ -116,7 +116,7 @@ The hourly collector still records `nws-alerts` too. Its write keeps alert fresh
 
 A `nowcast` job runs every 15 minutes (TASK-0088, ADR-0030):
 
-1. It makes one Open-Meteo request at the town point for `minutely_15` `precipitation` and `snowfall` from `ncep_rrfs_conus` and `gfs_hrrr`, 8 slots ahead.
+1. It makes one Open-Meteo request at the town point for `minutely_15` `precipitation` and `snowfall` from `ncep_rrfs_conus` and `gfs_hrrr`. It asks for 9 labels: the first is the current quarter-hour, whose value covers the 15 minutes already past, so 8 slots lie ahead.
 2. It archives the raw response under `raw/open-meteo-nowcast/<yyyy>/<mm>/<dd>/<started>.json.gz`.
 3. It reads the active alerts back from the published `alerts.json`, skipping any that have ended.
 4. It computes the nowcast with `forecasts/nowcast.py` and publishes `nowcast.json` alone, without a CloudFront invalidation. Read models carry `max-age=60`, and one invalidation every 15 minutes would pass the free 1,000 paths a month.

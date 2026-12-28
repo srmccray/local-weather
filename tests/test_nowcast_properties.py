@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from hypothesis import given
 from hypothesis import strategies as st
@@ -19,7 +19,7 @@ from forecasts.nowcast import (
     runs,
     slots,
 )
-from providers.open_meteo import NOWCAST_MODELS, NOWCAST_SLOTS
+from providers.open_meteo import NOWCAST_MODELS, NOWCAST_REQUEST, NOWCAST_SLOTS
 
 T0 = datetime(2026, 12, 28, 15, tzinfo=UTC)
 A, B = MODELS
@@ -78,7 +78,7 @@ def test_runs_cover_exactly_the_true_flags(flags: list[bool]) -> None:
 
 
 def test_models_match_the_provider_request() -> None:
-    assert NOWCAST_MODELS == MODELS and NOWCAST_SLOTS == 8
+    assert NOWCAST_MODELS == MODELS and NOWCAST_SLOTS == 8 and NOWCAST_REQUEST == 9
 
 
 def test_intensity_and_wet_bounds() -> None:
@@ -179,3 +179,13 @@ def test_slots_from_a_payload() -> None:
     assert slots({}, T0) == () and slots({"minutely_15": None}, T0) == ()
     short = {"minutely_15": {"time": labels[:2], f"precipitation_{A}": [0.5]}}
     assert [s.rain for s in slots(short, T0)] == [{A: 0.5}, {}]
+
+
+def test_nine_labels_from_the_current_quarter_leave_eight_ahead() -> None:
+    # At 15:09 Open-Meteo's first label is 15:00, which covers 14:45-15:00: already past.
+    now = T0 + timedelta(minutes=9)
+    labels = [(T0 + k * SLOT).strftime("%Y-%m-%dT%H:%M") for k in range(NOWCAST_REQUEST)]
+    payload = {"minutely_15": {"time": labels, f"precipitation_{A}": [0.0] * NOWCAST_REQUEST}}
+    got = slots(payload, now)
+    assert len(got) == NOWCAST_SLOTS
+    assert got[0].start == T0 and got[-1].start + SLOT == T0 + NOWCAST_SLOTS * SLOT
