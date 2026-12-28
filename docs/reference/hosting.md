@@ -52,8 +52,7 @@ The site is private (ADR-0026). `createEdgeRouting` gets platform-cdk's opt-in `
 ### The PWA behind the gate (TASK-0020)
 
 - **Manifest.** Browsers fetch a web app manifest without cookies unless the link says otherwise. Behind the gate, that fetch would get the `302`, so `index.html` links it with `crossorigin="use-credentials"`. The icons are fetched by the page, so they carry `lw_site`.
-- **Worker.** `/sw.js` is uploaded with the other static files (`public, max-age=31536000, immutable`). This is safe because a browser's update check for a worker script skips its HTTP cache by default, and every deploy invalidates `/*` at the edge.
-- **Renaming.** The manifest and icons are not hashed, so a changed icon needs a new file name.
+- **Caching.** `/sw.js`, `/manifest.webmanifest` and `/icons/*` keep their names, so the deploy uploads them with `Cache-Control: no-cache` through platform-ci's `static-revalidate-paths` input (v0.6.0, TASK-0055). Browsers revalidate them on every load, and a changed icon needs no rename. Hashed `/assets/*` stay `public, max-age=31536000, immutable`, and every deploy invalidates `/*` at the edge. To add another unhashed file, append its path to `static-revalidate-paths` in `.github/workflows/deploy.yml`.
 - **No platform-cdk change.** The gate's behaviour is unchanged.
 
 ## Security headers (TASK-0053)

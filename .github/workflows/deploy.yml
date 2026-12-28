@@ -49,6 +49,9 @@ jobs:
       smoke-spa-expect-redirect: "/api/v1/auth/resume"
       # The SPA sync runs with --delete; keep the collector's read models (TASK-0031).
       static-exclude-args: '--exclude "data/*"'
+      # Files that keep their names revalidate on every load instead of caching for a year
+      # (platform-ci v0.6.0, TASK-0055). Hashed /assets/* stay immutable.
+      static-revalidate-paths: "sw.js manifest.webmanifest icons/*"
       domain-name: ${{ vars.DOMAIN_NAME }}
       hosted-zone-id: ${{ vars.HOSTED_ZONE_ID }}
       acm-certificate-arn: ${{ vars.ACM_CERTIFICATE_ARN }}
