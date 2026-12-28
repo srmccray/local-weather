@@ -32,4 +32,17 @@ test.describe("US-0073 performance budget", () => {
     expect(js).toBeLessThanOrEqual(budget.js_gzip_bytes + JS_ALLOWANCE);
     expect(css).toBeLessThanOrEqual(budget.css_gzip_bytes + CSS_ALLOWANCE);
   });
+
+  test("the Data explorer stays out of the entry bundle (US-0076)", async ({ page }) => {
+    await page.goto("/manifest.webmanifest");
+    const html = await (await page.request.get("/")).text();
+    const entry = [...html.matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+\.(?:js|css))"/g)];
+    expect(entry.length).toBeGreaterThan(1);
+    for (const [, path] of entry) {
+      const text = await (await page.request.get(path)).text();
+      // `lw-explorer` is the explorer's own class: present only in its lazy chunk.
+      expect(text, path).not.toContain("lw-explorer");
+      expect(text, path).not.toContain("explore-pickers");
+    }
+  });
 });

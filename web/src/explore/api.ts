@@ -1,0 +1,42 @@
+import type { components } from "../api/dist/schema.generated";
+
+export type Station = components["schemas"]["StationOut"];
+export type SeriesDoc = components["schemas"]["SeriesOut"];
+export type CoverageDoc = components["schemas"]["CoverageOut"];
+
+async function get<T>(path: string, params: URLSearchParams | null, signal?: AbortSignal) {
+  const url = params ? `${path}?${params.toString()}` : path;
+  const response = await fetch(url, {
+    signal,
+    credentials: "same-origin",
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) throw new Error(`${path} ${response.status}`);
+  return (await response.json()) as T;
+}
+
+export function fetchStations(signal?: AbortSignal): Promise<Station[]> {
+  return get<Station[]>("/api/v1/stations", null, signal);
+}
+
+export function fetchSeries(
+  q: { variable: string; stations: string[]; from: Date; to: Date; buckets: number },
+  signal?: AbortSignal,
+): Promise<SeriesDoc> {
+  const params = new URLSearchParams({
+    variable: q.variable,
+    from: q.from.toISOString(),
+    to: q.to.toISOString(),
+    buckets: String(q.buckets),
+  });
+  for (const s of q.stations) params.append("station", s);
+  return get<SeriesDoc>("/api/v1/series", params, signal);
+}
+
+export function fetchCoverage(from: Date, to: Date, signal?: AbortSignal): Promise<CoverageDoc> {
+  return get<CoverageDoc>(
+    "/api/v1/coverage",
+    new URLSearchParams({ from: from.toISOString(), to: to.toISOString() }),
+    signal,
+  );
+}

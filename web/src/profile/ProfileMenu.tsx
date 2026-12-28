@@ -145,6 +145,9 @@ export function ProfileMenu() {
         <div className="profile-row profile-service">
           <StatusChip state={service} />
         </div>
+        <a className="profile-link" href="#/explore" onClick={() => close(false)}>
+          Data explorer
+        </a>
         <button type="button" className="profile-signout" onClick={signOut}>
           Sign out
         </button>

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { AlertBanner } from "./AlertBanner";
 import { MarineCard } from "./coast/MarineCard";
 import { RadarCard } from "./radar/RadarCard";
@@ -18,12 +19,17 @@ import { SectionNav } from "./layout/SectionNav";
 import { SkyCard } from "./SkyCard";
 import { ThemeProvider } from "./ThemeContext";
 import { UnitsProvider } from "./UnitsContext";
+import { useIsExplore } from "./explore/route";
+
+/** The Data explorer, a separate chunk loaded only on `#/explore` (TASK-0076, ADR-0028). */
+const Explorer = lazy(() => import("./explore/Explorer"));
 
 export const PUBLIC_LOCATION_LABEL = "Greenbank, WA";
 
 export function App() {
   const ready = useFirstPaint();
-  useReveal(ready);
+  const exploring = useIsExplore();
+  useReveal(ready && !exploring);
   return (
     <UnitsProvider>
       <ThemeProvider>
@@ -39,51 +45,58 @@ export function App() {
             <ProfileMenu />
             <Tideline />
           </header>
-          <SectionNav ready={ready} />
-          {!ready && <CardsPlaceholder />}
-          <main className="shell-main dashboard" id="main" hidden={!ready}>
-            <section id="now" className="dash-section" aria-labelledby="now-heading">
-              <div className="section-grid">
-                <AlertBanner />
-                <Hero />
-                <Next48 />
-                <Outlook />
-              </div>
-            </section>
-            <section id="coast" className="dash-section" aria-labelledby="coast-heading">
-              <h2 id="coast-heading" className="section-title">
-                Coast
-              </h2>
-              <div className="section-grid">
-                <TideCard />
-                <MarineCard />
-                <RadarCard />
-              </div>
-            </section>
-            <section id="sky" className="dash-section" aria-labelledby="sky-section-heading">
-              <h2 id="sky-section-heading" className="section-title">
-                Sky
-              </h2>
-              <div className="section-grid">
-                <SkyCard />
-              </div>
-            </section>
-            <section
-              id="climate"
-              className="dash-section"
-              aria-labelledby="climate-section-heading"
-            >
-              <h2 id="climate-section-heading" className="section-title">
-                Climate
-              </h2>
-              <div className="section-grid">
-                <ClimateCard />
-                <WaterYearCard />
-                <HistoryHeatmap />
-                <VerificationCard />
-              </div>
-            </section>
-          </main>
+          {exploring && (
+            <Suspense fallback={<p className="shell-main">Loading the data explorer…</p>}>
+              <Explorer />
+            </Suspense>
+          )}
+          {!exploring && <SectionNav ready={ready} />}
+          {!exploring && !ready && <CardsPlaceholder />}
+          {!exploring && (
+            <main className="shell-main dashboard" id="main" hidden={!ready}>
+              <section id="now" className="dash-section" aria-labelledby="now-heading">
+                <div className="section-grid">
+                  <AlertBanner />
+                  <Hero />
+                  <Next48 />
+                  <Outlook />
+                </div>
+              </section>
+              <section id="coast" className="dash-section" aria-labelledby="coast-heading">
+                <h2 id="coast-heading" className="section-title">
+                  Coast
+                </h2>
+                <div className="section-grid">
+                  <TideCard />
+                  <MarineCard />
+                  <RadarCard />
+                </div>
+              </section>
+              <section id="sky" className="dash-section" aria-labelledby="sky-section-heading">
+                <h2 id="sky-section-heading" className="section-title">
+                  Sky
+                </h2>
+                <div className="section-grid">
+                  <SkyCard />
+                </div>
+              </section>
+              <section
+                id="climate"
+                className="dash-section"
+                aria-labelledby="climate-section-heading"
+              >
+                <h2 id="climate-section-heading" className="section-title">
+                  Climate
+                </h2>
+                <div className="section-grid">
+                  <ClimateCard />
+                  <WaterYearCard />
+                  <HistoryHeatmap />
+                  <VerificationCard />
+                </div>
+              </section>
+            </main>
+          )}
         </HeroSnapshotProvider>
       </ThemeProvider>
     </UnitsProvider>

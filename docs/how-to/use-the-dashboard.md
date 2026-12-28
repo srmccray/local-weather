@@ -84,6 +84,16 @@ The last card in Climate scores each forecast source against what the airport st
 
 The footnote names the stations and the window. The scores describe the past, so treat them as a model, not a guarantee.
 
+## Explore the data
+
+Open the profile menu and choose **Data explorer** to see the stored data behind the cards.
+
+1. **Variable.** Pick a station observation, such as temperature or wind gust, or a daily-history value, such as daily high or daily rain.
+2. **Stations.** Tick up to four. For daily values these are the history sources: ERA5, ACIS Coupeville, CoCoRaHS Greenbank and our own rollups.
+3. **Range.** Pick a preset (24 h, 7 d, 30 d, 1 y or All), or set From and To dates.
+
+The address bar holds the whole view, so bookmarking it, or reloading, brings back the same chart. **← Dashboard** or Back returns to the cards.
+
 ## Install and offline
 
 On an iPhone, open the site in Safari, tap **Share**, then **Add to Home Screen**. On Android, open it in Chrome and choose **Install app** (or **Add to Home screen**) from the menu. It then opens full screen, like an app.
