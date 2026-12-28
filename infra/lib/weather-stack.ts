@@ -212,6 +212,17 @@ export class WeatherStack extends cdk.Stack {
       enabled: props.collectScheduleEnabled ?? false,
     });
 
+    // Rain nowcast (TASK-0088, ADR-0030): Open-Meteo only, no database, no invalidation.
+    createScheduledInvocation(this, {
+      serviceName: SERVICE_NAME,
+      stage,
+      name: "nowcast",
+      target: liveAlias,
+      expression: "rate(15 minutes)",
+      payload: { job: "nowcast" },
+      enabled: props.collectScheduleEnabled ?? false,
+    });
+
     // History top-up (TASK-0016): resumes the backfill each day, time-boxed to the Lambda.
     createScheduledInvocation(this, {
       serviceName: SERVICE_NAME,

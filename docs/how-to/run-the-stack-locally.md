@@ -30,6 +30,7 @@ The dashboard reads static JSON from `/data/` (TASK-0031). To produce it locally
 
 ```bash
 uv run python scripts/dev.py collect --offline   # same --db flag as up
+uv run python scripts/dev.py nowcast --offline   # nowcast.json only (TASK-0088)
 ```
 
 The dashboard reads only these files, so run `collect` once before `up` to see the hero. Without them the hero says "No observations yet." The `US`/`Metric` toggle in the header is remembered per browser.

@@ -47,7 +47,7 @@ HISTORY_ROWS = 2000
 
 
 class ReadModelSink(Protocol):
-    async def publish(self, files: Mapping[str, bytes]) -> None: ...
+    async def publish(self, files: Mapping[str, bytes], *, invalidate: bool = True) -> None: ...
 
     async def read(self, name: str) -> bytes | None:
         """The published file, or ``None`` when it has not been published yet."""
@@ -58,7 +58,7 @@ class FileSink:
     def __init__(self, root: Path) -> None:
         self.root = root
 
-    async def publish(self, files: Mapping[str, bytes]) -> None:
+    async def publish(self, files: Mapping[str, bytes], *, invalidate: bool = True) -> None:
         self.root.mkdir(parents=True, exist_ok=True)
         for name, body in files.items():
             temp = self.root / f".{name}.tmp"
@@ -78,7 +78,7 @@ class S3Sink:
         self.cloudfront, self.distribution_id = cloudfront, distribution_id
         self.invalidation_path = f"/{self.prefix}/*" if self.prefix else "/*"
 
-    async def publish(self, files: Mapping[str, bytes]) -> None:
+    async def publish(self, files: Mapping[str, bytes], *, invalidate: bool = True) -> None:
         for name, body in files.items():
             await asyncio.to_thread(
                 self.s3.put_object,
@@ -88,7 +88,8 @@ class S3Sink:
                 ContentType="application/json",
                 CacheControl=CACHE_CONTROL,
             )
-        if self.distribution_id:
+        # The nowcast skips invalidation: read models carry max-age=60 (ADR-0030 §6).
+        if self.distribution_id and invalidate:
             # One file (the alert poller) invalidates only itself; a full publish uses /data/*.
             single = len(files) == 1
             paths = [self.file_path(next(iter(files)))] if single else [self.invalidation_path]

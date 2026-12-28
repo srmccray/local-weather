@@ -105,7 +105,7 @@ def scheduled(module: ModuleType) -> dict[str, Any]:
 def check_jobs(jobs: dict[str, Any]) -> None:
     assert jobs["heartbeat"] == {"job": "heartbeat", "status": "ok", "version": "0.1.0"}
     assert (
-        "registered: ['alerts', 'backfill', 'collect', 'heartbeat', 'prune', 'verify']"
+        "registered: ['alerts', 'backfill', 'collect', 'heartbeat', 'nowcast', 'prune', 'verify']"
         in jobs["nope"]
     )
 
