@@ -27,6 +27,7 @@ export function HistoryHeatmap() {
   const [metric, setMetric] = useState<Metric>("temperature");
   const [focus, setFocus] = useState<number | null>(null);
   const [open, setOpen] = useState<HistoryDay | null>(null);
+  const [picked, setPicked] = useState("");
   const dialog = useDialog();
   const grid = useRef<HTMLDivElement>(null);
   const days = data?.days ?? [];
@@ -139,6 +140,28 @@ export function HistoryHeatmap() {
           : "Colour: the day's rain (darker is wetter)."}{" "}
         Hollow days have no record.
       </p>
+      <form
+        className="history-pick"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const day = days.find((d) => d.date === picked);
+          if (day) show(day);
+        }}
+      >
+        {/* The heatmap's cells are small; this is their full-size equivalent (WCAG 2.5.8). */}
+        <label htmlFor="history-pick-date">Open a day</label>
+        <input
+          id="history-pick-date"
+          type="date"
+          min={dates[0]}
+          max={dates[dates.length - 1]}
+          value={picked}
+          onChange={(e) => setPicked(e.target.value)}
+        />
+        <button type="submit" disabled={!days.some((d) => d.date === picked)}>
+          Open
+        </button>
+      </form>
       {gaps && (
         <p className="history-coverage" data-warn={gaps.warn || undefined}>
           {gaps.text}
