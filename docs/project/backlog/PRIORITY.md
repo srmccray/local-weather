@@ -84,3 +84,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0083 (Refined)**: [`0083-add-soil-temperature-and-the-garden-card`](refined/0083-add-soil-temperature-and-the-garden-card.md)
 - **TASK-0084 (Refined)**: [`0084-find-good-day-for-windows-for-mowing-painting-and-kayaking`](refined/0084-find-good-day-for-windows-for-mowing-painting-and-kayaking.md)
 - **TASK-0085 (Refined)**: [`0085-show-the-good-day-for-planner-in-the-outlook`](refined/0085-show-the-good-day-for-planner-in-the-outlook.md)
+- **SPIKE-0086 (Graduated)**: [`0086-spike-choose-the-rain-nowcast-method`](complete/0086-spike-choose-the-rain-nowcast-method.md) · sequence `TASK-0086`
+- **TASK-0087 (Refined)**: [`0087-compute-the-two-hour-rain-nowcast`](refined/0087-compute-the-two-hour-rain-nowcast.md)
+- **TASK-0088 (Refined)**: [`0088-publish-the-nowcast-every-15-minutes`](refined/0088-publish-the-nowcast-every-15-minutes.md)
+- **TASK-0089 (Refined)**: [`0089-show-the-nowcast-strip-in-the-hero`](refined/0089-show-the-nowcast-strip-in-the-hero.md)

@@ -34,6 +34,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **O5: Polish** | `feat/m9-polish` | TASK-0071, TASK-0072: Calmer freshness and alerts; the accessibility pass | O4 | Complete (#67) |
 | **Q: Data explorer** | `feat/m10-data-explorer` | TASK-0075 series/coverage API, TASK-0076 page shell, TASK-0077 time series + coverage matrix, TASK-0078 calendar + wind rose, TASK-0079 raw viewer + CSV export (SPIKE-0074, ADR-0028) | N | Complete (#78, #80) |
 | **R: Garden & outdoor** | `feat/m11-garden` | TASK-0081 frost tonight, TASK-0082 degree days + chill hours, TASK-0083 soil temperature + Garden card, TASK-0084 planner windows, TASK-0085 planner in the outlook (SPIKE-0080, ADR-0029) | Q | — |
+| **S: Rain nowcast** | `feat/m12-nowcast` | TASK-0087 nowcast domain, TASK-0088 15-minute nowcast job, TASK-0089 hero strip (SPIKE-0086, ADR-0030) | R | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -130,3 +131,9 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Add soil temperature and the Garden card (`TASK-0083`)**
 - **Find “good day for” windows for mowing, painting and kayaking (`TASK-0084`)**
 - **Show the “good day for” planner in the outlook (`TASK-0085`)**
+
+## Milestone 12 (Refined): Hyperlocal Rain Nowcast (`PRD-0013`; `SPIKE-0086`, `TASK-0087` to `TASK-0089`)
+- **Spike: Choose the rain nowcast method (`SPIKE-0086`)**
+- **Compute the two-hour rain nowcast (`TASK-0087`)**
+- **Publish the nowcast every 15 minutes (`TASK-0088`)**
+- **Show the nowcast strip in the hero (`TASK-0089`)**
