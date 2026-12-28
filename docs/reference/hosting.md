@@ -61,7 +61,7 @@ The site is private (ADR-0026). `createEdgeRouting` gets platform-cdk's opt-in `
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | the policy in `web/csp.json`. While its `reportOnly` is `true`, it is sent as `Content-Security-Policy-Report-Only` instead |
+| `Content-Security-Policy` | the policy in `web/csp.json`, enforced since 2026-12-27 after a report-only deploy showed no violations on the live dashboard. Setting `reportOnly` to `true` sends it as `Content-Security-Policy-Report-Only` instead |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
