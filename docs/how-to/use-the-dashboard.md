@@ -94,6 +94,17 @@ The Garden card in the Climate section shows the season so far and the soil:
 
 Tonight's frost risk appears in the hero sentence, for example "Frost likely after 2 AM (low 31°F, clear and calm)". [Garden numbers](../explanation/garden-numbers.md) explains the rules.
 
+## Rain in the next two hours
+
+Under the hero sentence, a strip of 8 bars shows the next 2 hours of rain, one bar per 15 minutes, with a sentence:
+
+- "Light rain starting in about 15 min, easing by 3:40 PM": the start (rounded to 5 minutes) and when it eases.
+- "Moderate rain now, continuing past 5:15 PM": it is raining and the models see no end within 2 hours.
+- "Showers possible in the next 2 hours": scattered cells, or the two models disagree. No start time is given, because none would be honest. "(low confidence)" marks an unsure nowcast.
+- "No rain in the next 2 hours". While a flood or winter alert is active for Island County, it reads "No rain shown in the next 2 hours; a Flood Watch is in effect" instead.
+
+It refreshes every 15 minutes and disappears when it is more than 45 minutes old. [The rain nowcast](../explanation/rain-nowcast.md) explains where it comes from.
+
 ## Plan an outdoor job
 
 The 7-day outlook ends with **Good day for…**: the next window for mowing, painting and kayaking, for example "Painting: tomorrow 11 AM–4 PM".

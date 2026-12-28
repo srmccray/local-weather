@@ -7,9 +7,11 @@
  * and otherwise triggers the session-lost redirect (TASK-0040).
  */
 import type { Garden, Planner } from "./gardenModels";
+import type { Nowcast } from "./nowcastModel";
 import { apiFetch } from "./session";
 
 export type { Garden, Planner, PlannerActivity, PlannerWindow } from "./gardenModels";
+export type { Nowcast, NowcastSlot } from "./nowcastModel";
 
 export type SourceFreshness = {
   source: string;
@@ -396,6 +398,8 @@ export type ReadModels = {
   "garden.json": Envelope & Partial<Garden>;
   /** "Good day for…" windows per activity (TASK-0084). */
   "planner.json": Envelope & Partial<Planner>;
+  /** The next 2 hours of rain, refreshed every 15 minutes (TASK-0088). */
+  "nowcast.json": Envelope & Partial<Nowcast>;
 };
 
 /** One source and model at one lead: MAE and bias in °C (TASK-0057). */
