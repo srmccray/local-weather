@@ -28,11 +28,16 @@ test.describe("US-0061 profile menu", () => {
     const menu = page.getByRole("dialog", { name: "Profile and settings" });
     await settledMenu(page);
     await expect(page.getByRole("button", { name: "US", exact: true })).toBeFocused();
-    const names = ["Metric", "System", "Day", "Night", "Sign out"];
+    const names = ["Metric", "System", "Day", "Night"];
     for (const name of names) {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("button", { name, exact: true })).toBeFocused();
     }
+    // The Data explorer link (TASK-0076) sits just before Sign out.
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Data explorer" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeFocused();
     expect(await blocking(page)).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();

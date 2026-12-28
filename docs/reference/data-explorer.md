@@ -2,7 +2,9 @@
 
 The Data Explorer is the owner's view of everything the collector has stored: every station, every daily-history source and every ingestion run, not just the read models the dashboard cards show (PRD-0016, [ADR-0028](../project/adrs/accepted/adr-0028-data-explorer-views-and-query-api.md)). It is read-only and owner-only.
 
-This page grows with each Group Q slice. TASK-0075 adds the query API.
+This page grows with each Group Q slice:
+- TASK-0075 adds the query API.
+- TASK-0076 adds the page (see [Web Frontend](web-frontend.md#data-explorer-task-0076) and the how-to "Use the dashboard").
 
 ## Query API (TASK-0075)
 

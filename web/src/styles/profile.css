@@ -126,6 +126,14 @@
   justify-content: flex-start;
 }
 
+.profile-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: var(--space-3);
+  color: var(--accent);
+}
+
 .profile-signout {
   width: 100%;
   min-height: 2.75rem;

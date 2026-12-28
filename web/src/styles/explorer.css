@@ -1,0 +1,121 @@
+/* The Data explorer (TASK-0076). Loaded with the lazy chunk, never with the dashboard. */
+.explorer {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.explore-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.explore-head h2 {
+  margin: 0;
+  font-size: var(--type-title);
+}
+
+.explore-back {
+  color: var(--accent);
+}
+
+.explore-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+
+.explore-field {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.explore-field > span,
+.explore-field legend {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  padding: 0;
+}
+
+.explore-field select,
+.explore-date input {
+  font: inherit;
+  min-height: 2.75rem;
+  max-width: 100%;
+}
+
+.explore-stations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.explore-stations legend {
+  width: 100%;
+}
+
+.explore-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.75rem;
+}
+
+.explore-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.explore-range legend {
+  width: 100%;
+}
+
+.explore-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.explore-presets button {
+  font: inherit;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.explore-presets button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--surface-card);
+  border-color: var(--accent);
+}
+
+.explore-date {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.explore-panels {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+
+.explore-summary {
+  margin: 0;
+  color: var(--text-secondary);
+}

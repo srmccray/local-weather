@@ -125,6 +125,15 @@ The site is private (ADR-0026). In production CloudFront redirects unsigned page
 - **Manifest.** `public/manifest.webmanifest`, linked with `crossorigin="use-credentials"` because the page paths are gated. Icons come from `scripts/build_icons.py`, and `tests/test_icons_properties.py` checks that the committed files match it.
 - **e2e.** `e2e/pwa.spec.ts` runs in the `pwa` Playwright project against `vite preview` (port 4173), with routes on the context so the worker's own fetches are stubbed.
 
+## Data explorer (TASK-0076)
+
+The owner's Data page lives at `/#/explore` (ADR-0028). It is a hash route, so the edge and the session gate need no change, and `/data/*` stays the read-model path.
+
+- **Routing.** `explore/route.ts` holds the view in the hash (`v` variable, `s` stations, `r` preset or `from`/`to` dates, `b` brush, `view`). `useIsExplore()` switches `App.tsx` between the dashboard and the explorer. `useHashView()` rewrites the hash in place with `replaceState`, so picking things adds no history entries.
+- **Lazy loading.** `App.tsx` loads `explore/Explorer.tsx` with `React.lazy`, and the explorer imports its own `styles/explorer.css`. Both land in their own chunk. `e2e/budget.spec.ts` checks that no entry file contains the explorer's `lw-explorer` marker.
+- **Ways in and out.** The profile menu's "Data explorer" link pushes `#/explore`, so Back and "← Dashboard" both return to the dashboard. The dashboard is unmounted while exploring, so there is only ever one `<main id="main">`.
+- **Data.** `explore/api.ts` calls `/api/v1/stations`, `/series` and `/coverage` with the generated OpenAPI types ([Data Explorer](data-explorer.md)).
+
 ## Dashboard
 
 Cards read the static read models through `useReadModel(name)` (`web/src/useReadModel.ts`). It refreshes every 5 minutes and on `visibilitychange`, and keeps the last good document when a refresh fails. See [Use the dashboard](../how-to/use-the-dashboard.md).
