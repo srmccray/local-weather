@@ -94,6 +94,16 @@ The Garden card in the Climate section shows the season so far and the soil:
 
 Tonight's frost risk appears in the hero sentence, for example "Frost likely after 2 AM (low 31°F, clear and calm)". [Garden numbers](../explanation/garden-numbers.md) explains the rules.
 
+## Plan an outdoor job
+
+The 7-day outlook ends with **Good day for…**: the next window for mowing, painting and kayaking, for example "Painting: tomorrow 11 AM–4 PM".
+
+1. Find the activity. Its time is the first run of forecast hours that keeps every rule for it, at least as long as the job needs: 2 hours for mowing and kayaking, 4 for painting.
+2. Select the time to open that day's detail sheet, and check the hourly chart, the narrative and the tides.
+3. If no window fits, the line says why. For example, "No kayaking window fits this week: a small craft advisory is up."
+
+The rules are listed in [Garden numbers](../explanation/garden-numbers.md#good-day-for-task-0084). Mowing also waits out 24 hours after measurable rain, observed or forecast.
+
 ## Explore the data
 
 Open the profile menu and choose **Data explorer** to see the stored data behind the cards.

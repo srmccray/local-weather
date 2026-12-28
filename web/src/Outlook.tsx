@@ -5,6 +5,7 @@ import { temperatureValue } from "./lib/units";
 import { useReadModel } from "./useReadModel";
 import { useCallback, useRef, useState } from "react";
 import { DaySheet } from "./outlook/DaySheet";
+import { GoodDay } from "./outlook/GoodDay";
 
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
 
@@ -20,10 +21,17 @@ export function Outlook() {
   const { units } = useUnits();
   const [open, setOpen] = useState<number | null>(null);
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
-  // Closing returns focus to the row of the day last shown, wherever navigation went.
+  // A "Good day for…" window that opened the sheet gets focus back (TASK-0085).
+  const opener = useRef<HTMLElement | null>(null);
+  // Otherwise closing returns focus to the row of the day last shown, wherever navigation went.
   const onClose = useCallback((i: number) => {
     setOpen(null);
-    rows.current[i]?.focus();
+    (opener.current ?? rows.current[i])?.focus();
+    opener.current = null;
+  }, []);
+  const openFrom = useCallback((i: number, from: HTMLElement) => {
+    opener.current = from;
+    setOpen(i);
   }, []);
   const days = data?.days ?? [];
   const scale = weekScale(days, units);
@@ -86,6 +94,7 @@ export function Outlook() {
           );
         })}
       </ul>
+      <GoodDay days={days} onOpen={openFrom} />
       <DaySheet days={days} index={open} onIndex={setOpen} onClose={onClose} />
       <p className="outlook-afd">
         <a href={AFD_URL} target="_blank" rel="noopener noreferrer">

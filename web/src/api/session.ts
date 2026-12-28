@@ -75,7 +75,11 @@ function isAuthControl(path: string): boolean {
   return AUTH_CONTROL.some((p) => path.startsWith(p));
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}, allowRefresh = true): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+  allowRefresh = true,
+): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (UNSAFE_METHODS.has((init.method ?? "GET").toUpperCase())) {

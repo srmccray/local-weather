@@ -19,7 +19,9 @@ const json = (body: unknown, status = 200) =>
 
 function setCsrf(value: string | null) {
   document.cookie =
-    value === null ? "csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/" : `csrf_token=${value}; path=/`;
+    value === null
+      ? "csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+      : `csrf_token=${value}; path=/`;
 }
 
 beforeEach(() => setCsrf("tok%2B1"));
@@ -53,7 +55,9 @@ describe("owner session client (TASK-0007)", () => {
 
   it("a failed refresh surfaces the original 401 and retries only once", async () => {
     const fetchMock = vi.fn<typeof fetch>((input) =>
-      String(input) === "/api/v1/auth/refresh" ? json({ detail: "no" }, 401) : json({ detail: "expired" }, 401),
+      String(input) === "/api/v1/auth/refresh"
+        ? json({ detail: "no" }, 401)
+        : json({ detail: "expired" }, 401),
     );
     vi.stubGlobal("fetch", fetchMock);
     await expect(apiFetch("/api/v1/x")).rejects.toMatchObject({
@@ -95,12 +99,16 @@ describe("owner session client (TASK-0007)", () => {
 
   it("sends X-CSRF-Token on unsafe methods only and handles 204", async () => {
     const fetchMock = vi.fn<typeof fetch>((input) =>
-      String(input).endsWith("/logout") ? Promise.resolve(new Response(null, { status: 204 })) : json({}),
+      String(input).endsWith("/logout")
+        ? Promise.resolve(new Response(null, { status: 204 }))
+        : json({}),
     );
     vi.stubGlobal("fetch", fetchMock);
     await expect(logout()).resolves.toBeUndefined();
     await apiFetch("/api/v1/location");
-    const [logoutInit, getInit] = fetchMock.mock.calls.map(([, init]) => new Headers(init?.headers));
+    const [logoutInit, getInit] = fetchMock.mock.calls.map(
+      ([, init]) => new Headers(init?.headers),
+    );
     expect(logoutInit.get("X-CSRF-Token")).toBe("tok+1");
     expect(getInit.get("X-CSRF-Token")).toBeNull();
     expect(fetchMock.mock.calls[0][1]).toMatchObject({
