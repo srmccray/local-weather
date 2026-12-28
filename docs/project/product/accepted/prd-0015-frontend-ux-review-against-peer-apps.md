@@ -1,7 +1,7 @@
 ---
 id: '0015'
 title: Front-End UX Review Against Peer Apps
-status: Idea
+status: Accepted
 created: 2026-12-27
 target_persona: Quinn
 component: web
@@ -42,9 +42,20 @@ component: web
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0095`: Keep chart labels legible at every width](../../user_stories/accepted/us-0095-keep-chart-labels-legible-at-every-width.md)
+- [`US-0096`: Meet the 24 px target size](../../user_stories/accepted/us-0096-meet-the-24-px-target-size.md)
+- [`US-0097`: Say king tide tonight in the tide summary](../../user_stories/accepted/us-0097-say-king-tide-tonight-in-the-tide-summary.md)
+- [`US-0098`: Shorten the alert banner](../../user_stories/accepted/us-0098-shorten-the-alert-banner.md)
+- [`US-0099`: Summarise the last 30 days](../../user_stories/accepted/us-0099-summarise-the-last-30-days.md)
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Candidate Slices (filed on acceptance, 2026-12-28)
+
+SPIKE-0094 ran the site-side review and graduated its top five findings into TASK-0095 to TASK-0099 (Group U). See [the review](../../../explanation/ux-review-2027.md).
+
+- **Outcome 1 is partly open.** Four of the eight peers (Apple Weather, Carrot Weather, Flowx and a tide app) are phone apps, and time-to-answer needs a person with a phone. The review records steps-to-answer for this site; the owner fills in the peer timings in the review's table, and any new finding becomes a candidate slice.
+- **Not filed yet:** the phone hero's wind compass sits alone on its own row (about 90 px of the first screen).
+
+### As proposed
 
 - **SPIKE: full UI/UX review against peer weather and tide apps** (spike): run the heuristic review, the task benchmark and an accessibility walk-through on phone and desktop. Write `docs/explanation/ux-review-2027.md` and file the ranked findings as candidate slices.
 - **Fix the top findings** (task group): refined from the spike's ranked list when this PRD is accepted.

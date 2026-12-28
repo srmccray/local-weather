@@ -92,3 +92,9 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0091 (Refined)**: [`0091-add-the-backdrop-layer-picker-and-live-sky-theme`](refined/0091-add-the-backdrop-layer-picker-and-live-sky-theme.md)
 - **TASK-0092 (Refined)**: [`0092-add-the-seasons-backdrop`](refined/0092-add-the-seasons-backdrop.md)
 - **TASK-0093 (Refined)**: [`0093-add-the-tideline-backdrop`](refined/0093-add-the-tideline-backdrop.md)
+- **SPIKE-0094 (Graduated)**: [`0094-spike-review-the-dashboard-against-peer-apps`](complete/0094-spike-review-the-dashboard-against-peer-apps.md) · sequence `TASK-0094`
+- **TASK-0095 (Refined)**: [`0095-keep-chart-labels-legible-at-every-width`](refined/0095-keep-chart-labels-legible-at-every-width.md)
+- **TASK-0096 (Refined)**: [`0096-meet-the-24-px-target-size`](refined/0096-meet-the-24-px-target-size.md)
+- **TASK-0097 (Refined)**: [`0097-say-king-tide-tonight-in-the-tide-summary`](refined/0097-say-king-tide-tonight-in-the-tide-summary.md)
+- **TASK-0098 (Refined)**: [`0098-shorten-the-alert-banner`](refined/0098-shorten-the-alert-banner.md)
+- **TASK-0099 (Refined)**: [`0099-summarise-the-last-30-days`](refined/0099-summarise-the-last-30-days.md)
