@@ -149,3 +149,43 @@ class HistoryStore:
         query = sa.select(daily_history.c.source, sa.func.count()).group_by(daily_history.c.source)
         async with self.engine.connect() as conn:
             return {source: int(n) for source, n in (await conn.execute(query)).all()}
+
+    async def daily_series(
+        self, source: str, column: str, start: date, end: date
+    ) -> list[tuple[date, float]]:
+        """``(day, value)`` for one history source and column, for the Data Explorer."""
+        value = daily_history.c[column]
+        query = (
+            sa.select(daily_history.c.day, value)
+            .where(
+                daily_history.c.source == source,
+                daily_history.c.day.between(start, end),
+                value.is_not(None),
+            )
+            .order_by(daily_history.c.day)
+        )
+        async with self.engine.connect() as conn:
+            return [(d, v) for d, v in await conn.execute(query)]
+
+    async def sources(
+        self, columns: Sequence[str]
+    ) -> list[tuple[str, date, date, int, tuple[str, ...]]]:
+        """Each history source: first and last day, row count, and the ``columns`` it fills."""
+        counts = [sa.func.count(daily_history.c[c]) for c in columns]
+        query = (
+            sa.select(
+                daily_history.c.source,
+                sa.func.min(daily_history.c.day),
+                sa.func.max(daily_history.c.day),
+                sa.func.count(),
+                *counts,
+            )
+            .group_by(daily_history.c.source)
+            .order_by(daily_history.c.source)
+        )
+        async with self.engine.connect() as conn:
+            rows = (await conn.execute(query)).all()
+        return [
+            (r[0], r[1], r[2], r[3], tuple(c for c, n in zip(columns, r[4:], strict=True) if n))
+            for r in rows
+        ]

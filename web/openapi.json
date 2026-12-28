@@ -183,6 +183,82 @@
         "title": "AlertOut",
         "type": "object"
       },
+      "BucketOut": {
+        "properties": {
+          "first": {
+            "title": "First",
+            "type": "number"
+          },
+          "last": {
+            "title": "Last",
+            "type": "number"
+          },
+          "max": {
+            "title": "Max",
+            "type": "number"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "min": {
+            "title": "Min",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "t": {
+            "format": "date-time",
+            "title": "T",
+            "type": "string"
+          }
+        },
+        "required": [
+          "t",
+          "min",
+          "max",
+          "mean",
+          "first",
+          "last",
+          "n"
+        ],
+        "title": "BucketOut",
+        "type": "object"
+      },
+      "CellOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "missed": {
+            "title": "Missed",
+            "type": "boolean"
+          },
+          "t": {
+            "format": "date-time",
+            "title": "T",
+            "type": "string"
+          }
+        },
+        "required": [
+          "t",
+          "counts",
+          "late",
+          "missed"
+        ],
+        "title": "CellOut",
+        "type": "object"
+      },
       "ClimateNormal": {
         "properties": {
           "precip_mm": {
@@ -427,6 +503,34 @@
           "new_record"
         ],
         "title": "ClimateTodayOut",
+        "type": "object"
+      },
+      "CoverageOut": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderOut"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "providers"
+        ],
+        "title": "CoverageOut",
         "type": "object"
       },
       "CurrentOut": {
@@ -1601,6 +1705,58 @@
         "title": "ObservationOut",
         "type": "object"
       },
+      "PointOut": {
+        "properties": {
+          "t": {
+            "format": "date-time",
+            "title": "T",
+            "type": "string"
+          },
+          "v": {
+            "title": "V",
+            "type": "number"
+          }
+        },
+        "required": [
+          "t",
+          "v"
+        ],
+        "title": "PointOut",
+        "type": "object"
+      },
+      "ProviderOut": {
+        "properties": {
+          "cadence_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cadence H"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/CellOut"
+            },
+            "title": "Hours",
+            "type": "array"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "cadence_h",
+          "hours"
+        ],
+        "title": "ProviderOut",
+        "type": "object"
+      },
       "RainScore": {
         "properties": {
           "brier": {
@@ -1726,6 +1882,54 @@
         "title": "ReadingOut",
         "type": "object"
       },
+      "SeriesOut": {
+        "properties": {
+          "buckets": {
+            "title": "Buckets",
+            "type": "integer"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/StationSeries"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "variable": {
+            "title": "Variable",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable",
+          "unit",
+          "kind",
+          "start",
+          "end",
+          "buckets",
+          "series"
+        ],
+        "title": "SeriesOut",
+        "type": "object"
+      },
       "SourceFreshness": {
         "description": "Collection health for one source: ``fresh``, ``stale`` or ``never``.",
         "properties": {
@@ -1821,6 +2025,97 @@
           "model"
         ],
         "title": "SourceModel",
+        "type": "object"
+      },
+      "StationOut": {
+        "properties": {
+          "first": {
+            "format": "date-time",
+            "title": "First",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "last": {
+            "format": "date-time",
+            "title": "Last",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          },
+          "variables": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Variables",
+            "type": "array"
+          }
+        },
+        "required": [
+          "station",
+          "kind",
+          "first",
+          "last",
+          "n",
+          "variables"
+        ],
+        "title": "StationOut",
+        "type": "object"
+      },
+      "StationSeries": {
+        "properties": {
+          "buckets": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BucketOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buckets"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PointOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          }
+        },
+        "required": [
+          "station",
+          "n",
+          "points",
+          "buckets"
+        ],
+        "title": "StationSeries",
         "type": "object"
       },
       "StorageReport": {
@@ -2931,6 +3226,65 @@
         ]
       }
     },
+    "/api/v1/coverage": {
+      "get": {
+        "description": "Runs per provider per UTC hour over ``[from, to)`` (at most 31 days): counts by\nstatus, runs that came more than half a cadence late, and due slots with no run.",
+        "operationId": "get_coverage_api_v1_coverage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Get Coverage",
+        "tags": [
+          "explorer"
+        ]
+      }
+    },
     "/api/v1/forecast/daily": {
       "get": {
         "description": "Local-day rollup of the latest vintage for the next 7 days.",
@@ -3355,6 +3709,129 @@
         "summary": "List Observations",
         "tags": [
           "observations"
+        ]
+      }
+    },
+    "/api/v1/series": {
+      "get": {
+        "description": "One variable for up to 4 stations over ``[from, to]``. Each station is raw points\nwhen it has no more rows than ``buckets`` (at most 1,000), else M4 buckets.\nObservations span at most 400 days; ``daily.*`` variables any range.",
+        "operationId": "get_series_api_v1_series_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "variable",
+            "required": true,
+            "schema": {
+              "title": "Variable",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "station",
+            "required": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 4,
+              "minItems": 1,
+              "title": "Station",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "buckets",
+            "required": false,
+            "schema": {
+              "default": 300,
+              "title": "Buckets",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Get Series",
+        "tags": [
+          "explorer"
+        ]
+      }
+    },
+    "/api/v1/stations": {
+      "get": {
+        "description": "Observation stations and daily-history sources, with their spans and variables.",
+        "operationId": "get_stations_api_v1_stations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StationOut"
+                  },
+                  "title": "Response Get Stations Api V1 Stations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Get Stations",
+        "tags": [
+          "explorer"
         ]
       }
     },

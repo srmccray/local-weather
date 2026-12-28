@@ -1,0 +1,99 @@
+"""Read-only queries behind the Data Explorer (TASK-0075, ADR-0028).
+
+Narrow selects only: ``(time, value)`` for one station and column, the station summary, and
+the run ledger for a window. Bucketing happens in ``analytics.series``, the same code on
+SQLite in tests and Postgres in prod.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+import sqlalchemy as sa
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from observations.tables import ingestion_runs, observations
+
+
+def _aware(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+
+@dataclass(frozen=True)
+class StationSummary:
+    station: str
+    first: datetime
+    last: datetime
+    n: int
+    #: Columns with at least one non-null value.
+    variables: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class LedgerRun:
+    provider: str
+    started_at: datetime
+    status: str
+
+
+class ExploreStore:
+    def __init__(self, engine: AsyncEngine) -> None:
+        self.engine = engine
+
+    async def series_rows(
+        self, station: str, column: str, start: datetime, end: datetime
+    ) -> list[tuple[datetime, float | None]]:
+        """``(observed_at, value)`` for one station in ``[start, end]``, from any source."""
+        value = observations.c[column]
+        query = (
+            sa.select(observations.c.observed_at, value)
+            .where(
+                observations.c.station == station,
+                observations.c.observed_at >= start,
+                observations.c.observed_at <= end,
+                value.is_not(None),
+            )
+            .order_by(observations.c.observed_at)
+        )
+        async with self.engine.connect() as conn:
+            return [(_aware(t), v) for t, v in await conn.execute(query)]
+
+    async def stations(self, columns: tuple[str, ...]) -> list[StationSummary]:
+        """Every station with its first and last report and the ``columns`` it has filled."""
+        counts = [sa.func.count(observations.c[c]).label(c) for c in columns]
+        query = (
+            sa.select(
+                observations.c.station,
+                sa.func.min(observations.c.observed_at),
+                sa.func.max(observations.c.observed_at),
+                sa.func.count(),
+                *counts,
+            )
+            .group_by(observations.c.station)
+            .order_by(observations.c.station)
+        )
+        async with self.engine.connect() as conn:
+            rows = (await conn.execute(query)).all()
+        return [
+            StationSummary(
+                station=r[0],
+                first=_aware(r[1]),
+                last=_aware(r[2]),
+                n=r[3],
+                variables=tuple(c for c, n in zip(columns, r[4:], strict=True) if n),
+            )
+            for r in rows
+        ]
+
+    async def runs_between(self, start: datetime, end: datetime) -> list[LedgerRun]:
+        """Ledger runs that started in ``[start, end)``."""
+        query = (
+            sa.select(
+                ingestion_runs.c.provider, ingestion_runs.c.started_at, ingestion_runs.c.status
+            )
+            .where(ingestion_runs.c.started_at >= start, ingestion_runs.c.started_at < end)
+            .order_by(ingestion_runs.c.started_at)
+        )
+        async with self.engine.connect() as conn:
+            return [LedgerRun(p, _aware(t), s) for p, t, s in await conn.execute(query)]
