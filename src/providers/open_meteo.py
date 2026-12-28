@@ -31,6 +31,7 @@ HOURLY: tuple[str, ...] = (
     "wind_gusts_10m",
     "wind_direction_10m",
     "cloud_cover",
+    "soil_temperature_6cm",
 )
 
 

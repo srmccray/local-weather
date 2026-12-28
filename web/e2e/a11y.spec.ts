@@ -64,7 +64,13 @@ test.describe("US-0072 accessibility pass", () => {
 
   test("every chart has a table", async ({ page }) => {
     await load(page);
-    for (const card of [".next48", ".tide-card", ".climate-card", ".water-year-card"]) {
+    for (const card of [
+      ".next48",
+      ".tide-card",
+      ".climate-card",
+      ".water-year-card",
+      ".garden-card",
+    ]) {
       const summary = page.locator(`${card} .chart-table summary`);
       await summary.scrollIntoViewIfNeeded();
       await summary.click();

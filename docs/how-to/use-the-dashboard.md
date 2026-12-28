@@ -84,6 +84,16 @@ The last card in Climate scores each forecast source against what the airport st
 
 The footnote names the stations and the window. The scores describe the past, so treat them as a model, not a guarantee.
 
+## Read the Garden card
+
+The Garden card in the Climate section shows the season so far and the soil:
+
+- **Growing degree days** since January 1, against the 1991–2020 normal, for example "1,234 GDD since Jan 1, 120 ahead of normal". The method is base 50°F, capped at 86°F. With Metric units the same number shows in °C-days.
+- **Chill hours** since November 1 at or below 45°F, the count fruit trees need before they bloom well. The newest few days come from the CWOP station while ERA5 catches up, and are marked estimated.
+- **Soil at 6 cm**: the temperature now and a daily mean for the coming days. Many seeds want warm soil, for example beans at 60°F, so sow by this rather than by the calendar.
+
+Tonight's frost risk appears in the hero sentence, for example "Frost likely after 2 AM (low 31°F, clear and calm)". [Garden numbers](../explanation/garden-numbers.md) explains the rules.
+
 ## Explore the data
 
 Open the profile menu and choose **Data explorer** to see the stored data behind the cards.

@@ -51,6 +51,8 @@ class ForecastHour:
     precip_probability_pct: float | None = None
     precip_mm: float | None = None
     sky_cover_pct: float | None = None
+    #: Open-Meteo only (TASK-0083): soil temperature at 6 cm.
+    soil_temp_6cm_c: float | None = None
 
 
 VALUE_FIELDS = tuple(f.name for f in fields(ForecastHour) if f.name != "valid_at")
@@ -125,7 +127,7 @@ def nws_vintage(properties: Mapping[str, Any], fetched_at: datetime) -> Vintage:
         )
     valid = sorted({moment for series in layers.values() for moment in series})
     hours = tuple(
-        ForecastHour(moment, **{name: layers[name].get(moment) for name in VALUE_FIELDS})
+        ForecastHour(moment, **{name: series.get(moment) for name, series in layers.items()})
         for moment in valid
     )
     return Vintage("nws", "gridpoint", issued, fetched_at, hours)

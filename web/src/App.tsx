@@ -6,6 +6,7 @@ import { VerificationCard } from "./verification/VerificationCard";
 import { HistoryHeatmap } from "./history/HistoryHeatmap";
 import { ClimateCard } from "./climate/ClimateCard";
 import { WaterYearCard } from "./climate/WaterYearCard";
+import { GardenCard } from "./garden/GardenCard";
 import { TideCard } from "./coast/TideCard";
 import { Tideline } from "./coast/Tideline";
 import { CardsPlaceholder, useFirstPaint } from "./FirstPaint";
@@ -91,6 +92,7 @@ export function App() {
                 <div className="section-grid">
                   <ClimateCard />
                   <WaterYearCard />
+                  <GardenCard />
                   <HistoryHeatmap />
                   <VerificationCard />
                 </div>
