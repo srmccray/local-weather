@@ -1882,6 +1882,32 @@
         "title": "ReadingOut",
         "type": "object"
       },
+      "SectorOut": {
+        "properties": {
+          "deg": {
+            "title": "Deg",
+            "type": "number"
+          },
+          "hours": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Hours",
+            "type": "array"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sector",
+          "deg",
+          "hours"
+        ],
+        "title": "SectorOut",
+        "type": "object"
+      },
       "SeriesOut": {
         "properties": {
           "buckets": {
@@ -2716,6 +2742,62 @@
           "gust_ms"
         ],
         "title": "WindOut",
+        "type": "object"
+      },
+      "WindRoseOut": {
+        "properties": {
+          "bins_ms": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Bins Ms",
+            "type": "array"
+          },
+          "calm": {
+            "title": "Calm",
+            "type": "integer"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "integer"
+          },
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/SectorOut"
+            },
+            "title": "Sectors",
+            "type": "array"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "station": {
+            "title": "Station",
+            "type": "string"
+          },
+          "variable": {
+            "title": "Variable",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "station",
+          "start",
+          "end",
+          "hours",
+          "calm",
+          "variable",
+          "bins_ms",
+          "sectors"
+        ],
+        "title": "WindRoseOut",
         "type": "object"
       }
     },
@@ -3910,6 +3992,74 @@
         "summary": "Latest",
         "tags": [
           "verification"
+        ]
+      }
+    },
+    "/api/v1/wind-rose": {
+      "get": {
+        "description": "Hours by direction (16 sectors) and speed bin for one station over ``[from, to]``\n(at most 400 days). Each UTC hour's reports are averaged first.",
+        "operationId": "get_wind_rose_api_v1_wind_rose_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "station",
+            "required": true,
+            "schema": {
+              "title": "Station",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WindRoseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ownerSession": []
+          }
+        ],
+        "summary": "Get Wind Rose",
+        "tags": [
+          "explorer"
         ]
       }
     },

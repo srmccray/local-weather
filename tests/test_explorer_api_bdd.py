@@ -274,3 +274,48 @@ def check_refused(world: dict[str, Any]) -> None:
     assert world["coverage"].status_code == 422
     assert world["coverage"].json()["detail"] == "coverage ranges are at most 31 days"
     assert world["anonymous"] == [401, 401, 401]
+
+
+@given("observations with 10 calm hours and 30 hours from the south-southwest")
+def winds(world: dict[str, Any]) -> None:
+    start = NOW - timedelta(hours=40)
+    records = []
+    for h in range(40):
+        calm = h < 10
+        # Three 6-minute reports per hour, so hours (not reports) must be what is counted.
+        for m in (0, 6, 12):
+            records.append(
+                ObservationRecord(
+                    ObservationKey("nws:C1035", "C1035", start + timedelta(hours=h, minutes=m)),
+                    ObservationValues(
+                        wind_speed_ms=0.0 if calm else 6.0 + m / 6,
+                        wind_dir_deg=None if calm else 200.0 + m / 3,
+                    ),
+                    NOW,
+                )
+            )
+
+    async def work(store: ObservationStore) -> None:
+        await store.record_observations("nws-observations", records)
+
+    run(world["db"], work)
+    world["start"] = start
+
+
+@when("the owner requests the wind rose for that range")
+def request_rose(world: dict[str, Any]) -> None:
+    params = {"station": "C1035", "from": world["start"].isoformat(), "to": NOW.isoformat()}
+    world["response"] = owner_get(world, "/api/v1/wind-rose", params)
+
+
+@then("the SSW sector holds 30 hours and the rose reports 10 calm hours separately")
+def check_rose(world: dict[str, Any]) -> None:
+    response = world["response"]
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["hours"], body["calm"], body["variable"]) == (40, 10, 0)
+    assert body["bins_ms"] == [0.5, 4.0, 8.0, 13.0]
+    sectors = {s["sector"]: s for s in body["sectors"]}
+    assert len(sectors) == 16 and sectors["N"]["deg"] == 0 and sectors["SSW"]["deg"] == 202.5
+    assert sectors["SSW"]["hours"] == [0, 30, 0, 0]
+    assert sum(sum(s["hours"]) for s in body["sectors"]) == 30

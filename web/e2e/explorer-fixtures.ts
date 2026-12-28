@@ -11,7 +11,7 @@ export const STATIONS = [
     first: at,
     last: at,
     n: 400,
-    variables: ["temperature_c", "wind_gust_ms"],
+    variables: ["temperature_c", "wind_gust_ms", "wind_speed_ms"],
   },
   {
     station: "KNUW",
@@ -21,11 +21,80 @@ export const STATIONS = [
     n: 300,
     variables: ["temperature_c", "wind_gust_ms"],
   },
-  { station: "era5", kind: "daily", first: at, last: at, n: 365, variables: ["daily.tmax_c"] },
+  {
+    station: "era5",
+    kind: "daily",
+    first: "1940-01-01T00:00:00Z",
+    last: at,
+    n: 31766,
+    variables: ["daily.tmax_c"],
+  },
 ];
+
+/** 365 daily highs for a year: cool winters, warm Augusts, and Feb 3 missing. */
+function dailyFor(url: URL) {
+  const from = Date.parse(url.searchParams.get("from") ?? at);
+  const year = new Date(from).getUTCFullYear();
+  const points = [];
+  for (let t = Date.UTC(year, 0, 1); t < Date.UTC(year + 1, 0, 1); t += 86_400_000) {
+    const d = new Date(t);
+    if (d.getUTCMonth() === 1 && d.getUTCDate() === 3) continue;
+    const day = (t - Date.UTC(year, 0, 1)) / 86_400_000;
+    points.push({
+      t: d.toISOString(),
+      v: Math.round(12 - 9 * Math.cos((2 * Math.PI * (day - 15)) / 365)),
+    });
+  }
+  return {
+    variable: url.searchParams.get("variable"),
+    unit: "°C",
+    kind: "daily",
+    start: new Date(Date.UTC(year, 0, 1)).toISOString(),
+    end: new Date(Date.UTC(year, 11, 31, 23, 59, 59)).toISOString(),
+    buckets: 400,
+    series: [{ station: url.searchParams.get("station"), n: points.length, points, buckets: null }],
+  };
+}
+
+/** 10 calm hours, 30 from the SSW in the 4-8 m/s bin, 5 from the north. */
+export function roseFor(url: URL) {
+  const names = [
+    "N",
+    "NNE",
+    "NE",
+    "ENE",
+    "E",
+    "ESE",
+    "SE",
+    "SSE",
+    "S",
+    "SSW",
+    "SW",
+    "WSW",
+    "W",
+    "WNW",
+    "NW",
+    "NNW",
+  ];
+  return {
+    station: url.searchParams.get("station"),
+    start: url.searchParams.get("from"),
+    end: url.searchParams.get("to"),
+    hours: 45,
+    calm: 10,
+    variable: 0,
+    bins_ms: [0.5, 4, 8, 13],
+    sectors: names.map((sector, i) => ({
+      sector,
+      deg: i * 22.5,
+      hours: sector === "SSW" ? [0, 30, 0, 0] : sector === "N" ? [2, 3, 0, 0] : [0, 0, 0, 0],
+    })),
+  };
+}
 
 /** 40 buckets per station across the requested range, a different wave per station. */
 export function seriesFor(url: URL) {
+  if (url.searchParams.get("variable")?.startsWith("daily.")) return dailyFor(url);
   const from = Date.parse(url.searchParams.get("from") ?? at);
   const to = Date.parse(url.searchParams.get("to") ?? at);
   const stations = url.searchParams.getAll("station");
@@ -95,6 +164,9 @@ export async function explorer(page: Page) {
   await page.route("**/api/v1/stations", (route) => route.fulfill({ json: STATIONS }));
   await page.route("**/api/v1/series?**", (route) =>
     route.fulfill({ json: seriesFor(new URL(route.request().url())) }),
+  );
+  await page.route("**/api/v1/wind-rose?**", (route) =>
+    route.fulfill({ json: roseFor(new URL(route.request().url())) }),
   );
   await page.route("**/api/v1/coverage?**", (route) =>
     route.fulfill({ json: coverageFor(new URL(route.request().url())) }),
