@@ -121,8 +121,8 @@ The rules are listed in [Garden numbers](../explanation/garden-numbers.md#good-d
 
 Open the profile menu (your initial, top right) and pick a **Backdrop**:
 
-- **Live sky.** Soft colours behind the whole page that follow the hero's sky: the sun's phase, the cloud and the rain. They drift slowly and stop while the tab is hidden.
-- **Seasons.** The same soft colours, tinted by the time of year: winter slate, spring green, summer gold and autumn rust, blending day by day.
+- **Live sky.** A sky behind the whole page that follows the hero's: the sun's phase, the cloud and the rain. Its highlights drift slowly and stop while the tab is hidden.
+- **Seasons.** The same sky, tinted by the time of year: winter slate, spring green, summer gold and autumn rust, blending day by day.
 - **Tideline.** Slow waves along the bottom of the page that sit higher at high water and lower at low water, following the local tide predictions.
 - **Minimal.** The plain page. This is the default.
 

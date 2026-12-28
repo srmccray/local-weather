@@ -126,7 +126,7 @@ test.describe("US-0091 choose a backdrop", () => {
       await expect(layer).toHaveAttribute("data-level", level);
       const style = (await layer.locator(".tide-waves").getAttribute("style")) ?? "";
       const shift = Number(/translateY\(([\d.]+)vh\)/.exec(style)?.[1]);
-      expect(shift).toBeCloseTo(kind === "high" ? 0 : 8, 2);
+      expect(shift).toBeCloseTo(kind === "high" ? 0 : 12, 2);
     });
   }
 

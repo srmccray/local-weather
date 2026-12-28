@@ -1,5 +1,5 @@
 /* The ambient backdrop (TASK-0091, ADR-0031). Decorative, fixed, out of flow. */
-/* The aura colours are set inline from lib/sky.ts; these are the fallbacks. */
+/* The colours are set inline from lib/backdropPalette.ts; these are the fallbacks. */
 .ambient-backdrop {
   --aura-1: var(--surface-page);
   --aura-2: var(--surface-page);
@@ -12,17 +12,23 @@
   contain: strict;
 }
 
+/* Live sky and Seasons: the sky top to bottom, fading into the page (ADR-0032 §2). */
+.ambient-backdrop[data-backdrop="live-sky"],
+.ambient-backdrop[data-backdrop="seasons"] {
+  background: linear-gradient(to bottom, var(--aura-1), var(--aura-2) 60%, var(--surface-page));
+}
+
 .aura {
   position: absolute;
   width: 70vmax;
   height: 70vmax;
   border-radius: 50%;
-  opacity: 0.25;
+  opacity: 0.35;
   will-change: transform;
 }
 
 [data-theme="dark"] .aura {
-  opacity: 0.35;
+  opacity: 0.45;
 }
 
 .aura-1 {
@@ -113,13 +119,13 @@
   );
 }
 
-/* Tideline (TASK-0093): waves in the bottom 18vh; the group's translateY follows the tide. */
+/* Tideline (TASK-0093, ADR-0032 §5): waves in the bottom 40vh; translateY follows the tide. */
 .tide-waves {
   position: absolute;
   right: 0;
-  bottom: -8vh;
+  bottom: -12vh;
   left: 0;
-  height: 26vh;
+  height: 52vh;
   will-change: transform;
 }
 
@@ -137,17 +143,17 @@
 }
 
 .wave-back {
-  opacity: 0.18;
+  opacity: 0.4;
 }
 
 .wave-mid {
-  bottom: -2vh;
-  opacity: 0.22;
+  bottom: -3vh;
+  opacity: 0.5;
 }
 
 .wave-front {
-  bottom: -4vh;
-  opacity: 0.28;
+  bottom: -6vh;
+  opacity: 0.6;
 }
 
 .wave-front path {

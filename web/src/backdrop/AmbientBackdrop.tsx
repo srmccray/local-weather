@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import { heroConditions } from "../Hero";
+import { backdropSky } from "../lib/backdropPalette";
 import { localDate } from "../lib/chart";
 import { seasonSky } from "../lib/seasons";
 import { cssStop, mixLch, skyStops, type Lch } from "../lib/sky";
@@ -12,8 +13,9 @@ import { TidelineWaves } from "./TidelineWaves";
 
 /**
  * The page backdrop (TASK-0091, ADR-0031): one fixed, decorative layer behind the cards.
- * Live sky colours three auras from the hero's own sky, Seasons leans them toward the
- * week of the year (TASK-0092), and Minimal renders nothing.
+ * Live sky paints a full-height gradient from the hero's sky, floored so it stays visible
+ * (TASK-0101, ADR-0032), Seasons leans it toward the week of the year (TASK-0092), and
+ * Minimal renders nothing.
  */
 export function AmbientBackdrop() {
   const { backdrop } = useBackdrop();
@@ -22,7 +24,7 @@ export function AmbientBackdrop() {
   return <Auras theme={backdrop} />;
 }
 
-/** Live sky colours the auras from the hero's sky; Seasons leans them toward the season. */
+/** Live sky colours the gradient and auras from the hero's sky; Seasons leans them seasonal. */
 function Auras({ theme }: { theme: "live-sky" | "seasons" }) {
   const now = useMinute();
   const days = useAlmanacDays();
@@ -31,7 +33,9 @@ function Auras({ theme }: { theme: "live-sky" | "seasons" }) {
   const visible = usePageVisible();
   const primary = current?.primary ? current.stations[current.primary] : undefined;
   const live = skyStops(now, days, heroConditions(primary?.description ?? null, first));
-  const sky = theme === "seasons" ? seasonSky(localDate(new Date(now).toISOString()), live) : live;
+  const sky = backdropSky(
+    theme === "seasons" ? seasonSky(localDate(new Date(now).toISOString()), live) : live,
+  );
   // The third aura sits between the sky's top and bottom colours.
   const half = (s: { top: Lch; bottom: Lch }) => mixLch(s.top, s.bottom, 0.5);
   const middle = {
