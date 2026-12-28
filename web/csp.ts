@@ -1,8 +1,8 @@
 /**
- * The policy in `csp.json` as a header value (TASK-0053). The Vite servers use it here and
+ * The policy in `infra/csp.json` as a header value (TASK-0053). The Vite servers use it here and
  * the CDK stack builds the same string, so the test servers send what prod sends.
  */
-import policy from "./csp.json" with { type: "json" };
+import policy from "../infra/csp.json" with { type: "json" };
 
 export type Directives = Record<string, string[]>;
 
