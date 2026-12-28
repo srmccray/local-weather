@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { last30, last30Text } from "./last30";
 import { useDialog } from "../AlertDialog";
 import type { HistoryDay } from "../api/readModels";
 import { useUnits } from "../UnitsContext";
@@ -83,6 +84,7 @@ export function HistoryHeatmap() {
           ))}
         </div>
       </div>
+      <p className="history-summary">{last30Text(last30(days), units)}</p>
       <div className="history-scroll" ref={scroller}>
         <div className="history-months" aria-hidden="true">
           {monthLabels(cols).map((m) => (

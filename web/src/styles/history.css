@@ -191,3 +191,8 @@
   color: var(--text-secondary);
   cursor: default;
 }
+
+.history-summary {
+  margin: var(--space-2) 0 0;
+  font-weight: 600;
+}
