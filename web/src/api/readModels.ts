@@ -389,6 +389,32 @@ export type ReadModels = {
   "climate.json": Envelope & Climate;
   /** The nightly forecast scores (TASK-0057, TASK-0058); published by the verify job. */
   "verification.json": Envelope & Verification;
+  /** Degree days, chill hours and 6 cm soil temperature (TASK-0082, TASK-0083). */
+  "garden.json": Envelope & Partial<Garden>;
+};
+
+export type Garden = {
+  gdd: {
+    base_f: number;
+    cap_f: number;
+    since: string;
+    total_f: number;
+    normal_f: number | null;
+    days: number;
+    missing: number;
+  };
+  chill: {
+    threshold_f: number;
+    since: string;
+    hours: number;
+    estimated: number;
+    through: string | null;
+  };
+  soil: {
+    depth_cm: number;
+    now_c: number | null;
+    days: { date: string; mean_c: number | null }[];
+  } | null;
 };
 
 /** One source and model at one lead: MAE and bias in °C (TASK-0057). */

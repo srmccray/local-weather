@@ -1,0 +1,28 @@
+/* The Garden card (TASK-0083). */
+.garden-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.garden-strip li {
+  display: grid;
+  justify-items: center;
+  min-width: 3.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+
+.garden-day {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.garden-value {
+  font-variant-numeric: tabular-nums;
+}

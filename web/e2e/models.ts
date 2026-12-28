@@ -3,6 +3,7 @@ import type { Page } from "./test";
 import { settled } from "./settle";
 import { rankedVerification } from "../src/verification/fixture";
 import recordedIndex from "../src/radar/weather-maps.fixture.json" with { type: "json" };
+import { gardenFixture } from "../src/garden/fixture";
 
 // Read models for the signed-in dashboard against stubbed data: no live identity-service,
 // database or providers (ADR-0020). They are served the way the edge serves them.
@@ -230,6 +231,7 @@ export const everything = (duskAgo: number) => ({
     generated_at: new Date().toISOString(),
     ...rankedVerification(),
   },
+  "garden.json": { schema: 1, generated_at: new Date().toISOString(), ...gardenFixture() },
 });
 
 export function tidesJson() {

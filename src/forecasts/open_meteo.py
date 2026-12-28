@@ -28,6 +28,7 @@ VARIABLES: dict[str, str] = {
     "wind_gusts_10m": "wind_gust_ms",
     "wind_direction_10m": "wind_dir_deg",
     "cloud_cover": "sky_cover_pct",
+    "soil_temperature_6cm": "soil_temp_6cm_c",
 }
 #: Fields Open-Meteo derives from ensemble data rather than the model run itself; it
 #: fills them past a short-range model's horizon (HRRR's 168 h against its 61 h of

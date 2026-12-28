@@ -152,6 +152,7 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `climate/ClimateCard`, and the hero's `+6°F vs normal` chip (`temperatureDelta` in `lib/units.ts`) | `climate.json` | TASK-0026 |
 | `climate/WaterYearCard` (`rainTotal` in `lib/units.ts`) | `climate.json` `water_year` | TASK-0027 |
 | `verification/VerificationCard` (`best`, `biasText`, `pendingText` and `skillText` in `verification/rank.ts`) | `verification.json` | TASK-0059 |
+| `garden/GardenCard` (`gddText`, `chillText` and `degreeDays` in `garden/text.ts`): degree days against normal (°C-days in Metric), chill hours (estimated hours noted), and 6 cm soil now plus a daily strip with a table | `garden.json` | TASK-0083 |
 | `offline/OfflineNotice` (`offline/snapshot.ts`) | the cached `now.json` | TASK-0020 |
 
 Preferences (`lw.units`, `lw.theme`) go through `lib/storage.ts`, which tolerates blocked storage.

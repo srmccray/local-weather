@@ -16,7 +16,14 @@ from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
 from almanac.climate_query import climate_today, water_year_today
-from almanac.garden import chill_hours, garden_doc, hourly_means, season_gdd, season_start
+from almanac.garden import (
+    chill_hours,
+    garden_doc,
+    hourly_means,
+    season_gdd,
+    season_start,
+    soil_doc,
+)
 from almanac.history_coverage import coverage, era5_through
 from almanac.history_days import days_doc
 from almanac.history_store import HistoryStore
@@ -151,7 +158,10 @@ async def garden_inputs(
     after = max((t for t, _ in modelled), default=start)
     rows = await ExploreStore(db.engine).series_rows(CHILL_STATION, "temperature_c", after, now)
     chill = chill_hours(modelled, hourly_means(rows), today, zone, now)
-    return garden_doc(season_gdd(days, today), chill)
+    forecast = await ForecastStore(db.engine).latest("open-meteo", "best_match")
+    soil_hours = [(h.valid_at, h.soil_temp_6cm_c) for h in forecast.hours] if forecast else []
+    soil = soil_doc(soil_hours, now, zone) if soil_hours else None
+    return garden_doc(season_gdd(days, today), chill, soil)
 
 
 async def gather_inputs(

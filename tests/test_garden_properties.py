@@ -19,6 +19,7 @@ from almanac.garden import (
     hourly_means,
     season_gdd,
     season_start,
+    soil_doc,
 )  # fmt: skip
 
 temps = st.floats(-30, 45, allow_nan=False)
@@ -159,6 +160,7 @@ def test_hourly_means_and_document() -> None:
         Season(date(2026, 1, 1), 1234.56, 1100.04, 358, 2), Chill(date(2026, 11, 1), 300, 12, t)
     )
     assert doc == {
+        "soil": None,
         "gdd": {"base_f": 50.0, "cap_f": 86.0, "since": "2026-01-01", "total_f": 1234.6,
                 "normal_f": 1100.0, "days": 358, "missing": 2},
         "chill": {"threshold_f": 45.0, "since": "2026-11-01", "hours": 300, "estimated": 12,
@@ -168,3 +170,26 @@ def test_hourly_means_and_document() -> None:
         Season(date(2026, 1, 1), 0.0, None, 0, 0), Chill(date(2026, 11, 1), 0, 0, None)
     )
     assert empty["gdd"]["normal_f"] is None and empty["chill"]["through"] is None
+
+
+def test_soil_now_and_days() -> None:
+    now = datetime(2026, 12, 25, 18, 20, tzinfo=UTC)  # 10:20 PST
+    start = datetime(2026, 12, 25, 8, tzinfo=UTC)  # local midnight, Dec 25
+    hours: list[tuple[datetime, float | None]] = [
+        (start + timedelta(hours=i), 4.0 + (i % 24) / 10) for i in range(24 * 3 + 11)
+    ]
+    hours.append((start + timedelta(hours=200), None))
+    doc = soil_doc(hours, now, LA)
+    assert doc["depth_cm"] == 6 and doc["now_c"] == pytest.approx(5.0)
+    means = [d["mean_c"] for d in doc["days"]]
+    assert means[:3] == [5.1, 5.1, 5.1] and means[3:] == [None] * 4  # 11 hours on day 4
+    assert [d["date"] for d in doc["days"]][:2] == ["2026-12-25", "2026-12-26"]
+    day4 = start + timedelta(days=3)
+    twelve = soil_doc([(day4 + timedelta(hours=k), 1.0) for k in range(12)], now, LA)
+    eleven = soil_doc([(day4 + timedelta(hours=k), 1.0) for k in range(11)], now, LA)
+    assert twelve["days"][3]["mean_c"] == 1.0 and eleven["days"][3]["mean_c"] is None
+    far = soil_doc([(now + timedelta(minutes=61), 3.0)], now, LA)
+    assert far["now_c"] is None
+    close = soil_doc([(now - timedelta(minutes=60), 3.0), (now + timedelta(hours=3), 9.0)], now, LA)
+    assert close["now_c"] == 3.0
+    assert soil_doc([], now, LA)["now_c"] is None

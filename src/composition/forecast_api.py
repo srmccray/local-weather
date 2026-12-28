@@ -35,6 +35,7 @@ class ForecastHourOut(BaseModel):
     precip_probability_pct: float | None
     precip_mm: float | None
     sky_cover_pct: float | None
+    soil_temp_6cm_c: float | None = None
 
     @classmethod
     def of(cls, hour: ForecastHour) -> ForecastHourOut:

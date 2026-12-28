@@ -174,6 +174,7 @@ A fourth document, `alerts.json` (TASK-0013), holds `digest` and `alerts`: the a
 
 - **`gdd`.** Growing degree days since January 1 by the modified base-50 °F method: the maximum is capped at 86 °F and both values are floored at 50 °F. It holds `base_f`, `cap_f`, `since`, `total_f`, `normal_f`, `days` and `missing`. The source is the merged daily history behind `history.json`, and the normal applies the same formula to the 1991–2020 Coupeville normals. `normal_f` is null when any day lacks a normal.
 - **`chill`.** Hours at or below 45 °F since the latest local November 1. It holds `threshold_f`, `since`, `hours`, `estimated` and `through`. ERA5 hourly comes from `hourly_history`, then C1035's hourly means for hours after ERA5's newest. Those station hours are counted in `estimated`.
+- **`soil`** (TASK-0083). 6 cm soil temperature from the latest Open-Meteo `best_match` vintage (hourly `soil_temperature_6cm`, stored as `soil_temp_6cm_c` on forecast hours, migration 0013). It holds `depth_cm`, `now_c` (the hour nearest now, within an hour) and `days`, which is 7 local days from today, each with a `mean_c` that is null under 12 forecast hours. It is null without an Open-Meteo vintage.
 
 ## Local runs
 

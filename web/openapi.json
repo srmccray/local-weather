@@ -930,6 +930,17 @@
             ],
             "title": "Sky Cover Pct"
           },
+          "soil_temp_6cm_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil Temp 6Cm C"
+          },
           "temperature_c": {
             "anyOf": [
               {

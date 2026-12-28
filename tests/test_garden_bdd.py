@@ -15,8 +15,9 @@ from almanac.history_store import HistoryStore
 from almanac.hourly_store import HourlyStore
 from ingestion.archive import archive_from_url
 from ingestion.backfill import backfill
-from ingestion.collector import STATIONS
+from ingestion.collector import STATIONS, collect
 from ingestion.publish import publish_read_models, sink_from_url
+from ingestion.scheduler_policy import SOURCES
 from observations.aggregate import ObservationKey, ObservationRecord, ObservationValues
 from observations.store import ObservationStore
 from tests.test_history_rollups_bdd import RUN_AT, settings_for, with_store
@@ -172,3 +173,48 @@ def stored(world: dict[str, Any]) -> None:
     assert len(world["rows"]) == expected
     assert world["rows"][0][0] == datetime(2026, 11, 1, tzinfo=UTC)
     assert first.completed_through == TODAY
+
+
+FIXTURE = Path(__file__).parents[1] / "src/providers/fixtures/open_meteo/forecast.json"
+
+
+@given("the recorded Open-Meteo forecast with 6 cm soil temperature", target_fixture="world")
+def soil_fixture(database_url: str, tmp_path: Path) -> dict[str, Any]:
+    hourly = json.loads(FIXTURE.read_text())["hourly"]
+    soil = dict(zip(hourly["time"], hourly["soil_temperature_6cm_best_match"], strict=True))
+    return {
+        "settings": settings_for(database_url, tmp_path),
+        "site": tmp_path / "site",
+        "soil": soil,
+    }
+
+
+@when("the Open-Meteo collector runs and publishes")
+def collect_open_meteo(world: dict[str, Any]) -> None:
+    settings = world["settings"]
+
+    async def work(store: ObservationStore) -> Any:
+        return await collect(
+            settings,
+            store=store,
+            archive=archive_from_url(settings.archive_url),
+            clock=lambda: RUN_AT,
+            sources=tuple(s for s in SOURCES if s.name == "open-meteo"),
+            read_models=sink_from_url(f"file://{world['site']}"),
+        )
+
+    world["summary"] = with_store(settings, work)
+    world["doc"] = json.loads((world["site"] / "garden.json").read_text())
+
+
+@then("garden.json gives the current soil temperature and a mean for each full local day")
+def soil_doc_check(world: dict[str, Any]) -> None:
+    soil, values = world["doc"]["soil"], world["soil"]
+    assert soil["depth_cm"] == 6
+    assert soil["now_c"] == values[RUN_AT.strftime("%Y-%m-%dT%H:%M")]
+    assert [d["date"] for d in soil["days"]] == [str(TODAY + timedelta(days=k)) for k in range(7)]
+    # Dec 24 local has only 8 forecast hours (from 16:00), too few for a mean.
+    assert soil["days"][0]["mean_c"] is None
+    dec25 = [v for t, v in values.items() if "2026-12-25T08:00" <= t <= "2026-12-26T07:00"]
+    assert soil["days"][1]["mean_c"] == round(sum(dec25) / len(dec25), 1)
+    assert all(d["mean_c"] is not None for d in soil["days"][1:])

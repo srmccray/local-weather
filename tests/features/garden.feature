@@ -17,3 +17,8 @@ Feature: The growing season so far
     Given no hourly history yet
     When the daily backfill runs for chill hours
     Then every hour since November 1 is stored, and a second run adds none
+
+  Scenario: Soil temperature comes from the Open-Meteo forecast
+    Given the recorded Open-Meteo forecast with 6 cm soil temperature
+    When the Open-Meteo collector runs and publishes
+    Then garden.json gives the current soil temperature and a mean for each full local day

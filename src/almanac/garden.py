@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -118,8 +118,35 @@ def chill_hours(
     return Chill(since, cold + estimated, estimated, through)
 
 
-def garden_doc(season: Season, chill: Chill) -> dict[str, Any]:
+#: A local day's soil mean needs at least this many forecast hours.
+SOIL_MIN_HOURS = 12
+SOIL_DAYS = 7
+
+
+def soil_doc(
+    hours: Sequence[tuple[datetime, float | None]], now: datetime, zone: ZoneInfo
+) -> dict[str, Any]:
+    """6 cm soil temperature (TASK-0083): the hour nearest ``now`` (within an hour) and the mean
+    of each of the next 7 local days, today first, from the forecast's hours."""
+    known = [(t, v) for t, v in hours if v is not None]
+    near = min(known, key=lambda h: abs(h[0] - now), default=None)
+    current = near[1] if near and abs(near[0] - now) <= timedelta(hours=1) else None
+    today = now.astimezone(zone).date()
+    by_day: dict[date, list[float]] = {}
+    for t, v in known:
+        by_day.setdefault(t.astimezone(zone).date(), []).append(v)
+    days = []
+    for k in range(SOIL_DAYS):
+        day = today + timedelta(days=k)
+        values = by_day.get(day, [])
+        mean = round(sum(values) / len(values), 1) if len(values) >= SOIL_MIN_HOURS else None
+        days.append({"date": day.isoformat(), "mean_c": mean})
+    return {"depth_cm": 6, "now_c": current, "days": days}
+
+
+def garden_doc(season: Season, chill: Chill, soil: dict[str, Any] | None = None) -> dict[str, Any]:
     return {
+        "soil": soil,
         "gdd": {
             "base_f": BASE_F,
             "cap_f": CAP_F,
