@@ -149,7 +149,7 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 | `coast/TideCard` (maths in `coast/tideCurve.ts`; reuses `AlertDialog`) | `tides.json`, `alerts.json`, `almanac.json` | TASK-0021 |
 | `coast/MarineCard` (formatting in `coast/marine.ts`) | `marine.json` | TASK-0024 |
 | `radar/RadarCard` (maths in `radar/frames.ts`; coastline in `radar/coast.json` from `scripts/build_coastline.py`) | RainViewer (browser, not a read model) | TASK-0023 |
-| `history/HistoryHeatmap` (layout and bins in `history/calendar.ts`) | `history.json` | TASK-0025 |
+| `history/HistoryHeatmap` (layout and bins in `history/calendar.ts`). The **Open a day** date picker opens the same drawer at full size: the 14 px cells' WCAG 2.5.8 equivalent (TASK-0096) | `history.json` | TASK-0025, TASK-0096 |
 | `climate/ClimateCard`, and the hero's `+6°F vs normal` chip (`temperatureDelta` in `lib/units.ts`) | `climate.json` | TASK-0026 |
 | `climate/WaterYearCard` (`rainTotal` in `lib/units.ts`) | `climate.json` `water_year` | TASK-0027 |
 | `verification/VerificationCard` (`best`, `biasText`, `pendingText` and `skillText` in `verification/rank.ts`) | `verification.json` | TASK-0059 |

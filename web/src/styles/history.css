@@ -162,3 +162,32 @@
 .history-facts dd {
   margin: 0;
 }
+
+/* A full-size way to open any day (TASK-0096): the cells' WCAG 2.5.8 equivalent. */
+.history-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.history-pick input,
+.history-pick button {
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.history-pick button {
+  cursor: pointer;
+}
+
+.history-pick button:disabled {
+  color: var(--text-secondary);
+  cursor: default;
+}

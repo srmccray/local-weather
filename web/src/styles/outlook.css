@@ -91,6 +91,8 @@
 }
 
 .good-day-window {
+  /* WCAG 2.5.8: a 24 px target even inside the sentence (TASK-0096). */
+  min-height: 1.5rem;
   padding: 0;
   border: 0;
   background: none;
@@ -109,6 +111,13 @@
 .outlook-afd a,
 .alert-dialog a {
   color: var(--accent);
+}
+
+/* A link on its own line is not inline text: give it a 24 px target (TASK-0096). */
+.outlook-afd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
 }
 
 .alert-banner {
