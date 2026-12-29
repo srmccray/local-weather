@@ -102,3 +102,7 @@
 | `US-0118` | Let the best source win | Accepted | Wren | FEAT-ANAL-118 | `PRD-0019` |
 | `US-0119` | See the chosen forecast | Accepted | Wren | FEAT-FORE-119 | `PRD-0019` |
 | `US-0120` | Know where the forecast comes from | Accepted | Wren | FEAT-WEB-120 | `PRD-0019` |
+| `US-0122` | Have the Kp forecast collected | Accepted | Dev | FEAT-INGE-122 | `PRD-0020` |
+| `US-0123` | Know when the moon is up | Accepted | Wren | FEAT-ALMA-123 | `PRD-0020` |
+| `US-0124` | Find tonight's dark, clear window | Accepted | Wren | FEAT-ALMA-124 | `PRD-0020` |
+| `US-0125` | See tonight's sky at a glance | Accepted | Wren | FEAT-WEB-125 | `PRD-0020` |
