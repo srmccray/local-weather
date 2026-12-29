@@ -12,10 +12,15 @@
   contain: strict;
 }
 
-/* Live sky and Seasons: the sky top to bottom, fading into the page (ADR-0032 §2). */
+/* Live sky and Seasons: the sky top to bottom, easing toward the page (ADR-0032 §2). */
 .ambient-backdrop[data-backdrop="live-sky"],
 .ambient-backdrop[data-backdrop="seasons"] {
-  background: linear-gradient(to bottom, var(--aura-1), var(--aura-2) 60%, var(--surface-page));
+  background: linear-gradient(
+    to bottom,
+    var(--aura-1),
+    var(--aura-2) 60%,
+    color-mix(in oklab, var(--aura-2) 60%, var(--surface-page))
+  );
 }
 
 .aura {
@@ -27,8 +32,15 @@
   will-change: transform;
 }
 
-[data-theme="dark"] .aura {
+/* Dark is a night theme, or the system's dark unless day is forced (as in tokens.css). */
+:root[data-theme="night"] .aura {
   opacity: 0.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]) .aura {
+    opacity: 0.45;
+  }
 }
 
 .aura-1 {
@@ -186,4 +198,29 @@
 
 .backdrop-toggle [data-backdrop="tideline"] .backdrop-swatch {
   background: linear-gradient(to bottom, var(--surface-card) 45%, var(--water-2) 45%);
+}
+
+/*
+ * Translucent cards (TASK-0102, ADR-0032 §3): with a backdrop, the cards let it show through,
+ * blurred so its edges stay out of the text. The hero keeps its own sky. Opaque where the
+ * blur is missing, where less transparency is asked for, and in forced colours.
+ */
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    html[data-backdrop]:not([data-backdrop="minimal"]) .card:not(.hero) {
+      background: color-mix(in oklab, var(--surface-card) 84%, transparent);
+      backdrop-filter: blur(12px);
+    }
+
+    /* A dark card hides more of a dark sky, so it lets more through. */
+    :root[data-theme="night"][data-backdrop]:not([data-backdrop="minimal"]) .card:not(.hero) {
+      background: color-mix(in oklab, var(--surface-card) 76%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) and (prefers-color-scheme: dark) {
+    :root:not([data-theme="day"])[data-backdrop]:not([data-backdrop="minimal"]) .card:not(.hero) {
+      background: color-mix(in oklab, var(--surface-card) 76%, transparent);
+    }
+  }
 }

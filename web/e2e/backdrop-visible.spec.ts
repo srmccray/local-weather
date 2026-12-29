@@ -9,17 +9,30 @@ import { everything, signedIn } from "./models";
 const MIN_SHARE = 0.1;
 const JND = 0.02;
 
-/** Tideline's waves sit behind the cards: it joins once the cards are translucent (TASK-0102). */
-const BACKDROPS = ["live-sky", "seasons"];
-const SIZES = { phone: { width: 412, height: 915 }, desktop: { width: 1280, height: 800 } };
-// The theme follows the sun: day is light, night is dark.
-const FIXTURES = { "overcast day (light)": -120, "night (dark)": 10 };
+const BACKDROPS = ["live-sky", "seasons", "tideline"];
+/**
+ * On a phone the hero, which keeps its own sky, fills most of the first screen, so the
+ * phone is measured one screen down, where translucent cards cross the backdrop.
+ */
+const SIZES = {
+  phone: { viewport: { width: 412, height: 915 }, scrollY: 915 },
+  desktop: { viewport: { width: 1280, height: 800 }, scrollY: 0 },
+};
+const FIXTURES = {
+  "overcast day (light)": { dusk: -120, colorScheme: "light" },
+  "night (dark)": { dusk: 10, colorScheme: "dark" },
+} as const;
 
-async function shot(page: Page, backdrop: string): Promise<string> {
+async function shot(page: Page, backdrop: string, scrollY: number): Promise<string> {
   await page.evaluate((b) => localStorage.setItem("lw_backdrop", b), backdrop);
   await page.reload();
   await expect(page.locator(".hero-temp")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-backdrop", backdrop);
+  // The last card, so the page has its full height before scrolling.
+  await expect(page.getByRole("heading", { name: "The last year" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), scrollY);
+  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(scrollY);
   await page.waitForTimeout(400);
   return (await page.screenshot()).toString("base64");
 }
@@ -74,26 +87,73 @@ async function visibleShare(page: Page, a: string, b: string, jnd: number): Prom
 }
 
 test.describe("US-0101 every backdrop can be seen", () => {
-  test.beforeEach(({ page: _ }, info) => {
-    test.skip(info.project.name !== "chromium-desktop", "sizes are set per test");
-  });
+  // Each test sets its own size, so the phone project would only repeat them.
+  test.skip(({ isMobile }) => isMobile, "sizes are set per test");
 
-  for (const [size, viewport] of Object.entries(SIZES))
-    for (const [label, dusk] of Object.entries(FIXTURES))
+  for (const [size, { viewport, scrollY }] of Object.entries(SIZES))
+    for (const [label, { dusk, colorScheme }] of Object.entries(FIXTURES))
       test(`each backdrop differs visibly from Minimal: ${size}, ${label}`, async ({ page }) => {
         await page.setViewportSize(viewport);
         // Still frames, so two screenshots compare.
-        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.emulateMedia({ reducedMotion: "reduce", colorScheme });
         await signedIn(page, everything(dusk));
         await page.goto("/");
         await expect(page.locator(".hero-temp")).toBeVisible();
-        const minimal = await shot(page, "minimal");
+        const minimal = await shot(page, "minimal", scrollY);
         for (const backdrop of BACKDROPS) {
-          const share = await visibleShare(page, await shot(page, backdrop), minimal, JND);
+          const share = await visibleShare(page, await shot(page, backdrop, scrollY), minimal, JND);
           console.log(`visible: ${backdrop} ${size} ${label} ${(share * 100).toFixed(1)} %`);
           expect(share, `${backdrop} changes too little of the screen`).toBeGreaterThanOrEqual(
             MIN_SHARE,
           );
         }
       });
+});
+
+/** The 7-day outlook card's background alpha and blur, with the backdrop and media given. */
+async function outlook(
+  page: Page,
+  backdrop: string,
+  media: { name: string; value: string }[] = [],
+) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setEmulatedMedia", { features: media });
+  await page.addInitScript((b) => localStorage.setItem("lw_backdrop", b), backdrop);
+  await signedIn(page, everything(-120));
+  await page.goto("/");
+  const card = page.locator(".card", { has: page.getByRole("heading", { name: "7-day outlook" }) });
+  await expect(card).toBeVisible();
+  return card.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { background: cs.backgroundColor, blur: cs.backdropFilter };
+  });
+}
+
+const translucent = (c: string) => /\/\s*0?\.\d+\)$|rgba\([^)]*,\s*0?\.\d+\)$/.test(c);
+
+test.describe("US-0102 the backdrop shows through the cards", () => {
+  test("cards are translucent and blurred with a backdrop, and opaque with Minimal", async ({
+    page,
+  }) => {
+    const tide = await outlook(page, "tideline");
+    expect(translucent(tide.background), tide.background).toBe(true);
+    expect(tide.blur).toBe("blur(12px)");
+  });
+
+  test("Minimal keeps the cards opaque", async ({ page }) => {
+    const plain = await outlook(page, "minimal");
+    expect(translucent(plain.background), plain.background).toBe(false);
+    expect(plain.blur).toBe("none");
+  });
+
+  for (const media of [
+    { name: "prefers-reduced-transparency", value: "reduce" },
+    { name: "forced-colors", value: "active" },
+  ])
+    test(`cards stay opaque under ${media.name}: ${media.value}`, async ({ page }) => {
+      const card = await outlook(page, "tideline", [media]);
+      expect(card.blur).toBe("none");
+      if (media.name !== "forced-colors")
+        expect(translucent(card.background), card.background).toBe(false);
+    });
 });

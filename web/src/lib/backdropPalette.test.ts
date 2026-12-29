@@ -44,7 +44,9 @@ describe("US-0101 the backdrop palette", () => {
           const floored = backdropSky(sky);
           for (const theme of ["light", "dark"] as const)
             for (const stop of [floored[theme].top, floored[theme].bottom]) {
-              expect(Math.abs(stop[0] - PAGE_L[theme])).toBeGreaterThanOrEqual(MIN_GAP - 1e-9);
+              expect(Math.abs(stop[0] - PAGE_L[theme])).toBeGreaterThanOrEqual(
+                MIN_GAP[theme] - 1e-9,
+              );
               expect(stop[1]).toBeGreaterThanOrEqual(CHROMA_MIN);
               expect(stop[1]).toBeLessThanOrEqual(CHROMA_MAX);
               checked++;
@@ -55,9 +57,13 @@ describe("US-0101 the backdrop palette", () => {
   });
 
   it("darkens in light and lightens in dark, and keeps the hue", () => {
-    expect(floorStop([0.96, 0.02, 220], "light")).toEqual([PAGE_L.light - MIN_GAP, 0.03, 220]);
+    expect(floorStop([0.96, 0.02, 220], "light")).toEqual([
+      PAGE_L.light - MIN_GAP.light,
+      0.03,
+      220,
+    ]);
     const [l, c, h] = floorStop([0.2, 0.04, 270], "dark");
-    expect(l).toBeCloseTo(PAGE_L.dark + MIN_GAP, 9);
+    expect(l).toBeCloseTo(PAGE_L.dark + MIN_GAP.dark, 9);
     expect(c).toBeCloseTo(0.06, 9);
     expect(h).toBe(270);
   });

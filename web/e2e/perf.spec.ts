@@ -46,7 +46,11 @@ test.describe("US-0073 lab performance", () => {
           // Name what moved, so a CLS failure says why (SPIKE-0100).
           for (const s of e.sources ?? []) {
             const el = s.node as Element | null;
-            const name = el ? `${el.tagName.toLowerCase()}.${el.classList[0] ?? ""}` : "?";
+            const label =
+              el?.getAttribute("aria-label") ?? el?.querySelector("h2, h3")?.textContent;
+            const name = el
+              ? `${el.tagName.toLowerCase()}.${[...el.classList].join(".")}[${label ?? ""}]`
+              : "?";
             const [p, c] = [s.previousRect, s.currentRect];
             lab.shifts.push(
               `${e.value.toFixed(3)} ${name} y${Math.round(p.y)}→${Math.round(c.y)} h${Math.round(p.height)}→${Math.round(c.height)}`,
