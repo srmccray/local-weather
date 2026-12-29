@@ -100,6 +100,16 @@ Both are keyless (TASK-0016):
 
 **The fixture transport covers any range.** It answers by cycling the recorded samples day by day, so a test can backfill decades offline with exactly the recorded shapes, units and flags.
 
+## SWPC adapter (`providers.swpc`)
+
+`SwpcAdapter.kp_forecast()` fetches `https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json`: about 80 three-hour periods, a week back and three days ahead (TASK-0122). It is public, with no key, and is sent with the NWS `User-Agent`.
+
+`providers.swpc_normalize.parse_kp_forecast` turns rows into `KpPeriod(start, kp, kind, scale)`:
+- `time_tag` has no offset and is read as UTC.
+- `kp` is in thirds; 5.67 is "6−" and tagged G2.
+- `kind` is `observed`, `estimated` or `predicted`.
+- A row off the 3-hour grid, outside 0–9 or with an unknown kind is dropped, never raised. If no row is left, the run fails.
+
 ## Fixture mode
 
 With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses its own `FixtureTransport`. Open-Meteo's serves `src/providers/fixtures/open_meteo/forecast.json`, the 4-model response recorded at the town point on 2026-12-25, from `http://localhost/open-meteo`. The NWS adapter's It serves the recorded JSON in `src/providers/fixtures/nws/` from base URL `http://localhost/nws`. Any absolute non-loopback URL is refused by `core.outbound` before a request is built. Unknown stations return `404`; unrecorded alert zones return an empty collection.
@@ -120,6 +130,7 @@ With `PROVIDER_MODE=fixtures` (`dev.py up --offline`, tests), each adapter uses 
 | `coops/hilo_9447883.json` | a year of Greenbank high/low predictions from 2026-12-25 (1,414 events; TASK-0021) |
 | `nws/marine_PZZ133.json`, `nws/marine_PZZ134.json` | the 2026-12-25 12:48 PST zone forecasts (11 periods each), JSON-LD with the WKT polygon dropped |
 | `open_meteo/marine.json` | 48 hours of Open-Meteo Marine waves and SST at the town point from 2026-12-25 |
+| `swpc/kp_forecast.json` | the SWPC Kp forecast fetched 2026-12-28 (81 periods, 2026-12-22 to 2027-01-01; quiet, Kp at most 3) |
 | `coops/predictions_9444900.json`, `coops/water_level_9444900.json` | 24 h of 6-minute Port Townsend predictions and observations ending 2026-12-25 19:36Z |
 
 To re-record, fetch with the same `User-Agent` and `Accept` headers, then pretty-print with `indent=1`. Only ever use town-level coordinates.

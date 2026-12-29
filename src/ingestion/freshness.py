@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
 
+from almanac.kp_store import KpStore
 from almanac.tide_store import PORT_TOWNSEND, TideStore
 from forecasts.alert_store import AlertStore
 from forecasts.marine_store import MarineStore
@@ -41,6 +42,8 @@ def newest_lookups(
         # Zone text by its issue time; model waves run two days ahead (TASK-0024).
         "nws-marine": MarineStore(db.engine).newest_issued_at,
         "open-meteo-marine": lambda: db.last_success("open-meteo-marine"),
+        # The forecast runs three days ahead, so its freshness is the newest fetch.
+        "swpc-kp": KpStore(db.engine).newest_fetch,
     }
 
 

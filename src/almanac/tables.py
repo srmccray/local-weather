@@ -69,3 +69,14 @@ hourly_history = sa.Table(
     sa.Column("hour", sa.DateTime(timezone=True), primary_key=True),
     sa.Column("temperature_c", sa.Float, nullable=False),
 )
+
+#: SWPC's planetary Kp by 3-hour period (TASK-0122, migration 0016); each fetch upserts.
+kp_forecast = sa.Table(
+    "kp_forecast",
+    metadata,
+    sa.Column("start", UtcDateTime, primary_key=True),
+    sa.Column("kp", sa.Float, nullable=False),
+    sa.Column("kind", sa.String(12), nullable=False),
+    sa.Column("scale", sa.String(4), nullable=True),
+    sa.Column("fetched_at", UtcDateTime, nullable=False),
+)

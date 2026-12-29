@@ -46,6 +46,8 @@ SOURCES: tuple[Source, ...] = (
     # NWS issues the coastal waters forecast about four times a day (TASK-0024).
     Source("nws-marine", timedelta(hours=3), fresh_for=timedelta(hours=9)),
     Source("open-meteo-marine", timedelta(hours=3), fresh_for=timedelta(hours=9)),
+    # SWPC's 3-day Kp forecast updates through the day in 3-hour periods (TASK-0122).
+    Source("swpc-kp", timedelta(hours=3), fresh_for=timedelta(hours=9)),
 )
 
 
