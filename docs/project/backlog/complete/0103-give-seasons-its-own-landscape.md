@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0103'
 title: "Give Seasons its own landscape"
-status: Refined
+status: Complete
+prs: ["#94"]
 created: 2026-12-28
 target_bc: web
 target_release: M15
@@ -68,3 +69,9 @@ Scenario: Seasons shows a landscape in the season's colour
 
 ## Research Notes
 - [SPIKE-0100](../complete/0100-spike-evaluate-the-backdrops-and-choose-the-fixes.md) and [ADR-0032](../../adrs/accepted/adr-0032-visible-backdrops.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #94 (`feat(web): give Seasons its own landscape`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Vitest for `hillColour` through the year. Playwright for the hills' colour changing with a fixed clock, and axe in both themes.

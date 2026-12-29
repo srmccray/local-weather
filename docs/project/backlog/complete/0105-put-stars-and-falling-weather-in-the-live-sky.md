@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0105'
 title: "Put stars and falling weather in the Live sky"
-status: Refined
+status: Complete
+prs: ["#94"]
 created: 2026-12-28
 target_bc: web
 target_release: M15
@@ -69,3 +70,10 @@ Scenario: A clear night shows stars
 
 ## Research Notes
 - [SPIKE-0100](../complete/0100-spike-evaluate-the-backdrops-and-choose-the-fixes.md) and [ADR-0032](../../adrs/accepted/adr-0032-visible-backdrops.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #94 (`feat(web): put stars and falling weather in the Live sky`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Vitest for `starOpacity` (night only, under 50 % cloud) and `falling`. Playwright `sky-detail.spec.ts` for stars on a clear night, rain and snow drops for the hero conditions, and none under reduced motion.
+- **Lab budget.** With Live sky in rain: LCP about 1.1 s, CLS 0.02, and no long task over 63 ms.

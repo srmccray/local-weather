@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0101'
 title: "Make every backdrop visible"
-status: Refined
+status: Complete
+prs: ["#94"]
 created: 2026-12-28
 target_bc: web
 target_release: M15
@@ -67,3 +68,11 @@ Scenario: Every backdrop can be seen
 
 ## Research Notes
 - [SPIKE-0100](../complete/0100-spike-evaluate-the-backdrops-and-choose-the-fixes.md) and [ADR-0032](../../adrs/accepted/adr-0032-visible-backdrops.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #94 (`feat(web): make every backdrop visible`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Vitest for `backdropSky` across every phase, condition, season and theme, and for the page tokens. Playwright `backdrop-visible.spec.ts` decodes screenshots and measures the share of the screen that differs visibly (OKLab ΔE above 0.02) on a phone one screen down and on desktop, light by day and dark by night.
+- **Measured.** Live sky 12 to 51 %, Seasons 47 to 68 %, Tideline 17 to 42 %, against a 10 % floor.
+- **Deviation.** The dark lightness gap is 0.14, not 0.07, because the dark Live sky night measured 9.3 % on a phone; ADR-0032 records it. The fix also corrected the night-theme selectors, which had never matched (`data-theme="dark"` instead of `"night"`).

@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0102'
 title: "Let the backdrop show through the cards"
-status: Refined
+status: Complete
+prs: ["#94"]
 created: 2026-12-28
 target_bc: web
 target_release: M15
@@ -69,3 +70,10 @@ Scenario: The backdrop shows through a card
 
 ## Research Notes
 - [SPIKE-0100](../complete/0100-spike-evaluate-the-backdrops-and-choose-the-fixes.md) and [ADR-0032](../../adrs/accepted/adr-0032-visible-backdrops.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #94 (`feat(web): let the backdrop show through the cards`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Playwright for translucent cards with a 12 px blur on every backdrop but Minimal, and opaque cards under `prefers-reduced-transparency: reduce`, forced colours and Minimal. axe passes in both themes.
+- **Deviation.** Dark cards are 76 % opaque rather than 84 %, to keep the backdrop visible behind them; contrast still passes.

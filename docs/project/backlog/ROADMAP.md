@@ -37,7 +37,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **S: Rain nowcast** | `feat/m12-nowcast` | TASK-0087 nowcast domain, TASK-0088 15-minute nowcast job, TASK-0089 hero strip (SPIKE-0086, ADR-0030) | R | Complete (#84, #86) |
 | **T: Ambient backdrops** | `feat/m13-backdrops` | TASK-0091 layer + picker + Live sky, TASK-0092 Seasons, TASK-0093 Tideline (SPIKE-0090, ADR-0031; Radar glow dropped) | S | Complete (#88) |
 | **U: UX review fixes** | `feat/m14-ux-fixes` | TASK-0095 legible chart labels, TASK-0096 24 px targets, TASK-0097 king tide in words, TASK-0098 shorter alert banner, TASK-0099 last 30 days summary (SPIKE-0094) | T | Complete (#90) |
-| **V: Visible backdrops** | `feat/m15-backdrops` | TASK-0101 visible backdrops + check, TASK-0102 translucent cards, TASK-0103 Seasons landscape, TASK-0104 Tideline from the sea, TASK-0105 Live sky stars and weather (SPIKE-0100, ADR-0032) | U | — |
+| **V: Visible backdrops** | `feat/m15-backdrops` | TASK-0101 visible backdrops + check, TASK-0102 translucent cards, TASK-0103 Seasons landscape, TASK-0104 Tideline from the sea, TASK-0105 Live sky stars and weather (SPIKE-0100, ADR-0032) | U | Complete (#94) |
 | **W: Collection fault tolerance** | `feat/m16-fault-tolerance` | TASK-0107 retrying transport, TASK-0108 classified ledger + recovered, TASK-0109 catch-up at :05, TASK-0110 alarm on three in a row (SPIKE-0106, ADR-0033) | V | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
@@ -156,7 +156,7 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Shorten the alert banner (`TASK-0098`)**
 - **Summarise the last 30 days (`TASK-0099`)**
 
-## Milestone 15 (Refined): Visible Backdrops (`PRD-0022`; `SPIKE-0100`, `TASK-0101` to `TASK-0105`)
+## Milestone 15 (Complete): Visible Backdrops (`PRD-0022`; `SPIKE-0100`, `TASK-0101` to `TASK-0105`)
 - **Spike: Evaluate the backdrops and choose the fixes (`SPIKE-0100`)**
 - **Make every backdrop visible (`TASK-0101`)**
 - **Let the backdrop show through the cards (`TASK-0102`)**
