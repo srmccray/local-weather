@@ -4,7 +4,7 @@ The dashboard at `/` reads only the published read models under `/data/` (TASK-0
 
 ## The profile menu
 
-Your initial, top right, opens the profile menu. From the top:
+Your initial, top right, opens the profile menu. On a phone it slides up from the bottom over a dimmed page. Tap the page, the bar at the top, or press Escape to close it. From the top:
 - **Who is signed in.** Your email, with a line for the service status.
 - **Display.** Units, theme and backdrop, described below.
 - **Data explorer.** Opens the stored data behind the cards.

@@ -6,6 +6,7 @@ import "./styles/tokens.css";
 import "./styles/motion.css";
 import "./styles/shell.css";
 import "./styles/profile.css";
+import "./styles/profile-controls.css";
 import "./styles/layout.css";
 import "./styles/day-sheet.css";
 import "./styles/garden.css";
