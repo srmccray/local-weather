@@ -35,3 +35,4 @@
 | ADR-0032 | Visible Backdrops | Accepted | 2026-12-28 |
 | ADR-0033 | Collection Retries, Catch-Up and Failure Alarms | Accepted | 2026-12-28 |
 | ADR-0034 | Grouped Profile Menu and Phone Sheet | Accepted | 2026-12-28 |
+| ADR-0035 | Best-Model Forecast Selection | Accepted | 2026-12-28 |

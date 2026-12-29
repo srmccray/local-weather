@@ -40,6 +40,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **V: Visible backdrops** | `feat/m15-backdrops` | TASK-0101 visible backdrops + check, TASK-0102 translucent cards, TASK-0103 Seasons landscape, TASK-0104 Tideline from the sea, TASK-0105 Live sky stars and weather (SPIKE-0100, ADR-0032) | U | Complete (#94) |
 | **W: Collection fault tolerance** | `feat/m16-fault-tolerance` | TASK-0107 retrying transport, TASK-0108 classified ledger + recovered, TASK-0109 catch-up at :05, TASK-0110 alarm on three in a row (SPIKE-0106, ADR-0033) | V | — |
 | **X: Profile menu revamp** | `feat/m17-profile-menu` | TASK-0112 grouped menu, TASK-0113 controls that fit + backdrop previews, TASK-0114 phone sheet (SPIKE-0111, ADR-0034) | W | — |
+| **Y: Best-model forecast** | `feat/m18-best-model` | TASK-0117 dry hours in rain verification, TASK-0118 nightly selection, TASK-0119 blended read models, TASK-0120 provenance + Forecast setting (SPIKE-0116, ADR-0035) | X | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -177,3 +178,10 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Rebuild the profile menu in groups (`TASK-0112`)**
 - **Fit the menu controls and preview the backdrops (`TASK-0113`)**
 - **Show the menu as a sheet on phones (`TASK-0114`)**
+
+## Milestone 18 (Refined): Best-Model Forecast (`PRD-0019`; `SPIKE-0116`, `TASK-0117` to `TASK-0120`)
+- **Spike: Choose a forecast source per variable from the scores (`SPIKE-0116`)**
+- **Count dry hours in rain verification (`TASK-0117`)**
+- **Select the best source each night (`TASK-0118`)**
+- **Publish the blended forecast (`TASK-0119`)**
+- **Say which source each variable uses (`TASK-0120`)**

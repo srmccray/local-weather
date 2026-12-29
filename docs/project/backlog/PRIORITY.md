@@ -114,3 +114,8 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0113 (Refined)**: [`0113-fit-the-menu-controls-and-preview-the-backdrops`](refined/0113-fit-the-menu-controls-and-preview-the-backdrops.md)
 - **TASK-0114 (Refined)**: [`0114-show-the-menu-as-a-sheet-on-phones`](refined/0114-show-the-menu-as-a-sheet-on-phones.md)
 - **TASK-0115 (Refined)**: [`0115-paint-the-dashboard-only-once-the-hero-is-whole`](refined/0115-paint-the-dashboard-only-once-the-hero-is-whole.md)
+- **SPIKE-0116 (Graduated)**: [`0116-spike-choose-a-forecast-source-per-variable-from-the-scores`](complete/0116-spike-choose-a-forecast-source-per-variable-from-the-scores.md) · sequence `TASK-0116`
+- **TASK-0117 (Refined)**: [`0117-count-dry-hours-in-rain-verification`](refined/0117-count-dry-hours-in-rain-verification.md)
+- **TASK-0118 (Refined)**: [`0118-select-the-best-source-each-night`](refined/0118-select-the-best-source-each-night.md)
+- **TASK-0119 (Refined)**: [`0119-publish-the-blended-forecast`](refined/0119-publish-the-blended-forecast.md)
+- **TASK-0120 (Refined)**: [`0120-say-which-source-each-variable-uses`](refined/0120-say-which-source-each-variable-uses.md)
