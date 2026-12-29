@@ -104,3 +104,8 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0103 (Refined)**: [`0103-give-seasons-its-own-landscape`](refined/0103-give-seasons-its-own-landscape.md)
 - **TASK-0104 (Refined)**: [`0104-drive-tideline-from-the-sea`](refined/0104-drive-tideline-from-the-sea.md)
 - **TASK-0105 (Refined)**: [`0105-put-stars-and-falling-weather-in-the-live-sky`](refined/0105-put-stars-and-falling-weather-in-the-live-sky.md)
+- **SPIKE-0106 (Graduated)**: [`0106-spike-retry-policy-budgets-and-the-error-taxonomy`](complete/0106-spike-retry-policy-budgets-and-the-error-taxonomy.md) · sequence `TASK-0106`
+- **TASK-0107 (Refined)**: [`0107-retry-transient-errors-in-the-provider-transport`](refined/0107-retry-transient-errors-in-the-provider-transport.md)
+- **TASK-0108 (Refined)**: [`0108-classify-failures-in-the-ledger-and-show-recovered-runs`](refined/0108-classify-failures-in-the-ledger-and-show-recovered-runs.md)
+- **TASK-0109 (Refined)**: [`0109-catch-up-failed-providers-five-minutes-after-the-hour`](refined/0109-catch-up-failed-providers-five-minutes-after-the-hour.md)
+- **TASK-0110 (Refined)**: [`0110-alarm-on-three-failures-in-a-row`](refined/0110-alarm-on-three-failures-in-a-row.md)

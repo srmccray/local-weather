@@ -91,3 +91,7 @@
 | `US-0103` | See the season as a landscape | Accepted | Quinn | FEAT-WEB-103 | `PRD-0022` |
 | `US-0104` | See the sea state in the waves | Accepted | Wren | FEAT-WEB-104 | `PRD-0022` |
 | `US-0105` | See stars and falling weather in the sky | Accepted | Wren | FEAT-WEB-105 | `PRD-0022` |
+| `US-0107` | Ride out a provider's bad minute | Accepted | Dev | FEAT-PROV-107 | `PRD-0017` |
+| `US-0108` | See why a run failed | Accepted | Dev | FEAT-INGE-108 | `PRD-0017` |
+| `US-0109` | Get a failed provider back within minutes | Accepted | Wren | FEAT-INGE-109 | `PRD-0017` |
+| `US-0110` | Hear when one provider keeps failing | Accepted | Dev | FEAT-INGE-110 | `PRD-0017` |
