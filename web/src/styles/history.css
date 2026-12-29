@@ -196,3 +196,15 @@
   margin: var(--space-2) 0 0;
   font-weight: 600;
 }
+
+/* On a phone the label sits above, so the date field and "Open" share a row (TASK-0129). */
+@container (width < 56rem) {
+  .history-pick label {
+    flex-basis: 100%;
+  }
+
+  .history-pick input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
