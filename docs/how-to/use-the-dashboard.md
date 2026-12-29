@@ -126,7 +126,7 @@ Open the profile menu (your initial, top right) and pick a **Backdrop**:
 - **Tideline.** Slow waves along the bottom of the page that sit higher at high water and lower at low water, following the local tide predictions.
 - **Minimal.** The plain page. This is the default.
 
-The choice is kept on this device. With "reduce motion" set on your device, the backdrop stays still.
+With a backdrop, the cards are slightly see-through so it shows softly behind them; with "reduce transparency" set on your device they stay solid. The choice is kept on this device. With "reduce motion" set on your device, the backdrop stays still.
 
 ## Explore the data
 
