@@ -25,6 +25,7 @@ from observations.store import ObservationStore
 from providers.models import ForecastPeriod
 from providers.nws import NwsAdapter
 from providers.open_meteo import MODELS, OpenMeteoAdapter
+from providers.retry import classify, describe, status_of
 
 NWS_FORECAST = "nws-forecast"
 #: Its own archive provider, so it never shares a key with the observation batch.
@@ -48,8 +49,8 @@ async def collect_nws_forecast(
             properties = await nws.gridpoint()
         vintage = nws_vintage(properties, datetime.now(UTC))
     except (httpx.HTTPError, TimeoutError, ValueError, KeyError) as error:
-        reason = f"{type(error).__name__}: {error}"
-        await db.record_failed_run(NWS_FORECAST, reason)
+        reason = describe(error)
+        await db.record_failed_run(NWS_FORECAST, reason, classify(error), status_of(error))
         return SourceOutcome(NWS_FORECAST, "failed", error=reason)
     inserted = len(vintage.hours) if await forecasts.append(vintage) else 0
     # The 12-hour narrative (TASK-0019) is a second request. Its failure keeps the
@@ -106,8 +107,8 @@ async def collect_open_meteo(
             payload, MODELS, open_meteo.collection_slot(now), datetime.now(UTC)
         )
     except (httpx.HTTPError, TimeoutError, ValueError, KeyError, TypeError) as error:
-        reason = f"{type(error).__name__}: {error}"
-        await db.record_failed_run(OPEN_METEO, reason)
+        reason = describe(error)
+        await db.record_failed_run(OPEN_METEO, reason, classify(error), status_of(error))
         return SourceOutcome(OPEN_METEO, "failed", error=reason)
     inserted = 0
     for vintage in vintages:

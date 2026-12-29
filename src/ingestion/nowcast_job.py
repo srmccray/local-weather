@@ -22,6 +22,7 @@ from ingestion.archive import ArchiveRecorder, PayloadArchive, archive_from_url
 from ingestion.publish import ReadModelSink, sink_from_url
 from ingestion.read_models import encode, envelope
 from providers.open_meteo import build_open_meteo_adapter
+from providers.retry import describe
 
 PROVIDER = "open-meteo-nowcast"
 NOWCAST_FILE = "nowcast.json"
@@ -78,7 +79,7 @@ async def run_nowcast(
             hooks["response"] = [*hooks.get("response", []), recorder.on_response]
             payload = await adapter.nowcast()
     except (httpx.HTTPError, TimeoutError, ValueError) as error:
-        return NowcastSummary(now, "failed", error=f"{type(error).__name__}: {error}")
+        return NowcastSummary(now, "failed", error=describe(error))
     await recorder.flush(archive or archive_from_url(settings.archive_url), PROVIDER, now)
     cast = nowcast(slots(payload, now), await published_alerts(target, now))
     if cast is None:

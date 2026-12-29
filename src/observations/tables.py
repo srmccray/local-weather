@@ -43,7 +43,11 @@ ingestion_runs = sa.Table(
     sa.Column("rows_inserted", sa.Integer, nullable=False, server_default="0"),
     sa.Column("rows_updated", sa.Integer, nullable=False, server_default="0"),
     sa.Column("status", sa.String(16), nullable=False),
+    #: The exception's type and any HTTP status, never its message (TASK-0108, ADR-0033 §3).
     sa.Column("error", sa.Text),
+    sa.Column("error_class", sa.String(16)),
+    sa.Column("http_status", sa.Integer),
+    sa.Column("attempts", sa.Integer, nullable=False, server_default="1"),
 )
 
 

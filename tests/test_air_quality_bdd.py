@@ -179,7 +179,8 @@ def check_key(world: dict[str, Any]) -> None:
     assert KEY not in world["logs"]
     failed = world["failed"]
     airnow = next(o for o in failed.outcomes if o.source == "airnow")
-    assert airnow.status == "failed" and airnow.error and "<redacted>" in airnow.error
+    # The error is the exception type and status only, so the key cannot be in it (TASK-0108).
+    assert airnow.status == "failed" and airnow.error == "HTTPStatusError 500"
     assert KEY not in json.dumps(failed.as_dict())
     freshness = get(world, "/api/v1/freshness")
     assert KEY not in json.dumps(freshness)

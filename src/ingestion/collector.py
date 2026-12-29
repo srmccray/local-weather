@@ -62,7 +62,7 @@ from providers.coops import build_coops_adapter
 from providers.marine import build_open_meteo_marine_adapter
 from providers.nws import NwsAdapter, build_nws_adapter
 from providers.open_meteo import build_open_meteo_adapter
-from providers.retry import RunBudget, current_budget
+from providers.retry import RunBudget, classify, current_budget, describe, status_of
 
 #: Nearest reporting stations for grid SEW/121,92, airports first; C1035 is a 5-minute CWOP site.
 STATIONS: tuple[str, ...] = ("K0S9", "KNUW", "KPAE", "C1035")
@@ -138,10 +138,14 @@ async def collect_observations(
     )
     records = [rec for r in results if not isinstance(r, BaseException) for rec in r]
     if len(failed) == len(STATIONS):
+        errors = [r for r in results if isinstance(r, BaseException)]
         reasons = "; ".join(
-            f"{s}: {type(r).__name__}" for s, r in zip(STATIONS, results, strict=True)
+            f"{s}: {describe(r)}"
+            for s, r in zip(STATIONS, results, strict=True)
+            if isinstance(r, BaseException)
         )
-        await store.record_failed_run(OBSERVATIONS, reasons)
+        first = errors[0]
+        await store.record_failed_run(OBSERVATIONS, reasons, classify(first), status_of(first))
         return SourceOutcome(OBSERVATIONS, "failed", failed_stations=failed, error=reasons)
     result = await store.record_observations(OBSERVATIONS, records)
     return SourceOutcome(
@@ -275,7 +279,13 @@ async def collect(
             runner = COLLECTORS.get(source.name)
             if runner is None:
                 raise ValueError(f"no collector registered for source {source.name!r}")
-            outcomes.append(await runner(ctx))
+            mark = run_budget.mark()
+            outcome = await runner(ctx)
+            outcomes.append(outcome)
+            # Attempts and the last status go on the source's ledger row (TASK-0108).
+            attempts, status = run_budget.since(mark)
+            if attempts > 1 or (outcome.status == "failed" and status is not None):
+                await db.annotate_last_run(source.name, attempts, status)
         if any(o.source == OBSERVATIONS and o.inserted + o.updated for o in outcomes):
             await roll_up_recent(db, HistoryStore(db.engine), now, settings.zone)
         newest = await db.newest_observed_at("nws:")

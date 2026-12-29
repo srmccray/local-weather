@@ -20,7 +20,7 @@ The `observations` bounded context holds station observations and the ingestion 
 | `backfill_progress` | `source` | `completed_through`: the last day a finished chunk loaded (TASK-0016) |
 | `tide_extremes` | `station`, `time` | `kind` (`high` or `low`), `height_m` above MLLW. Each daily fetch rewrites its 30 days in place (TASK-0014) |
 | `water_levels` | `station`, `time` | `observed_m`, `predicted_m`, 6-minute for 30 days, then top-of-hour only (TASK-0014) |
-| `ingestion_runs` | `id` | `provider`, `started_at`, `finished_at`, `rows_inserted`, `rows_updated`, `status` (`succeeded` / `failed`), `error` |
+| `ingestion_runs` | `id` | `provider`, `started_at`, `finished_at`, `rows_inserted`, `rows_updated`, `status` (`succeeded` / `failed`), `error` (the exception's type and any HTTP status, never its message), `error_class` (`transient`, `rate_limited`, `client`, `parse` or `unknown`; failed runs only), `http_status`, `attempts` (the most any request in the run took; default 1). Migration 0014, TASK-0108 |
 
 Timestamps are stored as UTC `timestamptz` on Postgres and as naive UTC on SQLite, and always read back timezone-aware. Migrations ship inside the package (`observations:migrations`).
 

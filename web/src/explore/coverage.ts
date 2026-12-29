@@ -1,12 +1,13 @@
 import type { CoverageDoc } from "./api";
 
 /** Coverage cells for the grid (TASK-0077): one per provider per hour, or per day for long ranges. */
-export type Status = "failed" | "missed" | "late" | "ok" | "none";
+export type Status = "failed" | "missed" | "late" | "recovered" | "ok" | "none";
 
 export const GLYPH: Record<Status, string> = {
   failed: "✕",
   missed: "·",
   late: "◐",
+  recovered: "↻",
   ok: "",
   none: "",
 };
@@ -14,6 +15,7 @@ export const WORDS: Record<Status, string> = {
   failed: "failed",
   missed: "missed",
   late: "late",
+  recovered: "recovered",
   ok: "ran",
   none: "no run expected",
 };
@@ -22,19 +24,23 @@ export const HOURLY_MAX_H = 72;
 
 const H = 3_600_000;
 const D = 24 * H;
-const RANK: Status[] = ["none", "ok", "late", "missed", "failed"];
+const RANK: Status[] = ["none", "ok", "recovered", "late", "missed", "failed"];
 
 type Cell = CoverageDoc["providers"][number]["hours"][number];
 
 export function status(cell: Cell | undefined): Status {
   if (!cell) return "none";
-  if ((cell.counts.failed ?? 0) > 0) return "failed";
+  const failed = cell.counts.failed ?? 0;
+  const recovered = cell.counts.recovered ?? 0;
+  // A failure with a success in the same hour (a retry or the :05 catch-up) recovered.
+  if (failed > 0 && recovered + (cell.counts.succeeded ?? 0) === 0) return "failed";
   if (cell.missed) return "missed";
   if (cell.late > 0) return "late";
+  if (failed > 0 || recovered > 0) return "recovered";
   return Object.values(cell.counts).some((n) => n > 0) ? "ok" : "none";
 }
 
-/** The worse of two statuses: failed > missed > late > ran > none. */
+/** The worse of two statuses: failed > missed > late > recovered > ran > none. */
 export function worst(a: Status, b: Status): Status {
   return RANK.indexOf(a) >= RANK.indexOf(b) ? a : b;
 }

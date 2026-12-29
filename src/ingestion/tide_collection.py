@@ -13,6 +13,7 @@ from ingestion.archive import PayloadArchive, archiving
 from ingestion.outcomes import SourceOutcome
 from observations.store import ObservationStore
 from providers.coops import CoopsAdapter
+from providers.retry import classify, describe, status_of
 
 COOPS_TIDES = "coops-tides"
 COOPS_WATER_LEVEL = "coops-water-level"
@@ -36,8 +37,8 @@ async def collect_tides(
             payload = await coops.predictions(GREENBANK, begin, 24 * EXTREMES_DAYS, "hilo")
         events = tides.parse_extremes(payload)
     except ERRORS as error:
-        reason = f"{type(error).__name__}: {error}"
-        await db.record_failed_run(COOPS_TIDES, reason)
+        reason = describe(error)
+        await db.record_failed_run(COOPS_TIDES, reason, classify(error), status_of(error))
         return SourceOutcome(COOPS_TIDES, "failed", error=reason)
     inserted = await store.record_extremes(GREENBANK, events)
     await db.record_succeeded_run(COOPS_TIDES, started, inserted)
@@ -58,8 +59,8 @@ async def collect_water_levels(
             tides.parse_series(observed, "data"), tides.parse_series(predicted, "predictions")
         )
     except ERRORS as error:
-        reason = f"{type(error).__name__}: {error}"
-        await db.record_failed_run(COOPS_WATER_LEVEL, reason)
+        reason = describe(error)
+        await db.record_failed_run(COOPS_WATER_LEVEL, reason, classify(error), status_of(error))
         return SourceOutcome(COOPS_WATER_LEVEL, "failed", error=reason)
     inserted = await store.record_levels(PORT_TOWNSEND, levels)
     await db.record_succeeded_run(COOPS_WATER_LEVEL, started, inserted)

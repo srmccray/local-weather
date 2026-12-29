@@ -1,6 +1,7 @@
 """Run coverage for the Data Explorer (TASK-0075, ADR-0028): provider by hour.
 
-Pure. Each hour cell counts the ledger runs that started in it, by status, plus:
+Pure. Each hour cell counts the ledger runs that started in it, by status (a success that
+needed a retry counts as ``recovered``, TASK-0108), plus:
 
 - ``late``: runs that started more than half a cadence after they were due, where "due" is
   one cadence after the provider's previous run.
@@ -27,6 +28,12 @@ class Run:
     provider: str
     started_at: datetime
     status: str
+    #: Requests retried within the run (TASK-0108): a success after a retry is "recovered".
+    attempts: int = 1
+
+    @property
+    def shown_as(self) -> str:
+        return "recovered" if self.status == "succeeded" and self.attempts > 1 else self.status
 
 
 @dataclass
@@ -100,7 +107,7 @@ def coverage(
                 continue
             hour = floor_hour(run.started_at)
             cell = cells.setdefault(hour, Cell(hour))
-            cell.counts[run.status] = cell.counts.get(run.status, 0) + 1
+            cell.counts[run.shown_as] = cell.counts.get(run.shown_as, 0) + 1
             gap = run.started_at - ordered[i - 1].started_at if i > 0 else None
             if cadence is not None and gap is not None and gap > cadence * 1.5:
                 cell.late += 1

@@ -11,7 +11,8 @@ from ingestion.outcomes import SourceOutcome
 from observations import aqi
 from observations.air_store import AirStore
 from observations.store import ObservationStore
-from providers.air_quality import AirNowAdapter, OpenMeteoAirAdapter, redact
+from providers.air_quality import AirNowAdapter, OpenMeteoAirAdapter
+from providers.retry import classify, describe, status_of
 
 OPEN_METEO_AIR = aqi.OPEN_METEO
 AIRNOW = aqi.AIRNOW
@@ -27,8 +28,8 @@ async def collect_open_meteo_air(
         async with archiving(om, raw, OPEN_METEO_AIR), asyncio.timeout(FETCH_TIMEOUT_S):
             readings = aqi.parse_open_meteo(await om.hourly())
     except ERRORS as error:
-        reason = f"{type(error).__name__}: {error}"
-        await db.record_failed_run(OPEN_METEO_AIR, reason)
+        reason = describe(error)
+        await db.record_failed_run(OPEN_METEO_AIR, reason, classify(error), status_of(error))
         return SourceOutcome(OPEN_METEO_AIR, "failed", error=reason)
     inserted = await store.record(OPEN_METEO_AIR, readings)
     await db.record_succeeded_run(OPEN_METEO_AIR, started, inserted)
@@ -44,8 +45,8 @@ async def collect_airnow(
             readings = aqi.parse_airnow(await airnow.current())
     except ERRORS as error:
         # httpx puts the full request URL, key included, in its error messages.
-        reason = redact(f"{type(error).__name__}: {error}", airnow.key)
-        await db.record_failed_run(AIRNOW, reason)
+        reason = describe(error)
+        await db.record_failed_run(AIRNOW, reason, classify(error), status_of(error))
         return SourceOutcome(AIRNOW, "failed", error=reason)
     inserted = await store.record(AIRNOW, readings)
     await db.record_succeeded_run(AIRNOW, started, inserted)

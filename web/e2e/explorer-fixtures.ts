@@ -182,7 +182,15 @@ export function seriesFor(url: URL) {
   };
 }
 
-/** nws-observations failed 3 runs in a row; open-meteo missed one slot; one run was late. */
+/** nws-observations failed 3 runs in a row, then recovered on the :05 catch-up and on a retry;
+ * open-meteo missed one slot; one run was late. */
+function nwsCounts(h: number): Record<string, number> {
+  if (h >= 5 && h <= 7) return { failed: 1 };
+  if (h === 8) return { failed: 1, succeeded: 1 };
+  if (h === 9) return { recovered: 1 };
+  return { succeeded: 1 };
+}
+
 export function coverageFor(url: URL) {
   const from = Math.floor(Date.parse(url.searchParams.get("from") ?? at) / H) * H;
   const to = Date.parse(url.searchParams.get("to") ?? at);
@@ -190,7 +198,7 @@ export function coverageFor(url: URL) {
   const t = (h: number) => new Date(from + h * H).toISOString();
   const nws = Array.from({ length: hours }, (_, h) => ({
     t: t(h),
-    counts: h >= 5 && h <= 7 ? { failed: 1 } : { succeeded: 1 },
+    counts: nwsCounts(h),
     late: 0,
     missed: false,
   }));

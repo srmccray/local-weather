@@ -51,6 +51,7 @@ The job returns a summary:
   - **The budget.** All retries in one collector run share a deadline 60 s after it starts, leaving the 90 s Lambda room to write and publish. A retry that would wait past it is not made.
   - **Other jobs.** The alert poller, the nowcast job and the history backfill get their own budget. In `fixtures` mode the waits are skipped.
 - **Provider failures:** a timeout, an HTTP error or a malformed payload that is still failing after its retries is reported in the summary and never raised.
+- **The ledger (TASK-0108).** A failed source's row records `error` as the exception's type and any HTTP status (never the message, so no URL, query or key is stored or logged), its `error_class` and `http_status`. After each source, the collector writes the most attempts any of its requests took, and the last HTTP status, onto that source's newest row when it retried or failed with a status.
 - **Read models never go backwards:** they are published only when a run wrote rows, so a failed fetch leaves the last good read models and their `generated_at` in place.
 - **Database failures:** these raise, so EventBridge Scheduler retries twice and then parks the event in the schedule's dead-letter queue.
 

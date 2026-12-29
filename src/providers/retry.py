@@ -22,7 +22,16 @@ from providers.retry_policy import (
     retry_after,
 )
 
-__all__ = ["RetryTransport", "RunBudget", "classify", "current_budget", "retryable", "retrying"]
+__all__ = [
+    "RetryTransport",
+    "RunBudget",
+    "classify",
+    "current_budget",
+    "describe",
+    "retryable",
+    "retrying",
+    "status_of",
+]
 
 
 def classify(failure: BaseException | int) -> ErrorClass:
@@ -38,6 +47,21 @@ def classify(failure: BaseException | int) -> ErrorClass:
     if isinstance(failure, ValueError | KeyError | TypeError):
         return "parse"
     return "unknown"
+
+
+def status_of(failure: BaseException) -> int | None:
+    """The HTTP status behind a failed request, if it got an answer."""
+    if isinstance(failure, httpx.HTTPStatusError):
+        return failure.response.status_code
+    return None
+
+
+def describe(failure: BaseException) -> str:
+    """A failure for the ledger and logs: the exception's type and any status, never its
+    message, so no URL, query or key is ever stored (ADR-0033 §3, ADR-0021)."""
+    status = status_of(failure)
+    name = type(failure).__name__
+    return f"{name} {status}" if status is not None else name
 
 
 def retryable(failure: BaseException | int) -> bool:

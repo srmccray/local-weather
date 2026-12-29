@@ -1,4 +1,5 @@
-"""US-0107 scenarios: retries through collect() with fake transports (ADR-0020, ADR-0033)."""
+"""US-0107 and US-0108 scenarios: retries and the classified ledger, through collect() with
+fake transports (ADR-0020, ADR-0033)."""
 
 from __future__ import annotations
 
@@ -16,11 +17,12 @@ from ingestion.archive import archive_from_url
 from ingestion.collector import CollectSummary, collect
 from ingestion.publish import sink_from_url
 from ingestion.scheduler_policy import SOURCES
-from observations.store import ObservationStore
+from observations.store import ObservationStore, RunEntry
 from providers.nws import FixtureTransport
 from providers.retry_policy import RunBudget
+from tests.identity_sandbox import signed_in_client
 
-scenarios("retries.feature")
+scenarios("retries.feature", "run_ledger.feature")
 
 RUN_AT = datetime(2026, 12, 25, 16, 0, tzinfo=UTC)
 GRIDPOINT = re.compile(r"/gridpoints/[A-Z]+/\d+,\d+$")
@@ -189,3 +191,80 @@ def nothing_written(world: dict[str, Any], summary: CollectSummary) -> None:
     assert status(summary, "nws-observations") == "failed"
     assert summary.published == ()
     assert len(world["s3"].puts) == world["writes_before"]
+
+
+# US-0108: the classified ledger.
+NWS = {"nws-observations", "nws-forecast", "nws-alerts", "nws-marine"}
+
+
+def runs(world: dict[str, Any]) -> list[RunEntry]:
+    async def go() -> list[RunEntry]:
+        store = ObservationStore.from_url(world["settings"].database_url)
+        try:
+            return await store.recent_runs(50)
+        finally:
+            await store.dispose()
+
+    return asyncio.run(go())
+
+
+def newest(world: dict[str, Any], provider: str) -> RunEntry:
+    return next(r for r in runs(world) if r.provider == provider)
+
+
+@when("the collector runs every NWS source", target_fixture="summary")
+def run_nws(world: dict[str, Any]) -> CollectSummary:
+    return run(world, RUN_AT, NWS)
+
+
+@then(
+    parsers.parse(
+        "the newest nws-forecast ledger row succeeded with {attempts:d} attempts"
+        " and status {status:d}"
+    )
+)
+def succeeded_row(world: dict[str, Any], attempts: int, status: int) -> None:
+    row = newest(world, "nws-forecast")
+    assert (row.status, row.attempts, row.http_status, row.error_class) == (
+        "succeeded",
+        attempts,
+        status,
+        None,
+    )
+
+
+@then(
+    parsers.re(
+        r"the newest nws-forecast ledger row failed as (?P<cls>\w+) with status (?P<status>\d+)"
+        r" and (?P<attempts>\d+) attempts?"
+    )
+)
+def failed_row(world: dict[str, Any], cls: str, status: str, attempts: str) -> None:
+    row = newest(world, "nws-forecast")
+    assert (row.status, row.error_class, row.http_status, row.attempts) == (
+        "failed",
+        cls,
+        int(status),
+        int(attempts),
+    )
+    assert row.error == f"HTTPStatusError {status}"
+
+
+@then("the coverage grid counts that hour of nws-forecast as recovered")
+def recovered_in_grid(world: dict[str, Any]) -> None:
+    day = RUN_AT.replace(hour=0)
+    params = {"from": day.isoformat(), "to": (day + timedelta(hours=23)).isoformat()}
+    with signed_in_client(world["settings"]) as client:
+        response = client.get("/api/v1/coverage", params=params)
+    assert response.status_code == 200
+    forecast = next(p for p in response.json()["providers"] if p["provider"] == "nws-forecast")
+    ran = [c for c in forecast["hours"] if c["counts"]]
+    assert [(c["t"][11:16], c["counts"]) for c in ran] == [("16:00", {"recovered": 1})]
+
+
+@then("no ledger error contains a URL or a query")
+def no_urls(world: dict[str, Any]) -> None:
+    errors = [r.error for r in runs(world) if r.error]
+    assert errors, "the NWS sources failed"
+    for error in errors:
+        assert "://" not in error and "?" not in error and "gridpoints" not in error
