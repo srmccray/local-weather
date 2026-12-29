@@ -1,4 +1,6 @@
-import type { RainScore, TemperatureScore, Verification } from "../api/readModels";
+import type { RainScore, SelectionScore, TemperatureScore, Verification } from "../api/readModels";
+import { useForecastSource } from "../forecast/ForecastSourceContext";
+import { sourceLine, type ForecastChoice } from "../forecast/selection";
 import { useUnits } from "../UnitsContext";
 import type { UnitSystem } from "../lib/units";
 import { useReadModel } from "../useReadModel";
@@ -17,6 +19,7 @@ import {
 export function VerificationCard() {
   const { data, loading } = useReadModel("verification.json");
   const { units } = useUnits();
+  const { choice } = useForecastSource();
   if (!data) {
     return (
       <section
@@ -34,6 +37,7 @@ export function VerificationCard() {
     <section className="card verification-card" aria-labelledby="verification-heading">
       <h3 id="verification-heading">Who forecasts my house best?</h3>
       <p className="verification-headline">{headline(data.temperature, days, units)}</p>
+      <InUseLines selection={data.selection ?? []} choice={choice} units={units} />
       {data.temperature.length > 0 && (
         <div
           className="verification-scroll"
@@ -41,16 +45,68 @@ export function VerificationCard() {
           aria-label="Temperature scores"
           tabIndex={0}
         >
-          <TemperatureTable rows={data.temperature} units={units} />
+          <TemperatureTable
+            rows={data.temperature}
+            units={units}
+            inUse={shownKey(data.selection, "temperature", choice)}
+          />
         </div>
       )}
-      <RainSkill rows={data.rain.filter((r) => r.lead_h === 24)} />
+      <RainSkill
+        rows={data.rain.filter((r) => r.lead_h === 24)}
+        inUse={shownKey(data.selection, "rain_chance", choice)}
+      />
       <Footnote doc={data} />
     </section>
   );
 }
 
-function TemperatureTable({ rows, units }: { rows: TemperatureScore[]; units: UnitSystem }) {
+/** The source whose values are shown for ``variable``: the pick, or NWS by setting. */
+function shownKey(
+  selection: SelectionScore[] | undefined,
+  variable: SelectionScore["variable"],
+  choice: ForecastChoice,
+): string | null {
+  const pick = selection?.find((s) => s.variable === variable);
+  if (!pick) return null;
+  return choice === "nws" ? "nws/gridpoint" : `${pick.source}/${pick.model}`;
+}
+
+/** Why each variable comes from where it does (TASK-0120). */
+function InUseLines({
+  selection,
+  choice,
+  units,
+}: {
+  selection: SelectionScore[];
+  choice: ForecastChoice;
+  units: UnitSystem;
+}) {
+  if (selection.length === 0) return null;
+  return (
+    <ul className="verification-in-use" aria-label="Forecast in use">
+      {selection.map((s) => (
+        <li key={s.variable}>
+          {sourceLine({ ...s, filled_hours: 0, stale: false }, choice, units)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function InUseBadge() {
+  return <span className="verification-badge">In use</span>;
+}
+
+function TemperatureTable({
+  rows,
+  units,
+  inUse,
+}: {
+  rows: TemperatureScore[];
+  units: UnitSystem;
+  inUse: string | null;
+}) {
   const cell = (source: string, model: string, lead: number) =>
     rows.find((r) => r.source === source && r.model === model && r.lead_h === lead);
   return (
@@ -69,7 +125,10 @@ function TemperatureTable({ rows, units }: { rows: TemperatureScore[]; units: Un
       <tbody>
         {sources(rows).map((s) => (
           <tr key={`${s.source}/${s.model}`}>
-            <th scope="row">{sourceName(s)}</th>
+            <th scope="row">
+              {sourceName(s)}
+              {inUse === `${s.source}/${s.model}` && <InUseBadge />}
+            </th>
             {LEADS.map((lead) => (
               <Score key={lead} row={cell(s.source, s.model, lead)} units={units} />
             ))}
@@ -111,7 +170,7 @@ function Score({ row, units }: { row: TemperatureScore | undefined; units: UnitS
 const BAR_W = 200;
 const BAR_H = 12;
 
-function RainSkill({ rows }: { rows: RainScore[] }) {
+function RainSkill({ rows, inUse }: { rows: RainScore[]; inUse: string | null }) {
   if (rows.length === 0) return null;
   const ordered = [...rows].sort(
     (a, b) =>
@@ -132,7 +191,10 @@ function RainSkill({ rows }: { rows: RainScore[] }) {
           const width = Math.abs(skill) * mid;
           return (
             <li key={`${r.source}/${r.model}`}>
-              <span className="verification-rain-name">{sourceName(r)}</span>
+              <span className="verification-rain-name">
+                {sourceName(r)}
+                {inUse === `${r.source}/${r.model}` && <InUseBadge />}
+              </span>
               <svg
                 viewBox={`0 0 ${BAR_W} ${BAR_H}`}
                 width={BAR_W}

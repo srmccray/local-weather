@@ -10,6 +10,7 @@ import { Meteogram } from "../meteogram/Meteogram";
 import { useScrub } from "../meteogram/useScrub";
 import { useReadModel } from "../useReadModel";
 import { almanacOn, chartable, dayTitle, hoursOn, stepDay, swipeStep, tidesOn } from "./dayData";
+import { useHourly } from "../forecast/ForecastSourceContext";
 
 type Props = {
   days: ForecastDay[];
@@ -32,7 +33,7 @@ function Narrative({ part }: { part: DayPart | null }) {
 /** One day in detail (TASK-0070): its hours, narrative, sun and tides, in a sheet. */
 export function DaySheet({ days, index, onIndex, onClose }: Props) {
   const dialog = useDialog();
-  const hourly = useReadModel("hourly.json").data;
+  const hourly = useHourly().data;
   const tides = useReadModel("tides.json").data;
   const almanac = useAlmanacDays();
   const { units } = useUnits();

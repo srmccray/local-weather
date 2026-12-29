@@ -16,6 +16,7 @@ import { WindCompass } from "./WindCompass";
 import { feelsLikeC } from "./lib/feelsLike";
 import { percent, precipitation, pressure, temperature, temperatureDelta } from "./lib/units";
 import { useReadModel } from "./useReadModel";
+import { useHourly } from "./forecast/ForecastSourceContext";
 
 const TREND = { rising: "↑", falling: "↓", steady: "→" } as const;
 
@@ -35,7 +36,7 @@ export function heroConditions(description: string | null, first: ForecastHour |
 /** Current conditions from `now.json` (TASK-0017). */
 export function Hero() {
   const { data, error, loading } = useReadModel("now.json");
-  const hourly = useReadModel("hourly.json");
+  const hourly = useHourly();
   // Fetched with now.json, so the strip is in place before the hero shows (no layout shift).
   const nowcast = useReadModel("nowcast.json");
   // The "vs normal" chip adds a line: wait for climate.json too, so the hero never grows after

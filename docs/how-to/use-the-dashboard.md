@@ -6,12 +6,13 @@ The dashboard at `/` reads only the published read models under `/data/` (TASK-0
 
 Your initial, top right, opens the profile menu. On a phone it slides up from the bottom over a dimmed page. Tap the page, the bar at the top, or press Escape to close it. From the top:
 - **Who is signed in.** Your email, with a line for the service status.
-- **Display.** Units, theme and backdrop, described below.
+- **Display.** Units, theme, forecast and backdrop, described below.
 - **Data explorer.** Opens the stored data behind the cards.
 - **Sign out.** Last, on its own.
 
 - **US / Metric** switches every value between °F, mph, inHg and inches, and °C, m/s, hPa and millimetres. Values arrive in SI units (ADR-0022) and are converted only in the browser.
 - **System / Day / Night** picks the theme. Under `System` the page turns to the night theme between civil dusk and civil dawn from `almanac.json`, re-checked every minute. `Day` and `Night` override it.
+- **Best / NWS** picks the forecast. `Best` shows the source that has forecast this house best (see [where the forecast comes from](#where-the-forecast-comes-from)). `NWS` always shows the National Weather Service's own numbers.
 
 Your choices are remembered in this browser only.
 
@@ -91,6 +92,15 @@ The last card in Climate scores each forecast source against what the airport st
 - **Early on.** Until any source has 24 matched hours, the card says "Scoring needs more data" and counts the days so far against about 90.
 
 The footnote names the stations and the window. The scores describe the past, so treat them as a model, not a guarantee.
+
+### Where the forecast comes from
+
+Each night the scores also choose which source the 48 hours, the 7 days and the summary use, for temperature and for rain chance ([how it is chosen](../reference/verification.md#how-the-forecast-source-is-chosen-task-0118-adr-0035)).
+- **Under the 48-hours heading** a line says where temperature comes from, for example "Temperature from ECMWF, best over the last 90 days, adjusted −0.9°F". The adjustment removes how warm or cool that source usually runs here. A rain chance line appears only when it comes from a source other than NWS.
+- **While there is too little data** the line says so, for example "Temperature from NWS: 3 of 14 days scored". A source needs 14 scored days, and it must beat the one in use by a clear margin, so the choice changes rarely.
+- **If the chosen source's forecast goes out of date**, the line says "from NWS for now" until it is fresh again.
+- **On this card**, "In use" marks the row whose numbers you are seeing, and a short list gives the reason for each variable.
+- **To always see NWS**, choose `NWS` under Forecast in the profile menu.
 
 ## Read the Garden card
 

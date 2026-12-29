@@ -38,6 +38,10 @@
   right: var(--space-3);
   z-index: var(--z-header);
   width: min(20rem, calc(100vw - 2 * var(--space-3)));
+  /* Never taller than the room below the header: it scrolls inside instead (TASK-0120). */
+  max-height: calc(100dvh - 3.75rem - var(--space-3));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: var(--space-4);
   border: 1px solid var(--border-subtle);

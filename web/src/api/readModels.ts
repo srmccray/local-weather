@@ -8,10 +8,18 @@
  */
 import type { Garden, Planner } from "./gardenModels";
 import type { Nowcast } from "./nowcastModel";
+import type { Verification } from "./verificationModels";
+import type { SelectionEntry } from "../forecast/selection";
 import { apiFetch } from "./session";
 
 export type { Garden, Planner, PlannerActivity, PlannerWindow } from "./gardenModels";
 export type { Nowcast, NowcastSlot } from "./nowcastModel";
+export type {
+  RainScore,
+  SelectionScore,
+  TemperatureScore,
+  Verification,
+} from "./verificationModels";
 
 export type SourceFreshness = {
   source: string;
@@ -87,6 +95,9 @@ export type ForecastHour = {
   precip_probability_pct: number | null;
   precip_mm: number | null;
   sky_cover_pct: number | null;
+  /** NWS's own values beside the blend (TASK-0119); absent in older documents. */
+  temperature_nws_c?: number | null;
+  precip_probability_nws_pct?: number | null;
 };
 
 /** An NWS 12-hour narrative attached to a day (TASK-0019). */
@@ -154,6 +165,9 @@ export type ForecastDay = {
   temperature_max_c: number | null;
   precip_mm: number | null;
   precip_probability_max_pct: number | null;
+  temperature_min_nws_c?: number | null;
+  temperature_max_nws_c?: number | null;
+  precip_probability_max_nws_pct?: number | null;
   day_period: DayPart | null;
   night_period: DayPart | null;
 };
@@ -372,10 +386,13 @@ export type ReadModels = {
     station: string | null;
     observations: Observation[];
     forecast: ForecastIssue;
+    /** The source in use per variable (TASK-0119); absent in older documents. */
+    selection?: SelectionEntry[];
     hours: ForecastHour[];
   };
   "daily.json": Envelope & {
     forecast: ForecastIssue;
+    selection?: SelectionEntry[];
     days: ForecastDay[];
     periods: NarrativePeriod[];
   };
@@ -400,42 +417,6 @@ export type ReadModels = {
   "planner.json": Envelope & Partial<Planner>;
   /** The next 2 hours of rain, refreshed every 15 minutes (TASK-0088). */
   "nowcast.json": Envelope & Partial<Nowcast>;
-};
-
-/** One source and model at one lead: MAE and bias in °C (TASK-0057). */
-export type TemperatureScore = {
-  source: string;
-  model: string;
-  lead_h: number;
-  mae_c: number;
-  bias_c: number;
-  n: number;
-  rank: number | null;
-  pending: boolean;
-};
-
-/** Brier score and skill against the usual chance (TASK-0058). */
-export type RainScore = {
-  source: string;
-  model: string;
-  lead_h: number;
-  brier: number;
-  skill: number | null;
-  n: number;
-  wet: number;
-  rank: number | null;
-  pending: boolean;
-};
-
-export type Verification = {
-  computed_at: string;
-  window: { start: string; end: string; days_with_pairs: number };
-  stations: string[];
-  min_pairs: number;
-  temperature: TemperatureScore[];
-  rain: RainScore[];
-  rain_not_scored: { source: string; model: string }[];
-  rain_skipped_hours: number;
 };
 
 export type ReadModelName = keyof ReadModels;
