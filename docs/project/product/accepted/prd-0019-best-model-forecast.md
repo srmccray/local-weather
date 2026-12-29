@@ -1,7 +1,7 @@
 ---
 id: '0019'
 title: Best-Model Forecast
-status: Idea
+status: Accepted
 created: 2026-12-28
 target_persona: Wren
 component: forecasts
@@ -37,10 +37,21 @@ component: forecasts
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0117`](../../user_stories/accepted/us-0117-trust-the-rain-scores.md): Trust the rain scores
+- [`US-0118`](../../user_stories/accepted/us-0118-let-the-best-source-win.md): Let the best source win
+- [`US-0119`](../../user_stories/accepted/us-0119-see-the-chosen-forecast.md): See the chosen forecast
+- [`US-0120`](../../user_stories/accepted/us-0120-know-where-the-forecast-comes-from.md): Know where the forecast comes from
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Refinement notes (SPIKE-0116, 2026-12-28)
 
-- **SPIKE: per-variable selection and bias correction from the verification scores** (spike): the minimum paired days, the lead time, hysteresis so the source does not flip daily, and an ADR.
-- **Publish a blended forecast read model** (task): a pure domain selector, mutation-tested.
-- **Say which source each variable uses** (task): the 48-hour headline and the verification card.
+- **Fewer variables.** Only temperature and rain chance are scored, so only they can be chosen. Wind and rain amount stay on NWS.
+- **A 90-day window.** The scores use the stored 90-day window, not 30 days, with hysteresis (ADR-0035).
+- **Rain chance waits on dry hours.** It becomes selectable once rain verification counts dry hours.
+
+## Slices (filed 2026-12-28 as Group Y, Milestone 18)
+
+- **[SPIKE-0116](../../backlog/complete/0116-spike-choose-a-forecast-source-per-variable-from-the-scores.md): per-variable selection and bias correction from the verification scores** (spike, graduated into ADR-0035).
+- **[TASK-0117](../../backlog/refined/0117-count-dry-hours-in-rain-verification.md): count dry hours in rain verification** (fix).
+- **[TASK-0118](../../backlog/refined/0118-select-the-best-source-each-night.md): select the best source each night** (task): a pure domain selector, mutation-tested.
+- **[TASK-0119](../../backlog/refined/0119-publish-the-blended-forecast.md): publish the blended forecast read model** (task).
+- **[TASK-0120](../../backlog/refined/0120-say-which-source-each-variable-uses.md): say which source each variable uses** (task): the 48-hour headline, the verification card and the Forecast setting.

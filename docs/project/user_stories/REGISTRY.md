@@ -98,3 +98,7 @@
 | `US-0112` | Find each setting in its group | Accepted | Quinn | FEAT-WEB-112 | `PRD-0018` |
 | `US-0113` | Change a setting without squinting | Accepted | Wren | FEAT-WEB-113 | `PRD-0018` |
 | `US-0114` | Use the menu as a sheet on my phone | Accepted | Wren | FEAT-WEB-114 | `PRD-0018` |
+| `US-0117` | Trust the rain scores | Accepted | Dev | FEAT-ANAL-117 | `PRD-0019` |
+| `US-0118` | Let the best source win | Accepted | Wren | FEAT-ANAL-118 | `PRD-0019` |
+| `US-0119` | See the chosen forecast | Accepted | Wren | FEAT-FORE-119 | `PRD-0019` |
+| `US-0120` | Know where the forecast comes from | Accepted | Wren | FEAT-WEB-120 | `PRD-0019` |
