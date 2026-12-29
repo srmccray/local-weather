@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Python & uv
-        uses: srmccray/platform-ci/actions/setup-toolchain@9cfeb0efaf3af5789a66cc17976f6e37a2e2a0eb # v0.6.0
+        uses: srmccray/platform-ci/actions/setup-toolchain@5f51e333a2d15af4fb677159ff01de4f58ed62d5 # v0.6.1
 
       - name: Verify dependency lockfile integrity
         run: uv lock --check
@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python & uv
-        uses: srmccray/platform-ci/actions/setup-toolchain@9cfeb0efaf3af5789a66cc17976f6e37a2e2a0eb # v0.6.0
+        uses: srmccray/platform-ci/actions/setup-toolchain@5f51e333a2d15af4fb677159ff01de4f58ed62d5 # v0.6.1
 
       - name: Run Ruff lint & format checks
         run: |
@@ -87,7 +87,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python, uv & Node
-        uses: srmccray/platform-ci/actions/setup-toolchain@9cfeb0efaf3af5789a66cc17976f6e37a2e2a0eb # v0.6.0
+        uses: srmccray/platform-ci/actions/setup-toolchain@5f51e333a2d15af4fb677159ff01de4f58ed62d5 # v0.6.1
         with:
           setup-node: "true"
           node-version: "22"
@@ -118,7 +118,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Node
-        uses: srmccray/platform-ci/actions/setup-toolchain@9cfeb0efaf3af5789a66cc17976f6e37a2e2a0eb # v0.6.0
+        uses: srmccray/platform-ci/actions/setup-toolchain@5f51e333a2d15af4fb677159ff01de4f58ed62d5 # v0.6.1
         with:
           setup-node: "true"
           node-version: "22"
