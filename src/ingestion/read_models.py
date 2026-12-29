@@ -24,6 +24,7 @@ from forecasts.planner import planner_doc
 from forecasts.summary import TideMark, summarise, summary_doc
 from forecasts.vintages import VALUE_FIELDS as FORECAST_FIELDS
 from forecasts.vintages import Vintage, daily_summary, upcoming
+from ingestion.forecast_docs import days_with_nws, hours_with_nws
 from ingestion.freshness import FreshnessEntry
 from ingestion.now_summary import STATION_NAMES, today
 from ingestion.planner_context import planner_context
@@ -80,6 +81,7 @@ FORECAST_DAYS = 7
 class ReadModelInputs:
     #: Station -> its observations in the past 24 h, oldest first.
     history: Mapping[str, Sequence[StoredObservation]]
+    #: The forecast shown: NWS blended with the chosen sources (TASK-0119).
     vintage: Vintage | None
     sources: Sequence[FreshnessEntry] = field(default_factory=tuple)
     #: The active alerts in display order (TASK-0013).
@@ -101,6 +103,10 @@ class ReadModelInputs:
     climate: Mapping[str, Any] = field(default_factory=dict)
     #: Degree days and chill hours to date (TASK-0082).
     garden: Mapping[str, Any] = field(default_factory=dict)
+    #: NWS's own forecast, kept beside the blend; ``None`` means ``vintage`` is NWS's.
+    nws: Vintage | None = None
+    #: The chosen source per variable (TASK-0119), from ``ingestion.forecast_docs``.
+    selection: Sequence[Mapping[str, Any]] = field(default_factory=tuple)
 
 
 def observation_doc(stored: StoredObservation) -> dict[str, Any]:
@@ -182,6 +188,8 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
     ]
     vintage = inputs.vintage
     ahead = upcoming(vintage, generated_at, 24 * (FORECAST_DAYS + 1)) if vintage else ()
+    own = inputs.nws or vintage
+    nws_ahead = upcoming(own, generated_at, 24 * (FORECAST_DAYS + 1)) if own else ()
     tonight = night(generated_at, zone)
     frost_tonight = frost(ahead, *tonight) if vintage else None
     forecast_meta = (
@@ -213,12 +221,17 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
             "station": primary,
             "observations": past,
             "forecast": forecast_meta,
-            "hours": [_hour(h) for h in ahead[:FORECAST_HOURS]],
+            "selection": list(inputs.selection),
+            "hours": hours_with_nws([_hour(h) for h in ahead[:FORECAST_HOURS]], nws_ahead),
         },
         "daily.json": {
             **common,
             "forecast": forecast_meta,
-            "days": outlook(daily_summary(ahead, zone)[:FORECAST_DAYS], inputs.periods, zone),
+            "selection": list(inputs.selection),
+            "days": days_with_nws(
+                outlook(daily_summary(ahead, zone)[:FORECAST_DAYS], inputs.periods, zone),
+                daily_summary(nws_ahead, zone),
+            ),
             "periods": [period_doc(p) for p in inputs.periods],
         },
     }

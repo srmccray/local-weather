@@ -35,6 +35,7 @@ from forecasts.marine_store import MarineStore
 from forecasts.period_store import PeriodStore
 from forecasts.store import ForecastStore
 from ingestion.backfill import COUPEVILLE_SID
+from ingestion.forecast_docs import forecast_inputs
 from ingestion.freshness import source_freshness
 from ingestion.read_models import HISTORY_DAYS, TIDE_DAYS, ReadModelInputs, render
 from ingestion.scheduler_policy import SOURCES, Source
@@ -182,9 +183,12 @@ async def gather_inputs(
     marine = MarineStore(db.engine)
     history = {s: await db.observations_since(s, since, HISTORY_ROWS) for s in stations}
     garden = await garden_inputs(db, days, today, zone or ZoneInfo("UTC"), now)
+    forecast = await forecast_inputs(forecasts, now)
     return ReadModelInputs(
         history=history,
-        vintage=await forecasts.latest("nws", "gridpoint"),
+        vintage=forecast.vintage,
+        nws=forecast.nws,
+        selection=forecast.selection,
         sources=await source_freshness(db, forecasts, now, sources),
         alerts=await AlertStore(db.engine).active(now),
         tides=await TideStore(db.engine).snapshot(now, TIDE_DAYS),
