@@ -4,7 +4,7 @@ import { everything, signedIn } from "./models";
 // Read models are stubbed per page, so the worker must not answer them first.
 test.use({ serviceWorkers: "block" });
 
-type Lab = { lcp: number; cls: number; longAfterLoad: number[] };
+type Lab = { lcp: number; cls: number; longAfterLoad: number[]; shifts: string[] };
 
 test.describe("US-0073 lab performance", () => {
   test("LCP, CLS and long tasks on a throttled phone", async ({ page, browserName }) => {
@@ -19,7 +19,13 @@ test.describe("US-0073 lab performance", () => {
       uploadThroughput: (750 * 1024) / 8,
     });
     await page.addInitScript(() => {
-      const lab = { lcp: 0, cls: 0, longAfterLoad: [] as number[], loaded: false };
+      const lab = {
+        lcp: 0,
+        cls: 0,
+        longAfterLoad: [] as number[],
+        loaded: false,
+        shifts: [] as string[],
+      };
       (window as unknown as { __lab: typeof lab }).__lab = lab;
       addEventListener("load", () => (lab.loaded = true));
       new PerformanceObserver((list) => {
@@ -29,8 +35,28 @@ test.describe("US-0073 lab performance", () => {
         for (const e of list.getEntries() as (PerformanceEntry & {
           value: number;
           hadRecentInput: boolean;
-        })[])
-          if (!e.hadRecentInput) lab.cls += e.value;
+          sources?: {
+            node: Node | null;
+            previousRect: DOMRectReadOnly;
+            currentRect: DOMRectReadOnly;
+          }[];
+        })[]) {
+          if (e.hadRecentInput) continue;
+          lab.cls += e.value;
+          // Name what moved, so a CLS failure says why (SPIKE-0100).
+          for (const s of e.sources ?? []) {
+            const el = s.node as Element | null;
+            const label =
+              el?.getAttribute("aria-label") ?? el?.querySelector("h2, h3")?.textContent;
+            const name = el
+              ? `${el.tagName.toLowerCase()}.${[...el.classList].join(".")}[${label ?? ""}]`
+              : "?";
+            const [p, c] = [s.previousRect, s.currentRect];
+            lab.shifts.push(
+              `${e.value.toFixed(3)} ${name} y${Math.round(p.y)}→${Math.round(c.y)} h${Math.round(p.height)}→${Math.round(c.height)}`,
+            );
+          }
+        }
       }).observe({ type: "layout-shift", buffered: true });
       new PerformanceObserver((list) => {
         for (const e of list.getEntries()) if (lab.loaded) lab.longAfterLoad.push(e.duration);
@@ -46,7 +72,7 @@ test.describe("US-0073 lab performance", () => {
     );
     expect(lab.lcp).toBeGreaterThan(0);
     expect(lab.lcp).toBeLessThan(2_000);
-    expect(lab.cls).toBeLessThan(0.05);
+    expect(lab.cls, `layout shifts: ${lab.shifts.join("; ")}`).toBeLessThan(0.05);
     expect(lab.longAfterLoad.filter((d) => d > 200)).toEqual([]);
   });
 });

@@ -1,5 +1,5 @@
 /** The Seasons backdrop's palette (TASK-0092, ADR-0031 §5). Pure. */
-import { mixLch, type Lch, type Sky } from "./sky";
+import { mixLch, oklch, type Lch, type Sky } from "./sky";
 
 type Anchor = { month: number; day: number; light: Lch; dark: Lch; name: string };
 
@@ -44,4 +44,9 @@ export function seasonSky(date: string, sky: Sky): Sky {
     light: { top: lean(sky.light.top, "light"), bottom: lean(sky.light.bottom, "light") },
     dark: { top: lean(sky.dark.top, "dark"), bottom: lean(sky.dark.bottom, "dark") },
   };
+}
+
+/** The Seasons hills' fill on a local date, in both themes (TASK-0103, ADR-0032 §4). */
+export function hillColour(date: string): string {
+  return `light-dark(${oklch(seasonColour(date, "light"))}, ${oklch(seasonColour(date, "dark"))})`;
 }

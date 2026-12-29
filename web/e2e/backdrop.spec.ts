@@ -95,6 +95,26 @@ test.describe("US-0091 choose a backdrop", () => {
     });
   }
 
+  test("Seasons draws still hills in the season's colour", async ({ page }) => {
+    const fill = async (iso: string) => {
+      await page.clock.setFixedTime(new Date(iso));
+      await page.addInitScript(() => localStorage.setItem("lw_backdrop", "seasons"));
+      await load(page);
+      const hills = page.locator(".ambient-backdrop .season-hills path");
+      await expect(hills).toHaveCount(2);
+      return hills.first().evaluate((el) => getComputedStyle(el).fill);
+    };
+    const june = await fill("2027-06-21T20:00:00Z");
+    const december = await fill("2027-12-21T20:00:00Z");
+    expect(june).not.toBe(december);
+    const moving = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => (a.effect as KeyframeEffect)?.target?.closest(".season-hills")),
+    );
+    expect(moving).toHaveLength(0);
+  });
+
   const tidesAt = (kind: "high" | "low") => {
     const at = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
     const other = kind === "high" ? "low" : "high";
@@ -126,9 +146,36 @@ test.describe("US-0091 choose a backdrop", () => {
       await expect(layer).toHaveAttribute("data-level", level);
       const style = (await layer.locator(".tide-waves").getAttribute("style")) ?? "";
       const shift = Number(/translateY\(([\d.]+)vh\)/.exec(style)?.[1]);
-      expect(shift).toBeCloseTo(kind === "high" ? 0 : 8, 2);
+      expect(shift).toBeCloseTo(kind === "high" ? 0 : 12, 2);
     });
   }
+
+  test("rough water raises the Tideline waves, and wind quickens them", async ({ page }) => {
+    const sea = async (waveM: number, windMs: number) => {
+      const models = everything(-120);
+      const marine = structuredClone(models["marine.json"]) as { hours: object[] };
+      marine.hours = marine.hours.map((h) => ({ ...h, wave_height_m: waveM }));
+      const now = structuredClone(models["now.json"]) as {
+        primary: string;
+        stations: Record<string, { wind_speed_ms: number }>;
+      };
+      now.stations[now.primary].wind_speed_ms = windMs;
+      await page.addInitScript(() => localStorage.setItem("lw_backdrop", "tideline"));
+      await signedIn(page, { ...models, "marine.json": marine, "now.json": now });
+      await page.goto("/");
+      const layer = page.locator('.ambient-backdrop[data-backdrop="tideline"]');
+      await expect(layer.locator("svg.wave")).toHaveCount(3);
+      const box = await layer.locator(".wave-front path").evaluate((p) => p.getAttribute("d"));
+      const style = (await layer.locator(".tide-waves").getAttribute("style")) ?? "";
+      return { amplitude: await layer.getAttribute("data-amplitude"), path: box, style };
+    };
+    const calm = await sea(0.1, 1);
+    const rough = await sea(1.8, 14);
+    expect(Number(rough.amplitude)).toBeGreaterThan(Number(calm.amplitude));
+    expect(rough.path).not.toBe(calm.path);
+    expect(calm.style).toContain("--wave-drift: 38.4s");
+    expect(rough.style).toContain("--wave-drift: 17.6s");
+  });
 
   for (const scheme of ["light", "dark"] as const) {
     test(`axe passes with Tideline, and it is still under reduced motion (${scheme})`, async ({

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseColor } from "./color";
 import { declarations, resolve } from "./cssTokens";
-import { ANCHORS, SUN_BLEND, seasonColour, seasonSky } from "./seasons";
+import { ANCHORS, SUN_BLEND, hillColour, seasonColour, seasonSky } from "./seasons";
+import { oklch } from "./sky";
 import type { Sky } from "./sky";
 import tokensCss from "../styles/tokens.css?raw";
 
@@ -53,5 +54,13 @@ describe("US-0092 the Seasons palette", () => {
         expect(css).toEqual(parseColor(`oklch(${l * 100}% ${c} ${h})`));
       }
     }
+  });
+
+  it("fills the hills with the season's colour in both themes", () => {
+    for (const a of ANCHORS) {
+      const date = `2027-${String(a.month).padStart(2, "0")}-${a.day}`;
+      expect(hillColour(date)).toBe(`light-dark(${oklch(a.light)}, ${oklch(a.dark)})`);
+    }
+    expect(hillColour("2027-06-21")).not.toBe(hillColour("2027-12-21"));
   });
 });
