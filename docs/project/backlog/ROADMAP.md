@@ -40,9 +40,9 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **V: Visible backdrops** | `feat/m15-backdrops` | TASK-0101 visible backdrops + check, TASK-0102 translucent cards, TASK-0103 Seasons landscape, TASK-0104 Tideline from the sea, TASK-0105 Live sky stars and weather (SPIKE-0100, ADR-0032) | U | Complete (#94) |
 | **W: Collection fault tolerance** | `feat/m16-fault-tolerance` | TASK-0107 retrying transport, TASK-0108 classified ledger + recovered, TASK-0109 catch-up at :05, TASK-0110 alarm on three in a row (SPIKE-0106, ADR-0033) | V | Complete (#97) |
 | **X: Profile menu revamp** | `feat/m17-profile-menu` | TASK-0112 grouped menu, TASK-0113 controls that fit + backdrop previews, TASK-0114 phone sheet (SPIKE-0111, ADR-0034) | W | Complete (#101) |
-| **Y: Best-model forecast** | `feat/m18-best-model` | TASK-0117 dry hours in rain verification, TASK-0118 nightly selection, TASK-0119 blended read models, TASK-0120 provenance + Forecast setting (SPIKE-0116, ADR-0035) | X | — |
-| **Z: Aurora and stargazing** | `feat/m19-night-sky` | TASK-0122 Kp forecast, TASK-0123 moon times + astronomical twilight, TASK-0124 tonight's window + aurora watch, TASK-0125 Sky card lines (SPIKE-0121, ADR-0036) | Y | — |
-| **AA: Phone polish** | `feat/m20-phone-polish` | TASK-0127 wind beside the conditions, TASK-0128 phone hero + 48-hour headline on the first screen, TASK-0129 phone pass fixes (SPIKE-0126, ADR-0037) | Z | — |
+| **Y: Best-model forecast** | `feat/m18-best-model` | TASK-0117 dry hours in rain verification, TASK-0118 nightly selection, TASK-0119 blended read models, TASK-0120 provenance + Forecast setting (SPIKE-0116, ADR-0035) | X | Complete (#103) |
+| **Z: Aurora and stargazing** | `feat/m19-night-sky` | TASK-0122 Kp forecast, TASK-0123 moon times + astronomical twilight, TASK-0124 tonight's window + aurora watch, TASK-0125 Sky card lines (SPIKE-0121, ADR-0036) | Y | Complete (#107) |
+| **AA: Phone polish** | `feat/m20-phone-polish` | TASK-0127 wind beside the conditions, TASK-0128 phone hero + 48-hour headline on the first screen, TASK-0129 phone pass fixes (SPIKE-0126, ADR-0037) | Z | Complete (#109) |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -181,21 +181,21 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Fit the menu controls and preview the backdrops (`TASK-0113`)**
 - **Show the menu as a sheet on phones (`TASK-0114`)**
 
-## Milestone 18 (Refined): Best-Model Forecast (`PRD-0019`; `SPIKE-0116`, `TASK-0117` to `TASK-0120`)
+## Milestone 18 (Complete): Best-Model Forecast (`PRD-0019`; `SPIKE-0116`, `TASK-0117` to `TASK-0120`)
 - **Spike: Choose a forecast source per variable from the scores (`SPIKE-0116`)**
 - **Count dry hours in rain verification (`TASK-0117`)**
 - **Select the best source each night (`TASK-0118`)**
 - **Publish the blended forecast (`TASK-0119`)**
 - **Say which source each variable uses (`TASK-0120`)**
 
-## Milestone 19 (Refined): Aurora and Stargazing (`PRD-0020`; `SPIKE-0121`, `TASK-0122` to `TASK-0125`)
+## Milestone 19 (Complete): Aurora and Stargazing (`PRD-0020`; `SPIKE-0121`, `TASK-0122` to `TASK-0125`)
 - **Spike: SWPC Kp, the aurora threshold and the darkness rules (`SPIKE-0121`)**
 - **Collect the Kp forecast (`TASK-0122`)**
 - **Compute moonrise, moonset and astronomical twilight (`TASK-0123`)**
 - **Find tonight's dark, clear window and the aurora watch (`TASK-0124`)**
 - **Show aurora and stargazing in the Sky card (`TASK-0125`)**
 
-## Milestone 20 (Refined): Phone Polish (`PRD-0021`; `SPIKE-0126`, `TASK-0127` to `TASK-0129`)
+## Milestone 20 (Complete): Phone Polish (`PRD-0021`; `SPIKE-0126`, `TASK-0127` to `TASK-0129`)
 - **Spike: Measure the phone first screen and pass every card (`SPIKE-0126`)**
 - **Put the wind beside the conditions on phones (`TASK-0127`)**
 - **Tighten the phone hero so the 48-hour headline is on the first screen (`TASK-0128`)**

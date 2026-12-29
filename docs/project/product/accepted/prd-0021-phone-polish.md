@@ -50,6 +50,6 @@ component: web
 ## Slices (filed 2026-12-29 as Group AA, Milestone 20)
 
 - **[SPIKE-0126](../../backlog/complete/0126-spike-measure-the-phone-first-screen-and-pass-every-card.md): measure the phone first screen and pass every card** (spike, graduated into ADR-0037).
-- **[TASK-0127](../../backlog/refined/0127-put-the-wind-beside-the-conditions-on-phones.md): put the wind beside the conditions on phones** (task).
-- **[TASK-0128](../../backlog/refined/0128-tighten-the-phone-hero-so-the-48-hour-headline-is-on-the-first-screen.md): tighten the phone hero so the 48-hour headline is on the first screen** (task).
-- **[TASK-0129](../../backlog/refined/0129-fix-the-phone-pass-findings.md): fix the phone pass findings** (task).
+- **[TASK-0127](../../backlog/complete/0127-put-the-wind-beside-the-conditions-on-phones.md): put the wind beside the conditions on phones** (task).
+- **[TASK-0128](../../backlog/complete/0128-tighten-the-phone-hero-so-the-48-hour-headline-is-on-the-first-screen.md): tighten the phone hero so the 48-hour headline is on the first screen** (task).
+- **[TASK-0129](../../backlog/complete/0129-fix-the-phone-pass-findings.md): fix the phone pass findings** (task).

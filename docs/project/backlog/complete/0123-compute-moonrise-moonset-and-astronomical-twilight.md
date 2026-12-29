@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0123'
 title: "Compute moonrise, moonset and astronomical twilight"
-status: Refined
+status: Complete
+prs: ["#107"]
 created: 2026-12-28
 target_bc: almanac
 target_release: M19
@@ -71,3 +72,9 @@ Scenario: Moonrise and moonset match USNO
 
 ## Research Notes
 - [SPIKE-0121](../complete/0121-spike-swpc-kp-the-aurora-threshold-and-the-darkness-rules.md) §Findings, "The moon".
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #107.
+- **Accuracy:** on the seven USNO days every moonrise and moonset is within 0.6 min, and the two days with no rise give none.
+- **Mutation testing:** moon_times 88 %, sun 87 %.

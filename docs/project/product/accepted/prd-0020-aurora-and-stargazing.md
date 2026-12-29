@@ -50,7 +50,7 @@ component: almanac
 ## Slices (filed 2026-12-28 as Group Z, Milestone 19)
 
 - **[SPIKE-0121](../../backlog/complete/0121-spike-swpc-kp-the-aurora-threshold-and-the-darkness-rules.md): SWPC data, the Kp threshold for 48° N, and the darkness rules** (spike, graduated into ADR-0036).
-- **[TASK-0122](../../backlog/refined/0122-collect-the-kp-forecast.md): collect the Kp forecast** (task): the provider, the fixture and the schedule.
-- **[TASK-0123](../../backlog/refined/0123-compute-moonrise-moonset-and-astronomical-twilight.md): compute moonrise, moonset and astronomical twilight** (task).
-- **[TASK-0124](../../backlog/refined/0124-find-tonights-dark-clear-window-and-aurora-watch.md): find tonight's dark, clear window and the aurora watch** (task): a pure almanac function, property-tested.
-- **[TASK-0125](../../backlog/refined/0125-show-aurora-and-stargazing-in-the-sky-card.md): show aurora and stargazing in the Sky card** (task).
+- **[TASK-0122](../../backlog/complete/0122-collect-the-kp-forecast.md): collect the Kp forecast** (task): the provider, the fixture and the schedule.
+- **[TASK-0123](../../backlog/complete/0123-compute-moonrise-moonset-and-astronomical-twilight.md): compute moonrise, moonset and astronomical twilight** (task).
+- **[TASK-0124](../../backlog/complete/0124-find-tonights-dark-clear-window-and-aurora-watch.md): find tonight's dark, clear window and the aurora watch** (task): a pure almanac function, property-tested.
+- **[TASK-0125](../../backlog/complete/0125-show-aurora-and-stargazing-in-the-sky-card.md): show aurora and stargazing in the Sky card** (task).

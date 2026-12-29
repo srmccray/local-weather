@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0129'
 title: "Fix the phone pass findings"
-status: Refined
+status: Complete
+prs: ["#109"]
 created: 2026-12-29
 target_bc: web
 target_release: M20
@@ -67,3 +68,9 @@ Scenario: No badge or button is orphaned at 360 px
 
 ## Research Notes
 - [ADR-0037](../../adrs/accepted/adr-0037-phone-first-screen.md).
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #109.
+- **Fixes:** the King tide badge, the day picker row and the axis label room (`plotEdges`, 32/40 px).
+- **Tests:** Playwright 328 in each zone. A follow-up commit held the layout with CI's wider fonts.

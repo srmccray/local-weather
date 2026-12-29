@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0119'
 title: "Publish the blended forecast"
-status: Refined
+status: Complete
+prs: ["#103"]
 created: 2026-12-28
 target_bc: forecasts
 target_release: M18
@@ -74,3 +75,9 @@ Scenario: The 48 hours draws the chosen temperatures
 
 ## Research Notes
 - [ADR-0035](../../adrs/accepted/adr-0035-best-model-forecast-selection.md).
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #103 (525670a).
+- **Prod:** 21 collection runs succeeded and none failed in the 3 h after the deploy.
+- **Tests:** the blended-forecast BDD through `collect()`. Mutation testing killed 56 of 57.

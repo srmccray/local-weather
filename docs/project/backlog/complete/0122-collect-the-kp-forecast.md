@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0122'
 title: "Collect the Kp forecast"
-status: Refined
+status: Complete
+prs: ["#107"]
 created: 2026-12-28
 target_bc: ingestion
 target_release: M19
@@ -69,3 +70,10 @@ Scenario: The Kp forecast is stored
 
 ## Research Notes
 - [SPIKE-0121](../complete/0121-spike-swpc-kp-the-aurora-threshold-and-the-darkness-rules.md) and [ADR-0036](../../adrs/accepted/adr-0036-aurora-watch-and-stargazing-window.md).
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #107.
+- **Deployed:** 2026-12-29 06:18 UTC. Prod is at migration 0016.
+- **First run:** `swpc-kp` succeeded and stored 81 Kp periods (17 predicted), and no run failed in the next 2 h.
+- **Tests:** mutation testing on `swpc_normalize` killed 52 of 54.

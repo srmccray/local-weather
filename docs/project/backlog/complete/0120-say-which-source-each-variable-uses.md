@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0120'
 title: "Say which source each variable uses"
-status: Refined
+status: Complete
+prs: ["#103"]
 created: 2026-12-28
 target_bc: web
 target_release: M18
@@ -69,3 +70,9 @@ Scenario: The card says which source is in use
 
 ## Research Notes
 - [ADR-0035](../../adrs/accepted/adr-0035-best-model-forecast-selection.md).
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #103 (cfbd7c9).
+- **Web:** the Forecast setting (Best/NWS), the provenance lines and the "In use" badge are live.
+- **Tests:** Vitest 787; Playwright 294 in each zone.
