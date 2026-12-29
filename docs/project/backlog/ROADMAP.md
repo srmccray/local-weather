@@ -42,6 +42,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **X: Profile menu revamp** | `feat/m17-profile-menu` | TASK-0112 grouped menu, TASK-0113 controls that fit + backdrop previews, TASK-0114 phone sheet (SPIKE-0111, ADR-0034) | W | Complete (#101) |
 | **Y: Best-model forecast** | `feat/m18-best-model` | TASK-0117 dry hours in rain verification, TASK-0118 nightly selection, TASK-0119 blended read models, TASK-0120 provenance + Forecast setting (SPIKE-0116, ADR-0035) | X | — |
 | **Z: Aurora and stargazing** | `feat/m19-night-sky` | TASK-0122 Kp forecast, TASK-0123 moon times + astronomical twilight, TASK-0124 tonight's window + aurora watch, TASK-0125 Sky card lines (SPIKE-0121, ADR-0036) | Y | — |
+| **AA: Phone polish** | `feat/m20-phone-polish` | TASK-0127 wind beside the conditions, TASK-0128 phone hero + 48-hour headline on the first screen, TASK-0129 phone pass fixes (SPIKE-0126, ADR-0037) | Z | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -193,3 +194,9 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Compute moonrise, moonset and astronomical twilight (`TASK-0123`)**
 - **Find tonight's dark, clear window and the aurora watch (`TASK-0124`)**
 - **Show aurora and stargazing in the Sky card (`TASK-0125`)**
+
+## Milestone 20 (Refined): Phone Polish (`PRD-0021`; `SPIKE-0126`, `TASK-0127` to `TASK-0129`)
+- **Spike: Measure the phone first screen and pass every card (`SPIKE-0126`)**
+- **Put the wind beside the conditions on phones (`TASK-0127`)**
+- **Tighten the phone hero so the 48-hour headline is on the first screen (`TASK-0128`)**
+- **Fix the phone pass findings (`TASK-0129`)**

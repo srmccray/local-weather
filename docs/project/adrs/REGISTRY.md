@@ -37,3 +37,4 @@
 | ADR-0034 | Grouped Profile Menu and Phone Sheet | Accepted | 2026-12-28 |
 | ADR-0035 | Best-Model Forecast Selection | Accepted | 2026-12-28 |
 | ADR-0036 | Aurora Watch and Stargazing Window | Accepted | 2026-12-28 |
+| ADR-0037 | Phone First Screen | Accepted | 2026-12-29 |
