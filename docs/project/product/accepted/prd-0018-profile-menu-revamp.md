@@ -1,7 +1,7 @@
 ---
 id: '0018'
 title: Profile Menu Revamp
-status: Idea
+status: Accepted
 created: 2026-12-28
 target_persona: Quinn
 component: web
@@ -44,11 +44,13 @@ Screenshots of the current menu (2026-12-28, phone and desktop, day and night) s
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0112`](../../user_stories/accepted/us-0112-find-each-setting-in-its-group.md): Find each setting in its group
+- [`US-0113`](../../user_stories/accepted/us-0113-change-a-setting-without-squinting.md): Change a setting without squinting
+- [`US-0114`](../../user_stories/accepted/us-0114-use-the-menu-as-a-sheet-on-my-phone.md): Use the menu as a sheet on my phone
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Slices (filed 2026-12-28 as Group X, Milestone 17)
 
-- **SPIKE: how other apps lay out account and settings menus, and a recommendation** (spike): the peer survey above, with a recommended structure and a wireframe in words.
-- **Rebuild the profile menu: header, groups, destinations** (task): from the spike's recommendation.
-- **Fit the segmented controls and the backdrop swatches** (task): no wrapping at 320 px or 200 % text.
-- **Show the menu as a sheet on phones** (task): a scrim, a sheet and the existing dismissal rules.
+- **[SPIKE-0111](../../backlog/complete/0111-spike-how-other-apps-lay-out-account-and-settings-menus.md): how other apps lay out account and settings menus, and a recommendation** (spike, graduated into ADR-0034): the peer survey above, with a recommended structure and a wireframe in words.
+- **[TASK-0112](../../backlog/refined/0112-rebuild-the-profile-menu-in-groups.md): rebuild the profile menu in groups** (task): from the spike's recommendation.
+- **[TASK-0113](../../backlog/refined/0113-fit-the-menu-controls-and-preview-the-backdrops.md): fit the menu controls and preview the backdrops** (task): no wrapping at 320 px or 200 % text, and CSS preview tiles in place of the swatch dots.
+- **[TASK-0114](../../backlog/refined/0114-show-the-menu-as-a-sheet-on-phones.md): show the menu as a sheet on phones** (task): a scrim, a sheet and the existing dismissal rules.

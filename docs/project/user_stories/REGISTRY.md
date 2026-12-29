@@ -95,3 +95,6 @@
 | `US-0108` | See why a run failed | Accepted | Dev | FEAT-INGE-108 | `PRD-0017` |
 | `US-0109` | Get a failed provider back within minutes | Accepted | Wren | FEAT-INGE-109 | `PRD-0017` |
 | `US-0110` | Hear when one provider keeps failing | Accepted | Dev | FEAT-INGE-110 | `PRD-0017` |
+| `US-0112` | Find each setting in its group | Accepted | Quinn | FEAT-WEB-112 | `PRD-0018` |
+| `US-0113` | Change a setting without squinting | Accepted | Wren | FEAT-WEB-113 | `PRD-0018` |
+| `US-0114` | Use the menu as a sheet on my phone | Accepted | Wren | FEAT-WEB-114 | `PRD-0018` |
