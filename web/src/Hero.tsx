@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import type { ForecastHour } from "./api/readModels";
+import type { ForecastHour, ReadModels } from "./api/readModels";
 import { FreshnessChip } from "./FreshnessChip";
 import { useAlmanacDays } from "./ThemeContext";
 import { WeatherIcon } from "./icons/WeatherIcon";
@@ -38,6 +38,9 @@ export function Hero() {
   const hourly = useReadModel("hourly.json");
   // Fetched with now.json, so the strip is in place before the hero shows (no layout shift).
   const nowcast = useReadModel("nowcast.json");
+  // The "vs normal" chip adds a line: wait for climate.json too, so the hero never grows after
+  // its first paint and shifts the page (a layout shift on phones, CI only).
+  const climate = useReadModel("climate.json");
   const visible = usePageVisible();
   const { units } = useUnits();
   const days = useAlmanacDays();
@@ -56,7 +59,11 @@ export function Hero() {
 
   const tweenedC = useTween(shown?.temperature_c ?? null);
 
-  if ((loading && !data) || (nowcast.loading && !nowcast.data)) {
+  if (
+    (loading && !data) ||
+    (nowcast.loading && !nowcast.data) ||
+    (climate.loading && !climate.data)
+  ) {
     return (
       <section className="hero hero-skeleton" aria-labelledby="now-heading" aria-busy="true">
         <h2 id="now-heading">Now</h2>
@@ -158,7 +165,7 @@ export function Hero() {
           <dt>Today</dt>
           <dd>
             {temperature(today.high_c, units)} / {temperature(today.low_c, units)}
-            <NormalChips />
+            <NormalChips climate={climate.data} />
           </dd>
         </div>
         <div>
@@ -171,10 +178,9 @@ export function Hero() {
 }
 
 /** "+6°F vs normal" for today's high so far, from climate.json (TASK-0026). */
-function NormalChips() {
-  const { data } = useReadModel("climate.json");
+function NormalChips({ climate }: { climate: ReadModels["climate.json"] | null }) {
   const { units } = useUnits();
-  const delta = data?.departure_high_c;
+  const delta = climate?.departure_high_c;
   if (typeof delta !== "number") return null;
   return (
     <span className="normal-chip" data-sign={Math.sign(delta)}>

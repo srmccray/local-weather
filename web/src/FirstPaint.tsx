@@ -1,8 +1,19 @@
 import { useEffect, useState } from "react";
 import { fetchReadModel, type ReadModelName } from "./api/readModels";
 
-/** What decides the first screen: the alert banner, the hero and the 48-hour card. */
-export const FIRST_PAINT_MODELS: ReadModelName[] = ["now.json", "alerts.json", "hourly.json"];
+/**
+ * What decides the first screen: the alert banner, the hero (with its nowcast line and "vs
+ * normal" chip), the 48-hour card and the 7-day card's "Good day for…". A hero that grew after
+ * first paint pushed the 48-hour card off a phone screen, a CLS of 0.24 on slow networks.
+ */
+export const FIRST_PAINT_MODELS: ReadModelName[] = [
+  "now.json",
+  "alerts.json",
+  "hourly.json",
+  "nowcast.json",
+  "climate.json",
+  "planner.json",
+];
 /** Never hold the dashboard longer than this, even if a read hangs. */
 export const FIRST_PAINT_CAP_MS = 1_500;
 
