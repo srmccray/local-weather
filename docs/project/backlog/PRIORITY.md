@@ -119,3 +119,8 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0118 (Refined)**: [`0118-select-the-best-source-each-night`](refined/0118-select-the-best-source-each-night.md)
 - **TASK-0119 (Refined)**: [`0119-publish-the-blended-forecast`](refined/0119-publish-the-blended-forecast.md)
 - **TASK-0120 (Refined)**: [`0120-say-which-source-each-variable-uses`](refined/0120-say-which-source-each-variable-uses.md)
+- **SPIKE-0121 (Graduated)**: [`0121-spike-swpc-kp-the-aurora-threshold-and-the-darkness-rules`](complete/0121-spike-swpc-kp-the-aurora-threshold-and-the-darkness-rules.md) · sequence `TASK-0121`
+- **TASK-0122 (Refined)**: [`0122-collect-the-kp-forecast`](refined/0122-collect-the-kp-forecast.md)
+- **TASK-0123 (Refined)**: [`0123-compute-moonrise-moonset-and-astronomical-twilight`](refined/0123-compute-moonrise-moonset-and-astronomical-twilight.md)
+- **TASK-0124 (Refined)**: [`0124-find-tonights-dark-clear-window-and-aurora-watch`](refined/0124-find-tonights-dark-clear-window-and-aurora-watch.md)
+- **TASK-0125 (Refined)**: [`0125-show-aurora-and-stargazing-in-the-sky-card`](refined/0125-show-aurora-and-stargazing-in-the-sky-card.md)
