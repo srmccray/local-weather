@@ -47,7 +47,7 @@ from ingestion.observation_mapping import to_record
 from ingestion.outcomes import SourceOutcome
 from ingestion.publish import ReadModelSink, publish_read_models, sink_from_url
 from ingestion.rollup import roll_up_recent
-from ingestion.scheduler_policy import Source, due, sources_for
+from ingestion.scheduler_policy import Source, catch_up_due, due, sources_for
 from ingestion.tide_collection import (
     COOPS_TIDES,
     COOPS_WATER_LEVEL,
@@ -82,6 +82,8 @@ class CollectSummary:
     #: History days past the ERA5 lag with no usable temperature (TASK-0051); ``None``
     #: when nothing was published.
     history_overdue_days: int | None = None
+    #: The :05 catch-up for sources whose newest run failed (TASK-0109).
+    catch_up: bool = False
 
     @property
     def ok(self) -> bool:
@@ -94,6 +96,7 @@ class CollectSummary:
     def as_dict(self) -> dict[str, Any]:
         return {
             "job": "collect",
+            **({"catch_up": True} if self.catch_up else {}),
             "status": "ok" if self.ok else "degraded",
             "started_at": self.started_at.isoformat(),
             "sources": [
@@ -250,12 +253,14 @@ async def collect(
     read_models: ReadModelSink | None = None,
     transports: Mapping[str, httpx.AsyncBaseTransport] | None = None,
     budget: RunBudget | None = None,
+    catch_up: bool = False,
 ) -> CollectSummary:
     """Run every due source once.
 
     Provider failures are reported in the summary. A database failure raises, so the
     scheduler retries the invocation and, after its retries, parks it in the DLQ.
-    Transient provider errors are retried within ``budget`` (ADR-0033 §1, §2).
+    Transient provider errors are retried within ``budget`` (ADR-0033 §1, §2). With
+    ``catch_up``, only sources whose newest run failed are run (ADR-0033 §4).
     """
     now = clock()
     owned = store is None
@@ -273,7 +278,13 @@ async def collect(
     token = current_budget.set(run_budget)
     try:
         for source in sources_for(settings) if sources is None else sources:
-            if not due(await db.last_success(source.name), now, source.cadence):
+            last = await db.last_success(source.name)
+            ready = (
+                catch_up_due(await db.newest_status(source.name), last, now, source.cadence)
+                if catch_up
+                else due(last, now, source.cadence)
+            )
+            if not ready:
                 outcomes.append(SourceOutcome(source.name, "skipped"))
                 continue
             runner = COLLECTORS.get(source.name)
@@ -289,7 +300,7 @@ async def collect(
         if any(o.source == OBSERVATIONS and o.inserted + o.updated for o in outcomes):
             await roll_up_recent(db, HistoryStore(db.engine), now, settings.zone)
         newest = await db.newest_observed_at("nws:")
-        summary = CollectSummary(now, tuple(outcomes), newest)
+        summary = CollectSummary(now, tuple(outcomes), newest, catch_up=catch_up)
         sink = read_models or sink_from_url(settings.read_model_url, settings.distribution_id)
         # Same session as the collection: page views never wake the database (ADR-0018).
         if sink is not None and summary.rows_written > 0:

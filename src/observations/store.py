@@ -244,6 +244,18 @@ class ObservationStore:
             value = await conn.scalar(query)
         return _aware(value)
 
+    async def newest_status(self, provider: str) -> str | None:
+        """The status of the provider's newest ledger run, if it has one (TASK-0109)."""
+        query = (
+            sa.select(ingestion_runs.c.status)
+            .where(ingestion_runs.c.provider == provider)
+            .order_by(ingestion_runs.c.id.desc())
+            .limit(1)
+        )
+        async with self.engine.connect() as conn:
+            value = await conn.scalar(query)
+        return None if value is None else str(value)
+
     async def newest_observed_at(self, source_prefix: str) -> datetime | None:
         """Newest ``observed_at`` across every station whose source starts with the prefix."""
         query = sa.select(sa.func.max(observations.c.observed_at)).where(

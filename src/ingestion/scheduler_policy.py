@@ -63,6 +63,15 @@ def due(last_success: datetime | None, now: datetime, cadence: timedelta) -> boo
     return now - last_success >= cadence - JITTER
 
 
+def catch_up_due(
+    newest_status: str | None, last_success: datetime | None, now: datetime, cadence: timedelta
+) -> bool:
+    """The :05 catch-up (TASK-0109, ADR-0033 §4) runs a source only when its newest run
+    failed and it is otherwise due. A source caught up at :05 is due again at the next
+    :00, because 55 minutes clears ``cadence - JITTER`` for every hourly source."""
+    return newest_status == "failed" and due(last_success, now, cadence)
+
+
 def freshness(newest: datetime | None, now: datetime, fresh_for: timedelta = FRESH_FOR) -> str:
     """``never`` without data, ``fresh`` while the newest record is younger than ``fresh_for``."""
     _require_aware(newest, now)

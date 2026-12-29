@@ -95,6 +95,8 @@ A fifth schedule, `verify`, runs `cron(30 11 * * ? *)` with payload `{"job": "ve
 
 A fourth schedule, `history`, runs `cron(45 11 * * ? *)` with payload `{"job": "backfill"}` under the same flag (TASK-0016). It tops up ERA5 and the Greenbank gauge once a day ([history backfill](collector.md#history-backfill)).
 
+The catch-up schedule, `collect-catch-up` (TASK-0109, ADR-0033 §4), runs `cron(5 * * * ? *)` with payload `{"job": "collect", "catch_up": true}` and the same `collectScheduleEnabled` flag. It runs only the sources that are due and whose newest ledger run failed, so on a good hour it reads the ledger and stops without calling any provider.
+
 A second schedule, `prune`, runs `cron(15 11 * * ? *)` in UTC, which is 03:15 Pacific standard time and 04:15 in summer. Its payload is `{"job": "prune"}`, and the same `collectScheduleEnabled` flag turns it on. It compacts forecast vintages older than 30 days in its own invocation, so the database wakes for it once a day ([retention](observation-store.md#forecast-retention)). To run a collection by hand:
 
 ```bash

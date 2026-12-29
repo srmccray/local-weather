@@ -1,5 +1,5 @@
-"""US-0107 and US-0108 scenarios: retries and the classified ledger, through collect() with
-fake transports (ADR-0020, ADR-0033)."""
+"""US-0107, US-0108 and US-0109 scenarios: retries, the classified ledger and the catch-up,
+through collect() with fake transports (ADR-0020, ADR-0033)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from providers.nws import FixtureTransport
 from providers.retry_policy import RunBudget
 from tests.identity_sandbox import signed_in_client
 
-scenarios("retries.feature", "run_ledger.feature")
+scenarios("retries.feature", "run_ledger.feature", "catch_up.feature")
 
 RUN_AT = datetime(2026, 12, 25, 16, 0, tzinfo=UTC)
 GRIDPOINT = re.compile(r"/gridpoints/[A-Z]+/\d+,\d+$")
@@ -252,14 +252,24 @@ def failed_row(world: dict[str, Any], cls: str, status: str, attempts: str) -> N
 
 @then("the coverage grid counts that hour of nws-forecast as recovered")
 def recovered_in_grid(world: dict[str, Any]) -> None:
+    assert forecast_hours(world) == [("16:00", {"recovered": 1})]
+
+
+@then("coverage counts a failure and a success in that hour of nws-forecast")
+def caught_up_in_grid(world: dict[str, Any]) -> None:
+    # The explorer grid shows such an hour as recovered (coverage.ts, TASK-0108).
+    assert forecast_hours(world) == [("16:00", {"failed": 1, "succeeded": 1})]
+
+
+def forecast_hours(world: dict[str, Any]) -> list[tuple[str, dict[str, int]]]:
+    """nws-forecast's coverage cells that held runs on RUN_AT's day, from /api/v1/coverage."""
     day = RUN_AT.replace(hour=0)
     params = {"from": day.isoformat(), "to": (day + timedelta(hours=23)).isoformat()}
     with signed_in_client(world["settings"]) as client:
         response = client.get("/api/v1/coverage", params=params)
     assert response.status_code == 200
     forecast = next(p for p in response.json()["providers"] if p["provider"] == "nws-forecast")
-    ran = [c for c in forecast["hours"] if c["counts"]]
-    assert [(c["t"][11:16], c["counts"]) for c in ran] == [("16:00", {"recovered": 1})]
+    return [(c["t"][11:16], c["counts"]) for c in forecast["hours"] if c["counts"]]
 
 
 @then("no ledger error contains a URL or a query")
@@ -268,3 +278,53 @@ def no_urls(world: dict[str, Any]) -> None:
     assert errors, "the NWS sources failed"
     for error in errors:
         assert "://" not in error and "?" not in error and "gridpoints" not in error
+
+
+# US-0109: the :05 catch-up.
+CATCH_UP_AT = RUN_AT + timedelta(minutes=5)
+FORECAST = {"nws-forecast"}
+
+
+@given("the NWS forecast failed at the top of the hour")
+def forecast_failed(world: dict[str, Any]) -> None:
+    every_502(world)
+    assert status(run(world, RUN_AT, FORECAST), "nws-forecast") == "failed"
+    world["transport"] = None
+
+
+@given("the NWS forecast succeeded at the top of the hour")
+def forecast_succeeded(world: dict[str, Any]) -> None:
+    assert status(run(world, RUN_AT, FORECAST), "nws-forecast") == "ok"
+
+
+@given("the catch-up ran at five past")
+def catch_up_ran(world: dict[str, Any]) -> None:
+    assert status(run(world, CATCH_UP_AT, FORECAST, catch_up=True), "nws-forecast") == "ok"
+
+
+@when("the catch-up runs at five past", target_fixture="summary")
+def run_catch_up(world: dict[str, Any]) -> CollectSummary:
+    return run(world, CATCH_UP_AT, FORECAST, catch_up=True)
+
+
+@when("the collector runs the NWS forecast an hour after the failure", target_fixture="summary")
+def run_next_hour(world: dict[str, Any]) -> CollectSummary:
+    return run(world, RUN_AT + timedelta(hours=1), FORECAST)
+
+
+@then("the NWS forecast ran in the catch-up and succeeded")
+def caught_up(summary: CollectSummary) -> None:
+    assert summary.catch_up and summary.as_dict()["catch_up"] is True
+    assert status(summary, "nws-forecast") == "ok"
+
+
+@then("the catch-up skipped the NWS forecast")
+def catch_up_skipped(summary: CollectSummary) -> None:
+    assert summary.catch_up
+    assert status(summary, "nws-forecast") == "skipped"
+
+
+@then("the NWS forecast ran on the hour and succeeded")
+def ran_on_the_hour(summary: CollectSummary) -> None:
+    assert not summary.catch_up and "catch_up" not in summary.as_dict()
+    assert status(summary, "nws-forecast") == "ok"

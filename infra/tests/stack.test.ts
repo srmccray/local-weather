@@ -40,7 +40,7 @@ test("Stack synthesizes with standard outputs and the schedule (US-0006)", () =>
   template.hasResourceProperties("AWS::CloudFront::Distribution", {
     DistributionConfig: Match.objectLike({ Aliases: [DEFAULT_DOMAIN] }),
   });
-  template.resourceCountIs("AWS::Scheduler::Schedule", 6);
+  template.resourceCountIs("AWS::Scheduler::Schedule", 7);
   const outputs = Object.keys(template.toJSON().Outputs ?? {});
   for (const key of STANDARD_OUTPUTS)
     assert.ok(outputs.includes(key), `missing output ${key}`);
@@ -65,6 +65,17 @@ test("the hourly collect schedule targets the live alias and starts disabled", (
       State: "ENABLED",
     },
   );
+});
+
+test("the catch-up runs at five past each hour with its payload (TASK-0109)", () => {
+  template.hasResourceProperties("AWS::Scheduler::Schedule", {
+    ScheduleExpression: "cron(5 * * * ? *)",
+    State: "DISABLED",
+    Target: Match.objectLike({
+      Arn: Match.objectLike({ Ref: Match.stringLikeRegexp("LiveAlias") }),
+      Input: JSON.stringify({ job: "collect", catch_up: true }),
+    }),
+  });
 });
 
 test("the alert poller runs every 15 minutes and may read back data/* (TASK-0033)", () => {
@@ -130,7 +141,8 @@ test("the daily prune schedule runs at 11:15 UTC with the collect flag (TASK-003
   );
   assert.deepEqual(
     Object.values(enabled).map((s) => s.Properties.State),
-    ["ENABLED", "ENABLED", "ENABLED", "ENABLED", "ENABLED", "ENABLED"],
+    // collect, the :05 catch-up, alerts, nowcast, backfill, prune and verify.
+    ["ENABLED", "ENABLED", "ENABLED", "ENABLED", "ENABLED", "ENABLED", "ENABLED"],
   );
 });
 
