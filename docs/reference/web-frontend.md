@@ -22,7 +22,11 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
 - **One stylesheet per domain** under `web/src/styles/`, each well under 300 lines.
 - **Day/night themes.** The night palette applies under `prefers-color-scheme: dark` unless `data-theme="day"` is set on `<html>`; `data-theme="night"` forces it. Under the `System` choice, `ThemeProvider` sets `data-theme` from civil dusk and dawn in `almanac.json` (TASK-0022); `Day` and `Night` override it.
 - **SI in, the owner's units out.** API values are SI; convert only in `web/src/lib/units.ts` (ADR-0022), which follows the `US`/`Metric` choice. Missing values render as `—`, never `0`.
-- **Profile menu (TASK-0061).** The header holds only the title and one avatar button. Units, theme, the service status and **Sign out** live in its menu (`web/src/profile/ProfileMenu.tsx`).
+- **Profile menu (TASK-0061, TASK-0112, ADR-0034).** The header holds only the title and one avatar button. Its menu (`web/src/profile/ProfileMenu.tsx`) has four groups, separated by rules, in DOM and visual order:
+  1. **Identity:** the initial, "Signed in as", the email, and the service status as a line.
+  2. **Display:** a labelled region holding Units, Theme and Backdrop.
+  3. **Go to:** a navigation with the Data explorer row.
+  4. **Sign out:** a quiet text button.
   - The menu is a native `popover="auto"`, placed by CSS anchor positioning where supported. Elsewhere, including jsdom, a `data-open` panel follows the same rules: Escape, an outside click and focus leaving close it, and focus returns to the button.
   - On phones it is a full-width sheet under the header. A red dot on the button, and its accessible name, flag an unhealthy service.
   - In Playwright, use `openProfile(page)` from `e2e/models.ts`. It waits for the ease-in to finish, so axe sees the final colours.

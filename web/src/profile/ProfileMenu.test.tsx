@@ -71,6 +71,37 @@ describe("profile menu (TASK-0061)", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "US" }));
   });
 
+  it("reads in groups: who is signed in, Display, places, then Sign out (TASK-0112)", async () => {
+    vi.stubGlobal("fetch", route(true));
+    gated();
+    fireEvent.click(await screen.findByRole("button", { name: "Profile and settings" }));
+    expect(await screen.findByText("Service online · v1.2.3")).toBeInTheDocument();
+    const identity = panel().querySelector(".profile-identity")!;
+    expect(identity).toHaveTextContent(/^OSigned in asowner@example\.comService online/);
+    const display = screen.getByRole("region", { name: "Display" });
+    for (const name of ["Units", "Theme", "Backdrop"])
+      expect(display).toContainElement(screen.getByRole("group", { name }));
+    const places = screen.getByRole("navigation", { name: "Go to" });
+    expect(places).toContainElement(screen.getByRole("link", { name: /Data explorer/ }));
+    const order = [identity, display, places, screen.getByRole("button", { name: "Sign out" })];
+    for (let i = 1; i < order.length; i++)
+      expect(
+        order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+  });
+
+  it("the status line reports an unhealthy service inside the menu", async () => {
+    vi.stubGlobal("fetch", route(false));
+    gated();
+    fireEvent.click(await screen.findByRole("button", { name: /Profile and settings/ }));
+    await waitFor(() =>
+      expect(panel().querySelector(".profile-identity [role=status]")).toHaveAttribute(
+        "data-state",
+        "error",
+      ),
+    );
+  });
+
   it("Escape closes it and returns focus to the button", async () => {
     vi.stubGlobal("fetch", route(true));
     gated();

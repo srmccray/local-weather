@@ -95,11 +95,73 @@
   }
 }
 
-.profile-owner {
-  margin: 0 0 var(--space-3);
+/* Groups (TASK-0112, ADR-0034): identity, Display, places, then a quiet Sign out. */
+.profile-identity {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.profile-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--accent) 18%, var(--surface-raised));
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.profile-who {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.profile-who p {
+  margin: 0;
+}
+
+.profile-signed-in {
   color: var(--text-secondary);
   font-size: var(--text-sm);
+}
+
+.profile-owner {
+  font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* The status is a line under the email here, not a floating chip. */
+.profile-who .status-chip {
+  justify-self: start;
+  padding: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.profile-group {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.profile-group-title {
+  margin: 0 0 var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.profile-end {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .profile-row {
@@ -122,26 +184,43 @@
   text-align: right;
 }
 
-.profile-service {
-  justify-content: flex-start;
-}
-
 .profile-link {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   min-height: 2.75rem;
-  margin-top: var(--space-3);
-  color: var(--accent);
+  padding: 0 var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
 }
 
+.profile-link:hover {
+  background: var(--surface-raised);
+}
+
+.profile-chevron {
+  color: var(--text-secondary);
+  font-size: 1.25em;
+}
+
+/* Last and quiet: a text button, not a filled one. */
 .profile-signout {
-  width: 100%;
   min-height: 2.75rem;
-  margin-top: var(--space-3);
-  border: 1px solid var(--border-subtle);
+  padding: 0 var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border: 0;
   border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-signout:hover {
   background: var(--surface-raised);
   color: var(--text-primary);
-  font: inherit;
-  cursor: pointer;
 }
