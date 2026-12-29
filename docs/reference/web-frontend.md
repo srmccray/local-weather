@@ -31,6 +31,9 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
     - Units and Theme have equal-width segments that never wrap. They sit beside their label from 19 em, under it below that, and become a list with a check on the chosen choice below 9.5 em (Units) or 14.5 em (Theme).
     - Backdrop is four preview tiles (`.backdrop-thumb`, drawn from the sky, season and water tokens, with no images), two by two and one column below 12 em.
     - Because the queries are in em, they follow the text size. `e2e/menu-fit.spec.ts` checks that nothing wraps, clips or leaves the panel at 320, 412 and 1280 px, in both themes, at 100 % and 200 % text.
+  - **Phone sheet (TASK-0114).** Under 600 px the menu is a bottom sheet, at most 85 dvh, scrolling inside with `overscroll-behavior: contain`. It has a sticky grab handle that is a **Close** button.
+    - The scrim is a real `.profile-scrim` element, because a popover's `::backdrop` lets taps through to the links below. A tap on it is an outside tap: it closes the sheet and returns focus to the avatar, deferred past the click's own focus change.
+    - On opening, focus goes to the first control, not the handle.
   - The menu is a native `popover="auto"`, placed by CSS anchor positioning where supported. Elsewhere, including jsdom, a `data-open` panel follows the same rules: Escape, an outside click and focus leaving close it, and focus returns to the button.
   - On phones it is a full-width sheet under the header. A red dot on the button, and its accessible name, flag an unhealthy service.
   - In Playwright, use `openProfile(page)` from `e2e/models.ts`. It waits for the ease-in to finish, so axe sees the final colours.

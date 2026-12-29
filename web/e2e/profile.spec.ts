@@ -73,10 +73,11 @@ test.describe("US-0061 profile menu", () => {
     await signedIn(page, everything(-120));
     await page.goto("/");
     await openProfile(page);
-    // Just below the panel: it is taller than half a phone screen.
+    // Outside the panel: below the desktop panel, or above the phone sheet (TASK-0114).
     const panel = await page.locator(".profile-panel").boundingBox();
     if (!panel) throw new Error("the profile panel is not laid out");
-    await page.mouse.click(5, panel.y + panel.height + 16);
+    const sheet = panel.y + panel.height >= page.viewportSize()!.height - 1;
+    await page.mouse.click(5, sheet ? panel.y - 16 : panel.y + panel.height + 16);
     await expect(page.getByRole("dialog", { name: "Profile and settings" })).toBeHidden();
   });
 

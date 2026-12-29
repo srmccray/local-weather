@@ -62,8 +62,12 @@ export function ProfileMenu() {
     const onToggle = (event: Event) => {
       if ((event as ToggleEvent).newState === "closed") {
         setOpen(false);
-        const active = document.activeElement;
-        if (!active || active === document.body || el.contains(active)) trigger.current?.focus();
+        // After the click's own focus change: a light dismiss runs on pointerdown, and the
+        // mousedown that follows would move focus to the body (TASK-0114).
+        window.setTimeout(() => {
+          const active = document.activeElement;
+          if (!active || active === document.body || el.contains(active)) trigger.current?.focus();
+        }, 0);
       }
     };
     el.addEventListener("toggle", onToggle);
@@ -73,7 +77,8 @@ export function ProfileMenu() {
   // Fallback light dismiss, and focus into the panel on open.
   useEffect(() => {
     if (!open) return;
-    panel.current?.querySelector<HTMLElement>("button")?.focus();
+    // The first control, not the phone sheet's Close handle (TASK-0114).
+    panel.current?.querySelector<HTMLElement>("button:not(.profile-handle)")?.focus();
     if (native.current) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close(true);
@@ -124,6 +129,9 @@ export function ProfileMenu() {
       >
         <span aria-hidden="true">{initial(owner?.email)}</span>
       </button>
+      {/* The phone sheet's scrim (TASK-0114). A real element, because a popover's ::backdrop
+          lets taps through to the links below it. A tap here is an outside tap and closes. */}
+      <div className="profile-scrim" data-open={String(open)} aria-hidden="true" />
       <div
         ref={panel}
         id={id}
@@ -133,6 +141,12 @@ export function ProfileMenu() {
         data-open={String(open)}
         onBlur={onBlur}
       >
+        <button
+          type="button"
+          className="profile-handle"
+          aria-label="Close"
+          onClick={() => close(true)}
+        />
         <header className="profile-identity">
           <span className="profile-avatar" aria-hidden="true">
             {initial(owner?.email)}
