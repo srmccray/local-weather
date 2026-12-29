@@ -2083,6 +2083,44 @@
         "title": "SectorOut",
         "type": "object"
       },
+      "SelectionOut": {
+        "properties": {
+          "bias_c": {
+            "title": "Bias C",
+            "type": "number"
+          },
+          "fallback": {
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "variable": {
+            "title": "Variable",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable",
+          "source",
+          "model",
+          "bias_c",
+          "reason",
+          "fallback"
+        ],
+        "title": "SelectionOut",
+        "type": "object"
+      },
       "SeriesOut": {
         "properties": {
           "buckets": {
@@ -2569,6 +2607,14 @@
           "rain_skipped_hours": {
             "title": "Rain Skipped Hours",
             "type": "integer"
+          },
+          "selection": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SelectionOut"
+            },
+            "title": "Selection",
+            "type": "array"
           },
           "stations": {
             "items": {
