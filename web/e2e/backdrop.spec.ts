@@ -95,6 +95,26 @@ test.describe("US-0091 choose a backdrop", () => {
     });
   }
 
+  test("Seasons draws still hills in the season's colour", async ({ page }) => {
+    const fill = async (iso: string) => {
+      await page.clock.setFixedTime(new Date(iso));
+      await page.addInitScript(() => localStorage.setItem("lw_backdrop", "seasons"));
+      await load(page);
+      const hills = page.locator(".ambient-backdrop .season-hills path");
+      await expect(hills).toHaveCount(2);
+      return hills.first().evaluate((el) => getComputedStyle(el).fill);
+    };
+    const june = await fill("2027-06-21T20:00:00Z");
+    const december = await fill("2027-12-21T20:00:00Z");
+    expect(june).not.toBe(december);
+    const moving = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => (a.effect as KeyframeEffect)?.target?.closest(".season-hills")),
+    );
+    expect(moving).toHaveLength(0);
+  });
+
   const tidesAt = (kind: "high" | "low") => {
     const at = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
     const other = kind === "high" ? "low" : "high";
