@@ -40,6 +40,12 @@ With reduced motion requested, the crosshair jumps to the hour instead of easing
 
 Sunrise, sunset, the daylight length with its change from yesterday, the morning and evening golden hours, and the moon's phase, when it rises and sets today ("Moon sets 7:10 AM, rises 1:30 PM", only those that happen today), and the next new, quarter and full moons. All are computed at the town point (TASK-0022, TASK-0123).
 
+On a night worth going out, two lines can lead the card (TASK-0125):
+- **"Aurora possible tonight: Kp 6+ forecast from 10:00 PM. Look north."** SWPC forecasts Kp 6− or more (a G2 storm) during tonight's darkness. Greenbank sits near the oval's southern edge, so look low on the northern horizon. At Kp 8− or more it adds "It may be high in the sky".
+- **"Clear and dark 11:00 PM–3:00 AM; moon sets 12:40 AM."** This is the longest run of whole hours with the sun 18° down, under 20 % forecast cloud, and the moon down or under 25 % lit. The moon note says what bounds the window: "moon sets", "moon rises", "no moon" or "thin moon".
+
+On a quiet night neither line shows. Kp comes from the SWPC forecast every 3 hours, and cloud from the forecast in use.
+
 ## 7-day outlook
 
 Each row shows the day, an icon for the NWS wording, the chance of rain, and the low and high. The bars share one scale, from the week's lowest low to its highest high, so a warm day stands out at a glance. Open a row for the NWS day and night narrative. The link below the list opens the NWS Seattle forecast discussion.

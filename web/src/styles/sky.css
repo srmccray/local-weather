@@ -127,3 +127,16 @@
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
+
+/* Aurora and stargazing tonight (TASK-0125). */
+.sky-tonight {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.sky-tonight-aurora {
+  font-weight: 600;
+}
