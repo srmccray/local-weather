@@ -47,7 +47,7 @@ Hours by direction and speed for the first chosen station, over the range clippe
 ### Coverage
 
 - **Grid.** One row per provider and one cell per hour, or per day when the range is longer than 72 hours. Ranges are clipped to their last 31 days.
-- **Cells.** Each cell shows the worst status in it by colour *and* glyph (✕ failed, · missed, ◐ late), with no glyph for "ran". A dashed outline means no run was expected.
+- **Cells.** Each cell shows the worst status in it by colour *and* glyph (✕ failed, · missed, ◐ late, ↻ recovered), with no glyph for "ran". A dashed outline means no run was expected. **Recovered** (TASK-0108) means a run succeeded after retrying a request, or failed and then succeeded in the same hour on the :05 catch-up; a cell is **failed** only when nothing succeeded in it.
 - **Keys.** The grid is a single tab stop. Arrow keys, Home and End move between cells, and each cell announces its provider, time and status.
 - **Table.** "Show as table" lists every hour that did not simply run.
 

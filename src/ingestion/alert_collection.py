@@ -14,6 +14,7 @@ from ingestion.outcomes import SourceOutcome
 from observations.store import ObservationStore
 from providers.models import Alert
 from providers.nws import NwsAdapter
+from providers.retry import classify, describe, status_of
 
 NWS_ALERTS = "nws-alerts"
 FETCH_TIMEOUT_S = 15.0
@@ -60,8 +61,8 @@ async def collect_alerts(
     try:
         records = await fetch_alerts(nws, archive)
     except (httpx.HTTPError, TimeoutError, ValueError, KeyError) as error:
-        reason = f"{type(error).__name__}: {error}"
-        await db.record_failed_run(NWS_ALERTS, reason)
+        reason = describe(error)
+        await db.record_failed_run(NWS_ALERTS, reason, classify(error), status_of(error))
         return SourceOutcome(NWS_ALERTS, "failed", error=reason)
     now = db.clock()
     before = {a.id for a in await store.active(now)}

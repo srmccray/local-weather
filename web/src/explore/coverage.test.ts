@@ -35,6 +35,28 @@ const doc = (endH: number): CoverageDoc => ({
   ],
 });
 
+describe("US-0108 recovered runs", () => {
+  it("shows a retried success, or a failure caught up in the same hour, as recovered", () => {
+    expect(status(cell(1, { recovered: 1 }))).toBe("recovered");
+    expect(status(cell(1, { failed: 1, succeeded: 1 }))).toBe("recovered");
+    expect(status(cell(1, { failed: 1 }))).toBe("failed");
+    expect(status(cell(1, { failed: 1, recovered: 1 }, 1))).toBe("late");
+    expect(worst("recovered", "ok")).toBe("recovered");
+    expect(worst("recovered", "late")).toBe("late");
+  });
+
+  it("lists recovered hours among the problems", () => {
+    const d: CoverageDoc = {
+      start: hour(0),
+      end: hour(3),
+      providers: [
+        { provider: "nws-forecast", cadence_h: 1, hours: [cell(1, { failed: 1, succeeded: 1 })] },
+      ],
+    };
+    expect(problems(d)).toEqual([{ provider: "nws-forecast", t: hour(1), status: "recovered" }]);
+  });
+});
+
 describe("US-0077 coverage", () => {
   it("ranks a cell's status", () => {
     expect(status(undefined)).toBe("none");
@@ -42,7 +64,9 @@ describe("US-0077 coverage", () => {
     expect(status(cell(0, { succeeded: 2 }))).toBe("ok");
     expect(status(cell(0, { succeeded: 1 }, 1))).toBe("late");
     expect(status(cell(0, {}, 0, true))).toBe("missed");
-    expect(status(cell(0, { failed: 1, succeeded: 1 }, 1, true))).toBe("failed");
+    // A success in the same hour means the failure was recovered (TASK-0108).
+    expect(status(cell(0, { failed: 1, succeeded: 1 }, 1, true))).toBe("missed");
+    expect(status(cell(0, { failed: 2 }, 1, true))).toBe("failed");
     expect(worst("ok", "late")).toBe("late");
     expect(worst("failed", "missed")).toBe("failed");
     expect(worst("none", "none")).toBe("none");

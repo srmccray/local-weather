@@ -169,6 +169,12 @@
   background: color-mix(in oklch, var(--signal-ok) 35%, var(--surface-card));
 }
 
+/* A run that failed and then succeeded on a retry or the catch-up (TASK-0108). */
+.coverage-cell[data-status="recovered"] {
+  background: color-mix(in oklch, var(--signal-ok) 18%, var(--surface-card));
+  font-weight: 700;
+}
+
 .coverage-cell[data-status="late"] {
   background: color-mix(in oklch, var(--signal-watch) 30%, var(--surface-card));
 }

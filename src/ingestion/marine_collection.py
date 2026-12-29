@@ -13,6 +13,7 @@ from ingestion.outcomes import SourceOutcome
 from observations.store import ObservationStore
 from providers.marine import OpenMeteoMarineAdapter
 from providers.nws import NwsAdapter
+from providers.retry import classify, describe, status_of
 
 NWS_MARINE = "nws-marine"
 OPEN_METEO_MARINE = "open-meteo-marine"
@@ -38,13 +39,15 @@ async def collect_marine_text(
     failed = tuple(
         z for z, r in zip(marine.ZONES, results, strict=True) if isinstance(r, BaseException)
     )
+    errors = [r for r in results if isinstance(r, BaseException)]
     reasons = "; ".join(
-        f"{z}: {type(r).__name__}: {r}"
+        f"{z}: {describe(r)}"
         for z, r in zip(marine.ZONES, results, strict=True)
         if isinstance(r, BaseException)
     )
     if len(failed) == len(marine.ZONES):
-        await db.record_failed_run(NWS_MARINE, reasons)
+        first = errors[0]
+        await db.record_failed_run(NWS_MARINE, reasons, classify(first), status_of(first))
         return SourceOutcome(NWS_MARINE, "failed", failed_stations=failed, error=reasons)
     written = 0
     for zone, result in zip(marine.ZONES, results, strict=True):
@@ -63,8 +66,8 @@ async def collect_open_meteo_marine(
         async with archiving(om, raw, OPEN_METEO_MARINE), asyncio.timeout(FETCH_TIMEOUT_S):
             hours = marine.parse_open_meteo(await om.hourly())
     except ERRORS as error:
-        reason = f"{type(error).__name__}: {error}"
-        await db.record_failed_run(OPEN_METEO_MARINE, reason)
+        reason = describe(error)
+        await db.record_failed_run(OPEN_METEO_MARINE, reason, classify(error), status_of(error))
         return SourceOutcome(OPEN_METEO_MARINE, "failed", error=reason)
     inserted = await store.record_hours(hours)
     await db.record_succeeded_run(OPEN_METEO_MARINE, started, inserted)

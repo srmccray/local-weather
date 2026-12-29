@@ -30,6 +30,7 @@ from ingestion.read_models import alerts_document
 from ingestion.scheduler_policy import sources_for
 from observations.store import ObservationStore
 from providers.nws import build_nws_adapter
+from providers.retry import describe
 
 ALERTS_FILE = "alerts.json"
 
@@ -92,7 +93,7 @@ async def poll_alerts(
             hooks["response"] = [*hooks.get("response", []), recorder.on_response]
             records = await fetch_alerts(nws, None)
     except (httpx.HTTPError, TimeoutError, ValueError, KeyError) as error:
-        return PollSummary(now, "failed", error=f"{type(error).__name__}: {error}")
+        return PollSummary(now, "failed", error=describe(error))
     fetched = [replace(r, last_seen_at=now) for r in records]
     current = active(fetched, now, now)
     current_digest = digest(current)

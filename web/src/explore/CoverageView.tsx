@@ -17,7 +17,7 @@ const dayFmt = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   timeZone: "America/Los_Angeles",
 });
-const LEGEND: Status[] = ["ok", "late", "missed", "failed", "none"];
+const LEGEND: Status[] = ["ok", "recovered", "late", "missed", "failed", "none"];
 
 /** Provider by time, coloured and marked by status, with a table of the problems (TASK-0077). */
 export function CoverageView({ view }: { view: View }) {

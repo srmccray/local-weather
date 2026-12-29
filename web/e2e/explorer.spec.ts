@@ -92,6 +92,10 @@ test.describe("US-0077 series and coverage", () => {
       await expect(failed).toHaveCount(3);
       await expect(failed).toHaveText(["✕", "✕", "✕"]);
       await expect(grid.locator('[data-status="missed"]')).toHaveCount(1);
+      // The :05 catch-up and a retried run are recovered, not failed (TASK-0108).
+      const recovered = nws.locator('[data-status="recovered"]');
+      await expect(recovered).toHaveText(["↻", "↻"]);
+      await expect(recovered.first()).toHaveAttribute("aria-label", /: recovered/);
       const table = page.locator(".explore-coverage .chart-table");
       await table.locator("summary").click();
       const rows = table.getByRole("row").filter({ hasText: "failed" });

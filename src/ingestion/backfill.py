@@ -27,6 +27,7 @@ from core.settings import Settings
 from ingestion.archive import PayloadArchive
 from ingestion.backfill_plan import Span, chunks, remaining
 from providers.history import AcisAdapter, Era5Adapter, build_acis_adapter, build_era5_adapter
+from providers.retry import describe
 
 ERA5, COUPEVILLE, COCORAHS = "era5", "acis-coupeville", "cocorahs-greenbank"
 ERA5_HOURLY = "era5-hourly"
@@ -41,7 +42,7 @@ ERRORS = (httpx.HTTPError, TimeoutError, ValueError, KeyError, TypeError)
 
 
 def _reason(error: BaseException) -> str:
-    return f"{type(error).__name__}: {error}"
+    return describe(error)
 
 
 def spans(today: date) -> tuple[Span, ...]:
@@ -160,7 +161,7 @@ async def backfill(
                 await store.record_normals(history.parse_normals(payload, COUPEVILLE_SID))
             except ERRORS as error:
                 failed = SourceProgress("acis-normals", "failed")
-                failed.error = f"{type(error).__name__}: {error}"
+                failed.error = describe(error)
                 summary.sources.append(failed)
         for span in spans(today):
             if only is not None and span.source != only:

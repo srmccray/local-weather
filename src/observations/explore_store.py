@@ -36,6 +36,7 @@ class LedgerRun:
     provider: str
     started_at: datetime
     status: str
+    attempts: int = 1
 
 
 @dataclass(frozen=True)
@@ -123,13 +124,16 @@ class ExploreStore:
         """Ledger runs that started in ``[start, end)``."""
         query = (
             sa.select(
-                ingestion_runs.c.provider, ingestion_runs.c.started_at, ingestion_runs.c.status
+                ingestion_runs.c.provider,
+                ingestion_runs.c.started_at,
+                ingestion_runs.c.status,
+                ingestion_runs.c.attempts,
             )
             .where(ingestion_runs.c.started_at >= start, ingestion_runs.c.started_at < end)
             .order_by(ingestion_runs.c.started_at)
         )
         async with self.engine.connect() as conn:
-            return [LedgerRun(p, _aware(t), s) for p, t, s in await conn.execute(query)]
+            return [LedgerRun(p, _aware(t), s, a or 1) for p, t, s, a in await conn.execute(query)]
 
     async def record(self, station: str, at: datetime) -> dict[str, Any] | None:
         """The stored observation row for ``station`` at exactly ``at`` (first source by name)."""

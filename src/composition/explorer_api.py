@@ -186,7 +186,10 @@ def build_explorer_router(observations: ExploreStore, history: HistoryStore) -> 
         anchor = max(cadences.values()) + cov.JITTER
         runs = await observations.runs_between(start - anchor, end)
         result = cov.coverage(
-            (cov.Run(r.provider, r.started_at, r.status) for r in runs), cadences, start, end
+            (cov.Run(r.provider, r.started_at, r.status, r.attempts) for r in runs),
+            cadences,
+            start,
+            end,
         )
         response.headers["Cache-Control"] = CACHE
         return CoverageOut(

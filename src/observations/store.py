@@ -43,6 +43,9 @@ class RunEntry:
     rows_updated: int
     status: str
     error: str | None
+    error_class: str | None = None
+    http_status: int | None = None
+    attempts: int = 1
 
 
 def _aware(value: object) -> datetime | None:
@@ -90,6 +93,8 @@ async def write_ledger(
     inserted: int,
     updated: int,
     error: str | None,
+    error_class: str | None = None,
+    http_status: int | None = None,
 ) -> int:
     """One ``ingestion_runs`` row; shared by every store that feeds freshness."""
     result = await conn.execute(
@@ -101,6 +106,8 @@ async def write_ledger(
             rows_updated=updated,
             status="failed" if error else "succeeded",
             error=error,
+            error_class=(error_class or "unknown") if error else None,
+            http_status=http_status,
         )
     )
     key = result.inserted_primary_key
@@ -194,11 +201,40 @@ class ObservationStore:
         async with self.engine.begin() as conn:
             return await self._ledger(conn, provider, started, inserted, 0, None)
 
-    async def record_failed_run(self, provider: str, error: str) -> int:
-        """Ledger a run that wrote nothing (every fetch failed), so freshness can show it."""
+    async def record_failed_run(
+        self,
+        provider: str,
+        error: str,
+        error_class: str | None = None,
+        http_status: int | None = None,
+    ) -> int:
+        """Ledger a run that wrote nothing (every fetch failed), so freshness can show it.
+
+        ``error`` is a description without a message (``providers.retry.describe``)."""
         started = self.clock()
         async with self.engine.begin() as conn:
-            return await self._ledger(conn, provider, started, 0, 0, error)
+            return await write_ledger(
+                conn, provider, started, self.clock(), 0, 0, error, error_class, http_status
+            )
+
+    async def annotate_last_run(
+        self, provider: str, attempts: int, http_status: int | None
+    ) -> None:
+        """Record the attempts and last HTTP status on the provider's newest run (TASK-0108).
+
+        The collector calls it after a source that retried, or that failed with a status."""
+        newest = (
+            sa.select(sa.func.max(ingestion_runs.c.id))
+            .where(ingestion_runs.c.provider == provider)
+            .scalar_subquery()
+        )
+        values: dict[str, int] = {"attempts": attempts}
+        if http_status is not None:
+            values["http_status"] = http_status
+        async with self.engine.begin() as conn:
+            await conn.execute(
+                ingestion_runs.update().where(ingestion_runs.c.id == newest).values(**values)
+            )
 
     async def last_success(self, provider: str) -> datetime | None:
         query = sa.select(sa.func.max(ingestion_runs.c.started_at)).where(
