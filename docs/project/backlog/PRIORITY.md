@@ -109,4 +109,8 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0108 (Refined)**: [`0108-classify-failures-in-the-ledger-and-show-recovered-runs`](refined/0108-classify-failures-in-the-ledger-and-show-recovered-runs.md)
 - **TASK-0109 (Refined)**: [`0109-catch-up-failed-providers-five-minutes-after-the-hour`](refined/0109-catch-up-failed-providers-five-minutes-after-the-hour.md)
 - **TASK-0110 (Refined)**: [`0110-alarm-on-three-failures-in-a-row`](refined/0110-alarm-on-three-failures-in-a-row.md)
+- **SPIKE-0111 (Graduated)**: [`0111-spike-how-other-apps-lay-out-account-and-settings-menus`](complete/0111-spike-how-other-apps-lay-out-account-and-settings-menus.md) · sequence `TASK-0111`
+- **TASK-0112 (Refined)**: [`0112-rebuild-the-profile-menu-in-groups`](refined/0112-rebuild-the-profile-menu-in-groups.md)
+- **TASK-0113 (Refined)**: [`0113-fit-the-menu-controls-and-preview-the-backdrops`](refined/0113-fit-the-menu-controls-and-preview-the-backdrops.md)
+- **TASK-0114 (Refined)**: [`0114-show-the-menu-as-a-sheet-on-phones`](refined/0114-show-the-menu-as-a-sheet-on-phones.md)
 - **TASK-0115 (Refined)**: [`0115-paint-the-dashboard-only-once-the-hero-is-whole`](refined/0115-paint-the-dashboard-only-once-the-hero-is-whole.md)
