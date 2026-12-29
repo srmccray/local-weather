@@ -5,6 +5,7 @@
   --aura-2: var(--surface-page);
   --aura-3: var(--surface-page);
   --hill: var(--season-winter);
+  --wave-drift: 40s;
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -196,16 +197,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The front drifts in --wave-drift (40 s calm, 16 s in a gale; TASK-0104); the rest slower. */
   .wave-back {
-    animation: wave-drift 90s linear infinite;
+    animation: wave-drift calc(var(--wave-drift) * 2.25) linear infinite;
   }
 
   .wave-mid {
-    animation: wave-drift 60s linear infinite reverse;
+    animation: wave-drift calc(var(--wave-drift) * 1.5) linear infinite reverse;
   }
 
   .wave-front {
-    animation: wave-drift 40s linear infinite;
+    animation: wave-drift var(--wave-drift) linear infinite;
   }
 
   .ambient-backdrop[data-paused="true"] .wave {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WaterLevel } from "../api/readModels";
-import { FRESH_MS, levelNow, normalised, wavePath } from "./tideLevel";
+import { CALM, FRESH_MS, levelNow, normalised, wavePath, waveShape } from "./tideLevel";
 import type { Extreme } from "./tideCurve";
 
 const H = 3_600_000;
@@ -49,5 +49,30 @@ describe("US-0093 the Tideline level", () => {
     expect(d.startsWith("M0 5")).toBe(true);
     expect(d.endsWith("L200 40 L0 40 Z")).toBe(true);
     expect(d.match(/Q/g)).toHaveLength(8);
+  });
+});
+
+describe("US-0104 the sea shapes the Tideline waves", () => {
+  it("runs from a flat calm to a rough sea, and a still to a gale wind", () => {
+    expect(waveShape(0, 0)).toEqual({ amplitude: 3, driftS: 40 });
+    expect(waveShape(1, 7.5)).toEqual({ amplitude: 6, driftS: 28 });
+    expect(waveShape(2, 15)).toEqual({ amplitude: 9, driftS: 16 });
+    expect(waveShape(4, 30)).toEqual({ amplitude: 9, driftS: 16 });
+  });
+
+  it("keeps today's look when the sea state is unknown", () => {
+    expect(waveShape(null, null)).toEqual(CALM);
+    expect(waveShape(Number.NaN, null)).toEqual(CALM);
+  });
+
+  it("stays in range for any input", () => {
+    for (let h = -1; h <= 5; h += 0.05)
+      for (let w = -5; w <= 40; w += 0.5) {
+        const { amplitude, driftS } = waveShape(h, w);
+        expect(amplitude).toBeGreaterThanOrEqual(3);
+        expect(amplitude).toBeLessThanOrEqual(9);
+        expect(driftS).toBeGreaterThanOrEqual(16);
+        expect(driftS).toBeLessThanOrEqual(40);
+      }
   });
 });

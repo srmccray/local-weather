@@ -123,7 +123,7 @@ Open the profile menu (your initial, top right) and pick a **Backdrop**:
 
 - **Live sky.** A sky behind the whole page that follows the hero's: the sun's phase, the cloud and the rain. Its highlights drift slowly and stop while the tab is hidden.
 - **Seasons.** The same sky with low hills along the bottom, both tinted by the time of year: winter slate, spring green, summer gold and autumn rust, blending day by day.
-- **Tideline.** Slow waves along the bottom of the page that sit higher at high water and lower at low water, following the local tide predictions.
+- **Tideline.** Slow waves along the bottom of the page that sit higher at high water and lower at low water, following the local tide predictions. They grow taller with rougher water and move faster in a stronger wind.
 - **Minimal.** The plain page. This is the default.
 
 With a backdrop, the cards are slightly see-through so it shows softly behind them; with "reduce transparency" set on your device they stay solid. The choice is kept on this device. With "reduce motion" set on your device, the backdrop stays still.
