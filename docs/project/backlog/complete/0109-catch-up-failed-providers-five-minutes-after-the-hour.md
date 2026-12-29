@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0109'
 title: "Catch up failed providers five minutes after the hour"
-status: Refined
+status: Complete
+prs: ["#97"]
 created: 2026-12-28
 target_bc: ingestion
 target_release: M16
@@ -65,3 +66,10 @@ Scenario: A failed provider is caught up at five past
 
 ## Research Notes
 - [SPIKE-0106](../complete/0106-spike-retry-policy-budgets-and-the-error-taxonomy.md) and [ADR-0033](../../adrs/accepted/adr-0033-collection-retries-catch-up-and-failure-alarms.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #97 (`feat(ingestion): catch up failed sources at five past the hour`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Schedule.** `collect-catch-up`, `cron(5 * * * ? *)`, with payload `{job: collect, catch_up: true}`; it is ENABLED in prod. The infra test counts 7 schedules, all enabled.
+- **Tests.** Hypothesis properties for `catch_up_due`, and pytest-bdd for a catch-up run that collects only the sources whose last run failed.

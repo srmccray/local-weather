@@ -51,6 +51,6 @@ Screenshots of the current menu (2026-12-28, phone and desktop, day and night) s
 ## Slices (filed 2026-12-28 as Group X, Milestone 17)
 
 - **[SPIKE-0111](../../backlog/complete/0111-spike-how-other-apps-lay-out-account-and-settings-menus.md): how other apps lay out account and settings menus, and a recommendation** (spike, graduated into ADR-0034): the peer survey above, with a recommended structure and a wireframe in words.
-- **[TASK-0112](../../backlog/refined/0112-rebuild-the-profile-menu-in-groups.md): rebuild the profile menu in groups** (task): from the spike's recommendation.
-- **[TASK-0113](../../backlog/refined/0113-fit-the-menu-controls-and-preview-the-backdrops.md): fit the menu controls and preview the backdrops** (task): no wrapping at 320 px or 200 % text, and CSS preview tiles in place of the swatch dots.
-- **[TASK-0114](../../backlog/refined/0114-show-the-menu-as-a-sheet-on-phones.md): show the menu as a sheet on phones** (task): a scrim, a sheet and the existing dismissal rules.
+- **[TASK-0112](../../backlog/complete/0112-rebuild-the-profile-menu-in-groups.md): rebuild the profile menu in groups** (task): from the spike's recommendation.
+- **[TASK-0113](../../backlog/complete/0113-fit-the-menu-controls-and-preview-the-backdrops.md): fit the menu controls and preview the backdrops** (task): no wrapping at 320 px or 200 % text, and CSS preview tiles in place of the swatch dots.
+- **[TASK-0114](../../backlog/complete/0114-show-the-menu-as-a-sheet-on-phones.md): show the menu as a sheet on phones** (task): a scrim, a sheet and the existing dismissal rules.

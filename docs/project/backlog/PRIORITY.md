@@ -105,15 +105,15 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0104 (Complete)**: [`0104-drive-tideline-from-the-sea`](complete/0104-drive-tideline-from-the-sea.md)
 - **TASK-0105 (Complete)**: [`0105-put-stars-and-falling-weather-in-the-live-sky`](complete/0105-put-stars-and-falling-weather-in-the-live-sky.md)
 - **SPIKE-0106 (Graduated)**: [`0106-spike-retry-policy-budgets-and-the-error-taxonomy`](complete/0106-spike-retry-policy-budgets-and-the-error-taxonomy.md) · sequence `TASK-0106`
-- **TASK-0107 (Refined)**: [`0107-retry-transient-errors-in-the-provider-transport`](refined/0107-retry-transient-errors-in-the-provider-transport.md)
-- **TASK-0108 (Refined)**: [`0108-classify-failures-in-the-ledger-and-show-recovered-runs`](refined/0108-classify-failures-in-the-ledger-and-show-recovered-runs.md)
-- **TASK-0109 (Refined)**: [`0109-catch-up-failed-providers-five-minutes-after-the-hour`](refined/0109-catch-up-failed-providers-five-minutes-after-the-hour.md)
-- **TASK-0110 (Refined)**: [`0110-alarm-on-three-failures-in-a-row`](refined/0110-alarm-on-three-failures-in-a-row.md)
+- **TASK-0107 (Complete)**: [`0107-retry-transient-errors-in-the-provider-transport`](complete/0107-retry-transient-errors-in-the-provider-transport.md)
+- **TASK-0108 (Complete)**: [`0108-classify-failures-in-the-ledger-and-show-recovered-runs`](complete/0108-classify-failures-in-the-ledger-and-show-recovered-runs.md)
+- **TASK-0109 (Complete)**: [`0109-catch-up-failed-providers-five-minutes-after-the-hour`](complete/0109-catch-up-failed-providers-five-minutes-after-the-hour.md)
+- **TASK-0110 (Complete)**: [`0110-alarm-on-three-failures-in-a-row`](complete/0110-alarm-on-three-failures-in-a-row.md)
 - **SPIKE-0111 (Graduated)**: [`0111-spike-how-other-apps-lay-out-account-and-settings-menus`](complete/0111-spike-how-other-apps-lay-out-account-and-settings-menus.md) · sequence `TASK-0111`
-- **TASK-0112 (Refined)**: [`0112-rebuild-the-profile-menu-in-groups`](refined/0112-rebuild-the-profile-menu-in-groups.md)
-- **TASK-0113 (Refined)**: [`0113-fit-the-menu-controls-and-preview-the-backdrops`](refined/0113-fit-the-menu-controls-and-preview-the-backdrops.md)
-- **TASK-0114 (Refined)**: [`0114-show-the-menu-as-a-sheet-on-phones`](refined/0114-show-the-menu-as-a-sheet-on-phones.md)
-- **TASK-0115 (Refined)**: [`0115-paint-the-dashboard-only-once-the-hero-is-whole`](refined/0115-paint-the-dashboard-only-once-the-hero-is-whole.md)
+- **TASK-0112 (Complete)**: [`0112-rebuild-the-profile-menu-in-groups`](complete/0112-rebuild-the-profile-menu-in-groups.md)
+- **TASK-0113 (Complete)**: [`0113-fit-the-menu-controls-and-preview-the-backdrops`](complete/0113-fit-the-menu-controls-and-preview-the-backdrops.md)
+- **TASK-0114 (Complete)**: [`0114-show-the-menu-as-a-sheet-on-phones`](complete/0114-show-the-menu-as-a-sheet-on-phones.md)
+- **TASK-0115 (Complete)**: [`0115-paint-the-dashboard-only-once-the-hero-is-whole`](complete/0115-paint-the-dashboard-only-once-the-hero-is-whole.md)
 - **SPIKE-0116 (Graduated)**: [`0116-spike-choose-a-forecast-source-per-variable-from-the-scores`](complete/0116-spike-choose-a-forecast-source-per-variable-from-the-scores.md) · sequence `TASK-0116`
 - **TASK-0117 (Refined)**: [`0117-count-dry-hours-in-rain-verification`](refined/0117-count-dry-hours-in-rain-verification.md)
 - **TASK-0118 (Refined)**: [`0118-select-the-best-source-each-night`](refined/0118-select-the-best-source-each-night.md)

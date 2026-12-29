@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0114'
 title: "Show the menu as a sheet on phones"
-status: Refined
+status: Complete
+prs: ["#101"]
 created: 2026-12-28
 target_bc: web
 target_release: M17
@@ -67,3 +68,11 @@ Scenario: The menu opens as a sheet
 
 ## Research Notes
 - [SPIKE-0111](../complete/0111-spike-how-other-apps-lay-out-account-and-settings-menus.md) (Material 3 and eBay Playbook sheets), and [ADR-0034](../../adrs/accepted/adr-0034-grouped-profile-menu-and-phone-sheet.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #101 (`feat(web): show the menu as a sheet on phones`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Sheet.** Under 600 px the menu is a bottom sheet with a real scrim and a Close handle.
+- **Tests.** `e2e/profile-sheet.spec.ts` covers axe in both themes, a scrim tap that closes the sheet, returns focus and follows no link, the handle, and scrolling to Sign out at 200 % text.
+- **Follow-up.** The desktop panel was not height-capped, which TASK-0120 found and fixed in #103.

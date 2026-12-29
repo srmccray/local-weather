@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0107'
 title: "Retry transient errors in the provider transport"
-status: Refined
+status: Complete
+prs: ["#97"]
 created: 2026-12-28
 target_bc: providers
 target_release: M16
@@ -75,3 +76,11 @@ Scenario: A transient 502 is retried within the run
 
 ## Research Notes
 - [SPIKE-0106](../complete/0106-spike-retry-policy-budgets-and-the-error-taxonomy.md) and [ADR-0033](../../adrs/accepted/adr-0033-collection-retries-catch-up-and-failure-alarms.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #97 (`feat(providers): retry transient errors in the provider transport`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** pytest-bdd through `collect()` with scripted fakes: 502 then 200 succeeds, 404 fails at once, Retry-After 3 is waited for, a spent run budget stops retries, and a failed fetch writes no read model. Hypothesis and table tests cover the policy and the transport.
+- **Mutation.** `providers/retry_policy.py`, about 95 % (70 of 74). The transport half imports httpx, so only the pure policy is mutation-scoped.
+- **In prod.** In the 3 hours after the deploy, 21 runs succeeded and none failed.

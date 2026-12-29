@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0110'
 title: "Alarm on three failures in a row"
-status: Refined
+status: Complete
+prs: ["#97"]
 created: 2026-12-28
 target_bc: ingestion
 target_release: M16
@@ -69,3 +70,10 @@ Scenario: A third failure in a row raises one alarm
 
 ## Research Notes
 - [SPIKE-0106](../complete/0106-spike-retry-policy-budgets-and-the-error-taxonomy.md) and [ADR-0033](../../adrs/accepted/adr-0033-collection-retries-catch-up-and-failure-alarms.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #97 (`feat(ingestion): alarm on three failures in a row`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Alarm.** `ingestion/failure_alarms.py` (pure, 20 of 20 mutants killed) sends "<provider> failed 3 runs in a row (<class>, <status>)" and later "<provider> recovered" to the monitoring SNS topic (`ALARM_TOPIC_ARN`, with publish granted). A failed send prints only the error type.
+- **Tests.** pytest-bdd (`failure_alarms.feature`), Hypothesis for `consecutive_failures`, and an infra assertion for the topic grant.

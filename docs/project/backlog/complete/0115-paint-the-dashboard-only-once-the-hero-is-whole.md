@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0115'
 title: "Paint the dashboard only once the hero is whole"
-status: Refined
+status: Complete
+prs: ["#100"]
 created: 2026-12-28
 target_bc: web
 target_release: M9
@@ -59,3 +60,10 @@ Scenario: A slow climate file never moves the page
 
 ## Research Notes
 - [TASK-0073](../complete/0073-front-end-performance-budget-in-ci.md) and its perf spec.
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #100 (`fix(web): paint the dashboard only once the hero is whole`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Cause.** Late `climate.json` and `nowcast.json` data grew the hero after first paint, which caused the CLS and header-pill flakes.
+- **Tests.** `e2e/layout.spec.ts`, "late climate and planner files never grow the cards after first paint", fails without the fix. After it, the lab perf test passed 16 of 16 (it had failed 1 in 8).
