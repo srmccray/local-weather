@@ -34,3 +34,29 @@ export function wavePath(amplitude: number, height: number): string {
   }
   return `${d} L200 ${height} L0 ${height} Z`;
 }
+
+/** Tideline's front wave in calm water: today's look when the sea state is unknown. */
+export const CALM = { amplitude: 4, driftS: 40 } as const;
+const [AMP_MIN, AMP_MAX, ROUGH_M] = [3, 9, 2];
+const [DRIFT_FAST_S, GALE_MS] = [16, 15];
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+/**
+ * The front wave's shape from the sea (TASK-0104, ADR-0032 §5): amplitude 3 on a flat calm
+ * to 9 at 2 m of sea or more, and a drift of 40 s in calm air to 16 s at 15 m/s or more.
+ */
+export function waveShape(
+  waveHeightM: number | null,
+  windMs: number | null,
+): { amplitude: number; driftS: number } {
+  const amplitude =
+    waveHeightM === null || !Number.isFinite(waveHeightM)
+      ? CALM.amplitude
+      : AMP_MIN + (AMP_MAX - AMP_MIN) * clamp01(waveHeightM / ROUGH_M);
+  const driftS =
+    windMs === null || !Number.isFinite(windMs)
+      ? CALM.driftS
+      : CALM.driftS - (CALM.driftS - DRIFT_FAST_S) * clamp01(windMs / GALE_MS);
+  return { amplitude, driftS };
+}

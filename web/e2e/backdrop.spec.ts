@@ -150,6 +150,33 @@ test.describe("US-0091 choose a backdrop", () => {
     });
   }
 
+  test("rough water raises the Tideline waves, and wind quickens them", async ({ page }) => {
+    const sea = async (waveM: number, windMs: number) => {
+      const models = everything(-120);
+      const marine = structuredClone(models["marine.json"]) as { hours: object[] };
+      marine.hours = marine.hours.map((h) => ({ ...h, wave_height_m: waveM }));
+      const now = structuredClone(models["now.json"]) as {
+        primary: string;
+        stations: Record<string, { wind_speed_ms: number }>;
+      };
+      now.stations[now.primary].wind_speed_ms = windMs;
+      await page.addInitScript(() => localStorage.setItem("lw_backdrop", "tideline"));
+      await signedIn(page, { ...models, "marine.json": marine, "now.json": now });
+      await page.goto("/");
+      const layer = page.locator('.ambient-backdrop[data-backdrop="tideline"]');
+      await expect(layer.locator("svg.wave")).toHaveCount(3);
+      const box = await layer.locator(".wave-front path").evaluate((p) => p.getAttribute("d"));
+      const style = (await layer.locator(".tide-waves").getAttribute("style")) ?? "";
+      return { amplitude: await layer.getAttribute("data-amplitude"), path: box, style };
+    };
+    const calm = await sea(0.1, 1);
+    const rough = await sea(1.8, 14);
+    expect(Number(rough.amplitude)).toBeGreaterThan(Number(calm.amplitude));
+    expect(rough.path).not.toBe(calm.path);
+    expect(calm.style).toContain("--wave-drift: 38.4s");
+    expect(rough.style).toContain("--wave-drift: 17.6s");
+  });
+
   for (const scheme of ["light", "dark"] as const) {
     test(`axe passes with Tideline, and it is still under reduced motion (${scheme})`, async ({
       page,
