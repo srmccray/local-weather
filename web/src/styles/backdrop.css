@@ -221,30 +221,6 @@
   background: color-mix(in oklab, var(--surface-page) 88%, transparent);
 }
 
-.backdrop-swatch {
-  display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-right: var(--space-1);
-  border: 1px solid var(--border-subtle);
-  border-radius: 50%;
-  vertical-align: -0.1em;
-  background: var(--surface-page);
-}
-
-.backdrop-toggle [data-backdrop="live-sky"] .backdrop-swatch {
-  background: linear-gradient(135deg, var(--surface-card), var(--accent));
-}
-
-.backdrop-toggle [data-backdrop="seasons"] .backdrop-swatch {
-  background: conic-gradient(
-    var(--season-spring) 0 25%,
-    var(--season-summer) 0 50%,
-    var(--season-autumn) 0 75%,
-    var(--season-winter) 0
-  );
-}
-
 /* Tideline (TASK-0093, ADR-0032 §5): waves in the bottom 40vh; translateY follows the tide. */
 .tide-waves {
   position: absolute;
@@ -309,10 +285,6 @@
   to {
     transform: translateX(-50%);
   }
-}
-
-.backdrop-toggle [data-backdrop="tideline"] .backdrop-swatch {
-  background: linear-gradient(to bottom, var(--surface-card) 45%, var(--water-2) 45%);
 }
 
 /*

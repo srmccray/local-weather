@@ -125,7 +125,7 @@ The rules are listed in [Garden numbers](../explanation/garden-numbers.md#good-d
 
 ## Choose a backdrop
 
-Open the profile menu (your initial, top right) and pick a **Backdrop**:
+Open the profile menu (your initial, top right). Under **Display**, each backdrop is a tile with a small preview above its name, and the chosen tile has a check mark. Pick one:
 
 - **Live sky.** A sky behind the whole page that follows the hero's: the sun's phase, the cloud and the rain. On a clear night it shows stars, and while it rains or snows the rain or snow falls past the page. Its motion stops while the tab is hidden.
 - **Seasons.** The same sky with low hills along the bottom, both tinted by the time of year: winter slate, spring green, summer gold and autumn rust, blending day by day.

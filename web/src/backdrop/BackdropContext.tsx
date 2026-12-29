@@ -27,10 +27,11 @@ export function BackdropProvider({ children }: { children: ReactNode }) {
 export const useBackdrop = () => useContext(BackdropContext);
 
 /** The picker row in the profile menu (TASK-0091). */
+/** Preview tiles, one per backdrop (TASK-0113, ADR-0034 §3): a CSS thumbnail over the label. */
 export function BackdropToggle() {
   const { backdrop, setBackdrop } = useBackdrop();
   return (
-    <div className="unit-toggle backdrop-toggle" role="group" aria-label="Backdrop">
+    <div className="backdrop-toggle" role="group" aria-label="Backdrop">
       {BACKDROPS.map((b) => (
         <button
           key={b.key}
@@ -39,8 +40,8 @@ export function BackdropToggle() {
           data-backdrop={b.key}
           onClick={() => setBackdrop(b.key)}
         >
-          <span className="backdrop-swatch" aria-hidden="true" />
-          {b.label}
+          <span className="backdrop-thumb" aria-hidden="true" />
+          <span className="backdrop-name">{b.label}</span>
         </button>
       ))}
     </div>
