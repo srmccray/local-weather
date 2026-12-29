@@ -13,7 +13,7 @@ import {
   type PointerEvent,
 } from "react";
 import { indexAt } from "../lib/chart";
-import { clampIndex, keyTarget, LEFT, RIGHT, W } from "./layout";
+import { clampIndex, keyTarget, plotEdges, W } from "./layout";
 
 export const ANNOUNCE_MS = 500;
 
@@ -60,7 +60,8 @@ export function useScrub(n: number, describe: (i: number) => string) {
     if (e.type === "pointermove" && e.buttons === 0 && e.pointerType !== "mouse") return;
     const box = e.currentTarget.getBoundingClientRect();
     if (box.width === 0) return;
-    const i = indexAt(((e.clientX - box.left) / box.width) * W, LEFT, RIGHT, n);
+    const [left, right] = plotEdges(box.width);
+    const i = indexAt(((e.clientX - box.left) / box.width) * W, left, right, n);
     if (i === current) return;
     setIndex(i);
     announce(i);

@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { arrowScale, clampIndex, intensity, keyTarget, labelEvery, rainTop } from "./layout";
+import {
+  arrowScale,
+  clampIndex,
+  intensity,
+  keyTarget,
+  LABEL_ROOM_PX,
+  labelEvery,
+  LEFT,
+  plotEdges,
+  rainTop,
+  RIGHT,
+  W,
+} from "./layout";
 
 describe("meteogram layout (TASK-0066)", () => {
   it.each([
@@ -58,5 +70,24 @@ describe("meteogram layout (TASK-0066)", () => {
     expect(clampIndex(-2, 10)).toBe(0);
     expect(clampIndex(12, 10)).toBe(9);
     expect(clampIndex(2.6, 10)).toBe(3);
+  });
+});
+
+describe("TASK-0129 plotEdges", () => {
+  it("keeps the fixed margins on a wide chart, and before the width is known", () => {
+    expect(plotEdges(1400)).toEqual([LEFT, RIGHT]);
+    // At 1:1 the "100%" label needs 34 px, 4 more than RIGHT's 30 units.
+    expect(plotEdges(720)).toEqual([LEFT, W - LABEL_ROOM_PX.right]);
+    expect(plotEdges(0)).toEqual([LEFT, RIGHT]);
+    expect(plotEdges(Number.NaN)).toEqual([LEFT, RIGHT]);
+  });
+
+  it("reserves the labels' pixels on a phone", () => {
+    const [left, right] = plotEdges(278);
+    expect(left).toBe(Math.ceil((LABEL_ROOM_PX.left * W) / 278));
+    expect(right).toBe(W - Math.ceil((LABEL_ROOM_PX.right * W) / 278));
+    // In CSS px the margins are at least the labels' room.
+    expect((left * 278) / W).toBeGreaterThanOrEqual(LABEL_ROOM_PX.left);
+    expect(((W - right) * 278) / W).toBeGreaterThanOrEqual(LABEL_ROOM_PX.right);
   });
 });

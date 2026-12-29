@@ -13,10 +13,9 @@ import {
   H,
   intensity,
   labelEvery,
-  LEFT,
+  plotEdges,
   RAIN,
   rainTop,
-  RIGHT,
   TEMP,
   W,
   WIND,
@@ -86,8 +85,9 @@ export function Meteogram(p: Props) {
   const { hours, units } = p;
   const n = hours.length;
   const [box, width] = useWidth();
-  const x = linearScale([0, Math.max(1, n - 1)], [LEFT, RIGHT]);
-  const step = n > 1 ? (RIGHT - LEFT) / (n - 1) : RIGHT - LEFT;
+  const [left, right] = plotEdges(width);
+  const x = linearScale([0, Math.max(1, n - 1)], [left, right]);
+  const step = n > 1 ? (right - left) / (n - 1) : right - left;
   const temp = (c: number | null) => (c === null ? null : temperatureValue(c, units));
   const temps = hours.map((h) => temp(h.temperature_c));
   const feels = hours.map((h) =>
@@ -103,10 +103,10 @@ export function Meteogram(p: Props) {
 
   const startMs = n ? Date.parse(hours[0].valid_at) : 0;
   const endMs = n ? Date.parse(hours[n - 1].valid_at) : 0;
-  const xTime = linearScale([startMs, Math.max(endMs, startMs + 1)], [LEFT, RIGHT]);
+  const xTime = linearScale([startMs, Math.max(endMs, startMs + 1)], [left, right]);
   const nights = n ? nightIntervals(p.days, startMs, endMs, true) : [];
   const nowMs = p.now.getTime();
-  const crosshair = useCrosshair(n ? x(p.index) : LEFT);
+  const crosshair = useCrosshair(n ? x(p.index) : left);
 
   const tempLine = linePath(temps, x, yTemp);
   const firstAt = temps.findIndex((t) => t !== null);

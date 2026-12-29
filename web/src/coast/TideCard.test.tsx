@@ -93,7 +93,7 @@ describe("US-0021 tide card", () => {
     const { container } = await show({ "tides.json": tides(0.02) });
     const kings = container.querySelectorAll('.tide-list li[data-king="true"]');
     expect(kings).toHaveLength(2);
-    expect(kings[0]).toHaveTextContent("High Sat, Dec 26 7:25 AM, 13.6 ft King tide");
+    expect(kings[0]).toHaveTextContent("High King tide Sat, Dec 26 7:25 AM, 13.6 ft");
     expect(container.querySelector(".chart-labels .tide-king")?.textContent).toBe(
       "King tide 7:25 AM",
     );

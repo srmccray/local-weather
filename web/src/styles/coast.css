@@ -155,3 +155,8 @@
 .tide-king-note {
   margin: var(--space-1) 0 0;
 }
+
+/* A tide's date, and its time with its height, never split across lines (TASK-0129). */
+.tide-when {
+  white-space: nowrap;
+}

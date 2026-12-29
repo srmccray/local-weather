@@ -10,6 +10,23 @@ import type { ForecastHour } from "../api/readModels";
 export const W = 720;
 export const LEFT = 36;
 export const RIGHT = W - 30;
+/** The axis labels are HTML at a fixed size, so the room they need is in CSS px (TASK-0129). */
+export const LABEL_ROOM_PX = { left: 30, right: 34 } as const;
+
+/**
+ * The plot's left and right edges in viewBox units for a chart drawn ``widthPx`` wide: the
+ * fixed ``LEFT`` and ``RIGHT`` at 720 px or more, and wider margins on a phone, so the
+ * temperature and chance labels sit clear of the plot (ADR-0037 §7).
+ */
+export function plotEdges(widthPx: number): readonly [number, number] {
+  if (!(widthPx > 0)) return [LEFT, RIGHT];
+  const units = W / widthPx;
+  return [
+    Math.max(LEFT, Math.ceil(LABEL_ROOM_PX.left * units)),
+    Math.min(RIGHT, W - Math.ceil(LABEL_ROOM_PX.right * units)),
+  ];
+}
+
 export const ICONS_H = 22; // a strip of condition icons above the chart, outside the SVG
 export const TEMP = [10, 132] as const;
 export const RAIN = [142, 196] as const;

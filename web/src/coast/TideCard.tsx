@@ -173,10 +173,13 @@ export function TideCard() {
       <ul className="tide-list" aria-label="Next tides">
         {upcoming.map((e) => (
           <li key={e.t} data-king={e.king || undefined}>
+            {/* The badge follows the kind, so it is never alone on a line (TASK-0129). */}
             <span className="tide-kind">{e.kind === "high" ? "High" : "Low"}</span>{" "}
-            {shortDate(new Date(e.t).toISOString())} {clockTime(new Date(e.t).toISOString())},{" "}
-            {height(e.h, units)}
-            {e.king && <strong className="tide-king"> King tide</strong>}
+            {e.king && <strong className="tide-king">King tide </strong>}
+            <span className="tide-when">{shortDate(new Date(e.t).toISOString())}</span>{" "}
+            <span className="tide-when">
+              {clockTime(new Date(e.t).toISOString())}, {height(e.h, units)}
+            </span>
           </li>
         ))}
       </ul>
