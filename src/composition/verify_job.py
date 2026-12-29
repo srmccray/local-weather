@@ -2,17 +2,20 @@
 
 It reads, and never writes, vintages and observations. Scores replace the last run in
 ``verification_scores``, and ``verification.json`` is published from what was stored,
-so the read model and ``GET /api/v1/verification`` always agree.
+so the read model and ``GET /api/v1/verification`` always agree. It then chooses the
+forecast source per variable from those scores (TASK-0118) into ``forecast_selection``.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from almanac.rollups import STATIONS
 from analytics.rain_verification import not_scored, rain_pairs, score_rain
+from analytics.selection import EXCLUDED, Choice, Newest, scores_from, select
 from analytics.store import Run, Scores, VerificationStore
 from analytics.verification import (
     LEADS,
@@ -24,7 +27,10 @@ from analytics.verification import (
     pairs,
     score,
 )
+from forecasts.selection import RAIN_CHANCE, VARIABLES
+from forecasts.selection_store import SelectionStore
 from forecasts.store import ForecastStore
+from forecasts.vintages import Vintage
 from ingestion.publish import ReadModelSink
 from ingestion.read_models import encode, envelope
 from ingestion.rollup import sample
@@ -45,6 +51,36 @@ class VerifySummary:
 
     def as_dict(self) -> dict[str, object]:
         return {"job": "verify", "status": "ok", **vars(self)}
+
+
+def last_valid(vintage: Vintage, variable: str) -> datetime | None:
+    """The last hour of ``vintage`` that carries ``variable``."""
+    field = "precip_probability_pct" if variable == RAIN_CHANCE else "temperature_c"
+    hours = [h.valid_at for h in vintage.hours if getattr(h, field) is not None]
+    return max(hours) if hours else None
+
+
+async def choose_sources(db: ObservationStore, doc: dict[str, Any], now: datetime) -> list[Choice]:
+    """Choose tonight's source per variable from the stored scores (TASK-0118, ADR-0035)."""
+    scores = scores_from(doc)
+    forecasts = ForecastStore(db.engine)
+    keys = sorted({(s.source, s.model) for v in scores.values() for s in v} - EXCLUDED)
+    latest = {k: await forecasts.latest(*k) for k in keys}
+    selections = SelectionStore(db.engine)
+    previous = await selections.current()
+    choices = []
+    for variable in VARIABLES:
+        newest = {
+            k: Newest(v.issued_at, end)
+            for k, v in latest.items()
+            if v is not None and (end := last_valid(v, variable)) is not None
+        }
+        held = previous.get(variable)
+        incumbent = held.key if held is not None and not held.fallback else None
+        days = int(doc["window"]["days_with_pairs"])
+        choices.append(select(variable, scores[variable], days, newest, incumbent, now))
+    await selections.replace([c.pick() for c in choices], now)
+    return choices
 
 
 async def run_verify(
@@ -79,6 +115,9 @@ async def run_verify(
     )
     store = VerificationStore(db.engine)
     await store.replace(run, Scores(cells, rain_cells))
+    stored = await store.latest()
+    if stored is not None:
+        await choose_sources(db, stored, now)
     doc = await store.latest()
     if sink is not None:
         stored = doc or {"computed_at": now, **document([], run.window, 0, [])}

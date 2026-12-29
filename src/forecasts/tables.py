@@ -108,3 +108,17 @@ marine_hours = sa.Table(
     sa.Column("wave_dir_deg", sa.Float, nullable=True),
     sa.Column("sst_c", sa.Float, nullable=True),
 )
+
+#: The forecast source chosen per variable (TASK-0118, ADR-0035); only the nightly verify job
+#: writes it, so the choice changes at most once a day.
+forecast_selection = sa.Table(
+    "forecast_selection",
+    metadata,
+    sa.Column("variable", sa.String(16), primary_key=True),
+    sa.Column("source", sa.String(32), nullable=False),
+    sa.Column("model", sa.String(40), nullable=False),
+    sa.Column("bias_c", sa.Float, nullable=False, server_default="0"),
+    sa.Column("reason", sa.String(80), nullable=False),
+    sa.Column("fallback", sa.Boolean, nullable=False, server_default=sa.false()),
+    sa.Column("chosen_at", UtcDateTime, nullable=False),
+)

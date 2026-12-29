@@ -44,13 +44,26 @@ Rain chance is scored the way forecasters are scored (`src/analytics/rain_verifi
 
 `verification.json` and `GET /api/v1/verification` carry `rain` rows: `source`, `model`, `lead_h`, `brier`, `skill`, `n`, `wet`, `rank` and `pending`.
 
+## How the forecast source is chosen (TASK-0118, ADR-0035)
+
+After scoring, the job chooses the source the site shows for each variable (`src/analytics/selection.py`, pure). The choice is stored in `forecast_selection` (migration `0015`), one row per variable, so it changes at most once a night.
+
+- **Variables.** `temperature` by 24 h MAE and `rain_chance` by 24 h Brier score. Every other variable stays on NWS gridpoint.
+- **Candidates.** Every scored source and model except Open-Meteo `best_match`, which only resolves to another model (it scored exactly as `gfs_hrrr`, SPIKE-0116).
+- **Eligible.** The candidate's 24 h cell is ranked, the window has at least **14 days** with pairs, and its newest vintage was issued within **12 h** and carries the variable at least **48 h** ahead.
+- **Hysteresis.** Last night's choice is kept unless an eligible challenger beats it by at least **0.2 °C** MAE or **0.01** Brier. A tie goes to the name, so NWS keeps a tie.
+- **Bias.** For temperature, the chosen cell's 24 h bias is subtracted when it is at least 0.3 °C in size, capped at ±2 °C. Rain chance is never shifted.
+- **Fallback.** With fewer than 14 days scored, or nothing eligible, NWS is used with `fallback: true` and a reason: "3 of 14 days scored", "no source has enough scored hours yet" or "no better source has a fresh forecast". NWS can also win on its own scores; then `fallback` is `false`.
+
+`verification.json` and `GET /api/v1/verification` carry `selection`: one entry per variable with `variable`, `source`, `model`, `bias_c`, `reason` and `fallback`.
+
 ## The job
 
 | Item | Value |
 |---|---|
 | Schedule | `verify`, `cron(30 11 * * ? *)` UTC (03:30 Pacific standard time), payload `{"job": "verify"}` |
 | Reads | `forecast_vintages`/`forecast_hours` and the airport observations. It never writes them |
-| Writes | `verification_scores` (migration `0011`), replacing the previous run, then `data/verification.json` |
+| Writes | `verification_scores` (migration `0011`), replacing the previous run; `forecast_selection` (migration `0015`); then `data/verification.json` |
 | Serves | `GET /api/v1/verification`, the same stored run, for the owner |
 
 `verification.json` holds the read-model envelope plus:
@@ -60,5 +73,6 @@ Rain chance is scored the way forecasters are scored (`src/analytics/rain_verifi
 - `min_pairs`
 - `temperature`: rows of `source`, `model`, `lead_h`, `mae_c`, `bias_c`, `n`, `rank` (or `null`) and `pending`
 - `rain`, `rain_not_scored` and `rain_skipped_hours` (TASK-0058, above)
+- `selection` (TASK-0118, above)
 
 Observations began on 2026-12-25, so the full 90-day window is first reached around 2027-03-25. Until then `days_with_pairs` says how far it has got.

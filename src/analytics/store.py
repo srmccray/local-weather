@@ -5,6 +5,8 @@ Rows are keyed by source, model, lead and metric:
 - rain: ``brier``, ``skill`` (absent when undefined), ``wet``
 - lead 0: ``rain_not_scored``, one row per source and model without a PoP
 - source and model ``*``: ``rain_skipped``, the count of hours without a rain report
+
+The document also carries ``selection``, the chosen source per variable (TASK-0118).
 """
 
 from __future__ import annotations
@@ -20,6 +22,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from analytics.rain_verification import RainCell, rain_rows, rank_rain
 from analytics.tables import verification_scores
 from analytics.verification import Cell, document, rank
+from forecasts.selection import selection_doc
+from forecasts.selection_store import SelectionStore
 
 TEMPERATURE = ("mae_c", "bias_c")
 NOT_SCORED = "rain_not_scored"
@@ -124,4 +128,5 @@ class VerificationStore:
             not_scored,
             skipped,
         )
-        return {"computed_at": head.computed_at, **doc}
+        choices = await SelectionStore(self.engine).current()
+        return {"computed_at": head.computed_at, **doc, "selection": selection_doc(choices)}

@@ -48,6 +48,19 @@ class SourceModel(BaseModel):
     model: str
 
 
+class SelectionOut(BaseModel):
+    #: ``temperature`` or ``rain_chance`` (TASK-0118, ADR-0035).
+    variable: str
+    source: str
+    model: str
+    #: Subtracted from the source's temperatures; 0 when below 0.3 °C, capped at 2 °C.
+    bias_c: float
+    #: Why: "best over the last 90 days", or why NWS is used instead.
+    reason: str
+    #: ``True`` when NWS is used because no source could be chosen.
+    fallback: bool
+
+
 class VerificationOut(BaseModel):
     computed_at: datetime
     window: VerificationWindow
@@ -60,6 +73,8 @@ class VerificationOut(BaseModel):
     rain_not_scored: list[SourceModel]
     #: Forecast hours skipped because the observed hour had no rain report.
     rain_skipped_hours: int
+    #: The forecast source in use per variable, chosen nightly from these scores.
+    selection: list[SelectionOut] = []
 
 
 def build_verification_router(store: VerificationStore) -> APIRouter:
