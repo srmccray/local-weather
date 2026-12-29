@@ -81,6 +81,8 @@ The site is private (ADR-0026). `createEdgeRouting` gets platform-cdk's opt-in `
 
 The Lambda gets `READ_MODEL_URL=s3://<site bucket>/data` and `DISTRIBUTION_ID`. Both are set after the edge is created, because the distribution only exists then. Its role may `s3:PutObject` on `data/*` in the site bucket and `cloudfront:CreateInvalidation` on that one distribution (US-0043). Each file is served `public, max-age=60, must-revalidate` behind the sign-in gate, where an unsigned `/data/*` request answers `401`. Each publishing run creates one `/data/*` invalidation. A wildcard counts as a single path, so hourly runs make about 720 a month, under the 1,000 free paths. See [the collector reference](collector.md#read-models) for the documents.
 
+The Lambda also gets `ALARM_TOPIC_ARN`, the monitoring topic that the CloudWatch alarms use, and may `sns:Publish` to that topic only (TASK-0110). The collector sends its failure alarms there, so they reach the same email subscription.
+
 ## Schedule
 
 `createScheduledInvocation` creates the hourly `collect` schedule: `rate(1 hour)`, payload `{"job": "collect"}`, with two retries and an encrypted dead-letter queue. It targets the `live` alias.

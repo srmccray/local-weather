@@ -96,6 +96,8 @@ class Settings(BaseSettings):
     # one /data/* invalidation per publish.
     read_model_url: str = ""
     distribution_id: str = ""
+    # The monitoring topic for collection failure alarms (TASK-0110); unset means no alarms.
+    alarm_topic_arn: str = ""
     # Precise home location (ADR-0021): SSM in prod, git-ignored .env locally. repr=False
     # keeps it out of logs and tracebacks; only the signed-in owner sees it (ADR-0026).
     home_lat: float = Field(default=TOWN_LAT, repr=False)
