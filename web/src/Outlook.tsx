@@ -2,10 +2,10 @@ import { useUnits } from "./UnitsContext";
 import { WeatherIcon } from "./icons/WeatherIcon";
 import { AFD_URL, rangeBar, weekScale } from "./lib/outlook";
 import { temperatureValue } from "./lib/units";
-import { useReadModel } from "./useReadModel";
 import { useCallback, useRef, useState } from "react";
 import { DaySheet } from "./outlook/DaySheet";
 import { GoodDay } from "./outlook/GoodDay";
+import { useDaily } from "./forecast/ForecastSourceContext";
 
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
 
@@ -17,7 +17,7 @@ function dayName(iso: string, index: number) {
 
 /** Seven days on one shared temperature scale, with the NWS narrative (TASK-0019). */
 export function Outlook() {
-  const { data, loading } = useReadModel("daily.json");
+  const { data, loading } = useDaily();
   const { units } = useUnits();
   const [open, setOpen] = useState<number | null>(null);
   const rows = useRef<(HTMLButtonElement | null)[]>([]);

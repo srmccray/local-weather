@@ -105,3 +105,24 @@
   stroke: var(--text-secondary);
   stroke-width: 1;
 }
+
+/* The source in use per variable (TASK-0120). */
+.verification-in-use {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+}
+
+.verification-badge {
+  display: inline-block;
+  margin-inline-start: var(--space-1);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}

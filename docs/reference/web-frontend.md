@@ -34,6 +34,10 @@ The dashboard is a React 18 + strict TypeScript + Vite single-page app in `web/`
   - **Phone sheet (TASK-0114).** Under 600 px the menu is a bottom sheet, at most 85 dvh, scrolling inside with `overscroll-behavior: contain`. It has a sticky grab handle that is a **Close** button.
     - The scrim is a real `.profile-scrim` element, because a popover's `::backdrop` lets taps through to the links below. A tap on it is an outside tap: it closes the sheet and returns focus to the avatar, deferred past the click's own focus change.
     - On opening, focus goes to the first control, not the handle.
+  - **Height (TASK-0120).** On wider screens the anchored panel is capped at the room below the header (`100dvh − 3.75rem − space-3`) and scrolls inside, so Data explorer and Sign out stay reachable on a short window. `e2e/profile-sheet.spec.ts` checks it at 1280 × 600.
+  - **Forecast (TASK-0120).** A Display row, `ForecastToggle` (`forecast/ForecastSourceContext.tsx`), **Best** or **NWS**, saved as `lw.forecast`.
+    - `useHourly` and `useDaily` apply it, so Hero, Next48, Outlook, the day sheet and the backdrop all draw the same numbers. NWS swaps in the documents' `temperature_nws_c`, `precip_probability_nws_pct` and the days' `*_nws_*` values (`hoursAsNws`, `daysAsNws` in `forecast/selection.ts`).
+    - Next48 shows `sourceLines`, one line for temperature and one for rain chance when another source is in use. The verification card lists the picks with "In use" badges.
   - The menu is a native `popover="auto"`, placed by CSS anchor positioning where supported. Elsewhere, including jsdom, a `data-open` panel follows the same rules: Escape, an outside click and focus leaving close it, and focus returns to the button.
   - On phones it is a full-width sheet under the header. A red dot on the button, and its accessible name, flag an unhealthy service.
   - In Playwright, use `openProfile(page)` from `e2e/models.ts`. It waits for the ease-in to finish, so axe sees the final colours.

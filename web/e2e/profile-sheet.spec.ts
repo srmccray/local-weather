@@ -87,3 +87,20 @@ test("desktop keeps the anchored panel, with no scrim", async ({ page }, info) =
   await expect(page.getByRole("button", { name: "Close", exact: true })).toBeHidden();
   await expect(page.locator(".profile-scrim")).toBeHidden();
 });
+
+test("on a short desktop window the panel scrolls inside to Sign out", async ({ page }, info) => {
+  test.skip(info.project.name !== "chromium-desktop", "a desktop layout");
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await signedIn(page, everything(-120));
+  await page.goto("/");
+  await openProfile(page);
+  const panel = page.locator(".profile-panel");
+  const box = (await panel.boundingBox())!;
+  // The panel ends inside the window, and scrolls rather than running off its bottom.
+  expect(box.y + box.height).toBeLessThanOrEqual(600);
+  expect(await panel.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  const signOut = page.getByRole("button", { name: "Sign out", exact: true });
+  await signOut.scrollIntoViewIfNeeded();
+  await expect(signOut).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Data explorer" })).toBeVisible();
+});

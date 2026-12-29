@@ -4,6 +4,13 @@
   font-weight: 600;
 }
 
+/* Where the forecast comes from (TASK-0120). */
+.next48-source {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+}
+
 .next48-chart {
   border-radius: var(--radius-sm);
   touch-action: pan-y;

@@ -6,6 +6,7 @@ import { StatusChip, useServiceStatus, type ServiceState } from "../StatusChip";
 import { ThemeToggle, useTheme } from "../ThemeContext";
 import { UnitToggle } from "../UnitsContext";
 import { BackdropToggle } from "../backdrop/BackdropContext";
+import { ForecastToggle } from "../forecast/ForecastSourceContext";
 import { resolveTheme } from "../lib/theme";
 
 const supportsPopover = () =>
@@ -169,6 +170,10 @@ export function ProfileMenu() {
             <span className="profile-label">Theme</span>
             <ThemeToggle />
             {hint && <span className="profile-hint">{hint}</span>}
+          </div>
+          <div className="profile-row">
+            <span className="profile-label">Forecast</span>
+            <ForecastToggle />
           </div>
           <div className="profile-row">
             <span className="profile-label">Backdrop</span>

@@ -11,6 +11,7 @@ import { useReadModel } from "../useReadModel";
 import { useBackdrop } from "./BackdropContext";
 import { SkyDetail } from "./SkyDetail";
 import { TidelineWaves } from "./TidelineWaves";
+import { useHourly } from "../forecast/ForecastSourceContext";
 
 /**
  * The page backdrop (TASK-0091, ADR-0031): one fixed, decorative layer behind the cards.
@@ -30,7 +31,7 @@ function Auras({ theme }: { theme: "live-sky" | "seasons" }) {
   const now = useMinute();
   const days = useAlmanacDays();
   const current = useReadModel("now.json").data;
-  const first = useReadModel("hourly.json").data?.hours?.[0] ?? null;
+  const first = useHourly().data?.hours?.[0] ?? null;
   const visible = usePageVisible();
   const primary = current?.primary ? current.stations[current.primary] : undefined;
   const conditions = heroConditions(primary?.description ?? null, first);

@@ -6,13 +6,15 @@ import { readout } from "./meteogram/layout";
 import { Meteogram } from "./meteogram/Meteogram";
 import { MeteogramTable } from "./meteogram/MeteogramTable";
 import { useScrub } from "./meteogram/useScrub";
-import { useReadModel } from "./useReadModel";
+import { useForecastSource, useHourly } from "./forecast/ForecastSourceContext";
+import { sourceLines } from "./forecast/selection";
 
 /** The next 48 hours from `hourly.json` as a scrubbable meteogram (TASK-0018, TASK-0066). */
 export function Next48() {
-  const { data, loading } = useReadModel("hourly.json");
+  const { data, loading } = useHourly();
   const { almanac } = useTheme();
   const { units } = useUnits();
+  const { choice } = useForecastSource();
 
   // "Now" is when the document arrived, so the window moves with each refresh.
   const [now, setNow] = useState(() => new Date());
@@ -20,6 +22,7 @@ export function Next48() {
   const hours = useMemo(() => (data ? upcomingHours(data.hours, now) : []), [data, now]);
   const n = hours.length;
   const scrub = useScrub(n, (i) => readout(hours[i], units));
+  const sources = sourceLines(data?.selection, choice, units);
 
   if (!data || n === 0) {
     return (
@@ -35,6 +38,11 @@ export function Next48() {
     <section className="card next48" aria-labelledby="next48-heading">
       <h3 id="next48-heading">Next 48 hours</h3>
       <p className="next48-caption">{nextRain(hours, now)}</p>
+      {sources.map((line) => (
+        <p className="next48-source" key={line}>
+          {line}
+        </p>
+      ))}
       <Meteogram
         hours={hours}
         days={almanac.data?.days ?? []}

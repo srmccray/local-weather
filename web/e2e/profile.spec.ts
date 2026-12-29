@@ -34,6 +34,9 @@ test.describe("US-0061 profile menu", () => {
       "System",
       "Day",
       "Night",
+      // The Forecast setting (TASK-0120).
+      "Best",
+      "NWS",
       "Live sky",
       "Seasons",
       "Tideline",
