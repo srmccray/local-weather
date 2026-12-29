@@ -54,11 +54,17 @@
    20rem the labels would split, so the auto-fit grid stays. */
 @container (20rem <= width < 56rem) {
   .hero-facts {
-    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
     grid-template-areas:
       "humidity dew rain"
       "pressure today today";
-    gap: var(--space-2) var(--space-4);
+    gap: var(--space-2) var(--space-3);
+  }
+
+  /* Labels never wrap ("Rain today"); the columns size to them. */
+  .hero-facts dt {
+    white-space: nowrap;
   }
 
   .hero-facts > :nth-child(1) {

@@ -152,17 +152,19 @@ export function HistoryHeatmap() {
       >
         {/* The heatmap's cells are small; this is their full-size equivalent (WCAG 2.5.8). */}
         <label htmlFor="history-pick-date">Open a day</label>
-        <input
-          id="history-pick-date"
-          type="date"
-          min={dates[0]}
-          max={dates[dates.length - 1]}
-          value={picked}
-          onChange={(e) => setPicked(e.target.value)}
-        />
-        <button type="submit" disabled={!days.some((d) => d.date === picked)}>
-          Open
-        </button>
+        <span className="history-pick-row">
+          <input
+            id="history-pick-date"
+            type="date"
+            min={dates[0]}
+            max={dates[dates.length - 1]}
+            value={picked}
+            onChange={(e) => setPicked(e.target.value)}
+          />
+          <button type="submit" disabled={!days.some((d) => d.date === picked)}>
+            Open
+          </button>
+        </span>
       </form>
       {gaps && (
         <p className="history-coverage" data-warn={gaps.warn || undefined}>

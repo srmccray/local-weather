@@ -76,7 +76,7 @@ describe("meteogram layout (TASK-0066)", () => {
 describe("TASK-0129 plotEdges", () => {
   it("keeps the fixed margins on a wide chart, and before the width is known", () => {
     expect(plotEdges(1400)).toEqual([LEFT, RIGHT]);
-    // At 1:1 the "100%" label needs 34 px, 4 more than RIGHT's 30 units.
+    // At 1:1 the "100%" label gets 40 px, 10 more than RIGHT's 30 units.
     expect(plotEdges(720)).toEqual([LEFT, W - LABEL_ROOM_PX.right]);
     expect(plotEdges(0)).toEqual([LEFT, RIGHT]);
     expect(plotEdges(Number.NaN)).toEqual([LEFT, RIGHT]);
