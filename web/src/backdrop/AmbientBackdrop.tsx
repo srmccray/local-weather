@@ -9,6 +9,7 @@ import { usePageVisible } from "../lib/motion";
 import { useAlmanacDays } from "../ThemeContext";
 import { useReadModel } from "../useReadModel";
 import { useBackdrop } from "./BackdropContext";
+import { SkyDetail } from "./SkyDetail";
 import { TidelineWaves } from "./TidelineWaves";
 
 /**
@@ -32,7 +33,8 @@ function Auras({ theme }: { theme: "live-sky" | "seasons" }) {
   const first = useReadModel("hourly.json").data?.hours?.[0] ?? null;
   const visible = usePageVisible();
   const primary = current?.primary ? current.stations[current.primary] : undefined;
-  const live = skyStops(now, days, heroConditions(primary?.description ?? null, first));
+  const conditions = heroConditions(primary?.description ?? null, first);
+  const live = skyStops(now, days, conditions);
   const date = localDate(new Date(now).toISOString());
   const sky = backdropSky(theme === "seasons" ? seasonSky(date, live) : live);
   // The third aura sits between the sky's top and bottom colours.
@@ -61,6 +63,7 @@ function Auras({ theme }: { theme: "live-sky" | "seasons" }) {
       <span className="aura aura-2" />
       <span className="aura aura-3" />
       {theme === "seasons" && <Hills />}
+      {theme === "live-sky" && <SkyDetail phase={sky.phase} conditions={conditions} />}
     </div>
   );
 }
