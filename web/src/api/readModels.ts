@@ -74,12 +74,22 @@ export type SkyDay = {
     solar_noon: string;
     sunset: string | null;
     civil_dusk: string | null;
+    /** Sun 18° down (TASK-0123); null when it never gets that dark. Absent in old files. */
+    astronomical_dawn?: string | null;
+    astronomical_dusk?: string | null;
     golden_morning: SkySpan | null;
     golden_evening: SkySpan | null;
     day_length_s: number | null;
     day_length_change_s: number | null;
   };
-  moon: { name: string; illumination: number; age_days: number };
+  moon: {
+    name: string;
+    illumination: number;
+    age_days: number;
+    /** The first rise and set in the local day (TASK-0123); null when there is none. */
+    moonrise?: string | null;
+    moonset?: string | null;
+  };
 };
 
 export type MoonPhases = { new: string; first_quarter: string; full: string; last_quarter: string };

@@ -22,7 +22,13 @@ const almanac = {
         day_length_s: 30120,
         day_length_change_s: 21,
       },
-      moon: { name: "Waxing Gibbous", illumination: 0.92, age_days: 12.1 },
+      moon: {
+        name: "Waxing Gibbous",
+        illumination: 0.92,
+        age_days: 12.1,
+        moonrise: "2026-12-25T21:30:00Z",
+        moonset: "2026-12-25T15:10:00Z",
+      },
     },
   ],
   next_phases: {
@@ -76,6 +82,11 @@ describe("US-0022 sky card and theme", () => {
     );
     const phases = screen.getByRole("list", { name: "Next moon phases" });
     expect(phases.firstChild).toHaveTextContent("Full");
+  });
+
+  it("gives the moon's rise and set in the order they happen, and only those it has", async () => {
+    await show("2026-12-25T17:00:00Z");
+    expect(await screen.findByText("Moon sets 7:10 AM, rises 1:30 PM")).toBeInTheDocument();
   });
 
   it("puts the sun where it is at 10:00 and says when it sets", async () => {

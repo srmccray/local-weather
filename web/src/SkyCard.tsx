@@ -65,9 +65,12 @@ export function SkyCard() {
           waxing={moon.age_days < HALF_CYCLE_DAYS}
           name={moon.name}
         />
-        <p aria-hidden="true">
-          <strong>{moon.name}</strong>, {Math.round(moon.illumination * 100)}% lit
-        </p>
+        <div>
+          <p aria-hidden="true">
+            <strong>{moon.name}</strong>, {Math.round(moon.illumination * 100)}% lit
+          </p>
+          <MoonTimes rise={moon.moonrise} set={moon.moonset} />
+        </div>
       </div>
       <ul className="sky-phases" aria-label="Next moon phases">
         {upcoming.map(([name, at]) => (
@@ -78,4 +81,17 @@ export function SkyCard() {
       </ul>
     </section>
   );
+}
+
+/** "Rises 6:51 PM, sets 8:26 AM", in the order they happen (TASK-0123). */
+function MoonTimes({ rise, set }: { rise?: string | null; set?: string | null }) {
+  const events = [
+    rise ? { at: rise, text: `rises ${clockTime(rise)}` } : null,
+    set ? { at: set, text: `sets ${clockTime(set)}` } : null,
+  ]
+    .filter((e): e is { at: string; text: string } => e !== null)
+    .sort((a, b) => a.at.localeCompare(b.at));
+  if (events.length === 0) return null;
+  const text = events.map((e) => e.text).join(", ");
+  return <p className="sky-moon-times">Moon {text}</p>;
 }

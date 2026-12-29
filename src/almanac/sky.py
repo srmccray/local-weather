@@ -1,5 +1,8 @@
 """One day of sky at the town point (TASK-0022): sun events, day length and the moon.
 
+Each day also has astronomical twilight and the moon's rise and set in local time
+(TASK-0123); any may be ``null``.
+
 Computed at the town point, never the home (ADR-0021): the difference is seconds of
 sunrise. The moon phase is taken at local noon, so a day has one phase name.
 """
@@ -11,6 +14,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from almanac.moon import next_phases, phase
+from almanac.moon_times import moon_events
 from almanac.sun import day_length_change_s, solar_events
 from core.location import TOWN_LAT, TOWN_LON
 
@@ -28,6 +32,7 @@ def sky_day(day: date, zone: ZoneInfo) -> dict[str, Any]:
     sun = solar_events(day, TOWN_LAT, TOWN_LON)
     noon = datetime.combine(day, time(12), tzinfo=zone)
     moon = phase(noon)
+    times = moon_events(day, TOWN_LAT, TOWN_LON, zone)
     return {
         "date": day.isoformat(),
         "sun": {
@@ -36,6 +41,8 @@ def sky_day(day: date, zone: ZoneInfo) -> dict[str, Any]:
             "solar_noon": _iso(sun.solar_noon),
             "sunset": _iso(sun.sunset),
             "civil_dusk": _iso(sun.civil_dusk),
+            "astronomical_dawn": _iso(sun.astronomical_dawn),
+            "astronomical_dusk": _iso(sun.astronomical_dusk),
             "golden_morning": _span(sun.golden_morning),
             "golden_evening": _span(sun.golden_evening),
             "day_length_s": sun.day_length_s,
@@ -45,6 +52,8 @@ def sky_day(day: date, zone: ZoneInfo) -> dict[str, Any]:
             "name": moon.name,
             "illumination": moon.illumination,
             "age_days": round(moon.age_days, 2),
+            "moonrise": _iso(times.moonrise),
+            "moonset": _iso(times.moonset),
         },
     }
 

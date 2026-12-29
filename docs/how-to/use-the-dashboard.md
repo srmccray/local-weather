@@ -38,7 +38,7 @@ With reduced motion requested, the crosshair jumps to the hour instead of easing
 
 ## Sun and moon
 
-Sunrise, sunset, the daylight length with its change from yesterday, the morning and evening golden hours, and the moon's phase with the next new, quarter and full moons. All are computed at the town point (TASK-0022).
+Sunrise, sunset, the daylight length with its change from yesterday, the morning and evening golden hours, and the moon's phase, when it rises and sets today ("Moon sets 7:10 AM, rises 1:30 PM", only those that happen today), and the next new, quarter and full moons. All are computed at the town point (TASK-0022, TASK-0123).
 
 ## 7-day outlook
 
