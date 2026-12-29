@@ -1,7 +1,7 @@
 ---
 id: '0017'
 title: Collection Fault Tolerance
-status: Idea
+status: Accepted
 created: 2026-12-28
 target_persona: Dev
 component: ingestion
@@ -44,9 +44,16 @@ component: ingestion
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0107`: Ride out a provider's bad minute](../../user_stories/accepted/us-0107-ride-out-a-provider-s-bad-minute.md)
+- [`US-0108`: See why a run failed](../../user_stories/accepted/us-0108-see-why-a-run-failed.md)
+- [`US-0109`: Get a failed provider back within minutes](../../user_stories/accepted/us-0109-get-a-failed-provider-back-within-minutes.md)
+- [`US-0110`: Hear when one provider keeps failing](../../user_stories/accepted/us-0110-hear-when-one-provider-keeps-failing.md)
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Candidate Slices (filed on acceptance, 2026-12-28)
+
+SPIKE-0106 graduated into ADR-0033 and TASK-0107 to TASK-0110 (Group W). It corrects one claim above: the 15-minute alert poller kept checking alerts through the 16:00 blip, so only the hourly `nws-alerts` ledger row failed. The catch-up runs at :05, not "about 10 minutes later", to keep the hourly cadence (ADR-0033 §4). The alarm is a message from the collector to the monitoring topic, not a CloudWatch alarm per provider.
+
+### As proposed
 
 - **SPIKE: retry policy, budgets and the error taxonomy** (spike): the retry and backoff per provider within Lambda time limits, `Retry-After`, the catch-up schedule, and the ledger columns. Write an ADR.
 - **Retry transient errors in the provider transport** (task): one shared `httpx` transport with classified retries, used by every adapter.

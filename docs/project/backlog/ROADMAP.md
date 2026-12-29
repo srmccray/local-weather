@@ -38,6 +38,7 @@ Each task is one commit (conventional subject plus a `SpecOps-Task: TASK-XXXX` t
 | **T: Ambient backdrops** | `feat/m13-backdrops` | TASK-0091 layer + picker + Live sky, TASK-0092 Seasons, TASK-0093 Tideline (SPIKE-0090, ADR-0031; Radar glow dropped) | S | Complete (#88) |
 | **U: UX review fixes** | `feat/m14-ux-fixes` | TASK-0095 legible chart labels, TASK-0096 24 px targets, TASK-0097 king tide in words, TASK-0098 shorter alert banner, TASK-0099 last 30 days summary (SPIKE-0094) | T | Complete (#90) |
 | **V: Visible backdrops** | `feat/m15-backdrops` | TASK-0101 visible backdrops + check, TASK-0102 translucent cards, TASK-0103 Seasons landscape, TASK-0104 Tideline from the sea, TASK-0105 Live sky stars and weather (SPIKE-0100, ADR-0032) | U | — |
+| **W: Collection fault tolerance** | `feat/m16-fault-tolerance` | TASK-0107 retrying transport, TASK-0108 classified ledger + recovered, TASK-0109 catch-up at :05, TASK-0110 alarm on three in a row (SPIKE-0106, ADR-0033) | V | — |
 | **L: Horizon** | later | Filed from the candidate slices in PRD-0009 (home station) once it is accepted | N | PRD acceptance, station hardware |
 
 P runs before F2, so the static read models are never public (PRD-0010). F starts accumulating observations as soon as it merges, before any of the UI exists.
@@ -162,3 +163,10 @@ Refinement is just in time: each group's tasks are refined (on a `chore/` branch
 - **Give Seasons its own landscape (`TASK-0103`)**
 - **Drive Tideline from the sea (`TASK-0104`)**
 - **Put stars and falling weather in the Live sky (`TASK-0105`)**
+
+## Milestone 16 (Refined): Collection Fault Tolerance (`PRD-0017`; `SPIKE-0106`, `TASK-0107` to `TASK-0110`)
+- **Spike: Retry policy, budgets and the error taxonomy (`SPIKE-0106`)**
+- **Retry transient errors in the provider transport (`TASK-0107`)**
+- **Classify failures in the ledger and show recovered runs (`TASK-0108`)**
+- **Catch up failed providers five minutes after the hour (`TASK-0109`)**
+- **Alarm on three failures in a row (`TASK-0110`)**
