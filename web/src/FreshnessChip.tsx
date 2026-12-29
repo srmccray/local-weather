@@ -55,7 +55,7 @@ export function FreshnessChip({ observedAt, station, now, failed = false, genera
       <p className="freshness-line" role="status" aria-live="polite">
         <span className="freshness-dot" aria-hidden="true" />
         <span>
-          {station} · {ageText(minutes)}
+          {station} · <span className="freshness-age">{ageText(minutes)}</span>
         </span>
         {state === "stale" && <span className="freshness-stale"> stale</span>}
         {failed && <span> · update failed, showing the last data</span>}
