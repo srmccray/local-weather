@@ -62,6 +62,7 @@ from providers.coops import build_coops_adapter
 from providers.marine import build_open_meteo_marine_adapter
 from providers.nws import NwsAdapter, build_nws_adapter
 from providers.open_meteo import build_open_meteo_adapter
+from providers.retry import RunBudget, current_budget
 
 #: Nearest reporting stations for grid SEW/121,92, airports first; C1035 is a 5-minute CWOP site.
 STATIONS: tuple[str, ...] = ("K0S9", "KNUW", "KPAE", "C1035")
@@ -244,11 +245,13 @@ async def collect(
     open_meteo_transport: httpx.AsyncBaseTransport | None = None,
     read_models: ReadModelSink | None = None,
     transports: Mapping[str, httpx.AsyncBaseTransport] | None = None,
+    budget: RunBudget | None = None,
 ) -> CollectSummary:
     """Run every due source once.
 
     Provider failures are reported in the summary. A database failure raises, so the
     scheduler retries the invocation and, after its retries, parks it in the DLQ.
+    Transient provider errors are retried within ``budget`` (ADR-0033 §1, §2).
     """
     now = clock()
     owned = store is None
@@ -262,6 +265,8 @@ async def collect(
     }
     ctx = RunContext(settings, db, raw, now, fakes)
     outcomes: list[SourceOutcome] = []
+    run_budget = budget or RunBudget.starting_now(fixtures=settings.provider_mode == "fixtures")
+    token = current_budget.set(run_budget)
     try:
         for source in sources_for(settings) if sources is None else sources:
             if not due(await db.last_success(source.name), now, source.cadence):
@@ -283,6 +288,7 @@ async def collect(
             )
             summary = replace(summary, published=published, history_overdue_days=overdue)
     finally:
+        current_budget.reset(token)
         if owned:
             await db.dispose()
     return summary

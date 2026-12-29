@@ -122,6 +122,7 @@ only_mutate = [
     "src/core/database_url.py",
     "src/ingestion/scheduler_policy.py",
     "src/ingestion/run_metrics.py",
+    "src/providers/retry_policy.py",
     "scripts/dev_checks.py",
 ]
 disable_mutation_types = ["string.lower", "string.upper", "string.wrap"]
@@ -168,6 +169,8 @@ pytest_add_cli_args_test_selection = [
     "tests/test_database_url_properties.py",
     "tests/test_scheduler_policy_properties.py",
     "tests/test_run_metrics_properties.py",
+    "tests/test_retry_properties.py",
+    "tests/test_retries_bdd.py",
 ]
 
 [tool.platform_ci.invariants]

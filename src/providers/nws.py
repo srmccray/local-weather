@@ -21,6 +21,7 @@ from core.outbound import assert_outbound_allowed
 from core.settings import Settings
 from providers import nws_normalize as normalize
 from providers.models import Alert, ForecastPeriod, GridPoint, Observation
+from providers.retry import retrying
 
 LIVE_BASE_URL = "https://api.weather.gov"
 FIXTURE_BASE_URL = "http://localhost/nws"
@@ -171,7 +172,9 @@ def build_nws_adapter(
     fixtures = settings.provider_mode == "fixtures"
     client = httpx.AsyncClient(
         base_url=FIXTURE_BASE_URL if fixtures else LIVE_BASE_URL,
-        transport=transport or (FixtureTransport() if fixtures else None),
+        transport=retrying(
+            transport or (FixtureTransport() if fixtures else None), fixtures=fixtures
+        ),
         headers={"User-Agent": USER_AGENT, "Accept": "application/geo+json"},
         timeout=httpx.Timeout(10.0, connect=5.0),
     )

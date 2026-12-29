@@ -44,7 +44,14 @@ The job returns a summary:
 
 ## Failures
 
-- **Provider failures:** a timeout, an HTTP error or a malformed payload is reported in the summary and never raised.
+- **Retries (TASK-0107, ADR-0033).** Every provider adapter's transport is wrapped in `RetryTransport` (`providers/retry.py`):
+  - **Retried:** timeouts, connection and protocol errors, `429`, `500`, `502`, `503` and `504`, twice, after about 2 s and then 8 s (±25 % jitter).
+  - **`Retry-After`** of 20 s or less is waited for. A longer one fails the request at once.
+  - **Not retried:** other `4xx` answers and malformed payloads.
+  - **The budget.** All retries in one collector run share a deadline 60 s after it starts, leaving the 90 s Lambda room to write and publish. A retry that would wait past it is not made.
+  - **Other jobs.** The alert poller, the nowcast job and the history backfill get their own budget. In `fixtures` mode the waits are skipped.
+- **Provider failures:** a timeout, an HTTP error or a malformed payload that is still failing after its retries is reported in the summary and never raised.
+- **Read models never go backwards:** they are published only when a run wrote rows, so a failed fetch leaves the last good read models and their `generated_at` in place.
 - **Database failures:** these raise, so EventBridge Scheduler retries twice and then parks the event in the schedule's dead-letter queue.
 
 ## Metrics and alarms

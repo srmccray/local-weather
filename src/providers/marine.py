@@ -16,6 +16,7 @@ import httpx
 from core.location import TOWN_LAT, TOWN_LON
 from core.outbound import assert_outbound_allowed
 from core.settings import Settings
+from providers.retry import retrying
 
 LIVE_URL = "https://marine-api.open-meteo.com"
 FIXTURE_URL = "http://localhost/open-meteo-marine"
@@ -73,7 +74,9 @@ def build_open_meteo_marine_adapter(
     fixtures = settings.provider_mode == "fixtures"
     client = httpx.AsyncClient(
         base_url=FIXTURE_URL if fixtures else LIVE_URL,
-        transport=transport or (FixtureTransport() if fixtures else None),
+        transport=retrying(
+            transport or (FixtureTransport() if fixtures else None), fixtures=fixtures
+        ),
         headers={"Accept": "application/json"},
         timeout=httpx.Timeout(15.0, connect=5.0),
     )
