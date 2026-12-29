@@ -109,3 +109,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0108 (Refined)**: [`0108-classify-failures-in-the-ledger-and-show-recovered-runs`](refined/0108-classify-failures-in-the-ledger-and-show-recovered-runs.md)
 - **TASK-0109 (Refined)**: [`0109-catch-up-failed-providers-five-minutes-after-the-hour`](refined/0109-catch-up-failed-providers-five-minutes-after-the-hour.md)
 - **TASK-0110 (Refined)**: [`0110-alarm-on-three-failures-in-a-row`](refined/0110-alarm-on-three-failures-in-a-row.md)
+- **TASK-0115 (Refined)**: [`0115-paint-the-dashboard-only-once-the-hero-is-whole`](refined/0115-paint-the-dashboard-only-once-the-hero-is-whole.md)
