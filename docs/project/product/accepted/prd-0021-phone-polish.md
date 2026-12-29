@@ -1,7 +1,7 @@
 ---
 id: '0021'
 title: Phone Polish
-status: Idea
+status: Accepted
 created: 2026-12-28
 target_persona: Wren
 component: web
@@ -38,10 +38,18 @@ component: web
 
 ## Linked User Stories
 
-- None yet; stories are written when this PRD is accepted.
+- [`US-0127`](../../user_stories/accepted/us-0127-see-the-wind-beside-the-conditions.md): See the wind beside the conditions
+- [`US-0128`](../../user_stories/accepted/us-0128-see-the-next-48-hours-on-the-first-screen.md): See the next 48 hours on the first screen
+- [`US-0129`](../../user_stories/accepted/us-0129-read-every-card-cleanly-on-a-phone.md): Read every card cleanly on a phone
 
-## Candidate Slices (filed into the backlog when this PRD is accepted)
+## Refinement notes (SPIKE-0126, 2026-12-29)
 
-- **Put the wind beside the conditions on phones** (task).
-- **Tighten the phone hero so the 48-hour headline is on the first screen** (task).
-- **Phone pass over every card at 360 and 412 px** (spike, then tasks).
+- **The headline.** At 412 × 915 the 48-hour headline starts at 940 px. The hero is 671 px, and an alert banner is what pushes the headline out.
+- **The phone pass.** It found three card defects: the tide badge, the day picker and the chance labels. The outlook's 70 % column fits at 360, and the two-line alert banner stays as is.
+
+## Slices (filed 2026-12-29 as Group AA, Milestone 20)
+
+- **[SPIKE-0126](../../backlog/complete/0126-spike-measure-the-phone-first-screen-and-pass-every-card.md): measure the phone first screen and pass every card** (spike, graduated into ADR-0037).
+- **[TASK-0127](../../backlog/refined/0127-put-the-wind-beside-the-conditions-on-phones.md): put the wind beside the conditions on phones** (task).
+- **[TASK-0128](../../backlog/refined/0128-tighten-the-phone-hero-so-the-48-hour-headline-is-on-the-first-screen.md): tighten the phone hero so the 48-hour headline is on the first screen** (task).
+- **[TASK-0129](../../backlog/refined/0129-fix-the-phone-pass-findings.md): fix the phone pass findings** (task).

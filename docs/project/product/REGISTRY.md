@@ -22,5 +22,5 @@
 | [`PRD-0018`](accepted/prd-0018-profile-menu-revamp.md) | Profile Menu Revamp | Accepted | Quinn | `web` |
 | [`PRD-0019`](accepted/prd-0019-best-model-forecast.md) | Best-Model Forecast | Accepted | Wren | `forecasts` |
 | [`PRD-0020`](accepted/prd-0020-aurora-and-stargazing.md) | Aurora and Stargazing | Accepted | Wren | `almanac` |
-| [`PRD-0021`](idea/prd-0021-phone-polish.md) | Phone Polish | Idea | Wren | `web` |
+| [`PRD-0021`](accepted/prd-0021-phone-polish.md) | Phone Polish | Accepted | Wren | `web` |
 | [`PRD-0022`](accepted/prd-0022-backdrop-review-and-enhancement.md) | Backdrop Review and Enhancement | Accepted | Quinn | `web` |

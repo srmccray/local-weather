@@ -106,3 +106,6 @@
 | `US-0123` | Know when the moon is up | Accepted | Wren | FEAT-ALMA-123 | `PRD-0020` |
 | `US-0124` | Find tonight's dark, clear window | Accepted | Wren | FEAT-ALMA-124 | `PRD-0020` |
 | `US-0125` | See tonight's sky at a glance | Accepted | Wren | FEAT-WEB-125 | `PRD-0020` |
+| `US-0127` | See the wind beside the conditions | Accepted | Wren | FEAT-WEB-127 | `PRD-0021` |
+| `US-0128` | See the next 48 hours on the first screen | Accepted | Wren | FEAT-WEB-128 | `PRD-0021` |
+| `US-0129` | Read every card cleanly on a phone | Accepted | Wren | FEAT-WEB-129 | `PRD-0021` |

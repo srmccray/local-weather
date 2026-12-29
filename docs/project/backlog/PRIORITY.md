@@ -124,3 +124,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0123 (Refined)**: [`0123-compute-moonrise-moonset-and-astronomical-twilight`](refined/0123-compute-moonrise-moonset-and-astronomical-twilight.md)
 - **TASK-0124 (Refined)**: [`0124-find-tonights-dark-clear-window-and-aurora-watch`](refined/0124-find-tonights-dark-clear-window-and-aurora-watch.md)
 - **TASK-0125 (Refined)**: [`0125-show-aurora-and-stargazing-in-the-sky-card`](refined/0125-show-aurora-and-stargazing-in-the-sky-card.md)
+- **SPIKE-0126 (Graduated)**: [`0126-spike-measure-the-phone-first-screen-and-pass-every-card`](complete/0126-spike-measure-the-phone-first-screen-and-pass-every-card.md) · sequence `TASK-0126`
+- **TASK-0127 (Refined)**: [`0127-put-the-wind-beside-the-conditions-on-phones`](refined/0127-put-the-wind-beside-the-conditions-on-phones.md)
+- **TASK-0128 (Refined)**: [`0128-tighten-the-phone-hero-so-the-48-hour-headline-is-on-the-first-screen`](refined/0128-tighten-the-phone-hero-so-the-48-hour-headline-is-on-the-first-screen.md)
+- **TASK-0129 (Refined)**: [`0129-fix-the-phone-pass-findings`](refined/0129-fix-the-phone-pass-findings.md)
