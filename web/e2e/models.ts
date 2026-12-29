@@ -141,7 +141,13 @@ export function almanacJson(duskMinutesAgo: number) {
           day_length_s: 30120,
           day_length_change_s: 21,
         },
-        moon: { name: "Waxing Gibbous", illumination: 0.92, age_days: 12.1 },
+        moon: {
+          name: "Waxing Gibbous",
+          illumination: 0.92,
+          age_days: 12.1,
+          moonrise: at(-200),
+          moonset: at(-500),
+        },
       },
     ],
     next_phases: {

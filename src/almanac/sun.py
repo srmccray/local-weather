@@ -16,6 +16,8 @@ from datetime import UTC, date, datetime, time, timedelta
 
 SUNRISE_ZENITH = 90.833  # the geometric horizon plus refraction and the solar radius
 CIVIL_ZENITH = 96.0
+#: Astronomical twilight ends when the sun is 18° below the horizon (TASK-0123).
+ASTRONOMICAL_ZENITH = 108.0
 GOLDEN_LOW = -4.0  # golden hour: the sun between these elevations
 GOLDEN_HIGH = 6.0
 ITERATIONS = 2
@@ -108,6 +110,9 @@ class SolarEvents:
     golden_morning: tuple[datetime, datetime] | None
     golden_evening: tuple[datetime, datetime] | None
     day_length_s: int | None
+    #: ``None`` when the sun never reaches −18°, as around the June solstice at 48° N.
+    astronomical_dawn: datetime | None = None
+    astronomical_dusk: datetime | None = None
 
 
 def _span(a: datetime | None, b: datetime | None) -> tuple[datetime, datetime] | None:
@@ -132,6 +137,8 @@ def solar_events(day: date, lat: float, lon: float) -> SolarEvents:
             _event(day, lat, lon, high, rising=False), _event(day, lat, lon, low, rising=False)
         ),
         day_length_s=(round((sunset - sunrise).total_seconds()) if sunrise and sunset else None),
+        astronomical_dawn=_event(day, lat, lon, ASTRONOMICAL_ZENITH, rising=True),
+        astronomical_dusk=_event(day, lat, lon, ASTRONOMICAL_ZENITH, rising=False),
     )
 
 

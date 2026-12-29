@@ -14,6 +14,9 @@ test.describe("US-0069 sun arc and moon", () => {
     // Sunrise 538 min before dusk and sunset 36 min before: (538 - 120) / 502 of the day.
     expect(f).toBeCloseTo(418 / 502, 2);
     await expect(page.getByRole("img", { name: "Waxing Gibbous, 92% lit" })).toBeVisible();
+    await expect(page.locator(".sky-moon-times")).toHaveText(
+      /^Moon sets \d{1,2}:\d\d [AP]M, rises \d{1,2}:\d\d [AP]M$/,
+    );
     expect(await blocking(page)).toEqual([]);
   });
 

@@ -1,0 +1,70 @@
+{
+  "source": "USNO Astronomical Applications API, rstt/oneday, coords 48.09,-122.58 (town point), tz=0; fetched 2026-12-28 (SPIKE-0121). US Government work.",
+  "latitude": 48.09,
+  "longitude": -122.58,
+  "days": [
+    {
+      "date": "2027-01-05",
+      "moonrise": "14:53",
+      "moonset": "22:21",
+      "sunrise": "16:00",
+      "sunset": "00:31",
+      "phase": "Waning Crescent",
+      "illumination": "5%"
+    },
+    {
+      "date": "2027-01-15",
+      "moonrise": "18:51",
+      "moonset": "08:26",
+      "sunrise": "15:56",
+      "sunset": "00:43",
+      "phase": "Waxing Crescent",
+      "illumination": "46%"
+    },
+    {
+      "date": "2027-02-01",
+      "moonrise": "12:47",
+      "moonset": "20:16",
+      "sunrise": "15:38",
+      "sunset": "01:09",
+      "phase": "Waning Crescent",
+      "illumination": "22%"
+    },
+    {
+      "date": "2027-03-20",
+      "moonrise": null,
+      "moonset": "13:21",
+      "sunrise": "14:13",
+      "sunset": "02:22",
+      "phase": "Waxing Gibbous",
+      "illumination": "95%"
+    },
+    {
+      "date": "2027-06-21",
+      "moonrise": "05:51",
+      "moonset": "14:29",
+      "sunrise": "12:10",
+      "sunset": "04:14",
+      "phase": "Waning Gibbous",
+      "illumination": "95%"
+    },
+    {
+      "date": "2027-09-10",
+      "moonrise": null,
+      "moonset": "07:59",
+      "sunrise": "13:41",
+      "sunset": "02:35",
+      "phase": "Waxing Gibbous",
+      "illumination": "75%"
+    },
+    {
+      "date": "2027-12-01",
+      "moonrise": "18:54",
+      "moonset": "02:25",
+      "sunrise": "15:39",
+      "sunset": "00:20",
+      "phase": "Waxing Crescent",
+      "illumination": "11%"
+    }
+  ]
+}
