@@ -1,5 +1,6 @@
 import { MoonPhase } from "./sky/MoonPhase";
 import { SunArc } from "./sky/SunArc";
+import { TonightLines } from "./sky/TonightLines";
 import { useTheme } from "./ThemeContext";
 import { change, clockTime, duration, shortDate } from "./lib/time";
 
@@ -30,6 +31,7 @@ export function SkyCard() {
   return (
     <section className="card sky-card" aria-labelledby="sky-heading">
       <h3 id="sky-heading">Sun and moon</h3>
+      <TonightLines tonight={data.tonight} />
       <SunArc day={today} tomorrow={data.days[1]} now={Date.now()} />
       <dl className="sky-facts">
         <div>

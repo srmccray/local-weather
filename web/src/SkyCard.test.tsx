@@ -84,6 +84,36 @@ describe("US-0022 sky card and theme", () => {
     expect(phases.firstChild).toHaveTextContent("Full");
   });
 
+  it("puts tonight's aurora and stargazing lines first, and nothing when quiet", async () => {
+    Object.assign(almanac, {
+      tonight: {
+        aurora: {
+          kp_max: 5.67,
+          from: "2026-12-26T03:00:00Z",
+          to: "2026-12-26T09:00:00Z",
+          high: false,
+        },
+        stargazing: null,
+      },
+    });
+    try {
+      await show("2026-12-25T17:00:00Z");
+      const list = await screen.findByRole("list", { name: "Tonight's sky" });
+      expect(list).toHaveTextContent(
+        "Aurora possible tonight: Kp 6− forecast from 7:00 PM. Look north.",
+      );
+      expect(within(list).getAllByRole("listitem")).toHaveLength(1);
+    } finally {
+      Object.assign(almanac, { tonight: { aurora: null, stargazing: null } });
+    }
+  });
+
+  it("shows no tonight list on a quiet night", async () => {
+    await show("2026-12-25T17:00:00Z");
+    await screen.findByRole("heading", { name: "Sun and moon" });
+    expect(screen.queryByRole("list", { name: "Tonight's sky" })).toBeNull();
+  });
+
   it("gives the moon's rise and set in the order they happen, and only those it has", async () => {
     await show("2026-12-25T17:00:00Z");
     expect(await screen.findByText("Moon sets 7:10 AM, rises 1:30 PM")).toBeInTheDocument();

@@ -6,6 +6,7 @@
  * gate: a 401 goes through apiFetch, which refreshes once (re-minting the site cookie)
  * and otherwise triggers the session-lost redirect (TASK-0040).
  */
+import type { Tonight } from "../sky/tonight";
 import type { Garden, Planner } from "./gardenModels";
 import type { Nowcast } from "./nowcastModel";
 import type { Verification } from "./verificationModels";
@@ -412,7 +413,7 @@ export type ReadModels = {
   "tides.json": Envelope & Tides;
   /** US AQI now (AirNow when recent, else CAMS) and the next 24 hours (TASK-0015). */
   "air.json": Envelope & AirQuality;
-  "almanac.json": Envelope & { days: SkyDay[]; next_phases: MoonPhases };
+  "almanac.json": Envelope & { days: SkyDay[]; next_phases: MoonPhases; tonight?: Tonight };
   /** PZZ133/PZZ134 zone text, model waves and marine alerts (TASK-0024). */
   "marine.json": Envelope & Marine;
   /** The last 366 local days by the history source rule (TASK-0025). */
