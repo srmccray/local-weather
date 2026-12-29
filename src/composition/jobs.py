@@ -54,8 +54,10 @@ def run_on_container_loop[T](coroutine: Coroutine[Any, Any, T]) -> T:
     return loop.run_until_complete(coroutine)
 
 
-def collect(settings: Settings, _event: Mapping[str, Any]) -> Mapping[str, Any]:
-    summary = run_on_container_loop(run_collector(settings))
+def collect(settings: Settings, event: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The hourly run, or with ``"catch_up": true`` the :05 catch-up (TASK-0109)."""
+    catch_up = event.get("catch_up") is True
+    summary = run_on_container_loop(run_collector(settings, catch_up=catch_up))
     document = emf_document(
         function_name=os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "local"),
         ok=summary.ok,

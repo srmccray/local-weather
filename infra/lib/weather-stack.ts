@@ -201,6 +201,17 @@ export class WeatherStack extends cdk.Stack {
       enabled: props.collectScheduleEnabled ?? false,
     });
 
+    // The catch-up (TASK-0109, ADR-0033 §4): re-runs only sources whose newest run failed.
+    createScheduledInvocation(this, {
+      serviceName: SERVICE_NAME,
+      stage,
+      name: "collect-catch-up",
+      target: liveAlias,
+      expression: "cron(5 * * * ? *)",
+      payload: { job: "collect", catch_up: true },
+      enabled: props.collectScheduleEnabled ?? false,
+    });
+
     // Alert poller (TASK-0033): a cheap NWS fetch every 15 minutes, no database unless changed.
     createScheduledInvocation(this, {
       serviceName: SERVICE_NAME,

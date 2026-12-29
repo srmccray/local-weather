@@ -9,7 +9,14 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from ingestion.scheduler_policy import FRESH_FOR, JITTER, SOURCES, due, freshness
+from ingestion.scheduler_policy import (
+    FRESH_FOR,
+    JITTER,
+    SOURCES,
+    catch_up_due,
+    due,
+    freshness,
+)
 
 moments = st.datetimes(
     min_value=datetime(2000, 1, 1), max_value=datetime(2100, 1, 1), timezones=st.just(UTC)
@@ -87,3 +94,27 @@ def test_exact_boundaries() -> None:
     assert not due(last, last + hour - JITTER - timedelta(microseconds=1), hour)
     assert freshness(last, last + FRESH_FOR) == "stale"
     assert freshness(last, last + FRESH_FOR - timedelta(microseconds=1)) == "fresh"
+
+
+statuses = st.sampled_from([None, "succeeded", "failed"])
+
+
+@given(statuses, moments, gaps, cadences)
+def test_catch_up_runs_only_a_due_source_whose_newest_run_failed(
+    newest: str | None, last: datetime, gap: timedelta, cadence: timedelta
+) -> None:
+    """TASK-0109: the catch-up is the hourly rule narrowed to sources that just failed."""
+    now = last + gap
+    assert catch_up_due(newest, last, now, cadence) is (
+        newest == "failed" and due(last, now, cadence)
+    )
+    assert catch_up_due(newest, None, now, cadence) is (newest == "failed")
+
+
+@given(st.sampled_from([s for s in SOURCES if s.cadence == timedelta(hours=1)]), moments)
+def test_a_source_caught_up_at_five_past_is_due_at_the_next_hour(
+    source: object, at: datetime
+) -> None:
+    """55 minutes after a :05 success clears ``cadence - JITTER`` for every hourly source."""
+    cadence = source.cadence  # type: ignore[attr-defined]
+    assert due(at, at + timedelta(minutes=55), cadence)
