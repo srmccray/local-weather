@@ -46,6 +46,34 @@ test.describe("US-0065 sections and layout", () => {
     expect(header!.height).toBeLessThanOrEqual(64);
   });
 
+  test("late climate and planner files never grow the cards after first paint", async ({
+    page,
+  }) => {
+    // Slow networks (CI) deliver climate.json and planner.json after the hero: the cards wait
+    // for them, so nothing below shifts and the hero clears the sticky header when scrolled.
+    const fixtures = everything(-120);
+    await signedIn(page, fixtures);
+    for (const name of ["climate.json", "planner.json"] as const) {
+      await page.route(`**/data/${name}`, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
+        await route.fulfill({ json: fixtures[name] });
+      });
+    }
+    await page.goto("/");
+    await expect(page.locator(".hero-temp")).toBeVisible();
+    await expect(page.locator(".outlook .outlook-row").first()).toBeVisible();
+    const heights = () =>
+      page.evaluate(() =>
+        [".hero", ".outlook"].map((s) => document.querySelector(s)!.getBoundingClientRect().height),
+      );
+    const first = await heights();
+    await page.waitForTimeout(2_000);
+    await expect(page.locator(".outlook .good-day")).toBeVisible();
+    expect(await heights()).toEqual(first);
+    await page.evaluate(() => document.getElementById("coast")!.scrollIntoView());
+    await expect(page.locator(".header-temp")).toHaveAttribute("data-shown", "true");
+  });
+
   test("desktop uses the width", async ({ page }, info) => {
     test.skip(info.project.name !== "chromium-desktop", "a desktop layout");
     await page.setViewportSize({ width: 412, height: 900 });
