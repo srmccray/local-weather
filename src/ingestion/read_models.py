@@ -13,9 +13,10 @@ from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from almanac.night_sky import tonight as tonight_sky
 from almanac.sky import next_moon_phases, sky_days
 from almanac.tides import TideSnapshot, WaterLevel, is_king
-from core.location import TOWN_POINT
+from core.location import TOWN_LAT, TOWN_LON, TOWN_POINT
 from forecasts.alerts import AlertRecord, digest
 from forecasts.frost import frost, frost_doc, night
 from forecasts.marine import MarineHour, MarinePeriod, marine_doc
@@ -107,6 +108,8 @@ class ReadModelInputs:
     nws: Vintage | None = None
     #: The chosen source per variable (TASK-0119), from ``ingestion.forecast_docs``.
     selection: Sequence[Mapping[str, Any]] = field(default_factory=tuple)
+    #: SWPC Kp periods as ``(start, kp)`` around tonight (TASK-0124), oldest first.
+    kp: Sequence[tuple[datetime, float]] = field(default_factory=tuple)
 
 
 def observation_doc(stored: StoredObservation) -> dict[str, Any]:
@@ -260,6 +263,14 @@ def render(inputs: ReadModelInputs, generated_at: datetime, zone: ZoneInfo) -> d
             **common,
             "days": sky_days(local_today, ALMANAC_DAYS, zone),
             "next_phases": next_moon_phases(generated_at),
+            "tonight": tonight_sky(
+                generated_at,
+                zone,
+                TOWN_LAT,
+                TOWN_LON,
+                {h.valid_at: h.sky_cover_pct for h in ahead},
+                inputs.kp,
+            ),
         }
     )
     return files

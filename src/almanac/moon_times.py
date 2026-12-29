@@ -170,3 +170,24 @@ def moon_events(day: date, lat: float, lon: float, zone: ZoneInfo) -> MoonEvents
             setting = _crossing(at, nxt, lat, lon)
         at, before = nxt, after
     return MoonEvents(day, rise, setting)
+
+
+def moon_up_spans(
+    start: datetime, end: datetime, lat: float, lon: float
+) -> list[tuple[datetime, datetime]]:
+    """The spans of ``[start, end)`` with the Moon above the horizon (TASK-0124)."""
+    spans: list[tuple[datetime, datetime]] = []
+    at, before = start, _above(start, lat, lon)
+    rose: datetime | None = start if before > 0 else None
+    while at < end:
+        nxt = min(at + STEP, end)
+        after = _above(nxt, lat, lon)
+        if before <= 0 < after:
+            rose = _crossing(at, nxt, lat, lon)
+        elif before > 0 >= after and rose is not None:
+            spans.append((rose, _crossing(at, nxt, lat, lon)))
+            rose = None
+        at, before = nxt, after
+    if rose is not None:
+        spans.append((rose, end))
+    return spans
