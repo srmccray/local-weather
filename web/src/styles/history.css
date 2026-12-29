@@ -197,14 +197,15 @@
   font-weight: 600;
 }
 
-/* On a phone the label sits above, so the date field and "Open" share a row (TASK-0129). */
-@container (width < 56rem) {
-  .history-pick label {
-    flex-basis: 100%;
-  }
+/* The date field and "Open" stay on one row at any width; only the label wraps (TASK-0129). */
+.history-pick-row {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  max-width: 24rem;
+}
 
-  .history-pick input {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
+.history-pick-row input {
+  flex: 1 1 auto;
+  min-width: 0;
 }

@@ -11,7 +11,7 @@ export const W = 720;
 export const LEFT = 36;
 export const RIGHT = W - 30;
 /** The axis labels are HTML at a fixed size, so the room they need is in CSS px (TASK-0129). */
-export const LABEL_ROOM_PX = { left: 30, right: 34 } as const;
+export const LABEL_ROOM_PX = { left: 32, right: 40 } as const;
 
 /**
  * The plot's left and right edges in viewBox units for a chart drawn ``widthPx`` wide: the

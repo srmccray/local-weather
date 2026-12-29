@@ -32,7 +32,7 @@ It also found three small defects in other cards (PRD-0021).
 7. **Card fixes from the phone pass.**
    - The tide list's "King tide" badge is inline with its high.
    - The history day picker keeps the date field and "Open" on one row.
-   - The Next 48 hours axis labels sit clear of the plot. Its margins are kept in CSS px (`plotEdges`, 30 px left and 34 px right), so they grow as the chart narrows (TASK-0129).
+   - The Next 48 hours axis labels sit clear of the plot. Its margins are kept in CSS px (`plotEdges`, 32 px left and 40 px right), so they grow as the chart narrows (TASK-0129).
 
 ## Consequences
 - **Gains.** The first phone screen answers "now" and "the next 48 hours" together.
