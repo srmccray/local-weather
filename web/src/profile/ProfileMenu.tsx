@@ -23,9 +23,9 @@ function triggerLabel(state: ServiceState): string {
 }
 
 /**
- * The avatar button and its menu: owner, units, theme, service status and Sign out
- * (TASK-0061). A native popover where supported, otherwise a `data-open` panel with
- * the same dismissal rules.
+ * The avatar button and its menu (TASK-0061), in groups (TASK-0112, ADR-0034): who is signed
+ * in and the service status, Display (units, theme, backdrop), places to go, then Sign out. A
+ * native popover where supported, otherwise a `data-open` panel with the same dismissal rules.
  */
 export function ProfileMenu() {
   const owner = useOwner();
@@ -133,29 +133,47 @@ export function ProfileMenu() {
         data-open={String(open)}
         onBlur={onBlur}
       >
-        <p className="profile-owner">{owner?.email ?? "Owner"}</p>
-        <div className="profile-row">
-          <span className="profile-label">Units</span>
-          <UnitToggle />
+        <header className="profile-identity">
+          <span className="profile-avatar" aria-hidden="true">
+            {initial(owner?.email)}
+          </span>
+          <div className="profile-who">
+            <p className="profile-signed-in">Signed in as</p>
+            <p className="profile-owner">{owner?.email ?? "Owner"}</p>
+            <StatusChip state={service} />
+          </div>
+        </header>
+        <section className="profile-group" aria-labelledby={`${id}-display`}>
+          <h2 className="profile-group-title" id={`${id}-display`}>
+            Display
+          </h2>
+          <div className="profile-row">
+            <span className="profile-label">Units</span>
+            <UnitToggle />
+          </div>
+          <div className="profile-row">
+            <span className="profile-label">Theme</span>
+            <ThemeToggle />
+            {hint && <span className="profile-hint">{hint}</span>}
+          </div>
+          <div className="profile-row">
+            <span className="profile-label">Backdrop</span>
+            <BackdropToggle />
+          </div>
+        </section>
+        <nav className="profile-group profile-places" aria-label="Go to">
+          <a className="profile-link" href="#/explore" onClick={() => close(false)}>
+            <span>Data explorer</span>
+            <span className="profile-chevron" aria-hidden="true">
+              ›
+            </span>
+          </a>
+        </nav>
+        <div className="profile-group profile-end">
+          <button type="button" className="profile-signout" onClick={signOut}>
+            Sign out
+          </button>
         </div>
-        <div className="profile-row">
-          <span className="profile-label">Theme</span>
-          <ThemeToggle />
-          {hint && <span className="profile-hint">{hint}</span>}
-        </div>
-        <div className="profile-row">
-          <span className="profile-label">Backdrop</span>
-          <BackdropToggle />
-        </div>
-        <div className="profile-row profile-service">
-          <StatusChip state={service} />
-        </div>
-        <a className="profile-link" href="#/explore" onClick={() => close(false)}>
-          Data explorer
-        </a>
-        <button type="button" className="profile-signout" onClick={signOut}>
-          Sign out
-        </button>
       </div>
     </>
   );

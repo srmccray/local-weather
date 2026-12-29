@@ -54,6 +54,21 @@ test.describe("US-0061 profile menu", () => {
     await expect(button).toBeFocused();
   });
 
+  for (const duskAgo of [-120, 10]) {
+    test(`the grouped menu passes axe (${duskAgo < 0 ? "day" : "night"}, TASK-0112)`, async ({
+      page,
+    }) => {
+      await signedIn(page, everything(duskAgo));
+      await page.goto("/");
+      await openProfile(page);
+      const menu = page.getByRole("dialog", { name: "Profile and settings" });
+      await expect(menu.getByText("Signed in as")).toBeVisible();
+      await expect(menu.getByRole("region", { name: "Display" })).toBeVisible();
+      await expect(menu.getByRole("navigation", { name: "Go to" })).toBeVisible();
+      expect(await blocking(page)).toEqual([]);
+    });
+  }
+
   test("an outside click closes it", async ({ page }) => {
     await signedIn(page, everything(-120));
     await page.goto("/");

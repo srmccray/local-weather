@@ -2,12 +2,18 @@
 
 The dashboard at `/` reads only the published read models under `/data/` (TASK-0031), so a page view never reaches the API or wakes the database. Each card refreshes every 5 minutes and when the tab comes back into view.
 
-## Header controls
+## The profile menu
+
+Your initial, top right, opens the profile menu. From the top:
+- **Who is signed in.** Your email, with a line for the service status.
+- **Display.** Units, theme and backdrop, described below.
+- **Data explorer.** Opens the stored data behind the cards.
+- **Sign out.** Last, on its own.
 
 - **US / Metric** switches every value between °F, mph, inHg and inches, and °C, m/s, hPa and millimetres. Values arrive in SI units (ADR-0022) and are converted only in the browser.
 - **System / Day / Night** picks the theme. Under `System` the page turns to the night theme between civil dusk and civil dawn from `almanac.json`, re-checked every minute. `Day` and `Night` override it.
 
-Both choices are remembered in this browser only.
+Your choices are remembered in this browser only.
 
 ## Alerts
 
