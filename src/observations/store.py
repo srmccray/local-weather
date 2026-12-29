@@ -244,6 +244,17 @@ class ObservationStore:
             value = await conn.scalar(query)
         return _aware(value)
 
+    async def newest_runs(self, provider: str, limit: int) -> list[RunEntry]:
+        """The provider's newest ledger runs, newest first (TASK-0110)."""
+        query = (
+            sa.select(ingestion_runs)
+            .where(ingestion_runs.c.provider == provider)
+            .order_by(ingestion_runs.c.id.desc())
+            .limit(limit)
+        )
+        async with self.engine.connect() as conn:
+            return [RunEntry(**r._mapping) for r in await conn.execute(query)]
+
     async def newest_status(self, provider: str) -> str | None:
         """The status of the provider's newest ledger run, if it has one (TASK-0109)."""
         query = (

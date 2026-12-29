@@ -29,8 +29,10 @@ from ingestion.air_collection import (
     collect_airnow,
     collect_open_meteo_air,
 )
+from ingestion.alarm_sink import AlarmSink, alarm_sink_from_arn
 from ingestion.alert_collection import NWS_ALERTS, collect_alerts
 from ingestion.archive import PayloadArchive, archive_from_url, archiving
+from ingestion.failure_alarms import ALARM_WINDOW, LedgerRow, alarm_for
 from ingestion.forecast_collection import (
     NWS_FORECAST,
     OPEN_METEO,
@@ -241,6 +243,27 @@ COLLECTORS: Mapping[str, Callable[[RunContext], Awaitable[SourceOutcome]]] = {
 }
 
 
+async def raise_alarms(
+    db: ObservationStore, outcomes: list[SourceOutcome], sink: AlarmSink | None
+) -> None:
+    """Send the alarm or recovery for each source that ran (TASK-0110). A failed send is
+    logged by type only and never fails the collection."""
+    if sink is None:
+        return
+    for outcome in outcomes:
+        if outcome.status == "skipped":
+            continue
+        runs = await db.newest_runs(outcome.source, ALARM_WINDOW)
+        rows = [LedgerRow(r.status, r.error_class, r.http_status) for r in runs]
+        message = alarm_for(outcome.source, rows)
+        if message is None:
+            continue
+        try:
+            sink.send(message)
+        except Exception as error:  # noqa: BLE001 - an alarm must not fail the run
+            print(f"alarm not sent for {outcome.source}: {describe(error)}", flush=True)
+
+
 async def collect(
     settings: Settings,
     *,
@@ -254,13 +277,15 @@ async def collect(
     transports: Mapping[str, httpx.AsyncBaseTransport] | None = None,
     budget: RunBudget | None = None,
     catch_up: bool = False,
+    alarms: AlarmSink | None = None,
 ) -> CollectSummary:
     """Run every due source once.
 
     Provider failures are reported in the summary. A database failure raises, so the
     scheduler retries the invocation and, after its retries, parks it in the DLQ.
     Transient provider errors are retried within ``budget`` (ADR-0033 §1, §2). With
-    ``catch_up``, only sources whose newest run failed are run (ADR-0033 §4).
+    ``catch_up``, only sources whose newest run failed are run (ADR-0033 §4). A third
+    failure in a row, and the recovery after it, go to ``alarms`` (ADR-0033 §5).
     """
     now = clock()
     owned = store is None
@@ -297,6 +322,7 @@ async def collect(
             attempts, status = run_budget.since(mark)
             if attempts > 1 or (outcome.status == "failed" and status is not None):
                 await db.annotate_last_run(source.name, attempts, status)
+        await raise_alarms(db, outcomes, alarms or alarm_sink_from_arn(settings.alarm_topic_arn))
         if any(o.source == OBSERVATIONS and o.inserted + o.updated for o in outcomes):
             await roll_up_recent(db, HistoryStore(db.engine), now, settings.zone)
         newest = await db.newest_observed_at("nws:")

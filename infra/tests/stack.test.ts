@@ -78,6 +78,24 @@ test("the catch-up runs at five past each hour with its payload (TASK-0109)", ()
   });
 });
 
+test("the collector may publish failure alarms to the monitoring topic only (TASK-0110)", () => {
+  const topic = Match.objectLike({
+    Ref: Match.stringLikeRegexp("AlertsTopic"),
+  });
+  template.hasResourceProperties("AWS::Lambda::Function", {
+    Environment: { Variables: Match.objectLike({ ALARM_TOPIC_ARN: topic }) },
+  });
+  const statements = Object.values(
+    template.findResources("AWS::IAM::Policy"),
+  ).flatMap((p) => p.Properties.PolicyDocument.Statement);
+  const publishes = statements.filter((s) =>
+    [s.Action].flat().includes("sns:Publish"),
+  );
+  assert.equal(publishes.length, 1);
+  assert.deepEqual([publishes[0].Action].flat(), ["sns:Publish"]);
+  assert.match(JSON.stringify(publishes[0].Resource), /AlertsTopic/);
+});
+
 test("the alert poller runs every 15 minutes and may read back data/* (TASK-0033)", () => {
   template.hasResourceProperties("AWS::Scheduler::Schedule", {
     ScheduleExpression: "rate(15 minutes)",
@@ -142,7 +160,15 @@ test("the daily prune schedule runs at 11:15 UTC with the collect flag (TASK-003
   assert.deepEqual(
     Object.values(enabled).map((s) => s.Properties.State),
     // collect, the :05 catch-up, alerts, nowcast, backfill, prune and verify.
-    ["ENABLED", "ENABLED", "ENABLED", "ENABLED", "ENABLED", "ENABLED", "ENABLED"],
+    [
+      "ENABLED",
+      "ENABLED",
+      "ENABLED",
+      "ENABLED",
+      "ENABLED",
+      "ENABLED",
+      "ENABLED",
+    ],
   );
 });
 

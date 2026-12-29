@@ -275,6 +275,10 @@ export class WeatherStack extends cdk.Stack {
       alertEmail: props.alertEmail || undefined,
     });
 
+    // Failure alarms (TASK-0110, ADR-0033 §5): the collector publishes to this topic only.
+    fn.addEnvironment("ALARM_TOPIC_ARN", monitoring.topic.topicArn);
+    monitoring.topic.grantPublish(fn);
+
     // Collector health from the job's EMF line (TASK-0044): a broken schedule keeps every
     // HTTP health check green, so alarm on the data itself.
     const collectorMetric = (
