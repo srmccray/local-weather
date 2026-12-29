@@ -165,7 +165,9 @@ export function Hero() {
         <div>
           <dt>Today</dt>
           <dd>
-            {temperature(today.high_c, units)} / {temperature(today.low_c, units)}
+            <span className="hero-hilo">
+              {temperature(today.high_c, units)} / {temperature(today.low_c, units)}
+            </span>
             <NormalChips climate={climate.data} />
           </dd>
         </div>

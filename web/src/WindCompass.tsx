@@ -37,7 +37,7 @@ export function WindCompass({ dirDeg, speedMs, gustMs, units }: Props) {
         )}
       </svg>
       <figcaption>
-        {calm ? "Calm" : `${from} ${speed(speedMs, units)}`}
+        <span className="wind-speed">{calm ? "Calm" : `${from} ${speed(speedMs, units)}`}</span>
         {!calm && gustMs !== null && (
           <span className="wind-gust"> · gust {speed(gustMs, units)}</span>
         )}

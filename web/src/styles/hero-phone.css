@@ -25,11 +25,8 @@
 
   .wind-compass {
     grid-area: wind;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
     align-self: start;
     justify-items: start;
-    column-gap: var(--space-2);
   }
 
   .wind-compass svg {
@@ -41,4 +38,64 @@
   .wind-gust {
     white-space: nowrap;
   }
+}
+
+/* From 23rem (a 412 px phone) the speed and gust sit beside the compass; narrower, under it. */
+@container (23rem <= width < 56rem) {
+  .wind-compass {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-2);
+  }
+}
+
+/* Facts in two rows on phones (TASK-0128, ADR-0037 §3): the short values share the first
+   row, and Today spans two columns so its normal chip can follow the high and low. Under
+   20rem the labels would split, so the auto-fit grid stays. */
+@container (20rem <= width < 56rem) {
+  .hero-facts {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "humidity dew rain"
+      "pressure today today";
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .hero-facts > :nth-child(1) {
+    grid-area: humidity;
+  }
+
+  .hero-facts > :nth-child(2) {
+    grid-area: dew;
+  }
+
+  .hero-facts > :nth-child(3) {
+    grid-area: pressure;
+  }
+
+  .hero-facts > :nth-child(4) {
+    grid-area: today;
+  }
+
+  .hero-facts > :nth-child(5) {
+    grid-area: rain;
+  }
+
+  .hero-facts dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+  }
+
+  .hero-facts .normal-chip {
+    margin-left: 0;
+  }
+}
+
+/* A value and its unit never part, at any width (ADR-0037 §3, §4). */
+.hero-hilo,
+.freshness-age,
+.wind-speed {
+  white-space: nowrap;
 }

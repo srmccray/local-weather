@@ -22,7 +22,7 @@ When NWS has an active alert for the area, a banner above the hero shows the mos
 
 ## Now
 
-The hero shows the primary station's latest observation. The chip under the heading (`12 min ago · Port Townsend`) turns to the warning style after 90 minutes and says "stale" after 3 hours. When a refresh fails, the hero keeps the last data and says so. On a phone the wind compass sits beside the conditions, under "Feels like", rather than on a row of its own (TASK-0127). On a 320 px phone, or with large text, it goes back below the temperature.
+The hero shows the primary station's latest observation. The chip under the heading (`12 min ago · Port Townsend`) turns to the warning style after 90 minutes and says "stale" after 3 hours. When a refresh fails, the hero keeps the last data and says so. On a phone the wind compass sits beside the conditions, under "Feels like", rather than on a row of its own (TASK-0127). On a 320 px phone, or with large text, it goes back below the temperature. The facts take two rows on a phone: humidity, dew point and rain today, then pressure and today's high and low with its "vs normal" chip. On a 412 × 915 phone the Next 48 hours headline ("Rain likely after 6 AM tomorrow") is on the first screen, even with an alert showing (TASK-0128).
 
 ## Next 48 hours
 
