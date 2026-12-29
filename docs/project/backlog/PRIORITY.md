@@ -99,11 +99,11 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0098 (Complete)**: [`0098-shorten-the-alert-banner`](complete/0098-shorten-the-alert-banner.md)
 - **TASK-0099 (Complete)**: [`0099-summarise-the-last-30-days`](complete/0099-summarise-the-last-30-days.md)
 - **SPIKE-0100 (Graduated)**: [`0100-spike-evaluate-the-backdrops-and-choose-the-fixes`](complete/0100-spike-evaluate-the-backdrops-and-choose-the-fixes.md) · sequence `TASK-0100`
-- **TASK-0101 (Refined)**: [`0101-make-every-backdrop-visible`](refined/0101-make-every-backdrop-visible.md)
-- **TASK-0102 (Refined)**: [`0102-let-the-backdrop-show-through-the-cards`](refined/0102-let-the-backdrop-show-through-the-cards.md)
-- **TASK-0103 (Refined)**: [`0103-give-seasons-its-own-landscape`](refined/0103-give-seasons-its-own-landscape.md)
-- **TASK-0104 (Refined)**: [`0104-drive-tideline-from-the-sea`](refined/0104-drive-tideline-from-the-sea.md)
-- **TASK-0105 (Refined)**: [`0105-put-stars-and-falling-weather-in-the-live-sky`](refined/0105-put-stars-and-falling-weather-in-the-live-sky.md)
+- **TASK-0101 (Complete)**: [`0101-make-every-backdrop-visible`](complete/0101-make-every-backdrop-visible.md)
+- **TASK-0102 (Complete)**: [`0102-let-the-backdrop-show-through-the-cards`](complete/0102-let-the-backdrop-show-through-the-cards.md)
+- **TASK-0103 (Complete)**: [`0103-give-seasons-its-own-landscape`](complete/0103-give-seasons-its-own-landscape.md)
+- **TASK-0104 (Complete)**: [`0104-drive-tideline-from-the-sea`](complete/0104-drive-tideline-from-the-sea.md)
+- **TASK-0105 (Complete)**: [`0105-put-stars-and-falling-weather-in-the-live-sky`](complete/0105-put-stars-and-falling-weather-in-the-live-sky.md)
 - **SPIKE-0106 (Graduated)**: [`0106-spike-retry-policy-budgets-and-the-error-taxonomy`](complete/0106-spike-retry-policy-budgets-and-the-error-taxonomy.md) · sequence `TASK-0106`
 - **TASK-0107 (Refined)**: [`0107-retry-transient-errors-in-the-provider-transport`](refined/0107-retry-transient-errors-in-the-provider-transport.md)
 - **TASK-0108 (Refined)**: [`0108-classify-failures-in-the-ledger-and-show-recovered-runs`](refined/0108-classify-failures-in-the-ledger-and-show-recovered-runs.md)

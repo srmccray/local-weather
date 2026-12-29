@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0104'
 title: "Drive Tideline from the sea"
-status: Refined
+status: Complete
+prs: ["#94"]
 created: 2026-12-28
 target_bc: web
 target_release: M15
@@ -70,3 +71,9 @@ Scenario: Rough water raises the waves
 
 ## Research Notes
 - [SPIKE-0100](../complete/0100-spike-evaluate-the-backdrops-and-choose-the-fixes.md) and [ADR-0032](../../adrs/accepted/adr-0032-visible-backdrops.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #94 (`feat(web): drive Tideline from the sea`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Tests.** Vitest for `waveShape`: amplitude 3 to 9 over 0 to 2 m waves, drift 40 s down to 16 s over 0 to 15 m/s wind, and calm when either is missing. Playwright for the wave paths and drift changing with the sea state, and the waves rising 12 vh with the tide.
