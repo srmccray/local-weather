@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0113'
 title: "Fit the menu controls and preview the backdrops"
-status: Refined
+status: Complete
+prs: ["#101"]
 created: 2026-12-28
 target_bc: web
 target_release: M17
@@ -71,3 +72,10 @@ Scenario: No control wraps or clips
 
 ## Research Notes
 - [SPIKE-0111](../complete/0111-spike-how-other-apps-lay-out-account-and-settings-menus.md) §Findings, and [ADR-0034](../../adrs/accepted/adr-0034-grouped-profile-menu-and-phone-sheet.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #101 (`feat(web): fit the menu controls and preview the backdrops`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Controls.** Each row is a size container with em queries, the segments have equal columns, and the backdrops are CSS preview tiles.
+- **Tests.** `e2e/menu-fit.spec.ts` checks 320, 412 and 1280 px, both themes, at 100 % and 200 % text. All 12 cases fail on the old menu and pass now.

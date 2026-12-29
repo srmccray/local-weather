@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0112'
 title: "Rebuild the profile menu in groups"
-status: Refined
+status: Complete
+prs: ["#101"]
 created: 2026-12-28
 target_bc: web
 target_release: M17
@@ -67,3 +68,10 @@ Scenario: The menu reads in groups
 
 ## Research Notes
 - [SPIKE-0111](../complete/0111-spike-how-other-apps-lay-out-account-and-settings-menus.md) and [ADR-0034](../../adrs/accepted/adr-0034-grouped-profile-menu-and-phone-sheet.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #101 (`feat(web): rebuild the profile menu in groups`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Layout.** An identity header, the labelled Display group, the Go to navigation, then a quiet Sign out.
+- **Tests.** Vitest for the group order and the error status. Playwright axe with the menu open, day and night.

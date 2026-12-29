@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0108'
 title: "Classify failures in the ledger and show recovered runs"
-status: Refined
+status: Complete
+prs: ["#97"]
 created: 2026-12-28
 target_bc: ingestion
 target_release: M16
@@ -67,3 +68,11 @@ Scenario: A run that succeeded on retry shows as recovered
 
 ## Research Notes
 - [SPIKE-0106](../complete/0106-spike-retry-policy-budgets-and-the-error-taxonomy.md) and [ADR-0033](../../adrs/accepted/adr-0033-collection-retries-catch-up-and-failure-alarms.md).
+
+## Completion Evidence (2026-12-28)
+
+Shipped in #97 (`feat(ingestion): classify failures in the ledger and show recovered runs`). Deployed by the main-branch pipeline on 2026-12-28.
+
+- **Schema.** Migration 0014 adds `error_class`, `http_status` and `attempts` to `ingestion_runs`; prod is at revision 0014.
+- **Tests.** pytest-bdd for the run ledger and the catch-up hour, and the migration round trip. Vitest and Playwright for the coverage grid's `recovered` (↻) cell: failed plus succeeded in one hour shows as recovered.
+- **Errors.** Failures are recorded as `Type` or `Type status`, never the message (`describe()`).
