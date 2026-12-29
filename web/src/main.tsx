@@ -17,6 +17,7 @@ import "./styles/a11y.css";
 import "./styles/tideline.css";
 import "./styles/dashboard.css";
 import "./styles/hero.css";
+import "./styles/hero-phone.css";
 import "./styles/sky-hero.css";
 import "./styles/chart.css";
 import "./styles/sky.css";

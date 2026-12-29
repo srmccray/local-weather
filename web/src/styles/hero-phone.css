@@ -1,0 +1,44 @@
+/* The phone hero (TASK-0127, ADR-0037): below the dashboard's 56rem breakpoint the wind
+   sits beside the conditions, not on a row of its own. Desktop keeps hero.css's flex row,
+   and so does a section under 20rem (a 320 px phone, or 200 % text), where the two do
+   not fit side by side (WCAG 1.4.10 reflow). */
+@container (20rem <= width < 56rem) {
+  .hero-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "temp condition"
+      "temp wind";
+    align-items: center;
+    column-gap: var(--space-4);
+    row-gap: var(--space-2);
+  }
+
+  .hero-temp {
+    grid-area: temp;
+  }
+
+  .hero-condition {
+    grid-area: condition;
+    align-self: end;
+  }
+
+  .wind-compass {
+    grid-area: wind;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    align-self: start;
+    justify-items: start;
+    column-gap: var(--space-2);
+  }
+
+  .wind-compass svg {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  /* "gust 20 mph" wraps as one piece, never between the number and its unit. */
+  .wind-gust {
+    white-space: nowrap;
+  }
+}

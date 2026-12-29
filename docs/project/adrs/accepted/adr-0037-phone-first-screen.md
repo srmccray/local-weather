@@ -16,6 +16,7 @@ It also found three small defects in other cards (PRD-0021).
 
 ## Decision
 1. **Phones only.** Every rule here applies below the dashboard's 56rem container breakpoint. The desktop layout does not change (PRD-0021, "What this does not do").
+   - **Floor (TASK-0127).** The side-by-side hero applies only from a 20rem section, a 360 px phone. A 320 px phone, or 200 % text, keeps the stacked layout, because the temperature and conditions do not fit side by side there (the WCAG 1.4.10 reflow test).
 2. **Wind beside the conditions.**
    - The compass moves into the condition column, under "Feels like", at 3.5rem, with its speed and gust text beside it rather than below.
    - Its accessible name and values are unchanged.
