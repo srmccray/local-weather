@@ -28,6 +28,7 @@ from almanac.history_coverage import coverage, era5_through
 from almanac.history_days import days_doc
 from almanac.history_store import HistoryStore
 from almanac.hourly_store import HourlyStore
+from almanac.kp_store import KpStore
 from almanac.rollups import local_day
 from almanac.tide_store import TideStore
 from forecasts.alert_store import AlertStore
@@ -148,6 +149,9 @@ def sink_from_url(
 
 #: The station whose hourly means stand in for ERA5 during its lag: the 5-minute CWOP site.
 CHILL_STATION = "C1035"
+#: Kp periods that can overlap the night in progress or the coming one (TASK-0124).
+KP_BEFORE = timedelta(hours=18)
+KP_AHEAD = timedelta(hours=36)
 
 
 async def garden_inputs(
@@ -204,6 +208,10 @@ async def gather_inputs(
             "water_year": await water_year_today(past, today, days),
         },
         garden=garden,
+        kp=[
+            (k.start, k.kp)
+            for k in await KpStore(db.engine).between(now - KP_BEFORE, now + KP_AHEAD)
+        ],
     )
 
 
