@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0117'
 title: "Count dry hours in rain verification"
-status: Refined
+status: Complete
+prs: ["#103"]
 created: 2026-12-28
 target_bc: analytics
 target_release: M18
@@ -68,3 +69,9 @@ Scenario: A dry hour counts
 
 ## Research Notes
 - [SPIKE-0116](../complete/0116-spike-choose-a-forecast-source-per-variable-from-the-scores.md) §Findings.
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #103 (b852ff1).
+- **Deployed:** 2026-12-29 05:02 UTC, Deploy workflow success.
+- **Tests:** `routine_dry` and `hourly_rain` are covered by Hypothesis, and the rain verification BDD scores dry hours. Mutation testing killed 665 of 693.

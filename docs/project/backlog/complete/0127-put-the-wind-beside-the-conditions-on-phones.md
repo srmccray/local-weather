@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0127'
 title: "Put the wind beside the conditions on phones"
-status: Refined
+status: Complete
+prs: ["#109"]
 created: 2026-12-29
 target_bc: web
 target_release: M20
@@ -65,3 +66,9 @@ Scenario: The compass shares a row with the conditions
 
 ## Research Notes
 - [ADR-0037](../../adrs/accepted/adr-0037-phone-first-screen.md).
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #109.
+- **Deployed:** 2026-12-29, Deploy workflow success by 07:46 UTC.
+- **Layout:** the compass sits beside the conditions from a 20rem section. A 320 px phone keeps the stacked layout, and the reflow test passes.

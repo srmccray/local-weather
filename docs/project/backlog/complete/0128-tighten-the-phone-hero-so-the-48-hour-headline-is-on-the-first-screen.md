@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0128'
 title: "Tighten the phone hero so the 48-hour headline is on the first screen"
-status: Refined
+status: Complete
+prs: ["#109"]
 created: 2026-12-29
 target_bc: web
 target_release: M20
@@ -71,3 +72,9 @@ Scenario: The 48-hour headline is on the first screen
 
 ## Research Notes
 - [ADR-0037](../../adrs/accepted/adr-0037-phone-first-screen.md).
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #109.
+- **Result:** at 412 × 915 with an alert, the 48-hour headline ends at 834 px (it started at 940), and the hero is 541 px instead of 671.
+- **Tests:** the inventory matches desktop, and the split guard passes with wider text.

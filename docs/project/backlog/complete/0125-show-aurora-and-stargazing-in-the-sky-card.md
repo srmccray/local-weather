@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0125'
 title: "Show aurora and stargazing in the Sky card"
-status: Refined
+status: Complete
+prs: ["#107"]
 created: 2026-12-28
 target_bc: web
 target_release: M19
@@ -65,3 +66,9 @@ Scenario: The Sky card says aurora is possible
 
 ## Research Notes
 - [ADR-0036](../../adrs/accepted/adr-0036-aurora-watch-and-stargazing-window.md).
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #107.
+- **Web:** the Sky card shows the aurora and stargazing lines when they apply and nothing on a quiet night.
+- **Tests:** Playwright 300 in each zone, with axe in the Day and Night themes.

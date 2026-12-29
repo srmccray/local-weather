@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0118'
 title: "Select the best source each night"
-status: Refined
+status: Complete
+prs: ["#103"]
 created: 2026-12-28
 target_bc: analytics
 target_release: M18
@@ -75,3 +76,9 @@ Scenario: A better source takes over
 
 ## Research Notes
 - [SPIKE-0116](../complete/0116-spike-choose-a-forecast-source-per-variable-from-the-scores.md) and [ADR-0035](../../adrs/accepted/adr-0035-best-model-forecast-selection.md).
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #103 (829b786). Prod is at migration 0015 (`forecast_selection`).
+- **Selection:** it is written by the nightly verify job at 11:30 UTC. Until its first run the read models fall back to NWS and say "not chosen yet", as ADR-0035 designs.
+- **Tests:** a selection BDD of 5 scenarios and Hypothesis. #106 keyed one scenario on the day after it failed in odd UTC hours.

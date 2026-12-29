@@ -51,7 +51,7 @@ component: forecasts
 ## Slices (filed 2026-12-28 as Group Y, Milestone 18)
 
 - **[SPIKE-0116](../../backlog/complete/0116-spike-choose-a-forecast-source-per-variable-from-the-scores.md): per-variable selection and bias correction from the verification scores** (spike, graduated into ADR-0035).
-- **[TASK-0117](../../backlog/refined/0117-count-dry-hours-in-rain-verification.md): count dry hours in rain verification** (fix).
-- **[TASK-0118](../../backlog/refined/0118-select-the-best-source-each-night.md): select the best source each night** (task): a pure domain selector, mutation-tested.
-- **[TASK-0119](../../backlog/refined/0119-publish-the-blended-forecast.md): publish the blended forecast read model** (task).
-- **[TASK-0120](../../backlog/refined/0120-say-which-source-each-variable-uses.md): say which source each variable uses** (task): the 48-hour headline, the verification card and the Forecast setting.
+- **[TASK-0117](../../backlog/complete/0117-count-dry-hours-in-rain-verification.md): count dry hours in rain verification** (fix).
+- **[TASK-0118](../../backlog/complete/0118-select-the-best-source-each-night.md): select the best source each night** (task): a pure domain selector, mutation-tested.
+- **[TASK-0119](../../backlog/complete/0119-publish-the-blended-forecast.md): publish the blended forecast read model** (task).
+- **[TASK-0120](../../backlog/complete/0120-say-which-source-each-variable-uses.md): say which source each variable uses** (task): the 48-hour headline, the verification card and the Forecast setting.

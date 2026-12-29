@@ -1,7 +1,8 @@
 ---
 id: 'TASK-0124'
 title: "Find tonight's dark, clear window and the aurora watch"
-status: Refined
+status: Complete
+prs: ["#107"]
 created: 2026-12-28
 target_bc: almanac
 target_release: M19
@@ -71,3 +72,8 @@ Scenario: A clear new-moon night has a window
 
 ## Research Notes
 - [ADR-0036](../../adrs/accepted/adr-0036-aurora-watch-and-stargazing-window.md).
+
+## Completion Evidence (2026-12-29)
+
+- **Merged:** #107. `almanac.json` publishes `tonight`.
+- **Tests:** a BDD of 4 scenarios, including the stored Kp reaching `almanac.json`. Hypothesis checks against brute-force references. Mutation testing on `night_sky` killed 254 of 269.
