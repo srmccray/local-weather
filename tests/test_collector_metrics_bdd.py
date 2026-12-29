@@ -20,6 +20,7 @@ from ingestion.collector import STATIONS
 from ingestion.run_metrics import NAMESPACE, emf_document
 from observations.aqi import parse_open_meteo
 from providers.open_meteo import MODELS
+from providers.swpc_normalize import parse_kp_forecast
 from tests.test_collector_bdd import run
 from tests.test_collector_bdd import world as make_world
 from tests.test_lambda_entrypoint_bdd import load_handler
@@ -66,6 +67,12 @@ MARINE = sum(
         json.loads((files("providers") / "fixtures" / "open_meteo" / "marine.json").read_text())
     )
 )
+#: Every recorded SWPC Kp period (TASK-0122).
+KP = len(
+    parse_kp_forecast(
+        json.loads((files("providers") / "fixtures" / "swpc" / "kp_forecast.json").read_text())
+    )
+)
 NOW = datetime.now(UTC)
 #: Every hour of the fixtures' first NWS vintage and of the four Open-Meteo vintages.
 FORECAST_HOURS = len(nws_vintage(json.loads(FIXTURE.read_text())["properties"], NOW).hours) + sum(
@@ -105,7 +112,7 @@ def check_healthy(emf: dict[str, Any]) -> None:
     # 30 new observations plus every hour of the fixtures' first forecast vintages.
     assert (
         emf["CollectorRunOk"] == 1
-        and emf["RowsWritten"] == 30 + FORECAST_HOURS + ALERTS + TIDES + AIR + MARINE
+        and emf["RowsWritten"] == 30 + FORECAST_HOURS + ALERTS + TIDES + AIR + MARINE + KP
     )
     assert emf["NewestObservationAgeSeconds"] >= 0 and emf["FunctionName"] == "local"
 
@@ -124,7 +131,7 @@ def check_failed(world: dict[str, Any]) -> None:
     assert [o.status for o in observed] == ["failed"] and observed[0].inserted == 0
     assert (
         document["CollectorRunOk"] == 0
-        and document["RowsWritten"] == FORECAST_HOURS + ALERTS + TIDES + AIR + MARINE
+        and document["RowsWritten"] == FORECAST_HOURS + ALERTS + TIDES + AIR + MARINE + KP
     )
     assert "NewestObservationAgeSeconds" not in document
     names = [m["Name"] for m in document["_aws"]["CloudWatchMetrics"][0]["Metrics"]]

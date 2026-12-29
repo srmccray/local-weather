@@ -17,6 +17,7 @@ from typing import Any
 import httpx
 
 from almanac.history_store import HistoryStore
+from almanac.kp_store import KpStore
 from almanac.tide_store import TideStore
 from core.settings import Settings
 from forecasts.alert_store import AlertStore
@@ -39,6 +40,7 @@ from ingestion.forecast_collection import (
     collect_nws_forecast,
     collect_open_meteo,
 )
+from ingestion.kp_collection import SWPC_KP, collect_kp
 from ingestion.marine_collection import (
     NWS_MARINE,
     OPEN_METEO_MARINE,
@@ -65,6 +67,7 @@ from providers.marine import build_open_meteo_marine_adapter
 from providers.nws import NwsAdapter, build_nws_adapter
 from providers.open_meteo import build_open_meteo_adapter
 from providers.retry import RunBudget, classify, current_budget, describe, status_of
+from providers.swpc import build_swpc_adapter
 
 #: Nearest reporting stations for grid SEW/121,92, airports first; C1035 is a 5-minute CWOP site.
 STATIONS: tuple[str, ...] = ("K0S9", "KNUW", "KPAE", "C1035")
@@ -228,6 +231,11 @@ async def run_open_meteo_marine(ctx: RunContext) -> SourceOutcome:
         return await collect_open_meteo_marine(ctx.db, MarineStore(ctx.db.engine), om, ctx.raw)
 
 
+async def run_kp(ctx: RunContext) -> SourceOutcome:
+    async with build_swpc_adapter(ctx.settings, ctx.transport("swpc")) as swpc:
+        return await collect_kp(ctx.db, KpStore(ctx.db.engine), swpc, ctx.raw, ctx.now)
+
+
 #: Every source this collector knows how to fetch; ``SOURCES`` decides which are due.
 COLLECTORS: Mapping[str, Callable[[RunContext], Awaitable[SourceOutcome]]] = {
     OBSERVATIONS: run_observations,
@@ -240,6 +248,7 @@ COLLECTORS: Mapping[str, Callable[[RunContext], Awaitable[SourceOutcome]]] = {
     AIRNOW: run_airnow,
     NWS_MARINE: run_marine_text,
     OPEN_METEO_MARINE: run_open_meteo_marine,
+    SWPC_KP: run_kp,
 }
 
 

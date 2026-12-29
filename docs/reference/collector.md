@@ -14,6 +14,7 @@ The `collect` job (TASK-0011) runs once an hour from the `local-weather-collect`
 | `open-meteo-air` | 1 h | Open-Meteo CAMS air quality at the town point: `us_aqi`, `pm2_5`, `pm10` and their per-pollutant AQIs, yesterday to tomorrow (TASK-0015) | 3 days |
 | `nws-marine` | 3 h | NWS zone text for `PZZ133` and `PZZ134`, each zone's periods replaced per fetch. One zone failing keeps the other and reports `partial` (TASK-0024) | 9 h, by the zone's `updated` |
 | `open-meteo-marine` | 3 h | Open-Meteo Marine model waves and SST at the town point, 2 days (TASK-0024) | 9 h, by the last fetch |
+| `swpc-kp` | 3 h | The SWPC planetary Kp forecast: 3-hour periods, a week back and 3 days ahead (TASK-0122, ADR-0036) | 9 h, by the newest fetch |
 | `airnow` | 1 h | **only with `AIRNOW_API_KEY`:** AirNow's nearest monitor per pollutant within 50 miles (`aq/observation/current/ziplatlong/`). Without the key the source does not exist, so it never reads as stale (TASK-0015) | the current hour |
 | `open-meteo` | 3 h | one multi-model call at the town point: `best_match`, `gfs_hrrr`, `ecmwf_ifs025`, `gem_hrdps_continental` (TASK-0049) | 7 days |
 
