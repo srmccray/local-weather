@@ -29,6 +29,12 @@ Rain chance is scored the way forecasters are scored (`src/analytics/rain_verifi
 
 - **Pairs.** Every forecast hour with a probability of precipitation (PoP), at a lead of 24, 48 or 72 h, is matched to the same observed hour as temperature. p is the PoP as a fraction, clamped to 0–1.
 - **Outcome.** o is 1 when that hour's `precip_last_hour_mm` is at least **0.25 mm**, a measurable 0.01 in, and 0 otherwise. A trace below that counts as dry.
+- **Dry hours count (TASK-0117).** The NWS API leaves `precipitationLastHour` empty when a METAR has no precipitation group, so a dry hour looked the same as an unreported one, and the scores counted almost only wet hours.
+  - A **routine METAR** carries a sea-level pressure group (`SLPnnn` or `SLPNO`); a SPECI does not.
+  - An automated station with a precipitation sensor (`AO2` or `AO2A`) puts `Prrrr` in every routine report when any precipitation fell (`P0000` for a trace), and `PNO` when the gauge is out.
+  - So the NWS normalizer (`routine_dry` in `src/providers/nws_normalize.py`) records **0 mm** for a routine `AO2` report with neither. SPECIs, manual reports, `AO1` stations and the five-minute reports with no raw message stay unreported.
+  - An hour's rain is its **largest** report (`hourly_rain` in `src/almanac/rollups.py`), not its last. A five-minute report after the routine METAR carries no rain, and a SPECI only counts from the last routine report. The daily rollups use the same rule.
+  - Only reports collected from TASK-0117 on are read this way; older hours stay as they were stored.
 - **Brier score:** the mean of (p − o)², from 0 (perfect) to 1 (certain and wrong every hour).
 - **Skill:** `1 - brier / climatology`. Climatology is the Brier score of always forecasting the cell's own base rate b, which is b(1 − b). Positive skill beats "the usual chance", 0 matches it, and negative is worse. Skill is `null` when every hour was alike, all wet or all dry, because there is nothing to beat.
 - **Pending.** A rain cell needs 24 pairs and at least 3 wet hours, so a dry spell is `pending` rather than looking perfect. Rank 1 is the lowest Brier among each lead's cells that are not pending.
