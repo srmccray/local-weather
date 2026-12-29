@@ -15,6 +15,7 @@ import httpx
 
 from core.outbound import assert_outbound_allowed
 from core.settings import Settings
+from providers.retry import retrying
 
 LIVE_BASE_URL = "https://api.tidesandcurrents.noaa.gov"
 FIXTURE_BASE_URL = "http://localhost/coops"
@@ -98,7 +99,9 @@ def build_coops_adapter(
     fixtures = settings.provider_mode == "fixtures"
     client = httpx.AsyncClient(
         base_url=FIXTURE_BASE_URL if fixtures else LIVE_BASE_URL,
-        transport=transport or (FixtureTransport() if fixtures else None),
+        transport=retrying(
+            transport or (FixtureTransport() if fixtures else None), fixtures=fixtures
+        ),
         headers={"Accept": "application/json"},
         timeout=httpx.Timeout(15.0, connect=5.0),
     )

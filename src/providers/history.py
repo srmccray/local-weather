@@ -17,6 +17,7 @@ import httpx
 from core.location import TOWN_LAT, TOWN_LON
 from core.outbound import assert_outbound_allowed
 from core.settings import Settings
+from providers.retry import retrying
 
 ERA5_URL = "https://archive-api.open-meteo.com"
 ACIS_URL = "https://data.rcc-acis.org"
@@ -160,7 +161,9 @@ def _client(settings: Settings, live: str, fixture: str, transport: Any) -> http
     fixtures = settings.provider_mode == "fixtures"
     return httpx.AsyncClient(
         base_url=fixture if fixtures else live,
-        transport=transport or (FixtureTransport() if fixtures else None),
+        transport=retrying(
+            transport or (FixtureTransport() if fixtures else None), fixtures=fixtures
+        ),
         headers={"Accept": "application/json"},
         timeout=httpx.Timeout(60.0, connect=10.0),
     )
