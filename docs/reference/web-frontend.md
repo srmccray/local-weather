@@ -156,7 +156,7 @@ Cards read the static read models through `useReadModel(name)` (`web/src/useRead
 
 | Component | Reads | Task |
 | --- | --- | --- |
-| `Hero` (`FreshnessChip`, `WindCompass`) | `now.json` | TASK-0017 |
+| `Hero` (`FreshnessChip`, `WindCompass`). `styles/hero-phone.css` (TASK-0127, ADR-0037) makes `.hero-main` a grid in a `20rem ≤ width < 56rem` section: the temperature spans two rows beside the condition and a 3.5rem compass. Elsewhere it is the flex row | `now.json` | TASK-0017, TASK-0127 |
 | `Next48` (geometry in `lib/chart.ts`) | `hourly.json`, `almanac.json` | TASK-0018 |
 | `SkyCard` (`MoonIcon`, `TonightLines`) | `almanac.json`, shared with `ThemeProvider`. `TonightLines` (`web/src/sky/tonight.ts`) words `tonight`: at most an aurora line (Kp in SWPC's thirds, e.g. "6+") and a stargazing line, in the home zone, and nothing when both are null | TASK-0022, TASK-0125 |
 | `AlertBanner` (a `<dialog>` with every alert). The banner reads the event, its local end (`untilText`) and the first area (`bannerArea`); the NWS headline, which repeats the event and its dates, is only in the dialog (TASK-0098) | `alerts.json` | TASK-0019, TASK-0098 |
