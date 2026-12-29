@@ -120,7 +120,10 @@ function RainSkill({ rows }: { rows: RainScore[] }) {
   return (
     <div className="verification-rain">
       <h4>Rain chance at 24 h</h4>
-      <p className="climate-station">The centre line is “no better than the usual chance”.</p>
+      <p className="climate-station">
+        The centre line is “no better than the usual chance”. A routine airport report with no rain
+        counts as a dry hour.
+      </p>
       <ul>
         {ordered.map((r) => {
           const text = skillText(r);

@@ -133,6 +133,7 @@ pytest_add_cli_args_test_selection = [
     "tests/test_dev_checks_properties.py",
     "tests/test_location_properties.py",
     "tests/test_nws_normalize_properties.py",
+    "tests/test_metar_rain_properties.py",
     "tests/test_observation_aggregate_properties.py",
     "tests/test_archive_keys_properties.py",
     "tests/test_auth_session_properties.py",

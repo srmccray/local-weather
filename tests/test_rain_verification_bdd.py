@@ -9,7 +9,10 @@ from typing import Any
 import pytest
 from pytest_bdd import given, scenarios, then, when
 
-from tests.test_verification_bdd import NOW, job_world, run_verify_job, seed, vintage
+from ingestion.observation_mapping import to_record
+from observations.store import ObservationStore
+from providers.nws_normalize import parse_observation
+from tests.test_verification_bdd import NOW, job_world, run_db, run_verify_job, seed, vintage
 
 scenarios("rain_verification.feature")
 
@@ -49,6 +52,80 @@ def dry(world: dict[str, Any]) -> None:
         [vintage("nws", "gridpoint", t, (24,), lambda hour: 20.0) for t in issues],
         lambda hour: 0.0,
     )
+
+
+#: The hours the METAR scenarios report and forecast: 30 whole hours from 3 days ago.
+HOURS = [NOW - timedelta(days=3) + timedelta(hours=h) for h in range(30)]
+
+
+def metar(
+    station: str, at: datetime, raw: str | None, precip_mm: float | None = None
+) -> dict[str, Any]:
+    """An NWS ``/observations`` feature as the API sends it."""
+    return {
+        "properties": {
+            "timestamp": at.isoformat(),
+            "rawMessage": raw or "",
+            "temperature": {"unitCode": "wmoUnit:degC", "value": 6.0, "qualityControl": "V"},
+            "precipitationLastHour": {
+                "unitCode": "wmoUnit:mm",
+                "value": precip_mm,
+                "qualityControl": "V" if precip_mm is not None else "Z",
+            },
+        }
+    }
+
+
+def record(world: dict[str, Any], station: str, payloads: list[dict[str, Any]]) -> None:
+    records = [to_record(parse_observation(p, station), NOW) for p in payloads]
+
+    async def work(store: ObservationStore) -> None:
+        await store.record_observations("nws", records)
+
+    run_db(world["db"], work)
+
+
+def stamp(at: datetime) -> str:
+    return at.strftime("%d%H%MZ")
+
+
+@given(
+    "30 hours of routine KPAE METARs with no precipitation group, each followed by a "
+    "five-minute report"
+)
+def routine_dry_hours(world: dict[str, Any]) -> None:
+    payloads = []
+    for hour in HOURS:
+        at = hour + timedelta(minutes=53)
+        raw = f"KPAE {stamp(at)} 16011KT 10SM OVC020 06/04 A2979 RMK AO2 SLP090 T00610044"
+        payloads += [metar("KPAE", at, raw), metar("KPAE", hour + timedelta(minutes=55), None)]
+    record(world, "KPAE", payloads)
+
+
+@given(
+    "30 hours where a SPECI reports 0.5 mm, the routine METAR 1.3 mm and a five-minute report none"
+)
+def wet_hours(world: dict[str, Any]) -> None:
+    payloads = []
+    for hour in HOURS:
+        speci, routine = hour + timedelta(minutes=20), hour + timedelta(minutes=53)
+        payloads += [
+            metar("KPAE", speci, f"KPAE {stamp(speci)} 5SM -RA RMK AO2 P0002", 0.5),
+            metar("KPAE", routine, f"KPAE {stamp(routine)} 5SM -RA RMK AO2 SLP090 P0005", 1.3),
+            metar("KPAE", hour + timedelta(minutes=55), None),
+        ]
+    record(world, "KPAE", payloads)
+
+
+@given("30 hours of K0S9 reports with no precipitation value")
+def gaugeless(world: dict[str, Any]) -> None:
+    record(world, "K0S9", [metar("K0S9", h + timedelta(minutes=35), None) for h in HOURS])
+
+
+@given("NWS forecasts of 30 % for those hours, issued 24 h before")
+def thirty_percent(world: dict[str, Any]) -> None:
+    issues = [h - timedelta(hours=24) for h in HOURS]
+    seed(world["db"], 0, [vintage("nws", "gridpoint", t, (24,), lambda hour: 30.0) for t in issues])
 
 
 @when("the verify job runs")
@@ -100,3 +177,27 @@ def check_dry(world: dict[str, Any]) -> None:
     # Forecasting 20 % for 40 dry hours is not "perfect": its Brier is 0.04 and skill is
     # undefined, because there was no rain to beat.
     assert cell["brier"] == 0.04 and cell["skill"] is None
+
+
+def nws_24(world: dict[str, Any]) -> dict[str, Any]:
+    return rain_cells(world)[("nws", "gridpoint", 24)]
+
+
+@then("every hour is scored as dry and none is skipped")
+def all_dry(world: dict[str, Any]) -> None:
+    cell = nws_24(world)
+    assert (cell["n"], cell["wet"]) == (30, 0)
+    assert world["doc"]["rain_skipped_hours"] == 0
+
+
+@then("every hour is scored as wet")
+def all_wet(world: dict[str, Any]) -> None:
+    cell = nws_24(world)
+    assert (cell["n"], cell["wet"]) == (30, 30)
+    assert world["doc"]["rain_skipped_hours"] == 0
+
+
+@then("no hour is scored and every hour is counted as skipped")
+def all_skipped(world: dict[str, Any]) -> None:
+    assert world["doc"]["rain"] == []
+    assert world["doc"]["rain_skipped_hours"] == 30

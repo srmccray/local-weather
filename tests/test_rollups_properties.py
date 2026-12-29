@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -17,6 +17,7 @@ from almanac.rollups import (
     day_bounds,
     degree_days,
     hourly,
+    hourly_rain,
     local_day,
     local_days,
     pick_station,
@@ -196,3 +197,34 @@ def test_hourly_ignores_seconds() -> None:
     t = datetime(2026, 12, 24, 20, 59, 30, tzinfo=UTC)
     assert len(hourly([Sample(t, 1.0), Sample(t.replace(second=45), 2.0)])) == 1
     assert hourly([Sample(t, 1.0), Sample(t.replace(second=45), 2.0)])[0].temperature_c == 2.0
+
+
+@given(samples)
+def test_hourly_rain_is_each_hours_largest_report(reports: list[Sample]) -> None:
+    """TASK-0117: a reported hour's rain is its largest report; unreported hours are absent."""
+    got = hourly_rain(reports)
+    by_hour: dict[datetime, list[float]] = {}
+    for s in reports:
+        if s.precip_mm is not None:
+            hour = s.time.replace(minute=0, second=0, microsecond=0)
+            by_hour.setdefault(hour, []).append(s.precip_mm)
+    assert got == {h: max(v) for h, v in by_hour.items()}
+
+
+def test_the_routine_report_wins_over_a_later_five_minute_report() -> None:
+    t = datetime(2026, 12, 24, 20, tzinfo=UTC)
+    reports = [
+        Sample(t + timedelta(minutes=20), 6.0, None, None, 0.5),  # a SPECI
+        Sample(t + timedelta(minutes=53), 6.0, None, None, 1.3),  # the routine METAR
+        Sample(t + timedelta(minutes=55), 6.0, None, None, None),  # a five-minute report
+    ]
+    assert hourly_rain(reports) == {t: 1.3}
+    assert roll_up(date(2026, 12, 24), reports).precip_mm == 1.3
+
+
+def test_hourly_rain_keys_by_whole_utc_hour() -> None:
+    pacific = timezone(timedelta(hours=-8))
+    late = datetime(2026, 12, 24, 12, 59, 30, 500, tzinfo=pacific)
+    assert hourly_rain([Sample(late, None, None, None, 0.4)]) == {
+        datetime(2026, 12, 24, 20, tzinfo=UTC): 0.4
+    }

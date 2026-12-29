@@ -3,7 +3,9 @@
 A local day runs from local midnight to the next, so DST days are 23 or 25 hours.
 ``hourly`` keeps the last report of each local clock hour, keyed by its UTC hour so the
 two 01:00 hours of a fall-back night both count. Highs and lows come from every report,
-so short peaks between hourly reports are kept; the mean comes from the hourly samples.
+so short peaks between hourly reports are kept; the mean comes from the hourly samples. Rain is
+each hour's largest report (``hourly_rain``), because the last report is often a
+five-minute one that carries none (TASK-0117).
 """
 
 from __future__ import annotations
@@ -69,6 +71,22 @@ def hourly(samples: Sequence[Sample]) -> list[Sample]:
     return [last[h] for h in sorted(last)]
 
 
+def hourly_rain(samples: Sequence[Sample]) -> dict[datetime, float]:
+    """Each clock hour's reported rain: the largest value reported in the hour (TASK-0117).
+
+    The routine METAR covers the whole hour; a SPECI counts only from the last routine
+    report, and the five-minute reports carry none, so the largest is the routine one. Hours
+    with no report are absent, not dry.
+    """
+    out: dict[datetime, float] = {}
+    for s in samples:
+        if s.precip_mm is None:
+            continue
+        hour = s.time.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
+        out[hour] = max(out.get(hour, s.precip_mm), s.precip_mm)
+    return out
+
+
 def _present(values: Iterable[float | None]) -> list[float]:
     return [v for v in values if v is not None]
 
@@ -78,7 +96,7 @@ def roll_up(day: date, samples: Sequence[Sample]) -> Rollup:
     hours = hourly(samples)
     temps = _present(s.temperature_c for s in samples)
     means = _present(s.temperature_c for s in hours)
-    rain = _present(s.precip_mm for s in hours)
+    rain = list(hourly_rain(samples).values())
     gusts = _present(s.gust_ms for s in samples) or _present(s.wind_ms for s in samples)
     return Rollup(
         day=day,

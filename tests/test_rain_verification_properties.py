@@ -155,3 +155,31 @@ def test_a_mid_range_pop_and_every_skipped_hour_count() -> None:
     got = rain_pairs(forecasts, observed)
     assert [p.p for p in got.pairs] == [0.3]
     assert got.skipped == 2
+
+
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from([6, 24, 48, 72]),
+            st.one_of(st.none(), st.floats(0, 100, allow_nan=False)),
+            st.sampled_from(["missing", "unreported", "dry", "wet"]),
+        ),
+        max_size=40,
+    )
+)
+def test_every_pop_hour_is_scored_or_skipped_never_both(rows) -> None:
+    """TASK-0117: scored + skipped = PoP hours at a scored lead with an observed hour."""
+    forecasts, observed = [], {}
+    for i, (lead, pop, seen) in enumerate(rows):
+        valid = T0 + timedelta(hours=i)
+        forecasts.append(ForecastPoint("nws", "g", valid - timedelta(hours=lead), valid, 5.0, pop))
+        if seen != "missing":
+            mm = {"unreported": None, "dry": 0.0, "wet": 1.0}[seen]
+            observed[valid] = Observed("KPAE", 5.0, mm)
+    got = rain_pairs(forecasts, observed)
+    eligible = [r for r in rows if r[0] != 6 and r[1] is not None and r[2] != "missing"]
+    assert len(got.pairs) + got.skipped == len(eligible)
+    assert got.skipped == sum(1 for r in eligible if r[2] == "unreported")
+    assert sorted(p.o for p in got.pairs) == sorted(
+        int(r[2] == "wet") for r in eligible if r[2] != "unreported"
+    )

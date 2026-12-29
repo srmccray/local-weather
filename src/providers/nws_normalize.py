@@ -127,9 +127,35 @@ OBSERVATION_FIELDS = {
 }
 
 
+_PRECIP_GROUP = re.compile(r"^P\d{4}$")
+_SLP_GROUP = re.compile(r"^SLP(\d{3}|NO)$")
+
+
+def routine_dry(raw: str | None) -> bool:
+    """A routine METAR from an automated station with a precipitation sensor, and no rain.
+
+    A routine report carries a sea-level pressure group (``SLPnnn`` or ``SLPNO``); a SPECI
+    does not. An ``AO2`` station reports ``Prrrr`` in each routine report when any
+    precipitation fell in the hour (``P0000`` for a trace), and ``PNO`` when the gauge is
+    out. So a routine ``AO2`` report with neither means no precipitation (TASK-0117). The
+    five-minute reports have no raw message and say nothing.
+    """
+    if not raw or " RMK " not in raw:
+        return False
+    remarks = raw.split(" RMK ", 1)[1].split()
+    return (
+        any(g in ("AO2", "AO2A") for g in remarks)
+        and any(_SLP_GROUP.match(g) for g in remarks)
+        and "PNO" not in remarks
+        and not any(_PRECIP_GROUP.match(g) for g in remarks)
+    )
+
+
 def parse_observation(payload: Json, station: str) -> Observation:
     p = payload["properties"]
     v = {name: quantity(p.get(key)) for name, key in OBSERVATION_FIELDS.items()}
+    if v["precip_last_hour_mm"] is None and routine_dry(p.get("rawMessage")):
+        v["precip_last_hour_mm"] = 0.0
     qc = {
         name: str(p[key]["qualityControl"])
         for name, key in OBSERVATION_FIELDS.items()

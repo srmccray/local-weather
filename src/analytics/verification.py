@@ -17,7 +17,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from almanac.rollups import Sample, hourly, local_days, pick_station
+from almanac.rollups import Sample, hourly, hourly_rain, local_days, pick_station
 from forecasts.retention import lead_hours
 from forecasts.vintages import Vintage
 
@@ -41,7 +41,8 @@ class ForecastPoint:
 class Observed:
     station: str
     temperature_c: float | None
-    #: The hour's ``precip_last_hour_mm`` (TASK-0058); ``None`` when not reported.
+    #: The hour's largest ``precip_last_hour_mm`` (TASK-0058, TASK-0117); ``None`` when no
+    #: report in the hour carried one. A dry routine ``AO2`` METAR is 0 (``routine_dry``).
     precip_mm: float | None = None
 
 
@@ -99,9 +100,10 @@ def observed_by_hour(
         chosen = pick_station(stations)
         if chosen is None:
             continue
-        for s in hourly(stations[chosen]):
-            if s.temperature_c is not None or s.precip_mm is not None:
-                out[hour_of(s.time)] = Observed(chosen, s.temperature_c, s.precip_mm)
+        rain = hourly_rain(stations[chosen])
+        temps = {hour_of(s.time): s.temperature_c for s in hourly(stations[chosen])}
+        for hour in sorted(set(rain) | {h for h, c in temps.items() if c is not None}):
+            out[hour] = Observed(chosen, temps.get(hour), rain.get(hour))
     return out
 
 
