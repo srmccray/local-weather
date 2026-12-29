@@ -13,7 +13,6 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from forecasts.store import ForecastStore
 from forecasts.vintages import ForecastHour, Vintage
 from observations.store import ObservationStore
-from tests.test_rain_verification_bdd import wet
 from tests.test_verification_bdd import NOW, job_world, observed_c, run_db, run_verify_job, seed
 
 scenarios("forecast_selection.feature")
@@ -95,8 +94,15 @@ def ecmwf_stale(world: dict[str, Any]) -> None:
     )
 
 
+def rainy(hour: datetime) -> float:
+    """1 mm on every third day. Keyed on the day, not the hour: the 6-hourly issues fall on
+    NOW's hour plus 0, 6, 12 and 18, and in an odd UTC hour those are all odd hours, where
+    an hour-keyed pattern only ever has traces."""
+    return 1.0 if hour.toordinal() % 3 == 0 else 0.0
+
+
 def knows_rain(hour: datetime) -> float:
-    return 80.0 if wet(hour) >= 0.25 else 10.0
+    return 80.0 if rainy(hour) >= 0.25 else 10.0
 
 
 @given("16 days of scores where ECMWF wins on temperature and NWS on rain chance")
@@ -105,7 +111,7 @@ def split(world: dict[str, Any]) -> None:
         world["db"],
         18,
         [*scored(NWS, 16, 1.0, knows_rain), *scored(ECMWF, 16, 0.6, lambda hour: 50.0)],
-        wet,
+        rainy,
     )
 
 
